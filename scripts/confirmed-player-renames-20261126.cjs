@@ -3,7 +3,8 @@
 const CHANGES=Object.freeze([
  Object.freeze(['yotta guɿäʙöɴ-ɷ-','gurabon','GU']),
  Object.freeze(['おらんげ','Lucci','LU']),
- Object.freeze(['ぜろむの弟','えるやちぇ','える'])
+ Object.freeze(['ぜろむの弟','えるやちぇ','える']),
+ Object.freeze(['Crs くるただにょりーǃǃ','るた','るた'])
 ]);
 const forward=new Map(CHANGES.map(([a,b])=>[a,b]));
 const name=(n,map)=>map.get(n)||n;
@@ -48,6 +49,7 @@ function historicalContext(context){
 }
 // Exact historical record IDs whose proofs predate these three renames.
 const PINNED=new Map([
+ ['owner-mobile-scott-me-nac-20261129-06','るた'],
  ['s39-nac-1million-unreal-20251221-r109','Lucci'],
  ...['owner-s42-nac-mini-20260927-r34','owner-s42-naw-nawMini-20261018-r14',
  'owner-s40-naw-may-20260504-r10','owner-s39-oce-oceFeb-20260222-r7',
