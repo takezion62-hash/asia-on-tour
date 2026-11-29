@@ -2,19 +2,15 @@
 const {test,expect}=require('@playwright/test');
 const {mockSeasonResults}=require('./season-fixture.cjs');
 const index=require('../participation-index.json');
-test('nonqualifier participation archive opens by month and stays outside prize filters',async({page})=>{
+test('verified participation is integrated into normal results and respects prize filters',async({page})=>{
  await page.goto('/?season=all#results');
- await expect(page.locator('#participation-archive')).toBeVisible();
- await expect(page.locator('#participation-summary')).toContainText('出場戦績');
- if(index.total===0){await expect(page.locator('#participation-table')).toContainText('初回自動調査');return}
- const latestPopulated=index.months.filter(month=>month.count>0).sort((a,b)=>b.month.localeCompare(a.month))[0];
- if(!latestPopulated){await expect(page.locator('#participation-table')).toContainText('まだありません');return}
- const month=latestPopulated.month;
- await expect(page.locator('#participation-month')).toHaveValue(month);
- await page.locator('#participation-month').selectOption(month);
- await expect(page.locator('#participation-table tbody tr').first()).toBeVisible();
- await expect(page.locator('#participation-table')).toContainText('出場確認');
- await expect(page.locator('#participation-archive')).toContainText('称号');
+ await expect(page.locator('#participation-archive')).toHaveCount(0);
+ await expect(page.locator('#participation-main-search')).toHaveCount(0);
+ await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧');
+ await page.locator('#stage-filter').selectOption('参加確認');
+ if(index.total)await expect(page.locator('#result-table')).toContainText('参加確認');
+ await page.locator('#prize-only').check();
+ await expect(page.locator('#result-table [data-result-id^="participation-"]')).toHaveCount(0);
 });
 test('player profile loads their verified participation without counting it as award',async({page})=>{
  test.skip(index.players.length===0,'No participation entries archived yet');
@@ -74,6 +70,14 @@ test('AOT PR credits lower-ranked verified participation once, without breakthro
  const publishedRow=page.locator('#aot-pr-leaders .aot-pr-item').filter({has:page.getByRole('link',{name:names[1],exact:true})});
  await expect(publishedRow).toContainText('出場記録から 0.0');
  await expect(page.locator('#player-earnings-sum')).toHaveText('$0');
+ await page.locator('[data-page="results"]').first().click();
+ await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧');
+ await page.locator('#search-results').fill(names[0]);
+ const rowInResults=page.locator('#result-table [data-result-id="participation-0123456789abcdefabcd"]');
+ await expect(rowInResults).toHaveCount(1);
+ await expect(rowInResults).toContainText('参加確認（通過圏外）');
+ await page.locator('#prize-only').check();
+ await expect(rowInResults).toHaveCount(0);
 });
 
 
@@ -84,14 +88,7 @@ test('NAW Reload Oct 17 is searchable with unconfirmed stats clearly distinguish
  for(const [name,rank] of [['RyoIT','341'],['ろず','339'],['シルス',null]]){
   await search.fill(name);
   await expect(results).toContainText(name);
-  // A matching participation-only record is intentionally shown in a separate,
-  // non-award archive. It must not be mistaken for a prize result.
-  if(index.players.some(player=>player.name===name)){
-   await expect(archive).toContainText(name);
-   await expect(archive).toContainText('通常の賞金・称号・正式戦績には加算しません');
-  }else{
-   await expect(archive).toBeHidden();
-  }
+  await expect(archive).toHaveCount(0);
   if(rank)await expect(results).toContainText('#'+rank);
   else await expect(results).toContainText('報告あり・詳細未確認');
  }
@@ -100,7 +97,7 @@ test('NAW Reload Oct 17 is searchable with unconfirmed stats clearly distinguish
  await expect(results).toContainText('RyoIT');
  await page.locator('#prize-only').check();
  await expect(results).not.toContainText('RyoIT');
- await expect(archive).toBeHidden();
+ await expect(archive).toHaveCount(0);
  await page.locator('#prize-only').uncheck();
  await expect(results).toContainText('RyoIT');
 });
