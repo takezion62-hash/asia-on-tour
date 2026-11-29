@@ -465,7 +465,7 @@ test('手動追加した参加者がスキン・FNCS決勝の既存開催枠と�
  }
 });
 
-test('Scott Pilgrim Zero Build reward and attendance share the same NA C session',async({page})=>{
+test('Scott Pilgrim Zero Build reward and attendance share the same NAC session',async({page})=>{
  const source=rows.filter(r=>r.tournamentId==='ch7s5-scott-pilgrim-cup-zero-build'&&r.region==='NAC'&&r.date==='2026-11-26');
  expect(source.some(r=>r.kind==='参加確認')).toBeTruthy();
  expect(source.some(r=>r.kind==='スキン大会')).toBeTruthy();
