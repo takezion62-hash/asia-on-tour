@@ -2,16 +2,22 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
-test('participation panel is separate from money-backed results and has lazy player profile hook',()=>{
+test('participation is displayed with results while canonical award data stays separate',()=>{
  const html=read('index.html'),app=read('app.js'),ui=read('participation-ui.js');
  const { buildFileMap } = require('../scripts/serve.cjs');
  const publicRoutes = buildFileMap(root);
- for(const id of ['participation-archive','participation-month','participation-search','participation-region','participation-table','participation-status']){
-  assert.ok(html.includes('id="'+id+'"'),id);
+ for(const id of ['participation-archive','participation-month','participation-search','participation-region','participation-table']){
+  assert.ok(!html.includes('id="'+id+'"'),id+' obsolete separate panel');
  }
+ for(const id of ['unified-participation-status','participation-status','result-table'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.ok(html.includes('<option value="参加確認">参加確認</option>'));
+ assert.ok(app.includes('visible=displayRows().filter'));
+ assert.ok(app.includes('const merged=mergeForPR(published).records'));
+ assert.ok(app.includes('kind:\'参加確認\',prize:null'));
+ assert.ok(app.includes('AotPR.calculate(mergeForPR(all()).records'));
  assert.ok(html.includes('participation-ui.js')&&html.includes('participation.css'));
  assert.ok(app.includes('window.AOTParticipation?.renderProfile(info.name)'));
- assert.ok(ui.includes('getMonth(chosen)')&&ui.includes('getIndex()'));
+ assert.ok(ui.includes('getMonth(m.month)')||ui.includes('map(getMonth)')&&ui.includes('getIndex()'));
  assert.doesNotMatch(ui,/load\(['\"]results\.json['\"]\)|AotPR\.calculate|prizePerPlayer/,'participation browsing must remain separate from prize/PR calculations');
  assert.equal(publicRoutes.get('/participation-index.json'), 'participation-index.json');
  assert.equal(publicRoutes.get('/participation/2026-10.json'), 'participation/2026-10.json');
@@ -51,11 +57,11 @@ test('2026-10-17 NAW qualifiers are present without duplicated or invented prize
   assert.equal(archive.entries.filter(r=>r.date===rows[0].date&&r.region===rows[0].region&&r.player===x.name&&r.round===rows[0].round).length,0,
    x.name+' must not duplicate the archived participation');
  }
- assert.ok(ui.includes("function searchFromMainResults()"));
- assert.ok(ui.includes("search.addEventListener('input',searchFromMainResults)"));
- assert.ok(ui.includes("host.id='participation-main-search'"));
- assert.ok(ui.includes("buildTable(visible)"));
- assert.ok(ui.includes("data-participation-month-open"));
+ const app=read('app.js');
+ assert.ok(app.includes('visible=displayRows().filter'));
+ assert.ok(app.includes('data-unified-month'));
+ assert.ok(!ui.includes('function searchFromMainResults()'));
+ assert.ok(!ui.includes('participation-main-search'));
  assert.ok(!ui.includes("participation-recent-batch"));
  assert.ok(!ui.includes("participation-all-records"));
  assert.doesNotThrow(()=>new Function(ui));
