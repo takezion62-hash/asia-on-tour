@@ -7,7 +7,7 @@ const profiles={
     "32773",
     "d57c0f71-68dd-4b65-8092-571f32e75484"
   ],
-  "どらちぐ": [
+  "MGAVarietÿ": [
     "どらちぐとぴのǃǃ",
     "288db70f-bb01-4304-bf6b-e172b8c0ef34"
   ],
@@ -47,7 +47,7 @@ const profiles={
     "fct maxpantvex",
     "72601ffe-6496-4085-b951-29f18321dec2"
   ],
-  "merua": [
+  "くどう そうた": [
     "meruafn6",
     "fff9c3c3-ea2f-4014-81a1-977d95287e2a"
   ],
@@ -67,8 +67,8 @@ const profiles={
     "luxa_su",
     "3c592f89-522a-423f-b998-df6645dc5b85"
   ],
-  "ramu6x": [
-    "ramu6x",
+  "らむだってばよǃǃ": [
+    "らむだってばよǃǃ",
     "6da960fe-d09b-4e65-a0a8-ef149dde4e2a"
   ],
   "ぶどうあめ": [
@@ -80,11 +80,13 @@ const profiles={
     "a15449c8-5773-4b13-a940-29e2e0fcf7ed"
   ]
 };
+// Existing canonical identities verified against the S42 source rows, not new accounts.
+const confirmedNames={"どらちぐ":"MGAVarietÿ","merua":"くどう そうた","ramu6x":"らむだってばよǃǃ"};
 const GOLD=[
   [
     1,
     [
-      "どらちぐ",
+      "MGAVarietÿ",
       "dyd モクローの羽"
     ],
     39,
@@ -145,7 +147,7 @@ const GOLD=[
     6,
     [
       "arim",
-      "merua"
+      "くどう そうた"
     ],
     170,
     417,
@@ -181,7 +183,7 @@ const GOLD=[
     9,
     [
       "luxa_su",
-      "ramu6x"
+      "らむだってばよǃǃ"
     ],
     225,
     408,
@@ -218,4 +220,4 @@ function awardValid(x){
 }
 function approval(x){const r=project(x);return {id:r.id,recordId:r.id,decision:'published',policy:POLICY,approvedAt:'2026-11-29T06:45:36Z',approvedBy:'Owner screenshots and supplied Tracker Epic UUIDs',source:r.source,rule:RULE,originalHash:hash(x),recordHash:hash(r),evidence:'Exact screenshot rank, points, team kills, matches, wins, eligible ASIA roster and reward; official session and reward rules'};}
 function verifyRow(r,e){const x=GOLD.find(x=>r?.id===project(x).id);return Boolean(x&&awardValid(x)&&e&&JSON.stringify(e)===JSON.stringify(approval(x))&&JSON.stringify(r)===JSON.stringify(project(x)));}
-module.exports={GOLD,profiles,POLICY,project,approval,verifyRow,uuid,awardValid};
+module.exports={GOLD,profiles,confirmedNames,POLICY,project,approval,verifyRow,uuid,awardValid};
