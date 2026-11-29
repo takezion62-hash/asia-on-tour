@@ -221,12 +221,12 @@
       for(const callback of prSubscribers)callback(prRows);
     }catch(error){
       console.warn('AOT PR participation could not be loaded; verified results remain available:',error);
-      const target=document.getElementById('participation-summary');
-      if(target)target.setAttribute('title','AOT PR用出場記録の取得に失敗しました');
+      const target=document.getElementById('unified-participation-status');
+      if(target)target.textContent='参加記録を取得できませんでした。通常の掲載戦績は表示しています。再読み込みしてください。';
     }
   }
   window.AOTParticipation={renderProfile,subscribePR,getPRRecords};
-  const initialize=()=>{connectMainResultsSearch();initArchive();loadStatus();loadForPR()};
+  const initialize=()=>{loadStatus();loadForPR()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});
   else initialize()
 })();
