@@ -112,7 +112,12 @@ test('確認されていない結果だけでは称号は獲得できず、空�
   await expandAchievements(page);
   await expect(page.locator('#profile-achievements [data-achievement-count]')).toHaveText('0 / '+achievements.EVOLUTION_TRACKS.length*5);
   await expect(page.locator('[data-achievement-title]')).toHaveText('挑戦中');
-  await expect(page.locator('.evo-card[data-evolution-tier="locked"]')).toHaveCount(6);
+  await expect(page.locator('.evo-card[data-evolution-tier="locked"]')).toHaveCount(9);
+  for(const platform of ['cross-platform','console','mobile']){
+    const badge=page.locator('[data-evolution-track="platform-'+platform+'-cash"]');
+    await expect(badge).toHaveAttribute('data-evolution-tier','locked');
+    await expect(badge.locator('.evo-current strong')).toHaveText('0');
+  }
   await expect(page.locator('[data-evolution-track="expeditions"] .evo-current strong')).toHaveText('0');
 });
 
