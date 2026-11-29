@@ -5,6 +5,7 @@ const {validateData,personalCents,roster}=require('./data-checks.cjs');
 const {audit}=require('./validate-approvals.cjs');
 const {validateUpdateLog}=require('./validate-updates.cjs');
 const {upsertPublicationLog}=require('./reviewed-publication-core.cjs');
+const {renameRow,verifyHistoricalRow}=require('./confirmed-player-renames-20261126.cjs');
 const V=require('./verified-mobile-scott-me-nac-20261129.cjs');
 const root=path.resolve(__dirname,'..'),read=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
 const write=(f,x)=>fs.writeFileSync(path.join(root,f),JSON.stringify(x,null,2)+'\n');
@@ -14,6 +15,8 @@ function run(dry){
  const rows=readResults(root).rows,players=read('players.json'),tournaments=read('tournaments.json'),ledger=read('approval-history.json'),updates=read('updates.json');
  const known=new Set(players.candidates.map(p=>p.name)),aliases=new Map([...known].map(n=>[n,n]));
  for(const [n,alts] of Object.entries(players.confirmedAliases))for(const a of alts){must(!aliases.has(a)||aliases.get(a)===n,'alias conflict '+a);aliases.set(a,n)}
+ const rutaRenamed=known.has('るた')&&!known.has('Crs くるただにょりーǃǃ')&&aliases.get('Crs くるただにょりーǃǃ')==='るた';
+ const renameMap=new Map(rutaRenamed?[['Crs くるただにょりーǃǃ','るた']]:[]);
  const sum=x=>x.reduce((a,r)=>a+Math.round((r.prize||0)*100),0);
  const personal=x=>x.reduce((a,r)=>a+personalCents(r)*roster(r).length,0);
  const before={count:rows.length,cash:sum(rows),personal:personal(rows)},added=[],already=[],existing=[];
@@ -36,7 +39,8 @@ function run(dry){
    }
   }
  }
- for(const [name,[raw,uid]] of Object.entries(V.profiles)){
+ for(const [historicName,[raw,uid]] of Object.entries(V.profiles)){
+  const name=renameMap.get(historicName)||historicName;
   must(!owners.has(uid)||owners.get(uid)===name,'distinct existing UUID owner '+name);
   must(!aliases.has(name)||aliases.get(name)===name,'distinct alias owner '+name);
   if(!known.has(name)){
@@ -52,8 +56,8 @@ function run(dry){
  }
  const seen=new Set();
  for(const x of V.GOLD){
-  const r=V.project(x),a=V.approval(x),u=new URL(r.source),window=u.searchParams.get('window'),eventId='S'+x[2]+'_'+x[4];
-  must(!seen.has(r.id)&&V.verifyRow(r,a),'locked proof mismatch');seen.add(r.id);
+  const r=renameRow(V.project(x),renameMap),a=V.approval(x),u=new URL(r.source),window=u.searchParams.get('window'),eventId='S'+x[2]+'_'+x[4];
+  must(!seen.has(r.id)&&verifyHistoricalRow(V.verifyRow,r,a,players),'locked proof mismatch');seen.add(r.id);
   const t=tournaments.catalog.find(t=>t.id===r.tournamentId);
   must(t&&t.team===(x[2]===43?'duo':'solo')&&t.platform===(x[2]===43?'cross-platform':'mobile')&&t.name===r.event&&t.seasonId===r.seasonId&&t.sourceEventIds.includes(eventId)&&t.mode===(x[2]===43?'battle-royale':x[4]==='MobileVictoryCup_ZBReload'?'reload-zero-build':'zero-build'),'catalog conflict '+r.id);
   const sessions=read('calendar-history/'+r.date.slice(0,7)+'.json').sessions.filter(s=>s.sourceWindowId===window&&s.eventId===eventId&&s.region===r.region&&s.dateJst===r.date&&s.seasonId===r.seasonId&&s.tournamentId===r.tournamentId);
@@ -69,7 +73,7 @@ function run(dry){
   must(overlaps.length<=1,'overlapping rows '+r.id);
   if(overlaps.length){
    const prior=overlaps[0];
-   if(prior.id===r.id){const entries=ledger.entries.filter(e=>e.recordId===r.id);must(entries.length===1&&V.verifyRow(prior,entries[0]),'published proof changed '+r.id);already.push(r.id);}
+   if(prior.id===r.id){const entries=ledger.entries.filter(e=>e.recordId===r.id);must(entries.length===1&&verifyHistoricalRow(V.verifyRow,prior,entries[0],players),'published proof changed '+r.id);already.push(r.id);}
    else{
     const oldIds=new Set([prior.profileUrl,...(prior.profiles||[]).map(p=>p.url)].map(V.uuid).filter(Boolean));
     for(const id of prior.teamAccountIds||[]){const uid=compactIds.get(String(id).replace(/-/g,'').toLowerCase());if(uid)oldIds.add(uid);}
