@@ -497,8 +497,26 @@
       return (tournamentAxes.find(a=>a.key===axis)?.options||[])
         .map(o=>({id:o.id,label:o.label,count:counts.get(o.id)||0}));
     }
+    function skinWindowGroups(records,category){
+      const slots=new Map();
+      if(category.series!=='skin-cup')return slots;
+      for(const row of records){
+        const source=tournamentSource(row),round=canonicalTournamentRound(row.round,row.kind,category.id,row.date,row.region,row.source);
+        if(!source.roundId)continue;
+        const key=JSON.stringify([row.date,row.region,round]);
+        if(!slots.has(key))slots.set(key,new Set());
+        slots.get(key).add(source.roundId);
+      }
+      return slots;
+    }
+    function skinWindowDisambiguator(row,category,slots,round){
+      if(category.series!=='skin-cup')return '';
+      const windows=slots.get(JSON.stringify([row.date,row.region,round]));
+      if(!windows||windows.size<=1)return '';
+      return tournamentSource(row).roundId||'unknown-window';
+    }
     function tournamentSessions(t,records){
-      const groups=new Map();
+      const groups=new Map(),skinSlots=skinWindowGroups(records,t);
       for(const e of records){
         const source=tournamentSource(e);
         const round=canonicalTournamentRound(e.round,e.kind,t.id,e.date,e.region,e.source);
@@ -508,7 +526,7 @@
         const sourceId=source.roundId||(explicitLabel?'label:'+round:'unknown-round');
         // Without a source window, use the shared date/region/round label rather
         // than creating one bogus session card per player ID.
-        const key=JSON.stringify([t.id,e.region,e.date,round||null,kind||null,explicitLabel?'labeled':sourceId]);
+        const key=JSON.stringify([t.id,e.region,e.date,round||null,kind||null,explicitLabel?'labeled':sourceId,skinWindowDisambiguator(e,t,skinSlots,round)]);
         if(!groups.has(key))groups.set(key,{id:key,label:round||'ラウンド未確認',region:e.region,date:e.date,round,kind,sourceId,uncertain,records:[]});
         else if(source.roundId&&!groups.get(key).sourceId?.startsWith('S'))groups.get(key).sourceId=source.roundId;
         groups.get(key).records.push(e);
@@ -525,7 +543,7 @@
     function tournamentSummaries(filters={}){
       const f=sanitizeTournamentFilters(filters),grouped=new Map();
       // Reuse filtered groups instead of filtering the full archive per tournament.
-      for(const row of all()){
+      for(const row of displayRows()){
         if(!tournamentRecordsMatch(row,f))continue;
         const id=classifyTournamentRecord(row).id;
         if(!grouped.has(id))grouped.set(id,[]);
