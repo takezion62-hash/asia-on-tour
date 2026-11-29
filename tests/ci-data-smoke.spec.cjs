@@ -2,6 +2,7 @@
 const {test,expect}=require('@playwright/test');
 const manifest=require('../season-data/manifest.json');
 const results=require('./production-results.cjs');
+const {display}=require('./unified-display-fixture.cjs');
 
 test('data-only: all seasons load, total record count matches and archive opens',async({page})=>{
  const errors=[];
@@ -11,7 +12,8 @@ test('data-only: all seasons load, total record count matches and archive opens'
  await expect(page.locator('#stat-results')).toHaveText(String(manifest.scopes.all.count));
  await page.locator('.nav button[data-page="results"]').click();
  await expect(page.locator('#page-results')).toBeVisible();
- await expect(page.locator('#result-count')).toHaveText(results.length.toLocaleString('ja-JP')+'件');
+ await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧');
+ await expect(page.locator('#result-count')).toHaveText(display.length.toLocaleString('ja-JP')+'件');
  await expect(page.locator('#result-table .archive-row').first()).toBeVisible();
  expect(errors).toEqual([]);
 });
