@@ -63,7 +63,7 @@ test('8種類の実績と4形式を定義し、不正なURL条件を既存の選
   assert.deepEqual([...MODES].sort(), ['battle-royale', 'zero-build', 'reload', 'reload-zero-build'].sort());
   assert.deepEqual([...FINAL_KINDS].sort(), ['賞金決勝', 'Practice決勝', 'Performance決勝', '決勝'].sort());
   const normalized = sanitizeFilters({ metric: 'evil', region: 'ASIA', mode: 'unknown', series: 'unregistered', finalKind: '予選' }, { series: ['victory-cup'] });
-  assert.deepEqual(normalized, { metric: 'prize', region: 'all', mode: 'all', series: 'all', finalKind: 'all' });
+  assert.deepEqual(normalized, { metric: 'prize', region: 'all', mode: 'all', series: 'all', finalKind: 'all', platform: 'all' });
 });
 
 test('開催地域6地域を独立に絞り込み、国籍やプロフィール文字列から判定しない', () => {
@@ -313,4 +313,43 @@ test('賞金配分が不明なチーム戦は賞金入力確認済み数に含�
  assert.equal(result.quality.cashCandidates,2);
  assert.equal(result.quality.cashResolved,1);
  assert.equal(result.totalPrize,0);
+});
+
+test('機種部門は大会マスターで排他的に分類、PS専用をコンソールに含める',()=>{
+ const groups=['cross-platform','console','playstation','mobile','unknown'];
+ const rows=groups.map((platform,i)=>record('platform-'+i,{player:'Same',prize:(i+1)*100,platform,device:'mobile'}));
+ const classifyTournamentRecord=r=>({id:'fixture',mode:'battle-royale',series:'victory-cup',platform:r.platform});
+ const h={classifyTournamentRecord};
+ for(const [platform,cash,count] of [['cross-platform',100,1],['console',500,2],['mobile',400,1],['all',1500,5]]){
+  const report=build(rows,{platform},h);
+  assert.equal(report.totalPrize,cash);assert.equal(report.recordCount,count);assert.equal(report.rows[0].value,cash);
+ }
+ assert.equal(build(rows,{platform:'console',region:'EU'},h).recordCount,0);
+ assert.equal(build(rows,{platform:'console',metric:'prizeCount'},h).rows[0].value,2);
+ assert.equal(sanitizeFilters({platform:'invalid'}).platform,'all');
+ assert.equal(sanitizeFilters({platform:'unknown'}).platform,'all');
+ assert.equal(require('../rankings.js').platformGroup({}),'unknown');
+});
+test('実戦績の総合と3部門の賞金・件数を独立に照合し、未確認分を残差として保持',()=>{
+ const h=productionHelpers(published);
+ const groups=new Map();
+ for(const r of published.results){
+  const p=h.classifyTournamentRecord(r).platform;
+  const group=p==='playstation'?'console':['cross-platform','console','mobile'].includes(p)?p:'unknown';
+  if(!groups.has(group))groups.set(group,[]);
+  groups.get(group).push(r);
+ }
+ const total=buildRankings(published.results,{},h);
+ let cash=0,count=0;
+ for(const platform of ['cross-platform','console','mobile']){
+  const records=groups.get(platform)||[],report=buildRankings(published.results,{platform},h);
+  const expected=summarize({...published,results:records},'all');
+  assert.equal(report.totalPrize,expected.total,platform);
+  assert.equal(report.recordCount,records.length,platform);
+  assert.deepEqual(report.rows.map(r=>({name:r.name,total:r.value,events:r.prizeEvents})),expected.ranking,platform);
+  cash+=Math.round(report.totalPrize*100);count+=report.recordCount;
+ }
+ const unknown=groups.get('unknown')||[];
+ assert.equal(count+unknown.length,total.recordCount);
+ assert.equal(cash+Math.round(summarize({...published,results:unknown},'all').total*100),Math.round(total.totalPrize*100));
 });

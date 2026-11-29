@@ -1969,6 +1969,17 @@
 
     function renderEarner(p,index,compact=false){return `<a class="earner" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}"><span class="position">#${p.rank??index+1}</span><span class="earner-name">${escape(p.name)}</span><strong class="amount">$${format(p.total)}</strong>${compact?'':`<span class="earner-events">賞金獲得 ${p.events}件 ↗</span>`}</a>`}
     let rankingFilters={...AsiaRankings.DEFAULT_FILTERS},rankingLimit=30;
+    const rankingPlatformLabels={all:'総合', 'cross-platform':'クロスプラットフォーム',console:'コンソール',mobile:'モバイル',unknown:'機種未確認'};
+    const rankingFilteredCache=new WeakMap();
+    function filteredRanking(rows,filters){
+      let cache=rankingFilteredCache.get(rows);
+      if(!cache){cache=new Map();rankingFilteredCache.set(rows,cache)}
+      const key=JSON.stringify(filters);
+      if(cache.has(key))return cache.get(key);
+      const report=AsiaRankings.buildRankings(rows,filters,{names,individualPrize,classifyTournamentRecord,confirmedPrizeFinalRank,confirmedSkinReward,series:rankingSeries().map(option=>option.id)});
+      if(cache.size>=8)cache.delete(cache.keys().next().value);
+      cache.set(key,report);return report;
+    }
     function rankingSeries(){return tournamentAxes.find(axis=>axis.key==='series')?.options||[]}
     function sanitizeRankingFilters(filters={}){return AsiaRankings.sanitizeFilters(filters,{series:rankingSeries().map(option=>option.id)})}
     function rankingSearchHash(filters=rankingFilters){
@@ -2006,9 +2017,11 @@
       rankingFilters=sanitizeRankingFilters(rankingFilters);
       const report=Object.entries(AsiaRankings.DEFAULT_FILTERS).every(([key,value])=>rankingFilters[key]===value)
         &&seasonRankingsCache.has(selectedSeason)?seasonRankingsCache.get(selectedSeason):
-        AsiaRankings.buildRankings(all(),rankingFilters,{names,individualPrize,classifyTournamentRecord,confirmedPrizeFinalRank,confirmedSkinReward,series:rankingSeries().map(option=>option.id)});
+        filteredRanking(all(),rankingFilters);
       const metric=AsiaRankings.METRICS.find(item=>item.id===rankingFilters.metric),shown=report.rows.slice(0,rankingLimit),unknown=report.unranked.slice(0,rankingLimit);
-      $('#ranking-title').textContent=metric.label+'ランキング';
+      const platformLabel=rankingPlatformLabels[rankingFilters.platform];
+      $('#ranking-title').textContent=(rankingFilters.platform==='all'?'':platformLabel+'部門 · ')+metric.label+'ランキング';
+      for(const button of document.querySelectorAll('[data-ranking-platform]'))button.setAttribute('aria-pressed',String(button.dataset.rankingPlatform===rankingFilters.platform));
       $('#ranking-season-description').textContent='掲載記録を条件別に集計 · 同値は同順位（1位・1位・3位）';
       $('#ranking-metric-title').textContent=metric.label;
       $('#ranking-metric').value=metric.id;$('#ranking-mode').value=rankingFilters.mode;
@@ -2020,14 +2033,14 @@
       const regionLabel=rankingFilters.region==='all'?'全地域（ALL）':rankingFilters.region;
       const modeLabel=rankingFilters.mode==='all'?'全形式':rankingFilters.mode==='battle-royale'?'通常バトルロイヤル':tournamentLabel('mode',rankingFilters.mode);
       const seriesLabel=rankingFilters.series==='all'?'全シリーズ':tournamentLabel('series',rankingFilters.series);
-      $('#ranking-scope').textContent=`集計対象：${seasonScope()} · ${regionLabel} · ${modeLabel} · ${seriesLabel}${metric.id==='finals'?' · '+rankingFinalLabel(rankingFilters.finalKind):''}`;
+      $('#ranking-scope').textContent=`集計対象：${seasonScope()} · ${platformLabel} · ${regionLabel} · ${modeLabel} · ${seriesLabel}${metric.id==='finals'?' · '+rankingFinalLabel(rankingFilters.finalKind):''}`;
       $('#ranking-definition').textContent=rankingDefinition(metric.id);
       const q=report.quality;
       const fraction=(known,total)=>total?format(Math.round(known/total*1000)/10)+'%':'—';
       const qHost=$('#ranking-data-quality-body');
       if(qHost)qHost.innerHTML=
         '<div class="ranking-quality-grid">'
-        +[['掲載戦績',format(q.records)+'件','選択期間・地域・形式・シリーズと決勝区分に合致'],
+        +[['掲載戦績',format(q.records)+'件','選択期間・機種部門・地域・形式・シリーズと決勝区分に合致'],
           ['確認済みの掲載戦績',format(q.verified)+'件 / '+fraction(q.verified,q.records),'未確認・一部判明は加点条件とは別に区別'],
           ['順位の数値あり',format(q.ranked)+'件 / '+fraction(q.ranked,q.records),'確認済み・実数順位のみ'],
           ['試合数の記録あり',format(q.matches)+'件 / '+fraction(q.matches,q.records),'試合数が不明な記録は0試合と扱わない'],
@@ -2038,7 +2051,7 @@
         +'</div><p class="ranking-quality-caveat">ここでの割合は、選択条件に一致する<strong>掲載済み戦績の入力充実度</strong>です。未発見・未掲載の大会を含む全大会の網羅率、選手の実力、賞金の支払い完了率ではありません。賞金額は公式規則・掲載結果に基づき確認した個人分のみを集計します。</p>';
       $('#player-earnings-sum').textContent='$'+format(report.totalPrize);
       $('#ranking-count').textContent=`${format(report.rows.length)}名中 ${format(shown.length)}名を表示 · 対象 ${format(report.recordCount)}戦績${report.unranked.length?' · VR未確認のみ '+format(report.unranked.length)+'名は順位なし':''}`;
-      $('#player-earnings-leaders').innerHTML=shown.length?shown.map(player=>rankingRow(player,metric)).join(''):report.unranked.length?'<div class="empty" role="listitem"><b>VRを確認できる掲載記録はありません</b><p>未確認の選手は下の一覧に、順位なしで表示しています。</p></div>':'<div class="empty" role="listitem"><b>この条件に一致する掲載実績はありません</b><p>地域・大会形式・集計期間を変更して確認できます。</p></div>';
+      $('#player-earnings-leaders').innerHTML=shown.length?shown.map(player=>rankingRow(player,metric)).join(''):report.unranked.length?'<div class="empty" role="listitem"><b>VRを確認できる掲載記録はありません</b><p>未確認の選手は下の一覧に、順位なしで表示しています。</p></div>':'<div class="empty" role="listitem"><b>この条件に一致する掲載実績はありません</b><p>機種部門・地域・大会形式・集計期間を変更して確認できます。</p></div>';
       $('#ranking-unknown').hidden=!report.unranked.length;
       $('#ranking-unknown').innerHTML=report.unranked.length?`<summary>VR未確認のみの選手 ${format(report.unranked.length)}名（順位なし）</summary><p>確認できるVR値がないため、0VRとは表示していません。</p><ul>${unknown.map(player=>`<li><a href="${escape(profileHref(player.name))}" data-open-profile="${escape(player.name)}" data-ranking-unknown-player="${escape(player.name)}">${escape(player.name)}</a> · VR未確認 ${format(player.unknownRecords)}件</li>`).join('')}</ul>${unknown.length<report.unranked.length?'<p>さらに表示ボタンで続きを表示できます。</p>':''}`:'';
       $('#ranking-more').hidden=shown.length>=report.rows.length&&unknown.length>=report.unranked.length;
@@ -2409,6 +2422,8 @@
       if(e.target.closest('[data-calendar-today]')&&currentView.page==='calendar'){updateCalendarFilter('month',calendarDefaultMonth());return}
       const prRegion=e.target.closest('[data-aot-pr-region]');
       if(prRegion&&currentView.page==='players'){aotPrRegion=prRegion.dataset.aotPrRegion;renderAotPR();return}
+      const rankingPlatform=e.target.closest('[data-ranking-platform]');
+      if(rankingPlatform&&currentView.page==='players'){updateRankingFilter('platform',rankingPlatform.dataset.rankingPlatform);return}
       const rankingRegion=e.target.closest('[data-ranking-region]');
       if(rankingRegion&&currentView.page==='players'){updateRankingFilter('region',rankingRegion.dataset.rankingRegion);return}
       if(e.target.closest('[data-ranking-more]')&&currentView.page==='players'){rankingLimit+=30;renderRanking();return}
