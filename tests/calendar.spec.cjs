@@ -5,6 +5,11 @@ const { loadData, tournamentKey, seasonFor } = require('../scripts/data-checks.c
 const data = loadData(path.join(__dirname,'..')).data;
 const rows = data.results;
 const month = [...new Set(rows.map(row => row.date.slice(0,7)))].sort().at(-1);
+// Historic count assertions are for canonical published rows only. Unified
+// attendance is covered by the participation integration tests.
+test.beforeEach(async({page})=>{
+ await page.route('**/participation-index.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,total:0,months:[],players:[]})}));
+});
 const forMonth = rows.filter(row => row.date.startsWith(month));
 // The expected calendar grouping must follow the actual production stage
 // normalization. This includes verified qualifier attendance, legacy
@@ -458,4 +463,16 @@ test('手動追加した参加者がスキン・FNCS決勝の既存開催枠と�
   await expect(page.locator('#page-tournament')).toBeVisible();
   await expect(page.locator('.tournament-result')).toHaveCount(matching.length);
  }
+});
+
+test('Scott Pilgrim Zero Build reward and attendance share the same NAC session',async({page})=>{
+ const source=rows.filter(r=>r.tournamentId==='ch7s5-scott-pilgrim-cup-zero-build'&&r.region==='NAC'&&r.date==='2026-11-26');
+ expect(source.some(r=>r.kind==='参加確認')).toBeTruthy();
+ expect(source.some(r=>r.kind==='スキン大会')).toBeTruthy();
+ expect(new Set(source.map(sessionKey)).size).toBe(1);
+ await page.goto('/?season=S43#tournament=ch7s5-scott-pilgrim-cup-zero-build');
+ const section=page.locator('.tournament-session').filter({has:page.locator('.tournament-session-heading [data-region="NAC"]')});
+ await expect(section).toHaveCount(1);
+ await expect(section.locator('[data-tournament-record]')).toHaveCount(source.length);
+ await expect(section).toContainText('参加確認');await expect(section).toContainText('スキン大会');
 });

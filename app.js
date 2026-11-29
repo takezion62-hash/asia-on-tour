@@ -380,7 +380,7 @@
       let label=String(round||'').trim();
       if(tournamentId==='ch7s1-one-million-unreal-cup'&&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(label))
         return 'Session 1 / 賞金決勝';
-      if(['ch7s3-champion-aphrodite-fncs-cup-battle-royale','ch7s4-madison-beer-icon-cup-reload','ch7s4-inoxtag-icon-cup-battle-royale','ch7s4-elite-kado-thorne-cup-reload','ch7s5-one-piece-zoro-cup-battle-royale','ch7s5-one-piece-zoro-mobile-cup'].includes(tournamentId)
+      if(tournamentCatalog.some(t=>t.id===tournamentId&&(t.series==='skin-cup'||t.additionalSeries?.includes('skin-cup')))
          &&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(label))
         return 'Session 1 / スキン大会';
       if(tournamentId==='ch7s2-fncs-division-1'
@@ -427,7 +427,7 @@
       if(isQualifyingParticipation(kind,tournamentId,round,source))return '予選';
       if(isFinalParticipation(kind,tournamentId,round,source))return '賞金決勝';
       if(tournamentId==='ch7s1-one-million-unreal-cup'&&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(String(round||'')))return '賞金決勝';
-      if(['ch7s3-champion-aphrodite-fncs-cup-battle-royale','ch7s4-madison-beer-icon-cup-reload','ch7s4-inoxtag-icon-cup-battle-royale','ch7s4-elite-kado-thorne-cup-reload','ch7s5-one-piece-zoro-cup-battle-royale','ch7s5-one-piece-zoro-mobile-cup'].includes(tournamentId)
+      if(tournamentCatalog.some(t=>t.id===tournamentId&&(t.series==='skin-cup'||t.additionalSeries?.includes('skin-cup')))
         &&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(String(round||'')))return 'スキン大会';
       if(tournamentId==='ch7s2-fncs-division-1'
         &&/^Week\s*\d+\s*·\s*Final\s*\//iu.test(String(round||'')))return '賞金決勝';
@@ -450,14 +450,16 @@
       const id=tournamentId||value.tournamentId||value.id||'';
       return {date:value.date,region:value.region,
         round:canonicalTournamentRound(value.round,value.kind,id,value.date,value.region,value.source),
-        kind:canonicalTournamentKind(value.kind,id,value.round,value.source)};
+        kind:canonicalTournamentKind(value.kind,id,value.round,value.source),
+        ...((typeof value.window==='string'&&/^(?:S\d+_[A-Za-z0-9_-]+|unknown-window)$/u.test(value.window))?{window:value.window}:{})};
     }
     function tournamentSessionKey(value){
       const session=tournamentSessionScope(value);
-      return session?JSON.stringify([session.date,session.region,session.round,session.kind]):'';
+      return session?JSON.stringify([session.date,session.region,session.round,session.kind,session.window||'']):'';
     }
     function tournamentRecordInScope(row,scope){
       if(row.date!==scope.date||row.region!==scope.region)return false;
+      if(scope.window&&(tournamentSource(row).roundId||'unknown-window')!==scope.window)return false;
       const id=classifyTournamentRecord(row).id;
       return canonicalTournamentRound(row.round,row.kind,id,row.date,row.region,row.source)
           ===canonicalTournamentRound(scope.round,scope.kind,id,scope.date,scope.region)
@@ -468,6 +470,7 @@
       if(scope){
         const params=new URLSearchParams();
         for(const key of ['date','region','round','kind'])params.set(key,scope[key]);
+        if(scope.window)params.set('window',scope.window);
         return base+'?'+params.toString();
       }
       return validCalendarDate(dateFilter)?base+'?date='+encodeURIComponent(dateFilter):base;
@@ -488,7 +491,7 @@
     function tournamentFilterCounts(axis,filters={}){
       const f=sanitizeTournamentFilters(filters),counts=new Map();
       // Count every facet in one pass instead of rescanning for every option.
-      for(const row of all()){
+      for(const row of displayRows()){
         if(!tournamentRecordsMatch(row,f,axis))continue;
         for(const value of new Set(tournamentAxisValues(classifyTournamentRecord(row),axis))){
           counts.set(value,(counts.get(value)||0)+1);
@@ -497,8 +500,26 @@
       return (tournamentAxes.find(a=>a.key===axis)?.options||[])
         .map(o=>({id:o.id,label:o.label,count:counts.get(o.id)||0}));
     }
+    function skinWindowGroups(records,category){
+      const slots=new Map();
+      if(category.series!=='skin-cup'&&!category.additionalSeries?.includes('skin-cup'))return slots;
+      for(const row of records){
+        const source=tournamentSource(row),round=canonicalTournamentRound(row.round,row.kind,category.id,row.date,row.region,row.source);
+        if(!source.roundId)continue;
+        const key=JSON.stringify([row.date,row.region,round]);
+        if(!slots.has(key))slots.set(key,new Set());
+        slots.get(key).add(source.roundId);
+      }
+      return slots;
+    }
+    function skinWindowDisambiguator(row,category,slots,round){
+      if(category.series!=='skin-cup'&&!category.additionalSeries?.includes('skin-cup'))return '';
+      const windows=slots.get(JSON.stringify([row.date,row.region,round]));
+      if(!windows||windows.size<=1)return '';
+      return tournamentSource(row).roundId||'unknown-window';
+    }
     function tournamentSessions(t,records){
-      const groups=new Map();
+      const groups=new Map(),skinSlots=skinWindowGroups(records,t);
       for(const e of records){
         const source=tournamentSource(e);
         const round=canonicalTournamentRound(e.round,e.kind,t.id,e.date,e.region,e.source);
@@ -508,7 +529,7 @@
         const sourceId=source.roundId||(explicitLabel?'label:'+round:'unknown-round');
         // Without a source window, use the shared date/region/round label rather
         // than creating one bogus session card per player ID.
-        const key=JSON.stringify([t.id,e.region,e.date,round||null,kind||null,explicitLabel?'labeled':sourceId]);
+        const key=JSON.stringify([t.id,e.region,e.date,round||null,kind||null,explicitLabel?'labeled':sourceId,skinWindowDisambiguator(e,t,skinSlots,round)]);
         if(!groups.has(key))groups.set(key,{id:key,label:round||'ラウンド未確認',region:e.region,date:e.date,round,kind,sourceId,uncertain,records:[]});
         else if(source.roundId&&!groups.get(key).sourceId?.startsWith('S'))groups.get(key).sourceId=source.roundId;
         groups.get(key).records.push(e);
@@ -516,7 +537,7 @@
       return [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.region.localeCompare(b.region)||String(a.round).localeCompare(String(b.round),'ja'));
     }
     function tournamentInfo(id,subset,preGrouped=false){
-      const records=preGrouped?subset:(subset||all()).filter(e=>classifyTournamentRecord(e).id===id);
+      const records=preGrouped?subset:(subset||displayRows()).filter(e=>classifyTournamentRecord(e).id===id);
       const catalog=tournamentCatalog.find(t=>t.id===id)||records[0]&&classifyTournamentRecord(records[0]);
       if(!catalog)return null;
       const sorted=records.slice().sort((a,b)=>b.date.localeCompare(a.date)||(a.rank??Infinity)-(b.rank??Infinity));
@@ -525,7 +546,7 @@
     function tournamentSummaries(filters={}){
       const f=sanitizeTournamentFilters(filters),grouped=new Map();
       // Reuse filtered groups instead of filtering the full archive per tournament.
-      for(const row of all()){
+      for(const row of displayRows()){
         if(!tournamentRecordsMatch(row,f))continue;
         const id=classifyTournamentRecord(row).id;
         if(!grouped.has(id))grouped.set(id,[]);
@@ -551,7 +572,7 @@
     // once per season instead of rescanning the entire archive on every day tap.
     const calendarMonthRowsCache=new WeakMap();
     function calendarIndexedRows(){
-      const rows=all();
+      const rows=displayRows();
       if(!calendarMonthRowsCache.has(rows)){
         const byMonth=new Map();let latestDate='';
         for(const row of rows){
@@ -597,8 +618,8 @@
       return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0');
     }
     function calendarSessions(filters){
-      const groups=new Map();
-      for(const record of calendarIndexedRows().byMonth.get(filters.month)||[]){
+      const groups=new Map(),monthRows=calendarIndexedRows().byMonth.get(filters.month)||[],skinSlotsById=new Map();
+      for(const record of monthRows){
         if(filters.region!=='all'&&record.region!==filters.region)continue;
         const info=classifyTournamentRecord(record);
         const kind=canonicalTournamentKind(record.kind,info.id,record.round,record.source);
@@ -606,8 +627,10 @@
         if(filters.series!=='all'&&!tournamentAxisValues(info,'series').includes(filters.series))continue;
         if(filters.mode!=='all'&&info.mode!==filters.mode)continue;
         const round=canonicalTournamentRound(record.round,record.kind,info.id,record.date,record.region,record.source);
-        const key=JSON.stringify([record.date,record.region,info.id,round||'',kind||'']);
-        if(!groups.has(key))groups.set(key,{date:record.date,region:record.region,id:info.id,name:info.name,round:round||'ラウンド未確認',kind:kind||'区分未確認',records:[]});
+        if((info.series==='skin-cup'||info.additionalSeries?.includes('skin-cup'))&&!skinSlotsById.has(info.id))skinSlotsById.set(info.id,skinWindowGroups(monthRows.filter(r=>classifyTournamentRecord(r).id===info.id),info));
+        const window=skinWindowDisambiguator(record,info,skinSlotsById.get(info.id),round);
+        const key=JSON.stringify([record.date,record.region,info.id,round||'',kind||'',window]);
+        if(!groups.has(key))groups.set(key,{date:record.date,region:record.region,id:info.id,name:info.name,round:round||'ラウンド未確認',kind:kind||'区分未確認',window,records:[]});
         groups.get(key).records.push(record);
       }
       return [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date)||regions.indexOf(a.region)-regions.indexOf(b.region)||a.name.localeCompare(b.name,'ja')||a.round.localeCompare(b.round,'ja'));
@@ -667,6 +690,7 @@
           ||(filters.stage!=='all'&&(touchOnlyDisplayStage(e.tournamentId,e.url)?.kind||e.stage)!==filters.stage))return false;
         // Do not show a redundant schedule card when this exact round has published AOT results.
         if(historic&&published.some(p=>p.date===e.dateJst&&p.region===e.region&&p.id===e.tournamentId
+          &&(!p.window||p.window===e.sourceWindowId)
           &&(calendarRoundSignature(p.round)===calendarRoundSignature(e.round)
             ||(e.round==='ラウンド詳細未確認'
               &&published.filter(q=>q.date===e.dateJst&&q.region===e.region&&q.id===e.tournamentId).length===1
@@ -793,7 +817,7 @@
         return '<article class="calendar-event"><div class="calendar-event-top"><span class="calendar-event-tag is-region">'+escape(item.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(item.kind)+'</span>'
           +'<span class="calendar-event-tag">'+escape(item.round)+'</span></div>'
-          +'<h3><a href="'+escape(tournamentHref(item.id,item))+'" data-open-tournament="'+escape(item.id)+'" data-tournament-date="'+escape(item.date)+'" data-tournament-region="'+escape(item.region)+'" data-tournament-round="'+escape(item.round)+'" data-tournament-kind="'+escape(item.kind)+'">'+escape(item.name)+'</a></h3>'
+          +'<h3><a href="'+escape(tournamentHref(item.id,item))+'" data-open-tournament="'+escape(item.id)+'" data-tournament-date="'+escape(item.date)+'" data-tournament-region="'+escape(item.region)+'" data-tournament-round="'+escape(item.round)+'" data-tournament-kind="'+escape(item.kind)+'" data-tournament-window="'+escape(item.window||'')+'">'+escape(item.name)+'</a></h3>'
           +'<p>掲載済み：'+format(item.records.length)+'戦績 / '+format(players.length)+'選手 · 地域・日付・ラウンド単位の集計</p>'
           +(links?'<div class="calendar-event-players">'+links+(players.length>5?'<span class="calendar-event-tag">ほか'+format(players.length-5)+'名</span>':'')+'</div>':'')
           +'</article>';
@@ -825,7 +849,7 @@
       routedHash=window.location.hash;
     }
 
-    function tournamentRecordCard(e){return `<article class="tournament-result${isPrizeWin(e)?' is-prize-win':''}" data-tournament-record="${escape(e.id)}"><div class="tournament-result-heading"><h4 class="tournament-result-player">${profileNameLinks(e)}</h4><span class="tournament-result-stage">${escape(verificationLabel(e))}</span></div><dl class="tournament-result-metrics"><div><dt>順位</dt><dd data-tournament-metric="rank"${Number.isInteger(e.rank)?'':' class="unknown"'}>${escape(rankLabel(e))}</dd></div><div><dt>PTS</dt><dd data-tournament-metric="points">${format(e.points)}</dd></div><div><dt>KILLS</dt><dd data-tournament-metric="kills">${format(e.kills)}</dd></div><div><dt>VR</dt><dd data-tournament-metric="vrs">${format(e.vrs)}</dd></div><div class="tournament-result-prize"><dt>賞金 / USD</dt><dd data-tournament-metric="prize">${archivePrize(e)}</dd></div></dl>${archiveDetails(e)}</article>`}
+    function tournamentRecordCard(e){return `<article class="tournament-result${isPrizeWin(e)?' is-prize-win':''}" data-tournament-record="${escape(e.id)}"><div class="tournament-result-heading"><h4 class="tournament-result-player">${profileNameLinks(e)}</h4><span class="tournament-result-stage">${escape(displayStage(e))} · ${escape(verificationLabel(e))}</span></div><dl class="tournament-result-metrics"><div><dt>順位</dt><dd data-tournament-metric="rank"${Number.isInteger(e.rank)?'':' class="unknown"'}>${escape(rankLabel(e))}</dd></div><div><dt>PTS</dt><dd data-tournament-metric="points">${format(e.points)}</dd></div><div><dt>KILLS</dt><dd data-tournament-metric="kills">${format(e.kills)}</dd></div><div><dt>VR</dt><dd data-tournament-metric="vrs">${format(e.vrs)}</dd></div><div class="tournament-result-prize"><dt>賞金 / USD</dt><dd data-tournament-metric="prize">${archivePrize(e)}</dd></div></dl>${archiveDetails(e)}</article>`}
 
     function tournamentViewSeason(t){
       if(t.chapter!=null&&t.season!=null)return `CH${t.chapter} · SEASON ${t.season}`;
@@ -834,7 +858,7 @@
     function tournamentViewStageOptions(){
       if(!tournamentStageOptionsCache.has(selectedSeason)){
         const stages=new Set();
-        for(const row of all()){
+        for(const row of displayRows()){
           // Most records already have their final display stage. Expensive
           // tournament classification is only needed for exceptional labels.
           const needsNormalization=row.kind==='参加確認'||row.kind==='決勝'
@@ -894,7 +918,7 @@
     // A published qualifier record is not proof of advancement.
     // Only explicit round labels establish a confirmed qualifier in these summaries.
     const tournamentFinalKinds=new Set(['賞金決勝','Practice決勝','Performance決勝','決勝']);
-    const tournamentIsConfirmedQualifier=e=>e.verified===true&&e.kind==='予選'&&!!AotPR.qualificationEvidence(e,classifyTournamentRecord(e));
+    const tournamentIsConfirmedQualifier=e=>!e.participationOnly&&e.verified===true&&e.kind==='予選'&&!!AotPR.qualificationEvidence(e,classifyTournamentRecord(e));
     const tournamentPhase=e=>e.kind==='予選'||(e.kind==='参加確認'
       &&isQualifyingParticipation(e.kind,classifyTournamentRecord(e).id,e.round,e.source))
       ?'qualifier':tournamentFinalKinds.has(e.kind)?'final':'other';
@@ -927,7 +951,7 @@
     function tournamentProgressMatches(records){
       const grouped=new Map();
       for(const row of records){
-        if(row.verified!==true||!['qualifier','final'].includes(tournamentPhase(row)))continue;
+        if(row.participationOnly||row.verified!==true||!['qualifier','final'].includes(tournamentPhase(row)))continue;
         const token=tournamentProgressToken(row);
         if(!token||!row.region||!row.date)continue;
         for(const name of new Set(names(row))){
@@ -1050,8 +1074,8 @@
       const scope=tournamentSessionScope(session,id);
       const selectedDate=scope?.date||(validCalendarDate(dateFilter)?dateFilter:'');
       const scopeIdentity=id+'|'+tournamentSessionKey(scope)+'|'+selectedDate;
-      const subset=scope?all().filter(row=>tournamentRecordInScope(row,scope))
-        :selectedDate?all().filter(row=>row.date===selectedDate):undefined;
+      const subset=scope?displayRows().filter(row=>tournamentRecordInScope(row,scope))
+        :selectedDate?displayRows().filter(row=>row.date===selectedDate):undefined;
       const info=tournamentInfo(id,subset),fullInfo=tournamentInfo(id);
       if(tournamentProgressId!==scopeIdentity){tournamentProgressId=scopeIdentity;tournamentProgressMode='all';}
       if(!info){$('#tournament-detail-content').innerHTML='<div class="tournament-detail-toolbar"><button type="button" class="btn sm ghost" data-tournament-back>← 戻る</button><a href="#tournaments" data-page="tournaments">大会を探す</a></div><div class="empty"><b>大会が見つかりません</b><p>URLを確認するか、大会検索から探してください。</p></div>';return}
@@ -1330,7 +1354,7 @@
           const params=new URLSearchParams(suffix.slice(q+1));
           if(params.size===1&&params.has('date')&&validCalendarDate(params.get('date')))
             return {page:'tournament',id,session:null,dateFilter:params.get('date')};
-          const session=params.size===4?tournamentSessionScope(Object.fromEntries(params)):null;
+          const session=(params.size===4||params.size===5&&params.has('window'))?tournamentSessionScope(Object.fromEntries(params),id):null;
           return session?{page:'tournament',id,session,dateFilter:''}:{page:'tournament',id,session:null,invalid:true};
         }catch{return {page:'tournament',id:null,invalid:true}}
       }
@@ -1645,7 +1669,7 @@
       const source=safeUrl(e.source);
       const partners=names(e).filter(n=>n!==name);
       const partnerLinks=partners.map(n=>`<a href="${escape(profileHref(n))}" data-open-profile="${escape(n)}">${escape(n)}</a>`).join(' / ');
-      return `<article class="profile-history-row${individualPrize(e)>0?' is-prize-win':''}" data-result-id="${escape(e.id)}"><div class="profile-history-meta"><time datetime="${escape(e.date)}">${escape(friendlyDate(e.date))}</time>${seasonStamp(e)}${regionPill(e.region)}<span class="profile-history-stage">${escape(touchDisplayKind(e)||'未分類')}</span></div><h3 class="profile-history-event">${escape(e.event)}</h3><p class="profile-history-round">${escape(touchDisplayRound(e)||'大会ラウンド未登録')}</p>${tournamentTags(e)}${partners.length?`<p class="profile-history-partners">相方：${partnerLinks}</p>`:''}<dl class="profile-history-metrics"><div><dt>順位</dt><dd data-profile-event="rank"${Number.isInteger(e.rank)?'':' class="profile-metric-unknown"'}>${escape(rankLabel(e))}</dd></div><div><dt>PTS</dt><dd data-profile-event="points">${format(e.points)}</dd></div><div><dt>KILLS</dt><dd data-profile-event="kills">${format(e.kills)}</dd></div><div><dt>VR</dt><dd data-profile-event="vrs">${format(e.vrs)}</dd></div><div class="profile-history-prize"><dt>個人賞金 / USD</dt><dd>${profileHistoryPrize(e)}</dd></div></dl><p class="profile-history-source">${source?`<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">大会の出典を見る ↗</a>`:'出典URL未登録'}</p>${archiveDetails(e)}</article>`;
+      return `<article class="profile-history-row${individualPrize(e)>0?' is-prize-win':''}" data-result-id="${escape(e.id)}"><div class="profile-history-meta"><time datetime="${escape(e.date)}">${escape(friendlyDate(e.date))}</time>${seasonStamp(e)}${regionPill(e.region)}<span class="profile-history-stage">${escape(displayStage(e))}</span></div><h3 class="profile-history-event">${escape(e.event)}</h3><p class="profile-history-round">${escape(touchDisplayRound(e)||'大会ラウンド未登録')}</p>${tournamentTags(e)}${partners.length?`<p class="profile-history-partners">相方：${partnerLinks}</p>`:''}<dl class="profile-history-metrics"><div><dt>順位</dt><dd data-profile-event="rank"${Number.isInteger(e.rank)?'':' class="profile-metric-unknown"'}>${escape(rankLabel(e))}</dd></div><div><dt>PTS</dt><dd data-profile-event="points">${format(e.points)}</dd></div><div><dt>KILLS</dt><dd data-profile-event="kills">${format(e.kills)}</dd></div><div><dt>VR</dt><dd data-profile-event="vrs">${format(e.vrs)}</dd></div><div class="profile-history-prize"><dt>個人賞金 / USD</dt><dd>${profileHistoryPrize(e)}</dd></div></dl><p class="profile-history-source">${source?`<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">大会の出典を見る ↗</a>`:'出典URL未登録'}</p>${archiveDetails(e)}</article>`;
     }
     const achievementsByPlayer=new Map();
     function achievementsForPlayer(name){
@@ -2071,6 +2095,24 @@
     const aotPrReports=new Map();
     let participationPRRows=[];
     const confirmedPRPlayers=new Set(candidates.map(p=>p.name));
+    let displayRowsCache=new WeakMap();
+    function displayRows(){
+      const published=all();
+      if(displayRowsCache.has(published))return displayRowsCache.get(published);
+      const merged=mergeForPR(published).records;
+      const extra=merged.slice(published.length).map(row=>{
+        const eligible=row.prEligiblePlayers||names(row);
+        const team=names(row);
+        return {...row,players:eligible,player:eligible.join(' / '),
+          playerRaw:row.playerRaw||team.join(' / '),
+          ...(eligible.length<team.length?{teamPlayers:team}:{}),
+          kind:'参加確認',prize:null,
+          note:[row.note||'順位表と本人Epic IDで出場を確認。',row.status==='通過圏外'?'通過圏外':'通過・報酬は未確認',eligible.length<team.length?'既掲載の相方は重複表示・集計対象外。チーム全員：'+team.join(' / '):''].filter(Boolean).join(' ')};
+      });
+      const result=extra.length?published.concat(extra):published;
+      displayRowsCache.set(published,result);return result;
+    }
+    const displayStage=e=>e.participationOnly?(e.status==='通過圏外'?'参加確認（通過圏外）':'参加確認'):touchDisplayKind(e)||'未分類';
     function mergeForPR(published,participation=participationPRRows,filterSeason=selectedSeason){
       if(!participation.length||typeof window.AotParticipationPR?.merge!=='function')return {records:published,creditedRows:0,creditedPlayers:0};
       const source=participation.filter(row=>filterSeason==='all'||row.seasonId===filterSeason);
@@ -2155,7 +2197,7 @@
           return '<li><a href="'+escape(profileHref(first))+'" data-open-profile="'+escape(first)+'">'+escape(team)+'</a> · 出場記録（通過圏外・報酬未確認は別判定）</li>';
         }).join('');
         return '<details><summary>今回追加した'+format(teams.length)+'組の出場確認を見る</summary>'
-          +'<p><a href="#results" data-participation-month-open="'+escape(month)+'">該当月の出場記録一覧を開く ↗</a></p>'
+          +'<p><a href="#results" data-unified-month="'+escape(month)+'">該当月の遠征結果を開く ↗</a></p>'
           +'<ul class="update-record-links">'+links+'</ul></details>';
       }
       const ids=Array.isArray(entry.recordIds)?entry.recordIds:[];
@@ -2244,14 +2286,14 @@
       const scope=duo?'チーム合計':'個人賞金';
       const breakdown=duo?(share?`各選手 $${format(share)}`:'個人内訳未確認'):'';
       if(isPrizeWin(e)||hasClaimedPrize(e))return `<span class="${isPrizeWin(e)?'prize-value':'prize-pending'}"><small>${scope}${hasClaimedPrize(e)?'・未確認':''}</small>$${format(e.prize)}${duo?`<small>${breakdown}</small>`:''}</span>`;
-      return `<span class="prize-zero">${e.prize===0?'$0':'—'}</span><small>${e.prize===0?'賞金なし':'未設定'}</small>`;
+      return `<span class="prize-zero">${e.prize===0?'$0':'—'}</span><small>${e.prize===0?'賞金なし':e.participationOnly?'報酬未確認':'未設定'}</small>`;
     }
     function archiveDetails(e){
       const src=safeUrl(e.source);
       const profiles=[...(safeUrl(e.profileUrl)?[{name:e.player,url:e.profileUrl}]:[]),...(Array.isArray(e.profiles)?e.profiles.filter(p=>safeUrl(p.url)):[])];
       return `<details class="result-details"><summary><span class="sr-only">${escape(e.player)}・${escape(friendlyDate(e.date))}・${escape(e.event)}の</span><span class="open-label">詳細を見る</span><span class="close-label">詳細を閉じる</span></summary><dl class="result-detail-grid">
         <div><dt>ポイント / PTS</dt><dd data-detail="points">${format(e.points)}</dd></div>
-        <div><dt>大会区分</dt><dd>${escape(touchDisplayKind(e)||'未分類')}</dd></div>
+        <div><dt>大会区分</dt><dd>${escape(displayStage(e))}</dd></div>
         <div><dt>確認状況</dt><dd>${escape(verificationLabel(e))}</dd></div>
         <div><dt>シーズン</dt><dd>${seasonStamp(e)}</dd><dt>大会ラウンド</dt><dd data-detail="round">${escape(touchDisplayRound(e)||'未登録')}</dd></div>
         <div><dt>大会での表示名</dt><dd data-detail="playerRaw">${escape(e.playerRaw||e.player)}</dd></div>
@@ -2267,7 +2309,7 @@
         <div class="archive-date"><span class="field-label">日付</span><time data-field="date" datetime="${escape(e.date)}">${escape(friendlyDate(e.date))}</time>${seasonStamp(e)}</div>
         <h3 class="archive-player" id="result-player-${escape(e.id)}" data-field="player">${profileNameLinks(e)}</h3>
         <div class="archive-region"><span class="field-label">地域</span><span class="region-tag" data-field="region" data-region="${escape(e.region)}">${escape(e.region)}</span></div>
-        <div class="archive-event"><span class="field-label">大会名</span><p data-field="event">${escape(e.event)}</p><small>${escape(touchDisplayKind(e)||'未分類')}</small></div>
+        <div class="archive-event"><span class="field-label">大会名</span><p data-field="event">${escape(e.event)}</p><small>${escape(displayStage(e))}</small></div>
         <div class="archive-stat"><span class="field-label">順位</span><strong data-field="rank"${Number.isInteger(e.rank)?'':' class="unknown"'}>${rankLabel(e)}</strong></div>
         <div class="archive-stat"><span class="field-label">KILLS</span><strong data-field="kills">${format(e.kills)}</strong></div>
         <div class="archive-stat"><span class="field-label">VR</span><strong data-field="vrs">${format(e.vrs)}</strong></div>
@@ -2308,7 +2350,7 @@
     const archiveSearchCache=new WeakMap();
     function archiveSearchText(e){
       if(archiveSearchCache.has(e))return archiveSearchCache.get(e);
-      const text=[e.player,...names(e),e.playerRaw,e.event,e.region,e.round,e.note]
+      const text=[e.player,...names(e),e.playerRaw,e.event,e.region,e.round,e.note,e.date,e.rank==null?'':String(e.rank)]
         .map(x=>String(x||'').toLowerCase()).join('\u001f');
       archiveSearchCache.set(e,text);
       return text;
@@ -2324,7 +2366,7 @@
       const order=$('#sort-results').value;
       const signature=JSON.stringify([selectedSeason,selectedPlayer,s,r,prize,stage,order]);
       if(!archiveFilterCache||archiveFilterCache.signature!==signature){
-        visible=all().filter(e=>(!selectedPlayer||names(e).includes(selectedPlayer))&&(r==='all'||e.region===r)&&(stage==='all'||touchDisplayKind(e)===stage)&&(!prize||isPrizeWin(e))&&(!s||archiveSearchText(e).includes(s)));
+        visible=displayRows().filter(e=>(!selectedPlayer||names(e).includes(selectedPlayer))&&(r==='all'||e.region===r)&&(stage==='all'||touchDisplayKind(e)===stage||(stage==='予選'&&e.participationOnly&&e.stage==='予選'))&&(!prize||isPrizeWin(e))&&(!s||archiveSearchText(e).includes(s)));
         const registrationDates=order==='registered'
           ?new Map(registeredRows().map(item=>[item.record.id,item.registeredAt]))
           :null;
@@ -2396,7 +2438,17 @@
     function refresh(){renderSeasonControl();renderHome();renderEarnings();renderAotPR();renderHomeUpdatePreviews()}
     function csvText(rows){const cols=['date','player','players','region','event','round','rank','points','kills','vrs','prize','prizePerPlayer','kind','source','verified','note','chapter','season','seasonId'];const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return '\ufeff'+cols.join(',')+'\r\n'+rows.map(e=>cols.map(k=>cell(k==='players'?names(e).join(' / '):['chapter','season','seasonId'].includes(k)?recordSeason(e)[k]:e[k])).join(',')).join('\r\n')}
     function download(name,content,type){const b=new Blob([content],{type});const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-    document.addEventListener('click',e=>{
+    document.addEventListener('click',async e=>{
+      const monthLink=e.target.closest('[data-unified-month]');
+      if(monthLink){
+        e.preventDefault();
+        const month=monthLink.dataset.unifiedMonth;
+        if(!/^\d{4}-\d{2}$/.test(month))return;
+        await changeSeason('all');
+        selectedPlayer=null;archivePage=1;
+        $('#search-results').value=month;$('#region-filter').value='all';$('#stage-filter').value='参加確認';$('#prize-only').checked=false;
+        navigate('results');return;
+      }
       const remove=e.target.closest('[data-compare-remove]');
       if(remove&&currentView.page==='compare'){
         updateComparison({...compareState,players:compareState.players.filter(name=>name!==remove.dataset.compareRemove)});
@@ -2515,7 +2567,7 @@
             date:tournament.dataset.tournamentDate,
             region:tournament.dataset.tournamentRegion,
             round:tournament.dataset.tournamentRound,
-            kind:tournament.dataset.tournamentKind
+            kind:tournament.dataset.tournamentKind,window:tournament.dataset.tournamentWindow
           }:null;
           openTournament(tournament.dataset.openTournament,session);
         }
@@ -2553,13 +2605,22 @@
         if(['region','mode','series'].includes(key))updateComparison({...compareState,[key]:e.target.value},true);
         return;
       }if(e.target.dataset.calendarFilter&&currentView.page==='calendar'){updateCalendarFilter(e.target.dataset.calendarFilter,e.target.value);return}const rankingKey={'ranking-metric':'metric','ranking-mode':'mode','ranking-series':'series','ranking-final-kind':'finalKind'}[e.target.id];if(rankingKey&&currentView.page==='players'){updateRankingFilter(rankingKey,e.target.value);return}if(e.target.dataset.tournamentFilter)updateTournamentFilters(e.target.dataset.tournamentFilter,e.target.value)});
-    window.AOTQuickFind?.bind({rows:()=>all(),players:()=>playerRegistry(),aliases:()=>confirmedAliases,seasonLabel:()=>seasonScope(),tournament:classifyTournamentRecord,profileHref:profileHref,tournamentHref:id=>tournamentHref(id),onFavoritesChanged:()=>{playerListCache=null;if(currentView.page==='players')renderPlayers()}});
+    window.AOTQuickFind?.bind({rows:()=>displayRows(),players:()=>playerRegistry(),aliases:()=>confirmedAliases,seasonLabel:()=>seasonScope(),tournament:classifyTournamentRecord,profileHref:profileHref,tournamentHref:id=>tournamentHref(id),onFavoritesChanged:()=>{playerListCache=null;if(currentView.page==='players')renderPlayers()}});
      selectedSeason=seasonFromUrl();
      refresh();
      initializeRouting();
     window.AOTParticipation?.subscribePR?.(rows=>{
       if(!Array.isArray(rows))return;
       participationPRRows=rows;
+      displayRowsCache=new WeakMap();archiveFilterCache=null;
+      tournamentStageOptionsCache.clear();
+      const status=$('#unified-participation-status');
+      if(status)status.textContent='本人ID確認済みの参加記録も同じ一覧に表示しています。賞金・称号・正式戦績の集計は従来どおりです。';
+      if(currentView.page==='results')renderResults();
+      if(currentView.page==='tournaments')renderTournamentSearch(currentView.filters||tournamentBrowseFilters);
+      if(currentView.page==='tournament')renderTournament(currentView.id,currentView.session,currentView.dateFilter);
+      if(currentView.page==='calendar')renderCalendar();
+      if(currentView.page==='search')window.AOTQuickFind?.renderSearch();
       styleRowsCache=null;styleAnalysisCache.clear();
       aotPrReports.clear();
       growthCache.clear();

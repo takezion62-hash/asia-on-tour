@@ -6,6 +6,7 @@ const { loadData, validateData, summarize, roster, personalCents, seasonFor, tou
 const { seasonCheckGroups } = require('./season-check-groups.cjs');
 const data = loadData(path.join(__dirname, '..')).data;
 const rows = data.results;
+const {display:unifiedRows}=require('./unified-display-fixture.cjs');
 const money = value => '$' + value.toLocaleString('ja-JP');
 const totalFor = name => rows.filter(row => roster(row).includes(name)).reduce((sum, row) => sum + personalCents(row), 0) / 100;
 // Collect every page through the real browser event handler, not just page 1.
@@ -56,13 +57,14 @@ test('ダッシュボード・全賞金ランキングをJSONの独立集計と�
 test('遠征結果の検索・複合フィルター・詳細・CSVが同じ戦績を表示する', async ({ page }) => {
   test.slow(); // Preserve exhaustive comparisons as the published archive grows.
   await page.getByRole('button', { name: '遠征結果', exact: true }).click();
-  expect((await resultIDs(page)).sort()).toEqual(rows.map(r => r.id).sort());
+  await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧');
+  expect((await resultIDs(page)).sort()).toEqual(unifiedRows.map(r => r.id).sort());
   const sample = rows.find(r => r.verified && r.prize > 0) || rows[0];
   const search = roster(sample)[0];
   await page.locator('#search-results').fill(search);
   await page.locator('#region-filter').selectOption(sample.region);
   await page.locator('#stage-filter').selectOption(sample.kind);
-  const expected = rows.filter(r => r.region === sample.region && r.kind === sample.kind && [r.player, ...roster(r), r.playerRaw, r.event, r.region, r.round, r.note].some(x => String(x || '').toLowerCase().includes(search.toLowerCase())));
+  const expected = unifiedRows.filter(r => r.region === sample.region && r.kind === sample.kind && [r.player, ...roster(r), r.playerRaw, r.event, r.region, r.round, r.note].some(x => String(x || '').toLowerCase().includes(search.toLowerCase())));
   await expect(page.locator('#result-count')).toHaveText(expected.length.toLocaleString('ja-JP') + '件');
   expect((await resultIDs(page)).sort()).toEqual(expected.map(r => r.id).sort());
   // Participation shortcuts can also contain <details> before the results list.
@@ -112,18 +114,19 @@ test('プロフィール・地域グラフ・別名義・同名別人・共有UR
 test('大会タグ検索・大会URLをデータから照合する', async ({ page }) => {
   test.setTimeout(180_000); // Full catalog facets and deep-link reload can exceed 135s on shared CI runners.
   await page.getByRole('button', { name: '大会を探す', exact: true }).click();
-  const ids = [...new Set(rows.map(r => tournamentKey(r, data)))];
-  await expect(page.locator('#tournament-count')).toHaveText(ids.length.toLocaleString('ja-JP') + '大会 · ' + rows.length.toLocaleString('ja-JP') + '戦績');
-  for (const mode of [...new Set(rows.map(r => tournamentFor(r, data)?.mode || 'unknown'))]) {
+  await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧',{timeout:20000});
+  const ids = [...new Set(unifiedRows.map(r => tournamentKey(r, data)))];
+  await expect(page.locator('#tournament-count')).toHaveText(ids.length.toLocaleString('ja-JP') + '大会 · ' + unifiedRows.length.toLocaleString('ja-JP') + '戦績');
+  for (const mode of [...new Set(unifiedRows.map(r => tournamentFor(r, data)?.mode || 'unknown'))]) {
     await page.locator('#tournament-mode').selectOption(mode);
-    const matching = rows.filter(r => (tournamentFor(r, data)?.mode || 'unknown') === mode);
+    const matching = unifiedRows.filter(r => (tournamentFor(r, data)?.mode || 'unknown') === mode);
     await expect(page.locator('#tournament-count')).toHaveText(new Set(matching.map(r => tournamentKey(r, data))).size.toLocaleString('ja-JP') + '大会 · ' + matching.length.toLocaleString('ja-JP') + '戦績');
   }
   await page.locator('#tournament-mode').selectOption('all');
   const id = ids[0];
   await page.locator(`[data-open-tournament="${id}"]`).click();
   await page.reload();
-  const expectedIds = rows.filter(r => tournamentKey(r, data) === id).map(r => r.id).sort();
+  const expectedIds = unifiedRows.filter(r => tournamentKey(r, data) === id).map(r => r.id).sort();
   // Deep-linked tournament results load asynchronously after reload; never
   // interpret the loading placeholder as an empty tournament record set.
   await expect(page.locator('#page-tournament')).toBeVisible();
@@ -332,7 +335,8 @@ test('大会詳細で予選・決勝・賞金獲得を独立表示し、全戦�
   const candidates=[...groups].filter(([,group])=>group.some(row=>row.kind==='予選')&&group.some(row=>finalKinds.has(row.kind)));
   expect(candidates.length).toBeGreaterThan(0);
   candidates.sort((a,b)=>b[1].length-a[1].length);
-  const [id,expected]=candidates[0];
+  const [id]=candidates[0];
+  const expected=unifiedRows.filter(r=>tournamentKey(r,data)===id);
   // "予選" now includes attendance-only records from this same qualifier
   // leaderboard, without turning their outcomes into confirmed advancement.
   const displayQualifier=row=>{
@@ -361,6 +365,7 @@ test('大会詳細で予選・決勝・賞金獲得を独立表示し、全戦�
     prize:expected.filter(row=>row.verified===true&&row.prize>0&&!['予選','スキン大会','コスメ大会'].includes(row.kind))
   };
   await page.goto('/?season=all#tournament='+encodeURIComponent(id));
+  await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧',{timeout:20000});
   await expect(page.locator('#tournament-progress-title')).toHaveText('予選 → 決勝 → 賞金獲得');
   await expect(page.locator('[data-tournament-highlight-group="qualifier"]')).toContainText('予選突破を確認');
   await expect(page.locator('[data-tournament-highlight-group="final"]')).toContainText('決勝の好成績');

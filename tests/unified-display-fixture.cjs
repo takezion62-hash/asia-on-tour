@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {loadData,tournamentFor,tournamentKey,roster}=require('../scripts/data-checks.cjs');
+const {merge}=require('../participation-pr.js'),{sessionKey}=require('../aot-pr.js');
+const root=path.resolve(__dirname,'..');
+const data=loadData(root).data;
+const index=require('../participation-index.json');
+const archive=index.months.flatMap(m=>JSON.parse(fs.readFileSync(path.join(root,'participation',m.month+'.json'),'utf8')).entries);
+const published=data.results;
+const merged=merge(published,archive,{classify:r=>tournamentFor(r,data)||{id:tournamentKey(r,data)},sessionKey,knownPlayers:new Set(data.players.candidates.map(p=>p.name))});
+const extra=merged.records.slice(published.length).map(r=>({...r,players:r.prEligiblePlayers,player:r.prEligiblePlayers.join(' / '),playerRaw:r.playerRaw||roster(r).join(' / '),kind:'参加確認',prize:null,note:[r.note||'順位表と本人Epic IDで出場を確認。',r.status==='通過圏外'?'通過圏外':'通過・報酬は未確認',r.prEligiblePlayers.length<roster(r).length?'既掲載の相方は重複表示・集計対象外。チーム全員：'+roster(r).join(' / '):''].filter(Boolean).join(' ')}));
+const display=published.concat(extra);
+module.exports={display,extra};
