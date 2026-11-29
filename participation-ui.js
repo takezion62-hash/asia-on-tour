@@ -8,7 +8,7 @@
     if(!response.ok)throw Error('記録を取得できません ('+response.status+')');
     return response.json();
   };
-  let indexPromise=null,profileSequence=0,currentPage=1;
+  let indexPromise=null,profileSequence=0;
   const months=new Map();
   const getIndex=()=>indexPromise||(indexPromise=load('participation-index.json').then(data=>{
     if(data.version!==1||!Array.isArray(data.months)||!Array.isArray(data.players))throw Error('出場記録の形式が不正です');
@@ -36,132 +36,6 @@
   };
   const sortRows=rows=>rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank||a.event.localeCompare(b.event));
 
-  // Search verified participation alongside the main "遠征結果" search without
-  // adding below-cutoff contestants to results.json, awards or achievements.
-  let mainSearchSequence=0,mainArchiveRows=null;
-  async function searchFromMainResults(){
-    const host=document.getElementById('participation-main-search');
-    const search=document.getElementById('search-results');
-    if(!host||!search)return;
-    const sequence=++mainSearchSequence;
-    const q=search.value.trim().toLocaleLowerCase();
-    const region=document.getElementById('region-filter')?.value||'all';
-    const stage=document.getElementById('stage-filter')?.value||'all';
-    const prizeOnly=document.getElementById('prize-only')?.checked;
-    if(q.length<2||prizeOnly||(stage!=='all'&&stage!=='予選')){
-      host.hidden=true;host.replaceChildren();return;
-    }
-    host.hidden=false;host.textContent='出場確認アーカイブも検索中…';
-    try{
-      if(!mainArchiveRows){
-        const index=await getIndex();
-        const entries=await Promise.all(index.months.filter(m=>m.count>0).map(m=>getMonth(m.month)));
-        mainArchiveRows=entries.flat();
-      }
-      if(sequence!==mainSearchSequence)return;
-      const found=sortRows(mainArchiveRows.filter(r=>(region==='all'||region===r.region)&&
-        [r.player,...members(r),r.event,r.round,String(r.rank),r.date].some(value=>
-         String(value||'').toLocaleLowerCase().includes(q))));
-      const visible=found.slice(0,30);
-      if(!found.length){host.hidden=true;host.replaceChildren();return}
-      const month=visible[0].date.slice(0,7);
-      host.innerHTML='<div class="participation-heading"><div><p class="participation-kicker">OTHER VERIFIED RESULTS</p>'
-        +'<h2>出場アーカイブにも '+fmt(found.length)+'件の一致</h2></div></div>'
-        +'<p class="participation-note">こちらは本人IDで照合した順位表記録です。通常の賞金・称号・正式戦績には加算しません。シーズン選択に関係なく全期間を検索しています。</p>'
-        +buildTable(visible)
-        +(found.length>visible.length?'<p class="participation-note">先頭30件を表示。詳しくは下の月別出場アーカイブを確認してください。</p>':'')
-        +'<p class="participation-note"><a href="#results" data-participation-month-open="'+esc(month)+'">月別の出場記録へ移動 ↗</a></p>';
-    }catch(error){
-      if(sequence===mainSearchSequence){
-        host.hidden=false;host.textContent='出場アーカイブの検索に失敗しました。下の出場記録欄から再確認してください。';
-      }
-    }
-  }
-  function connectMainResultsSearch(){
-    const search=document.getElementById('search-results');
-    const filter=document.querySelector('#page-results .prize-row-note');
-    if(!search||!filter)return;
-    const host=document.createElement('section');
-    host.id='participation-main-search';
-    host.className='participation-panel participation-search-results';
-    host.setAttribute('aria-live','polite');
-    host.hidden=true;
-    filter.after(host);
-    search.addEventListener('input',searchFromMainResults);
-    for(const id of ['region-filter','stage-filter','prize-only'])
-      document.getElementById(id)?.addEventListener('change',searchFromMainResults);
-    searchFromMainResults();
-  }
-
-  document.addEventListener('click',event=>{
-    const link=event.target.closest('[data-participation-month-open]');
-    if(!link)return;
-    event.preventDefault();
-    const month=link.dataset.participationMonthOpen;
-    const picker=document.getElementById('participation-month');
-    if(!picker||!Array.from(picker.options).some(o=>o.value===month))return;
-    picker.value=month;
-    const region=document.getElementById('participation-region');
-    if(region)region.value=link.dataset.participationRegion||'all';
-    const query=document.getElementById('participation-search');
-    if(query)query.value=link.dataset.participationSearch||'';
-    currentPage=1;
-    renderMonth();
-    if(location.hash!=='#results')location.hash='#results';
-    window.setTimeout(()=>document.getElementById('participation-archive')?.scrollIntoView({block:'start',behavior:'smooth'}),80);
-  });
-
-  async function renderMonth(){
-    const target=document.getElementById('participation-table');
-    const picker=document.getElementById('participation-month');
-    if(!target||!picker)return;
-    const chosen=picker.value;
-    target.textContent='出場戦績を読み込み中…';
-    try{
-      const entries=await getMonth(chosen);
-      if(picker.value!==chosen||!target.isConnected)return;
-      const region=document.getElementById('participation-region')?.value||'all';
-      const query=(document.getElementById('participation-search')?.value||'').trim().toLocaleLowerCase();
-      const filtered=sortRows(entries.filter(r=>(region==='all'||r.region===region)&&(!query||
-        [r.date,r.event,r.player,...members(r),r.round,String(r.rank)].some(s=>String(s||'').toLocaleLowerCase().includes(query)))));
-      const begin=(currentPage-1)*100;
-      target.innerHTML=buildTable(filtered.slice(begin,begin+100));
-      const count=document.getElementById('participation-count');
-      if(count)count.textContent=filtered.length.toLocaleString('ja-JP')+'件中 '+(filtered.length?fmt(begin+1)+'〜'+fmt(Math.min(filtered.length,begin+100)):'0')+'件を表示';
-      const prev=document.getElementById('participation-prev'),next=document.getElementById('participation-next');
-      if(prev){prev.hidden=currentPage<=1;prev.disabled=currentPage<=1}
-      if(next){next.hidden=begin+100>=filtered.length;next.disabled=begin+100>=filtered.length}
-    }catch(error){if(target.isConnected)target.textContent=error.message}
-  }
-  async function initArchive(){
-    const picker=document.getElementById('participation-month');
-    const target=document.getElementById('participation-table');
-    if(!picker||!target)return;
-    const reset=()=>{currentPage=1;renderMonth()};
-    picker.addEventListener('change',reset);
-    document.getElementById('participation-region')?.addEventListener('change',reset);
-    document.getElementById('participation-search')?.addEventListener('input',reset);
-    document.getElementById('participation-prev')?.addEventListener('click',()=>{if(currentPage>1){currentPage--;renderMonth()}});
-    document.getElementById('participation-next')?.addEventListener('click',()=>{currentPage++;renderMonth()});
-    try{
-      const index=await getIndex();
-      const m=index.months.slice().sort((a,b)=>b.month.localeCompare(a.month));
-      picker.replaceChildren(...m.map(month=>{
-        const option=document.createElement('option');option.value=month.month;
-        option.textContent=month.month.replace('-','年')+'月 · '+fmt(month.count)+'件';
-        return option;
-      }));
-      const summary=document.getElementById('participation-summary');
-      if(summary)summary.textContent='本人IDで確認した出場戦績 '+fmt(index.total)+'件 · '+fmt(index.players.length)+'選手 · '+fmt(m.length)+'か月';
-      if(m.length){
-        // Scanner checkpoints may contain empty months. Open the latest month
-        // that actually has results, while keeping zero-result months selectable.
-        const firstWithRecords=m.find(month=>month.count>0);
-        if(firstWithRecords)picker.value=firstWithRecords.month;
-        renderMonth();
-      }else{target.textContent='現在、出場戦績の初回自動調査を待っています';picker.disabled=true}
-    }catch(error){target.textContent=error.message}
-  }
   async function renderProfile(name){
     const host=document.getElementById('profile-content');
     if(!host)return;
@@ -183,7 +57,7 @@
       if(requestId!==profileSequence||!section.isConnected)return;
       const rows=sortRows(results.flat().filter(r=>members(r).includes(name)));
       target.innerHTML='<p class="participation-count">'+fmt(rows.length)+'件の出場戦績</p>'+buildTable(rows.slice(0,40));
-      if(rows.length>40)target.insertAdjacentHTML('beforeend','<p class="participation-note">新しい順に40件表示。全件は月別の出場戦績アーカイブで確認できます。</p>');
+      if(rows.length>40)target.insertAdjacentHTML('beforeend','<p class="participation-note">新しい順に40件表示。全件は通常の遠征結果で確認できます。</p>');
     }catch(error){if(requestId===profileSequence&&section.isConnected)target.textContent=error.message}
   }
   async function loadStatus(){
