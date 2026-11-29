@@ -537,7 +537,7 @@ function audit(results,ledger,players,{promotionEvidence}={}){
   if(entry.policy===MOBILE_OCE_S40_S41_NOV29_POLICY&&!validMobileOceS40S41Nov29(r,entry))errors.push('Nov29 S40/S41 OCE mobile exact screenshot evidence altered: '+entry.id);
   if(entry.policy===MOBILE_OCE_BR_S39_S40_S42_NOV29_POLICY&&!validMobileOceBrNov29(r,entry))errors.push('Nov29 OCE/BR mobile exact screenshot evidence altered: '+entry.id);
   if(entry.policy===MOBILE_BR_ME_S39_S42_NOV29_POLICY&&!validMobileBrMeNov29(r,entry))errors.push('Nov29 BR/ME mobile exact screenshot evidence altered: '+entry.id);
-  if(entry.policy===MOBILE_SCOTT_ME_NAC_NOV29_POLICY&&!validMobileScottNov29(r,entry))errors.push('Nov29 Mobile/Scott Pilgrim exact screenshot evidence altered: '+entry.id);
+  if(entry.policy===MOBILE_SCOTT_ME_NAC_NOV29_POLICY&&!verifyHistoricalRow(validMobileScottNov29,r,entry,players))errors.push('Nov29 Mobile/Scott Pilgrim exact screenshot evidence altered: '+entry.id);
   if(entry.policy===MOBILE_OCE_NOV29_POLICY&&!validMobileOceNov29(r,entry))errors.push('Nov29 OCE mobile exact screenshot evidence altered: '+entry.id);
   if(entry.policy===MOBILE_NAW_OCE_NOV28_POLICY&&!validMobileNawOceNov28(r,entry))errors.push('Nov28 NAW/OCE mobile exact screenshot evidence altered: '+entry.id);
   if(entry.policy===MOBILE_NAW_NOV27_POLICY&&!validMobileNawNov27(r,entry))errors.push('Nov27 NAW mobile exact screenshot evidence altered: '+entry.id);
