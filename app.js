@@ -450,14 +450,16 @@
       const id=tournamentId||value.tournamentId||value.id||'';
       return {date:value.date,region:value.region,
         round:canonicalTournamentRound(value.round,value.kind,id,value.date,value.region,value.source),
-        kind:canonicalTournamentKind(value.kind,id,value.round,value.source)};
+        kind:canonicalTournamentKind(value.kind,id,value.round,value.source),
+        ...((typeof value.window==='string'&&/^(?:S\d+_[A-Za-z0-9_-]+|unknown-window)$/u.test(value.window))?{window:value.window}:{})};
     }
     function tournamentSessionKey(value){
       const session=tournamentSessionScope(value);
-      return session?JSON.stringify([session.date,session.region,session.round,session.kind]):'';
+      return session?JSON.stringify([session.date,session.region,session.round,session.kind,session.window||'']):'';
     }
     function tournamentRecordInScope(row,scope){
       if(row.date!==scope.date||row.region!==scope.region)return false;
+      if(scope.window&&(tournamentSource(row).roundId||'unknown-window')!==scope.window)return false;
       const id=classifyTournamentRecord(row).id;
       return canonicalTournamentRound(row.round,row.kind,id,row.date,row.region,row.source)
           ===canonicalTournamentRound(scope.round,scope.kind,id,scope.date,scope.region)
@@ -468,6 +470,7 @@
       if(scope){
         const params=new URLSearchParams();
         for(const key of ['date','region','round','kind'])params.set(key,scope[key]);
+        if(scope.window)params.set('window',scope.window);
         return base+'?'+params.toString();
       }
       return validCalendarDate(dateFilter)?base+'?date='+encodeURIComponent(dateFilter):base;
@@ -615,8 +618,8 @@
       return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0');
     }
     function calendarSessions(filters){
-      const groups=new Map();
-      for(const record of calendarIndexedRows().byMonth.get(filters.month)||[]){
+      const groups=new Map(),monthRows=calendarIndexedRows().byMonth.get(filters.month)||[],skinSlotsById=new Map();
+      for(const record of monthRows){
         if(filters.region!=='all'&&record.region!==filters.region)continue;
         const info=classifyTournamentRecord(record);
         const kind=canonicalTournamentKind(record.kind,info.id,record.round,record.source);
@@ -624,8 +627,10 @@
         if(filters.series!=='all'&&!tournamentAxisValues(info,'series').includes(filters.series))continue;
         if(filters.mode!=='all'&&info.mode!==filters.mode)continue;
         const round=canonicalTournamentRound(record.round,record.kind,info.id,record.date,record.region,record.source);
-        const key=JSON.stringify([record.date,record.region,info.id,round||'',kind||'']);
-        if(!groups.has(key))groups.set(key,{date:record.date,region:record.region,id:info.id,name:info.name,round:round||'ラウンド未確認',kind:kind||'区分未確認',records:[]});
+        if(info.series==='skin-cup'&&!skinSlotsById.has(info.id))skinSlotsById.set(info.id,skinWindowGroups(monthRows.filter(r=>classifyTournamentRecord(r).id===info.id),info));
+        const window=skinWindowDisambiguator(record,info,skinSlotsById.get(info.id),round);
+        const key=JSON.stringify([record.date,record.region,info.id,round||'',kind||'',window]);
+        if(!groups.has(key))groups.set(key,{date:record.date,region:record.region,id:info.id,name:info.name,round:round||'ラウンド未確認',kind:kind||'区分未確認',window,records:[]});
         groups.get(key).records.push(record);
       }
       return [...groups.values()].sort((a,b)=>a.date.localeCompare(b.date)||regions.indexOf(a.region)-regions.indexOf(b.region)||a.name.localeCompare(b.name,'ja')||a.round.localeCompare(b.round,'ja'));
@@ -685,6 +690,7 @@
           ||(filters.stage!=='all'&&(touchOnlyDisplayStage(e.tournamentId,e.url)?.kind||e.stage)!==filters.stage))return false;
         // Do not show a redundant schedule card when this exact round has published AOT results.
         if(historic&&published.some(p=>p.date===e.dateJst&&p.region===e.region&&p.id===e.tournamentId
+          &&(!p.window||p.window===e.sourceWindowId)
           &&(calendarRoundSignature(p.round)===calendarRoundSignature(e.round)
             ||(e.round==='ラウンド詳細未確認'
               &&published.filter(q=>q.date===e.dateJst&&q.region===e.region&&q.id===e.tournamentId).length===1
@@ -811,7 +817,7 @@
         return '<article class="calendar-event"><div class="calendar-event-top"><span class="calendar-event-tag is-region">'+escape(item.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(item.kind)+'</span>'
           +'<span class="calendar-event-tag">'+escape(item.round)+'</span></div>'
-          +'<h3><a href="'+escape(tournamentHref(item.id,item))+'" data-open-tournament="'+escape(item.id)+'" data-tournament-date="'+escape(item.date)+'" data-tournament-region="'+escape(item.region)+'" data-tournament-round="'+escape(item.round)+'" data-tournament-kind="'+escape(item.kind)+'">'+escape(item.name)+'</a></h3>'
+          +'<h3><a href="'+escape(tournamentHref(item.id,item))+'" data-open-tournament="'+escape(item.id)+'" data-tournament-date="'+escape(item.date)+'" data-tournament-region="'+escape(item.region)+'" data-tournament-round="'+escape(item.round)+'" data-tournament-kind="'+escape(item.kind)+'" data-tournament-window="'+escape(item.window||'')+'">'+escape(item.name)+'</a></h3>'
           +'<p>掲載済み：'+format(item.records.length)+'戦績 / '+format(players.length)+'選手 · 地域・日付・ラウンド単位の集計</p>'
           +(links?'<div class="calendar-event-players">'+links+(players.length>5?'<span class="calendar-event-tag">ほか'+format(players.length-5)+'名</span>':'')+'</div>':'')
           +'</article>';
@@ -1348,7 +1354,7 @@
           const params=new URLSearchParams(suffix.slice(q+1));
           if(params.size===1&&params.has('date')&&validCalendarDate(params.get('date')))
             return {page:'tournament',id,session:null,dateFilter:params.get('date')};
-          const session=params.size===4?tournamentSessionScope(Object.fromEntries(params)):null;
+          const session=(params.size===4||params.size===5&&params.has('window'))?tournamentSessionScope(Object.fromEntries(params),id):null;
           return session?{page:'tournament',id,session,dateFilter:''}:{page:'tournament',id,session:null,invalid:true};
         }catch{return {page:'tournament',id:null,invalid:true}}
       }
@@ -2561,7 +2567,7 @@
             date:tournament.dataset.tournamentDate,
             region:tournament.dataset.tournamentRegion,
             round:tournament.dataset.tournamentRound,
-            kind:tournament.dataset.tournamentKind
+            kind:tournament.dataset.tournamentKind,window:tournament.dataset.tournamentWindow
           }:null;
           openTournament(tournament.dataset.openTournament,session);
         }
