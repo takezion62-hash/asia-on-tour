@@ -37,7 +37,7 @@ function run(dry){
   }
  }
  for(const [name,[raw,uid]] of Object.entries(V.profiles)){
-  must(!owners.has(uid)||owners.get(uid)===name,'distinct existing UUID owner '+name);
+  must(!owners.has(uid)||owners.get(uid)===name,'distinct existing UUID owner '+name+' => '+owners.get(uid)+' ('+uid+')');
   must(!aliases.has(name)||aliases.get(name)===name,'distinct alias owner '+name);
   if(!known.has(name)){
    must(Object.hasOwn(V.profiles,name),'unexpected missing canonical player '+name);
@@ -49,6 +49,12 @@ function run(dry){
   if(raw!==name&&!aliases.has(raw)){(players.confirmedAliases[name]??=[]).push(raw);aliases.set(raw,name);}
   must(aliases.get(raw)===name,'raw name not confirmed '+raw);
   owners.set(uid,name);
+ }
+ // Owner-provided short spellings are aliases of these exact UUID-confirmed accounts.
+ for(const [alias,name] of Object.entries(V.confirmedNames)){
+  must(known.has(name)&&owners.get(V.profiles[name][1])===name,'confirmed alias identity mismatch '+alias);
+  must(!aliases.has(alias)||aliases.get(alias)===name,'confirmed alias conflict '+alias);
+  if(!aliases.has(alias)){(players.confirmedAliases[name]??=[]).push(alias);aliases.set(alias,name);}
  }
  const seen=new Set();
  for(const x of V.GOLD){
