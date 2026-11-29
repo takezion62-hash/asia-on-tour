@@ -64,6 +64,39 @@
     Object.freeze({id:'platinum',label:'PLATINUM',display:'プラチナ'}),
     Object.freeze({id:'prismatic',label:'PRISMATIC',display:'プリズマティック'})
   ]);
+  const PLATFORM_GROUPS=Object.freeze(['cross-platform','console','mobile']);
+  const PLATFORM_CASH_GOALS=Object.freeze([1,250,1000,2500,5000]);
+  const PLATFORM_TRACKS=[
+    ['cross-platform','🖥️','クロスプラットフォーム','クロス'],
+    ['console','🎮','コンソール','コンソール'],
+    ['mobile','📱','モバイル','モバイル']
+  ].map(([platform,icon,label,prefix])=>({
+    id:'platform-'+platform+'-cash',icon,label:label+'賞金',
+    description:label+'大会の確認済み個人賞金累計'+(platform==='console'?'（PlayStation専用大会を含む）':''),
+    metric:'platformCash:'+platform,unit:'USD',priority:75,
+    steps:PLATFORM_CASH_GOALS.map((goal,i)=>[goal,prefix+['賞金デビュー','賞金ハンター','賞金マスター','賞金エリート','の覇者'][i]])
+  }));
+  // Exact official event identifier + season + registered name; never use a
+  // player's device, nickname or a loose substring in the tournament title.
+  function confirmedPlatform(row,catalog=[]){
+    if(!row||!Array.isArray(catalog)||!REGIONS.includes(row.region))return null;
+    try{
+      const u=new URL(row.source);
+      if(!['https:','http:'].includes(u.protocol)||!['fortnite.com','www.fortnite.com','fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname.toLowerCase()))return null;
+      let eventId=u.pathname.split('/').filter(Boolean).find(p=>/^(?:epicgames_)?S\d+_/i.test(p))?.replace(/^epicgames_/i,'');
+      if(!eventId)return null;
+      const suffix=eventId.split('_').at(-1);
+      if(REGIONS.includes(suffix))eventId=eventId.slice(0,-suffix.length-1);
+      const seasonId=eventId.match(/^S\d+/i)?.[0]?.toUpperCase();
+      const windowSeason=(u.searchParams.get('window')||u.searchParams.get('round')||'').match(/^S\d+/i)?.[0]?.toUpperCase();
+      if((windowSeason&&windowSeason!==seasonId)||(row.seasonId!=null&&row.seasonId!==seasonId))return null;
+      const matches=catalog.filter(t=>t&&t.seasonId===seasonId&&t.name===row.event&&Array.isArray(t.sourceEventIds)&&t.sourceEventIds.includes(eventId)
+        &&(row.chapter==null||row.chapter===t.chapter)&&(row.season==null||row.season===t.season));
+      if(matches.length!==1)return null;
+      const platform=matches[0].platform==='playstation'?'console':matches[0].platform;
+      return PLATFORM_GROUPS.includes(platform)?platform:null;
+    }catch{return null}
+  }
   const EVOLUTION_TRACKS = Object.freeze([
     {id:'expeditions',icon:'🧭',label:'海外遠征',description:'出典確認済みの掲載戦績数',metric:'records',unit:'件',priority:40,
       steps:[[1,'海外遠征デビュー'],[10,'遠征常連'],[30,'遠征ベテラン'],[60,'遠征マスター'],[100,'遠征レジェンド']]},
@@ -76,7 +109,8 @@
     {id:'finals',icon:'🏆',label:'決勝出場',description:'確認済みの決勝出場記録（順位あり）',metric:'finals',unit:'件',priority:70,
       steps:[[1,'海外ファイナリスト'],[5,'決勝常連'],[15,'決勝エース'],[30,'決勝マスター'],[60,'決勝レジェンド']]},
     {id:'skins',icon:'🎭',label:'スキン獲得',description:'報酬獲得が明記されたスキン大会記録',metric:'skins',unit:'件',priority:55,
-      steps:[[1,'スキン獲得者'],[3,'スキンコレクター'],[10,'スキンエース'],[20,'スキンマスター'],[40,'スキンレジェンド']]}
+      steps:[[1,'スキン獲得者'],[3,'スキンコレクター'],[10,'スキンエース'],[20,'スキンマスター'],[40,'スキンレジェンド']]},
+    ...PLATFORM_TRACKS
   ].map(track=>Object.freeze({...track,steps:Object.freeze(track.steps.map(([goal,title],index)=>Object.freeze({
     goal,title,tier:EVOLUTION_TIERS[index].id,tierLabel:EVOLUTION_TIERS[index].display,index:index+1
   })))})));
@@ -565,6 +599,12 @@
       skins:verified.filter(confirmedSkin).length
     };
     for (const region of REGIONS) value['region:'+region]=verified.filter(row=>row.region===region).length;
+    const platformCents=Object.fromEntries(PLATFORM_GROUPS.map(p=>[p,0]));
+    for(const row of paid){
+      const platform=confirmedPlatform(row,options.catalog);
+      if(platform)platformCents[platform]+=Math.round(individualCash(row)*100);
+    }
+    for(const platform of PLATFORM_GROUPS)value['platformCash:'+platform]=platformCents[platform]/100;
     const achievements=CATALOG.map(def=>{
       const progress=value[def.metric] || 0;
       return {...def,progress,unlocked:progress>=def.goal,remaining:Math.max(0,def.goal-progress)};
@@ -585,5 +625,5 @@
       secret:calculateSecretEvidence(verified,options.catalog)
     };
   }
-  return Object.freeze({VERSION:8,REGIONS:Object.freeze(REGIONS),CATALOG,EVOLUTION_TIERS,EVOLUTION_TRACKS,SPECIAL_TIERS,SPECIAL_CATALOG,SECRET_CATALOG,calculate,calculateSpecial,calculateSecret,calculateEvolution,confirmedKillFormat,confirmedPrizeFormat,DESTRUCTION_KILLS,SPECIALIST_GOALS,SPECIALIST_NAMES,WEAPON_MILESTONES,SOLO_KILL_MILESTONES,TEAM_FORMATS,TEAM_FORMAT_LABELS,individualCash,confirmedSkin});
+  return Object.freeze({VERSION:9,PLATFORM_GROUPS,PLATFORM_CASH_GOALS,confirmedPlatform,REGIONS:Object.freeze(REGIONS),CATALOG,EVOLUTION_TIERS,EVOLUTION_TRACKS,SPECIAL_TIERS,SPECIAL_CATALOG,SECRET_CATALOG,calculate,calculateSpecial,calculateSecret,calculateEvolution,confirmedKillFormat,confirmedPrizeFormat,DESTRUCTION_KILLS,SPECIALIST_GOALS,SPECIALIST_NAMES,WEAPON_MILESTONES,SOLO_KILL_MILESTONES,TEAM_FORMATS,TEAM_FORMAT_LABELS,individualCash,confirmedSkin});
 });

@@ -67,10 +67,10 @@ test('既存プロフィールで獲得済みと未獲得の称号、代表称�
   await collection.locator('summary.achievement-toggle').click();
   await expect(gallery.locator('.evo-grid')).toBeHidden();
   await expandAchievements(page);
-  const independent=achievements.calculate(records,player);
+  const independent=achievements.calculate(records,player,{catalog:data.tournaments.catalog});
   await expect(gallery.locator('[data-achievement-count]')).toHaveText(independent.evolution.earnedStages+' / '+independent.evolution.totalStages);
   await expect(gallery.locator('[data-achievement-title]')).toHaveText(independent.evolution.featured?.current?.title||'挑戦中');
-  await expect(gallery.locator('[data-evolution-track]')).toHaveCount(6);
+  await expect(gallery.locator('[data-evolution-track]')).toHaveCount(9);
   const found=await gallery.locator('[data-evolution-track]').evaluateAll(elements=>elements.map(e=>e.dataset.evolutionTrack));
   expect(found).toEqual(independent.evolution.tracks.map(t=>t.id));
   for(const track of independent.evolution.tracks){
@@ -97,7 +97,7 @@ test('選手名鑑の称号プレビューから本人プロフィールへ移�
   const card=page.locator('#all-players [data-open-profile]').filter({has:page.locator('[data-player-achievement]')}).first();
   await expect(card).toBeVisible();
   const name=await card.getAttribute('data-open-profile');
-  const expected=achievements.calculate(records,name);
+  const expected=achievements.calculate(records,name,{catalog:data.tournaments.catalog});
   await expect(card.locator('[data-player-achievement]')).toHaveAttribute('data-player-achievement',expected.evolution.featured?.id||'none');
   await card.click();
   await expect(page.locator('#profile-title')).toHaveText(name);
@@ -112,7 +112,12 @@ test('確認されていない結果だけでは称号は獲得できず、空�
   await expandAchievements(page);
   await expect(page.locator('#profile-achievements [data-achievement-count]')).toHaveText('0 / '+achievements.EVOLUTION_TRACKS.length*5);
   await expect(page.locator('[data-achievement-title]')).toHaveText('挑戦中');
-  await expect(page.locator('.evo-card[data-evolution-tier="locked"]')).toHaveCount(6);
+  await expect(page.locator('.evo-card[data-evolution-tier="locked"]')).toHaveCount(9);
+  for(const platform of ['cross-platform','console','mobile']){
+    const badge=page.locator('[data-evolution-track="platform-'+platform+'-cash"]');
+    await expect(badge).toHaveAttribute('data-evolution-tier','locked');
+    await expect(badge.locator('.evo-current strong')).toHaveText('0');
+  }
   await expect(page.locator('[data-evolution-track="expeditions"] .evo-current strong')).toHaveText('0');
 });
 
@@ -125,13 +130,13 @@ test('公開済みのスキン報酬とチームVRを正しい条件で計上す
   await page.goto('/?season=all#player='+encodeURIComponent(skinName));
   await openAwards(page);
   await expandAchievements(page);
-  const expected=achievements.calculate(records,skinName);
+  const expected=achievements.calculate(records,skinName,{catalog:data.tournaments.catalog});
   expect(expected.metrics.skins).toBeGreaterThan(0);
   await expect(page.locator('[data-evolution-track="skins"]:not([data-evolution-tier="locked"])')).toBeVisible();
   await page.goto('/?season=all#player='+encodeURIComponent(teamName));
   await openAwards(page);
   await expandAchievements(page);
-  const teamData=achievements.calculate(records,teamName);
+  const teamData=achievements.calculate(records,teamName,{catalog:data.tournaments.catalog});
   expect(teamData.metrics.vrs).toBeGreaterThan(0);
   await expect(page.locator('[data-evolution-track="victories"]:not([data-evolution-tier="locked"])')).toBeVisible();
   await expect(page.locator('#profile-achievements .achievement-note')).toContainText('チーム戦');
