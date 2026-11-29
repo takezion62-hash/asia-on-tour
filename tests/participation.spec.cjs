@@ -112,3 +112,40 @@ test('2026-11 NAW squads 32nd place qualifier is in the normal results and not i
  await expect(page.locator('#result-table')).toContainText('#32');
 });
 
+
+test('skin reward and unawarded verified attendance appear on one board without duplicating a published team',async({page})=>{
+ const cup=require('../tournaments.json').catalog.find(t=>t.id==='ch7s5-scott-pilgrim-cup-zero-build');
+ expect(cup).toBeTruthy();
+ const win='S43_ScottPilgrimCup_ZB_NAC';
+ const source='https://www.fortnite.com/competitive/events/S43_ScottPilgrimCup_ZB/?region=NAC&round='+win;
+ const names=['Skin A','Skin B','Entry A','Entry B'];
+ const shared={date:'2026-11-26',region:'NAC',event:cup.name,tournamentId:cup.id,seasonId:'S43',rank:10,points:500,kills:30,vrs:2,matches:10,source,verified:true};
+ const published={...shared,id:'skin-published',player:'Skin A / Skin B',players:names.slice(0,2),chapter:7,season:5,round:'単一開催枠 / スキン獲得',kind:'スキン大会',prize:0};
+ const make=(id,roster,rank)=>({...shared,id,player:roster.join(' / '),players:roster,rank,round:'単一開催枠 / 参加確認',stage:'参加確認',status:'出場確認',qualification:'unverified',prize:null,note:'本人IDで出場を確認。報酬未確認。'});
+ const entries=[make('participation-11111111111111111111',names.slice(0,2),10),make('participation-22222222222222222222',names.slice(2),400)];
+ await mockSeasonResults(page,[published]);
+ for(const [file,body] of Object.entries({
+  'players.json':{candidates:names.map((name,i)=>({name,initials:'P'+i,desc:'Verified player',accent:'cyan'})),confirmedAliases:{}},
+  'participation-index.json':{version:1,total:2,months:[{month:'2026-11',count:2}],players:names.map(name=>({name,count:1,months:['2026-11'],latestDate:'2026-11-26'}))},
+  'participation/2026-11.json':{version:1,month:'2026-11',entries}
+ })){
+  await page.route('**/'+file,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)}));
+ }
+ await page.goto('/?season=all#results');
+ await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧');
+ await expect(page.locator('#result-table [data-result-id]')).toHaveCount(2);
+ await expect(page.locator('#result-table [data-result-id="participation-11111111111111111111"]')).toHaveCount(0);
+ await expect(page.locator('#result-table [data-result-id="participation-22222222222222222222"]')).toContainText('報酬未確認');
+ await page.goto('/?season=all#tournament='+cup.id);
+ await expect(page.locator('[data-tournament-record="participation-22222222222222222222"]')).toBeVisible();
+ await expect(page.locator('.tournament-session')).toHaveCount(1);
+ await expect(page.locator('[data-tournament-record]')).toHaveCount(2);
+ await expect(page.locator('[data-tournament-record="skin-published"]')).toContainText('スキン大会');
+ await expect(page.locator('[data-tournament-record="participation-22222222222222222222"]')).toContainText('参加確認');
+ await page.goto('/?season=all#calendar?month=2026-11&date=2026-11-26&region=NAC&scope=results');
+ const card=page.locator('.calendar-event').filter({has:page.locator('h3 a',{hasText:cup.name})});
+ await expect(card).toHaveCount(1);
+ await expect(card).toContainText('掲載済み：2戦績');
+ await card.locator('h3 a').click();
+ await expect(page.locator('[data-tournament-record]')).toHaveCount(2);
+});
