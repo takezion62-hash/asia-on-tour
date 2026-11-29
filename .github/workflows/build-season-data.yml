@@ -20,6 +20,8 @@ on:
       - scripts/apply-mobile-naw-oce-20261128.cjs
       - scripts/verified-mobile-oce-20261129.cjs
       - scripts/apply-mobile-oce-20261129.cjs
+      - scripts/verified-mobile-oce-s40-s41-20261129.cjs
+      - scripts/apply-mobile-oce-s40-s41-20261129.cjs
       - scripts/apply-player-renames-20261126.cjs
       - scripts/confirmed-player-renames-20261126.cjs
       - scripts/build-source-results.cjs
@@ -349,6 +351,8 @@ jobs:
             node scripts/apply-mobile-naw-oce-20261128.cjs --apply
             node scripts/apply-mobile-oce-20261129.cjs --dry-run
             node scripts/apply-mobile-oce-20261129.cjs --apply
+            node scripts/apply-mobile-oce-s40-s41-20261129.cjs --dry-run
+            node scripts/apply-mobile-oce-s40-s41-20261129.cjs --apply
             node scripts/repair-touch-only-calendar.cjs --dry-run
             node scripts/repair-touch-only-calendar.cjs
             node scripts/validate-data.cjs
