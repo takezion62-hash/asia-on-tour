@@ -194,6 +194,7 @@ function boot(source = script, { hash = '', search = '?season=all' } = {}) {
     if (selector === '.section') return sections;
     if (selector === '.nav button') return nav;
     if (selector === '[data-aot-pr-region]') return elements.filter(element => Object.hasOwn(element.dataset, 'aotPrRegion'));
+    if (selector === '[data-ranking-platform]') return elements.filter(element => Object.hasOwn(element.dataset, 'rankingPlatform'));
     throw new Error(`Unsupported selector ${selector}`);
   };
   const blobs = new Map();
