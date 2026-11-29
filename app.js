@@ -380,7 +380,7 @@
       let label=String(round||'').trim();
       if(tournamentId==='ch7s1-one-million-unreal-cup'&&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(label))
         return 'Session 1 / 賞金決勝';
-      if(tournamentCatalog.some(t=>t.id===tournamentId&&t.series==='skin-cup')
+      if(tournamentCatalog.some(t=>t.id===tournamentId&&(t.series==='skin-cup'||t.additionalSeries?.includes('skin-cup')))
          &&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(label))
         return 'Session 1 / スキン大会';
       if(tournamentId==='ch7s2-fncs-division-1'
@@ -427,7 +427,7 @@
       if(isQualifyingParticipation(kind,tournamentId,round,source))return '予選';
       if(isFinalParticipation(kind,tournamentId,round,source))return '賞金決勝';
       if(tournamentId==='ch7s1-one-million-unreal-cup'&&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(String(round||'')))return '賞金決勝';
-      if(tournamentCatalog.some(t=>t.id===tournamentId&&t.series==='skin-cup')
+      if(tournamentCatalog.some(t=>t.id===tournamentId&&(t.series==='skin-cup'||t.additionalSeries?.includes('skin-cup')))
         &&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(String(round||'')))return 'スキン大会';
       if(tournamentId==='ch7s2-fncs-division-1'
         &&/^Week\s*\d+\s*·\s*Final\s*\//iu.test(String(round||'')))return '賞金決勝';
@@ -502,7 +502,7 @@
     }
     function skinWindowGroups(records,category){
       const slots=new Map();
-      if(category.series!=='skin-cup')return slots;
+      if(category.series!=='skin-cup'&&!category.additionalSeries?.includes('skin-cup'))return slots;
       for(const row of records){
         const source=tournamentSource(row),round=canonicalTournamentRound(row.round,row.kind,category.id,row.date,row.region,row.source);
         if(!source.roundId)continue;
@@ -513,7 +513,7 @@
       return slots;
     }
     function skinWindowDisambiguator(row,category,slots,round){
-      if(category.series!=='skin-cup')return '';
+      if(category.series!=='skin-cup'&&!category.additionalSeries?.includes('skin-cup'))return '';
       const windows=slots.get(JSON.stringify([row.date,row.region,round]));
       if(!windows||windows.size<=1)return '';
       return tournamentSource(row).roundId||'unknown-window';
@@ -627,7 +627,7 @@
         if(filters.series!=='all'&&!tournamentAxisValues(info,'series').includes(filters.series))continue;
         if(filters.mode!=='all'&&info.mode!==filters.mode)continue;
         const round=canonicalTournamentRound(record.round,record.kind,info.id,record.date,record.region,record.source);
-        if(info.series==='skin-cup'&&!skinSlotsById.has(info.id))skinSlotsById.set(info.id,skinWindowGroups(monthRows.filter(r=>classifyTournamentRecord(r).id===info.id),info));
+        if((info.series==='skin-cup'||info.additionalSeries?.includes('skin-cup'))&&!skinSlotsById.has(info.id))skinSlotsById.set(info.id,skinWindowGroups(monthRows.filter(r=>classifyTournamentRecord(r).id===info.id),info));
         const window=skinWindowDisambiguator(record,info,skinSlotsById.get(info.id),round);
         const key=JSON.stringify([record.date,record.region,info.id,round||'',kind||'',window]);
         if(!groups.has(key))groups.set(key,{date:record.date,region:record.region,id:info.id,name:info.name,round:round||'ラウンド未確認',kind:kind||'区分未確認',window,records:[]});
