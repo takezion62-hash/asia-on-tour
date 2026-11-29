@@ -111,11 +111,11 @@ test('real published archive remains immutable; roster-based calculation matches
 });
 
 
-test('six evolving badge tracks have five strictly increasing rank goals',()=>{
-  assert.equal(engine.VERSION,8,'eleven secret achievements ship engine v8');
-  assert.equal(engine.EVOLUTION_TRACKS.length,6);
+test('nine evolving badge tracks have five strictly increasing rank goals',()=>{
+  assert.equal(engine.VERSION,9,'platform cash tracks ship engine v9');
+  assert.equal(engine.EVOLUTION_TRACKS.length,9);
   assert.deepEqual(engine.EVOLUTION_TIERS.map(t=>t.id),['bronze','silver','gold','platinum','prismatic']);
-  assert.equal(new Set(engine.EVOLUTION_TRACKS.map(t=>t.id)).size,6);
+  assert.equal(new Set(engine.EVOLUTION_TRACKS.map(t=>t.id)).size,9);
   for(const track of engine.EVOLUTION_TRACKS){
     assert.equal(track.steps.length,5,track.id);
     assert.ok(track.steps.every((step,i)=>step.goal>0&&(!i||step.goal>track.steps[i-1].goal)),track.id);
@@ -197,7 +197,7 @@ test('six-region traveler is prismatic, and highest reached tier selects the rep
   assert.equal(region.current.tier,'prismatic');
   assert.equal(progress.featured.id,'regions');
   assert.equal(progress.earnedStages,6);
-  assert.equal(progress.totalStages,30);
+  assert.equal(progress.totalStages,45);
 });
 test('cash award milestones are dollar totals; team VR counts do not imply individual victories',()=>{
   const earned=engine.calculate([
@@ -212,14 +212,14 @@ test('cash award milestones are dollar totals; team VR counts do not imply indiv
   assert.equal(vr.current.title,'VRコレクター');
   assert.equal(earned.metrics.paidEvents,1);
 });
-test('every real published player gets exactly six evolving tracks without modifying results',()=>{
+test('every real published player gets exactly nine evolving tracks without modifying results',()=>{
   const original=JSON.stringify(records);
   const players=[...new Set(records.flatMap(row=>Array.isArray(row.players)&&row.players.length?row.players:[row.player]).filter(Boolean))];
   for(const name of players){
     const result=engine.calculate(records,name);
     const progression=result.evolution;
-    assert.equal(progression.tracks.length,6,name);
-    assert.equal(progression.totalStages,30);
+    assert.equal(progression.tracks.length,9,name);
+    assert.equal(progression.totalStages,45);
     assert.equal(progression.earnedStages,progression.tracks.reduce((s,t)=>s+t.level,0),name);
     assert.ok(progression.tracks.every(t=>t.level>=0&&t.level<=5&&t.percent>=0&&t.percent<=100),name);
   }
@@ -540,7 +540,7 @@ test('12 new special awards have stable IDs, rarities and distinct achievement c
   const ids=['final-kill-tyrant','final-runner-up','podium-streak','cash-windfall',
     'cash-chain','same-day-traveler','same-day-cash','reload-regular','no-vr-cash',
     'zero-build-champion','fncs-finalist','seven-day-traveler','triple-format-vr'];
-  assert.equal(engine.VERSION,8);
+  assert.equal(engine.VERSION,9);
   assert.equal(engine.SPECIAL_CATALOG.length,31);
   assert.equal(new Set(engine.SPECIAL_CATALOG.map(x=>x.id)).size,31);
   for(const id of ids){
@@ -660,7 +660,7 @@ test('secret titles have separate 11-item catalog, keep ordinary 31 titles and h
   const ids=['silent-crown','golden-strike','death-coronation','three-world-shadow',
     'triple-gold','six-region-bounty','dual-world-champion','borderless-champion','returning-phoenix',
     'light-and-shadow','double-crown-miracle'];
-  assert.equal(engine.VERSION,8);
+  assert.equal(engine.VERSION,9);
   assert.equal(engine.SECRET_CATALOG.length,11);
   assert.deepEqual(engine.SECRET_CATALOG.map(x=>x.id),ids);
   assert.equal(engine.SPECIAL_CATALOG.length,31);
@@ -827,4 +827,44 @@ test('every existing archived player gets deterministic secret badges without mu
     assert.ok(a.secret.locked.every(b=>b.evidence.length===0),name);
   }
   assert.equal(JSON.stringify(records),before);
+});
+
+test('platform badges use exact catalog source and individual cash; PS belongs to console',()=>{
+ const platforms=['cross-platform','console','playstation','mobile','unknown'];
+ const catalog=platforms.map((platform,i)=>({id:'p'+i,name:'Fixture '+i,seasonId:'S42',chapter:7,season:4,platform,sourceEventIds:['S42_Platform_'+i]}));
+ const rows=catalog.map((t,i)=>fixture('p'+i,{event:t.name,seasonId:'S42',chapter:7,season:4,kind:'賞金決勝',prize:(i+1)*250,source:'https://fortnitetracker.com/events/epicgames_'+t.sourceEventIds[0]+'_ME?window=S42_PlatformRound_'+i+'_ME',device:'mobile'}));
+ const extra=[
+  {...rows[0],id:'duo',players:['Hero','Partner'],prize:1000,prizePerPlayer:500},
+  {...rows[3],id:'fake-host',source:rows[3].source.replace('fortnitetracker.com','example.com')},
+  {...rows[3],id:'wrong-season',seasonId:'S41'},
+  {...rows[3],id:'wrong-event',event:'Mobile fake'},
+  {...rows[3],id:'wrong-window',source:rows[3].source.replace('window=S42','window=S41')},
+  {...rows[3],id:'unverified',verified:false},
+  {...rows[3],id:'cosmetic',kind:'スキン大会'},
+  {...rows[3],id:'unconfirmed-split',players:['Hero','Partner'],prizePerPlayer:null}
+ ];
+ const r=engine.calculate([...rows,...extra],'Hero',{catalog});
+ assert.equal(r.metrics['platformCash:cross-platform'],750);
+ assert.equal(r.metrics['platformCash:console'],1250);
+ assert.equal(r.metrics['platformCash:mobile'],1000);
+ assert.equal(r.evolution.tracks.find(t=>t.id==='platform-mobile-cash').level,3);
+ assert.equal(r.evolution.tracks.find(t=>t.id==='platform-console-cash').level,3);
+ assert.equal(engine.calculate(rows,'Hero').metrics['platformCash:mobile'],0);
+ assert.equal(engine.confirmedPlatform(rows[2],catalog),'console');
+ assert.equal(engine.confirmedPlatform(rows[4],catalog),null);
+ assert.equal(engine.calculate([...rows,...extra],'Partner',{catalog}).metrics['platformCash:cross-platform'],500);
+});
+test('real platform badge amounts match the platform prize ranking for each player',()=>{
+ const {loadData,tournamentFor}=require('../scripts/data-checks.cjs');
+ const data=loadData(path.join(__dirname,'..')).data;
+ const catalog=data.tournaments.catalog;
+ const {buildRankings}=require('../rankings.js');
+ const helpers={names:r=>r.players?.length?r.players:[r.player],individualPrize:engine.individualCash,classifyTournamentRecord:r=>tournamentFor(r,data)||{},confirmedPrizeFinalRank:()=>null,confirmedSkinReward:engine.confirmedSkin};
+ const expected=Object.fromEntries(engine.PLATFORM_GROUPS.map(p=>[p,new Map(buildRankings(data.results,{platform:p},helpers).rows.map(r=>[r.name,r.value]))]));
+ const byName=new Map();
+ for(const row of data.results)for(const name of new Set(helpers.names(row))){if(!byName.has(name))byName.set(name,[]);byName.get(name).push(row);}
+ for(const [name,rows] of byName){
+  const result=engine.calculate(rows,name,{catalog});
+  for(const p of engine.PLATFORM_GROUPS)assert.equal(result.metrics['platformCash:'+p],expected[p].get(name)||0,name+' '+p);
+ }
 });
