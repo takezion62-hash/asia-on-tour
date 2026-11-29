@@ -10,6 +10,7 @@ const {validateData}=require('./data-checks.cjs');
 const {audit:approvalAudit}=require('./validate-approvals.cjs');
 const {validateUpdateLog}=require('./validate-updates.cjs');
 const {upsertPublicationLog}=require('./reviewed-publication-core.cjs');
+const {renameRow}=require('./confirmed-player-renames-20261126.cjs');
 const PROOF_PATH='data/manual-approvals/20261123-s43-trios-event3-ten.json';
 const EVENT='S43_TriosCashCup',TOURNAMENT='ch7s5-trios-cash-cup',DATE='2026-11-22';
 const POLICY='verified-rule',UPDATE='tracker-s43-trios-20261122-oce-me-ten';
@@ -109,12 +110,14 @@ function publish({dryRun=false}={}){
  const known=new Set(db.players.candidates.map(x=>x.name));
  const aliasOwner=new Map(Object.entries(db.players.confirmedAliases||{})
   .flatMap(([name,aliases])=>aliases.map(alias=>[alias,name])));
+ const rutaRenamed=known.has('るた')&&!known.has('Crs くるただにょりーǃǃ')&&aliasOwner.get('Crs くるただにょりーǃǃ')==='るた';
+ const renameMap=new Map(rutaRenamed?[['Crs くるただにょりーǃǃ','るた']]:[]);
  const oldIds=new Set(db.results.map(r=>r.id));
  const priorApproval=new Map(db.ledger.entries.map(e=>[e.recordId,e]));
  const fresh=[],skipped=[],addedPlayers=[];
  const now=new Date().toISOString();
  for(const item of proof.teams){
-  const row=rowFor(item),entry=entryFor(item,now);
+  const row=renameRow(rowFor(item),renameMap),entry=entryFor(item,now);
   const found=db.results.find(x=>x.id===row.id);
   const same=db.results.filter(x=>x.date===row.date&&x.region===row.region&&
    x.tournamentId===row.tournamentId&&x.source===row.source&&
@@ -130,7 +133,7 @@ function publish({dryRun=false}={}){
   fail(!oldIds.has(row.id)&&same.length===0&&!priorApproval.has(row.id),
     'colliding old result: '+row.id);
   for(const m of item.members){
-   const canonical=canonicalName(m);
+   const canonical=renameMap.get(canonicalName(m))||canonicalName(m);
    fail(!aliasOwner.has(canonical)||aliasOwner.get(canonical)===canonical,
     'player canonical name already owned by another alias: '+canonical);
    fail(!aliasOwner.has(m.raw)||aliasOwner.get(m.raw)===canonical,

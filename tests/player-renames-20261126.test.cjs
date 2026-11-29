@@ -3,12 +3,13 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {CHANGES,renamePlayers,renameRow,historicalContext}=require('../scripts/confirmed-player-renames-20261126.cjs');
 const old=CHANGES[0][0];
 function fixture(){return {candidates:CHANGES.map(([name])=>({name,initials:'X',desc:'historical',accent:'cyan'})),confirmedAliases:{[old]:['old tracker spelling'],'おらんげ':['みかんわおらんげ']}}}
-test('all three canonical names, exact aliases and existing profiles migrate idempotently',()=>{
+test('all four canonical names, exact aliases and existing profiles migrate idempotently',()=>{
  const input=fixture(),p=renamePlayers(input);
- assert.deepEqual(p.candidates.map(x=>x.name),['gurabon','Lucci','えるやちぇ']);
+ assert.deepEqual(p.candidates.map(x=>x.name),['gurabon','Lucci','えるやちぇ','るた']);
  assert.deepEqual(p.confirmedAliases.gurabon,['old tracker spelling',old]);
  assert.deepEqual(p.confirmedAliases.Lucci,['みかんわおらんげ','おらんげ']);
  assert.deepEqual(p.confirmedAliases['えるやちぇ'],['ぜろむの弟']);
+ assert.deepEqual(p.confirmedAliases['るた'],['Crs くるただにょりーǃǃ']);
  assert.deepEqual(renamePlayers(p),p);assert.deepEqual(input,fixture());
 });
 test('only canonical identity fields change, not raw name, source, rank, prize or IDs',()=>{
@@ -46,4 +47,17 @@ test('only pinned historic records may replay exact original evidence; tampering
  const noAlias=structuredClone(p);noAlias.confirmedAliases.gurabon=[];
  assert.equal(verifyHistoricalRow(verify,changed,entry,noAlias),false);
  assert.equal(verifyHistoricalRow(verify,{...changed,id:'unrelated-id'},entry,p),false);
+});
+
+test('Ruta rename preserves Scott Pilgrim exact historical proof and rejects tampering',()=>{
+ const {verifyHistoricalRow}=require('../scripts/confirmed-player-renames-20261126.cjs');
+ const V=require('../scripts/verified-mobile-scott-me-nac-20261129.cjs');
+ const x=V.GOLD.find(x=>x[0]===6),original=V.project(x),entry=V.approval(x),p=renamePlayers(fixture());
+ const row=renameRow(original);
+ assert.deepEqual(row.players,['NBL ぐんさん PULISIC','るた']);
+ assert.equal(row.profiles[1].name,'るた');assert.equal(row.profiles[1].url,original.profiles[1].url);
+ assert.equal(row.playerRaw,original.playerRaw);assert.equal(row.id,original.id);
+ assert.ok(verifyHistoricalRow(V.verifyRow,row,entry,p));
+ assert.equal(verifyHistoricalRow(V.verifyRow,{...row,kills:row.kills+1},entry,p),false);
+ assert.equal(verifyHistoricalRow(V.verifyRow,row,entry,fixture()),false);
 });
