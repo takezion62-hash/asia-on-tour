@@ -8,6 +8,13 @@
 
   const REGIONS = Object.freeze(['ME', 'EU', 'NAC', 'NAW', 'OCE', 'BR']);
   const MODES = Object.freeze(['battle-royale', 'zero-build', 'reload', 'reload-zero-build']);
+  // Tournament eligibility, not the player's input device. PlayStation-only
+  // tournaments are a subset of console; unknown is never inferred.
+  const PLATFORMS = Object.freeze(['cross-platform','console','mobile','unknown']);
+  function platformGroup(tournament) {
+    const p=tournament?.platform;
+    return p==='playstation'?'console':PLATFORMS.includes(p)?p:'unknown';
+  }
   const FINAL_KINDS = Object.freeze(['賞金決勝', 'Practice決勝', 'Performance決勝', '決勝']);
   const METRICS = Object.freeze([
     { id: 'prize', label: '個人獲得賞金', unit: 'USD' },
@@ -19,7 +26,7 @@
     { id: 'regions', label: '遠征地域数', unit: '地域' },
     { id: 'skins', label: 'スキン獲得回数', unit: '件' }
   ].map(Object.freeze));
-  const DEFAULT_FILTERS = Object.freeze({ metric: 'prize', region: 'all', mode: 'all', series: 'all', finalKind: 'all' });
+  const DEFAULT_FILTERS = Object.freeze({ metric: 'prize', region: 'all', mode: 'all', series: 'all', finalKind: 'all', platform: 'all' });
 
   function sanitizeFilters(input = {}, options = {}) {
     const values = input && typeof input === 'object' ? input : {};
@@ -28,7 +35,8 @@
       region: REGIONS.includes(values.region) ? values.region : 'all',
       mode: MODES.includes(values.mode) ? values.mode : 'all',
       series: Array.isArray(options.series) && options.series.includes(values.series) ? values.series : 'all',
-      finalKind: FINAL_KINDS.includes(values.finalKind) ? values.finalKind : 'all'
+      finalKind: FINAL_KINDS.includes(values.finalKind) ? values.finalKind : 'all',
+      platform: PLATFORMS.includes(values.platform) && values.platform !== 'unknown' ? values.platform : 'all'
     };
     if (filters.metric === 'regions' && filters.region !== 'all') filters.metric = 'prize';
     if (filters.metric !== 'finals') filters.finalKind = 'all';
@@ -124,6 +132,7 @@
       const tournament = classify(record);
       return (filters.region === 'all' || record.region === filters.region) &&
         (filters.mode === 'all' || tournament.mode === filters.mode) &&
+        (filters.platform === 'all' || platformGroup(tournament) === filters.platform) &&
         (filters.series === 'all' || tournament.series === filters.series ||
           (Array.isArray(tournament.additionalSeries) && tournament.additionalSeries.includes(filters.series))) &&
         (filters.metric !== 'finals' || filters.finalKind === 'all' || record.kind === filters.finalKind);
@@ -231,5 +240,5 @@
     };
   }
 
-  return Object.freeze({ METRICS, REGIONS, MODES, FINAL_KINDS, DEFAULT_FILTERS, sanitizeFilters, buildRankings });
+  return Object.freeze({ METRICS, REGIONS, MODES, PLATFORMS, platformGroup, FINAL_KINDS, DEFAULT_FILTERS, sanitizeFilters, buildRankings });
 });

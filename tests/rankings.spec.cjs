@@ -286,3 +286,27 @@ test('30件の段階表示・同一ID重複の除外・異なるセッション�
   await expect(page.locator('input[type="file"], form, [contenteditable="true"], [data-add], [data-delete]')).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+test('大会機種別ランキングを独立表示し、PlayStationをコンソールへ含めてURLから復元',async({page})=>{
+ const variants=['cross-platform','console','playstation','mobile','unknown'].map((platform,i)=>({...br,id:'fixture-platform-'+i,name:'機種検証 '+i,platform,sourceEventIds:['S42_PlatformFixture_'+i]}));
+ const list=variants.map((catalog,i)=>record('platform-'+i,{catalog,player:'Same Player',prize:(i+1)*100}));
+ await fixture(page,list);
+ await page.route('**/tournaments.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...data.tournaments,catalog:[...data.tournaments.catalog,...variants]})}));
+ await openRankings(page,'','S42');
+ await expect(page.locator('#player-earnings-sum')).toHaveText('$1,500');
+ for(const [platform,cash,label] of [['cross-platform',100,'クロスプラットフォーム'],['console',500,'コンソール'],['mobile',400,'モバイル']]){
+  await page.locator('[data-ranking-platform="'+platform+'"]').click();
+  await expect(page.locator('#player-earnings-sum')).toHaveText('$'+cash);
+  await expect(page.locator('#ranking-title')).toContainText(label);
+  await expect(page.locator('[data-ranking-platform="'+platform+'"]')).toHaveAttribute('aria-pressed','true');
+  expect(await rankingRows(page)).toEqual([{name:'Same Player',value:cash,rank:1}]);
+ }
+ await page.reload();
+ await expect(page.locator('[data-ranking-platform="mobile"]')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('#player-earnings-sum')).toHaveText('$400');
+ await page.locator('[data-ranking-region="EU"]').click();
+ await expect(page.locator('#player-earnings-sum')).toHaveText('$0');
+ await page.locator('[data-ranking-region="all"]').click();
+ await page.locator('[data-ranking-platform="all"]').click();
+ await expect(page.locator('#player-earnings-sum')).toHaveText('$1,500');
+});

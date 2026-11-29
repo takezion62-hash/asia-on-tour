@@ -94,7 +94,7 @@ function classify(row) {
   const known=tournaments.find(t=>t.seasonId===src.seasonId&&t.name===row.event&&t.sourceEventIds.includes(src.eventId));
   if(known&&period.id===known.seasonId)return known;
   return {id:'unconfirmed-'+encodeURIComponent([(period.id==='unknown'?src.seasonId:period.seasonId),row.event,src.eventId||row.id].join('|')),
-    series:'unknown',subtype:'unknown',mode:'unknown',team:'unknown'};
+    series:'unknown',subtype:'unknown',mode:'unknown',team:'unknown',platform:'unknown'};
 }
 function confirmedFinalRank(row) {
   if(row.verified!==true||row.kind!=='賞金決勝'||!Number.isInteger(row.rank)||row.rank<1)return null;

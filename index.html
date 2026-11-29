@@ -648,6 +648,11 @@
     @media(max-width:420px){.profile-journey{padding:19px 12px}.journey-heading h2{font-size:23px}.journey-chart{padding:14px 12px}.journey-chart-heading strong{font-size:25px}.journey-chart svg text{font-size:20px}.journey-entry{padding-left:14px}.journey-card{padding:14px 12px}.journey-card h3{font-size:16px}.journey-metrics dd{font-size:21px}.journey-controls{gap:6px}.journey-controls button{padding:9px 12px}.journey-verification{margin-left:0}}
 
     .performance-ranking{border-color:#49445f;background:linear-gradient(120deg,#211e32,#131b2b 80%)}
+    .ranking-platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 8px}
+    .ranking-platforms button{min-width:0;min-height:44px;padding:9px 7px;border:1px solid #3f4662;border-radius:9px;background:#151a2b;color:#d0c8ed;font-size:12px;font-weight:850;overflow-wrap:anywhere}
+    .ranking-platforms button[aria-pressed="true"]{background:#413555;border-color:#a58bda;box-shadow:inset 0 0 0 1px #a58bda;color:#fff}
+    .ranking-platform-note{font-size:11px;color:#aeb8d1;line-height:1.8;margin:5px 0 15px}
+    @media(max-width:640px){.ranking-platforms{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
     .ranking-regions{display:flex;gap:6px;max-width:620px}
     .ranking-regions button{flex:1;min-width:0;padding:9px 7px;border:1px solid #3b4059;border-radius:9px;background:#151a2b;color:var(--region-text,#d0c8ed);font-size:12px;font-weight:850}
     .ranking-regions button[aria-pressed="true"]{background:var(--region-bg,#413555);border-color:var(--region-border,#a58bda);box-shadow:inset 0 0 0 1px var(--region-border,#a58bda)}
@@ -962,6 +967,13 @@
   <p class="aot-pr-method">計算：参加10pt＋順位100/√順位＋形式別キル加点（上限25pt）＋予選突破ボーナス（確認済み1開催枠につき10pt）＋確認済み賞金獲得ボーナス。通常ポイントは大会・ラウンド・地域倍率、予選突破・賞金ボーナスは地域倍率のみ適用。予選・決勝を別々に評価し、参加pt・突破ボーナスは同じ開催枠で重複させません。予選突破ボーナスは確認済みの突破・通過明記、公式の通過順位以内のRound 1、確認済み決勝進出記録、または出典を検証した決勝ラウンド実績が対象です。異なる日付の予選と決勝でも同じ開催枠なら重複加算しません。承認掲載された参加確認・出場アーカイブの出場確認・通過圏外は基本PRのみ（未確定ラウンドは保守的な0.35倍）、突破・賞金・スキン報酬のボーナスなし。同一選手・大会・開催枠の正式掲載戦績がある場合はアーカイブ側を重複加点しません。</p>
 </section><section class="earnings-feature performance-ranking" aria-labelledby="ranking-title">
   <div class="earnings-head"><div><h2 id="ranking-title">地域別・実績別ランキング</h2><p id="ranking-season-description"></p></div><div class="earnings-total"><small>条件内の確認済み個人賞金</small><span id="player-earnings-sum">$0</span></div></div>
+  <div class="ranking-platforms" role="group" aria-label="大会プラットフォーム部門">
+    <button type="button" data-ranking-platform="all" aria-pressed="true" aria-controls="player-earnings-leaders">総合</button>
+    <button type="button" data-ranking-platform="cross-platform" aria-pressed="false" aria-controls="player-earnings-leaders">クロスプラットフォーム</button>
+    <button type="button" data-ranking-platform="console" aria-pressed="false" aria-controls="player-earnings-leaders">コンソール</button>
+    <button type="button" data-ranking-platform="mobile" aria-pressed="false" aria-controls="player-earnings-leaders">モバイル</button>
+  </div>
+  <p class="ranking-platform-note">大会の参加機種条件で分類します。コンソールはPlayStation専用大会も含みます。クロスプラットフォーム大会での個人の使用機種は問いません。機種未確認の戦績は総合にのみ含めます。</p>
   <div class="ranking-regions" role="group" aria-label="開催地域"><button type="button" id="ranking-region-all" data-ranking-region="all" aria-pressed="true" aria-controls="player-earnings-leaders">ALL</button><button type="button" id="ranking-region-ME" data-ranking-region="ME" data-region="ME" aria-pressed="false" aria-controls="player-earnings-leaders">ME</button><button type="button" id="ranking-region-EU" data-ranking-region="EU" data-region="EU" aria-pressed="false" aria-controls="player-earnings-leaders">EU</button><button type="button" id="ranking-region-NAC" data-ranking-region="NAC" data-region="NAC" aria-pressed="false" aria-controls="player-earnings-leaders">NAC</button><button type="button" id="ranking-region-NAW" data-ranking-region="NAW" data-region="NAW" aria-pressed="false" aria-controls="player-earnings-leaders">NAW</button><button type="button" id="ranking-region-OCE" data-ranking-region="OCE" data-region="OCE" aria-pressed="false" aria-controls="player-earnings-leaders">OCE</button><button type="button" id="ranking-region-BR" data-ranking-region="BR" data-region="BR" aria-pressed="false" aria-controls="player-earnings-leaders">BR</button></div>
   <p class="ranking-region-note">地域は大会が開催されたサーバー地域です。選手の国籍ではありません。</p>
   <div class="ranking-filters">
