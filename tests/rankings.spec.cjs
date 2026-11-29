@@ -90,20 +90,32 @@ test('既存の個人賞金ランキングと全地域・地域別の独立集�
   await expectCash(page, data.results);
 });
 
-test('シーズン・4形式・大会シリーズが組み合わさり、未確認形式は全形式だけに含まれる', async ({ page }) => {
-  test.slow(); // This is a sequence of full-data comparisons, not a single screen action.
+// Separate the growing full-data comparisons into independent timeout budgets.
+test('ランキングのシーズン切替と全シーズンへの復帰が独立集計と一致する', async ({ page }) => {
+  test.slow();
   await openRankings(page);
   for (const season of ['S42', 'S41', 'all']) {
     await page.locator('#season-select').selectOption(season);
     const selected = data.results.filter(row => season === 'all' || seasonFor(row, data) === season);
     await expectCash(page, selected);
   }
+});
+
+test('ランキングの4形式と全形式への復帰が独立集計と一致する', async ({ page }) => {
+  test.slow();
+  await openRankings(page);
   for (const mode of modes) {
     await page.locator('#ranking-mode').selectOption(mode);
     await expectCash(page, data.results.filter(row => tournamentFor(row, data)?.mode === mode));
     await expect(page.locator('#ranking-mode')).toHaveValue(mode);
   }
   await page.locator('#ranking-mode').selectOption('all');
+  await expectCash(page, data.results);
+});
+
+test('ランキングの大会シリーズと全シリーズへの復帰が独立集計と一致する', async ({ page }) => {
+  test.slow();
+  await openRankings(page);
   for (const series of ['victory-cup', 'cash-cup', 'fncs']) {
     await page.locator('#ranking-series').selectOption(series);
     await expectCash(page, data.results.filter(row => {
