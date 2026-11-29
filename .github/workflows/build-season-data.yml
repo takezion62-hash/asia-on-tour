@@ -30,6 +30,8 @@ on:
       - scripts/apply-mobile-scott-me-nac-20261129.cjs
       - scripts/verified-scott-naw-20261129.cjs
       - scripts/apply-scott-naw-20261129.cjs
+      - scripts/verified-unreal-naw-s39-20261129.cjs
+      - scripts/apply-unreal-naw-s39-20261129.cjs
       - scripts/apply-player-renames-20261126.cjs
       - scripts/confirmed-player-renames-20261126.cjs
       - scripts/build-source-results.cjs
@@ -369,6 +371,8 @@ jobs:
             node scripts/apply-mobile-scott-me-nac-20261129.cjs --apply
             node scripts/apply-scott-naw-20261129.cjs --dry-run
             node scripts/apply-scott-naw-20261129.cjs --apply
+            node scripts/apply-unreal-naw-s39-20261129.cjs --dry-run
+            node scripts/apply-unreal-naw-s39-20261129.cjs --apply
             node scripts/repair-touch-only-calendar.cjs --dry-run
             node scripts/repair-touch-only-calendar.cjs
             node scripts/validate-data.cjs
