@@ -1,26 +1,30 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-11-29T22:41:36.316Z",
-  "total": 6,
+  "sourceCheckedAt": "2026-11-29T23:24:19.337Z",
+  "total": 12,
   "alreadyResolved": 0,
   "byYear": [
     {
       "name": "2024",
-      "count": 4
+      "count": 5
     },
     {
       "name": "2026",
-      "count": 2
+      "count": 7
     }
   ],
   "byRegion": [
     {
+      "name": "EU",
+      "count": 4
+    },
+    {
       "name": "ME",
-      "count": 1
+      "count": 2
     },
     {
       "name": "NAC",
-      "count": 4
+      "count": 5
     },
     {
       "name": "NAW",
@@ -28,6 +32,10 @@
     }
   ],
   "byTournament": [
+    {
+      "name": "Scott Pilgrim Cup Battle Royale / ME / 2026",
+      "count": 1
+    },
     {
       "name": "Squads Victory Cup Battle Royale / ME / 2026",
       "count": 1
@@ -37,14 +45,22 @@
       "count": 1
     },
     {
-      "name": "ZB Solo Victory Cup / NAC / 2024",
+      "name": "Touch-Only Test Cup / EU / 2026",
       "count": 4
+    },
+    {
+      "name": "ZB Solo Victory Cup / NAC / 2024",
+      "count": 5
     }
   ],
   "byStatus": [
     {
+      "name": "duplicate-risk",
+      "count": 1
+    },
+    {
       "name": "partial-scan",
-      "count": 4
+      "count": 9
     },
     {
       "name": "rules-review",
@@ -52,6 +68,39 @@
     }
   ],
   "queue": [
+    {
+      "id": "auto-s43-c9a6c9fdac23",
+      "origin": "history",
+      "date": "2026-11-26",
+      "year": "2026",
+      "region": "ME",
+      "tournamentId": "ch7s5-scott-pilgrim-cup-battle-royale",
+      "event": "Scott Pilgrim Cup Battle Royale",
+      "round": "単一開催枠 / 参加確認",
+      "player": "むちむちまま / ゆらぎ",
+      "kind": "参加確認",
+      "rank": 36,
+      "points": 453,
+      "kills": 32,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S43_ScottPilgrimCup/?region=ME&round=S43_ScottPilgrimCup_ME",
+      "status": "duplicate-risk",
+      "action": "既存の同一選手・ラウンドと突合（自動統合しない）",
+      "reason": "同一大会・同一選手の既存掲載があるため要照合",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": true,
+        "observedPartial": false,
+        "seenPages": 1,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S43_ScottPilgrimCup_ME/S43_ScottPilgrimCup_ME",
+        "possibleExistingId": "owner-mobile-scott-me-nac-20261129-03"
+      },
+      "rewardState": "cash-unconfirmed"
+    },
     {
       "id": "auto-s43-df6cd868029d",
       "origin": "recent",
@@ -144,7 +193,7 @@
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 90,
+        "seenPages": 92,
         "totalPages": 100,
         "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_NAC/S30_SoloZBVictoryCashCup_Event9Round1_NAC",
         "possibleExistingId": null
@@ -177,7 +226,40 @@
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 90,
+        "seenPages": 92,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_NAC/S30_SoloZBVictoryCashCup_Event9Round1_NAC",
+        "possibleExistingId": null
+      },
+      "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s30-3ad4d3e76fe5",
+      "origin": "history",
+      "date": "2024-08-13",
+      "year": "2024",
+      "region": "NAC",
+      "tournamentId": "ch5s3-zb-solo-victory",
+      "event": "ZB Solo Victory Cup",
+      "round": "Event 9 · Round 1 / 予選",
+      "player": "ぷりなの",
+      "kind": "予選",
+      "rank": 9199,
+      "points": 77,
+      "kills": 7,
+      "vrs": 0,
+      "prize": 0,
+      "source": "https://www.fortnite.com/competitive/events/S30_SoloZBVictoryCashCup/?region=NAC&round=S30_SoloZBVictoryCashCup_Event9Round1_NAC",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "順位表の取得が完了していません",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 92,
         "totalPages": 100,
         "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_NAC/S30_SoloZBVictoryCashCup_Event9Round1_NAC",
         "possibleExistingId": null
@@ -210,7 +292,7 @@
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 90,
+        "seenPages": 92,
         "totalPages": 100,
         "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_NAC/S30_SoloZBVictoryCashCup_Event9Round1_NAC",
         "possibleExistingId": null
@@ -243,12 +325,144 @@
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 90,
+        "seenPages": 92,
         "totalPages": 100,
         "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_NAC/S30_SoloZBVictoryCashCup_Event9Round1_NAC",
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s39-8499b17cc4fc",
+      "origin": "history",
+      "date": "2026-02-27",
+      "year": "2026",
+      "region": "EU",
+      "tournamentId": "ch7s1-touch-only-test-cup",
+      "event": "Touch-Only Test Cup",
+      "round": "Round 4 / 参加確認",
+      "player": "Grape",
+      "kind": "参加確認",
+      "rank": 90,
+      "points": 194,
+      "kills": 49,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S39_MobileTestCup/?region=EU&round=S39_MobileTestCup_Round4_EU",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 3,
+        "totalPages": 10,
+        "sourceKey": "epicgames_S39_MobileTestCup_EU/S39_MobileTestCup_Round4_EU",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s39-ae97f9238301",
+      "origin": "history",
+      "date": "2026-02-27",
+      "year": "2026",
+      "region": "EU",
+      "tournamentId": "ch7s1-touch-only-test-cup",
+      "event": "Touch-Only Test Cup",
+      "round": "Round 4 / 参加確認",
+      "player": "れぼりゅーしょん",
+      "kind": "参加確認",
+      "rank": 102,
+      "points": 182,
+      "kills": 30,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S39_MobileTestCup/?region=EU&round=S39_MobileTestCup_Round4_EU",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 3,
+        "totalPages": 10,
+        "sourceKey": "epicgames_S39_MobileTestCup_EU/S39_MobileTestCup_Round4_EU",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s39-bf5686bcac02",
+      "origin": "history",
+      "date": "2026-02-27",
+      "year": "2026",
+      "region": "EU",
+      "tournamentId": "ch7s1-touch-only-test-cup",
+      "event": "Touch-Only Test Cup",
+      "round": "Round 4 / 参加確認",
+      "player": "Reo",
+      "kind": "参加確認",
+      "rank": 32,
+      "points": 250,
+      "kills": 86,
+      "vrs": 4,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S39_MobileTestCup/?region=EU&round=S39_MobileTestCup_Round4_EU",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 3,
+        "totalPages": 10,
+        "sourceKey": "epicgames_S39_MobileTestCup_EU/S39_MobileTestCup_Round4_EU",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s39-e38e123486ff",
+      "origin": "history",
+      "date": "2026-02-27",
+      "year": "2026",
+      "region": "EU",
+      "tournamentId": "ch7s1-touch-only-test-cup",
+      "event": "Touch-Only Test Cup",
+      "round": "Round 4 / 参加確認",
+      "player": "あくりあ",
+      "kind": "参加確認",
+      "rank": 125,
+      "points": 164,
+      "kills": 40,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S39_MobileTestCup/?region=EU&round=S39_MobileTestCup_Round4_EU",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 3,
+        "totalPages": 10,
+        "sourceKey": "epicgames_S39_MobileTestCup_EU/S39_MobileTestCup_Round4_EU",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
     }
   ],
   "policy": "read-only queue; awards require existing official rule-backed validators and identity/collision proof"
