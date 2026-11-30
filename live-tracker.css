@@ -42,3 +42,12 @@
 #page-live .live-rank-chart{display:block;width:100%;max-width:420px;height:auto;color:var(--muted2)}
 #page-live .live-history-log,#page-live .live-match-list{max-height:180px;overflow-y:auto;color:var(--muted2);font-size:12px}
 #page-live .live-history-log p,#page-live .live-match-list p{margin:4px 0;padding:4px 0;border-bottom:1px solid var(--stroke)}
+
+#page-live .live-watch-controls,#page-live .live-favorites-list{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+#page-live .live-watch-controls input{min-width:0;max-width:100%;flex:1 1 180px;padding:8px;border-radius:8px;border:1px solid var(--stroke);background:var(--panel2);color:var(--white)}
+#page-live .live-favorite-chip,#page-live .live-star{cursor:pointer;color:var(--cyan);background:transparent;border:1px solid var(--stroke);border-radius:8px;padding:5px 8px;font:inherit;max-width:100%;overflow-wrap:anywhere}
+#page-live .live-star{margin:2px;white-space:nowrap}
+#page-live .live-star[aria-pressed="true"],#page-live .live-favorite-chip{color:var(--gold)}
+#page-live .live-favorite-row{background:rgba(238,191,118,.09)}
+#page-live .live-notices{max-height:240px;overflow-y:auto;margin:8px 0;padding-left:22px;color:var(--muted2);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#page-live .live-notices li{padding:5px 0;border-bottom:1px solid var(--stroke)}
