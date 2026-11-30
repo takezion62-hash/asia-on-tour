@@ -1,0 +1,45 @@
+name: AOT LIVE TRACKER bounded refresh
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aot-provider-results-main
+  queue: max
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check snapshot safeguards offline
+        run: node --test tests/live-tracker-sync.test.cjs
+      - name: Refresh provisional leaderboard snapshot
+        run: node scripts/live-tracker-sync.cjs
+      - name: Publish only provisional snapshot (no force push)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- live-snapshot.json; then exit 0; fi
+          test "$(git diff --name-only)" = live-snapshot.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- live-snapshot.json
+          test "$(git diff --cached --name-only)" = live-snapshot.json
+          git commit -m 'data: refresh provisional live snapshot'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          exit 1
