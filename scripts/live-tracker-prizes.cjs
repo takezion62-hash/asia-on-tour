@@ -16,7 +16,9 @@ function prizeRule(rules,s,w){
  const single=body.match(/^Event([1-9][0-9]*)$/),round=body.match(/^Event([1-9][0-9]*)_?Round([12])$/);
  const stage=s.stage,expected=SIZE[r.team];
  let kind=null,cap=null,limit=null;
- if(SINGLE.has(r.id)&&stage==='単一ラウンド'&&single&&s.round==='Event '+Number(single[1])&&
+ if(r.id==='ch7s5-zero-build-squads-test-cup'&&r.noPrizes===true&&stage==='単一ラウンド'&&body==='Event1'&&s.round==='Event 1'){
+  kind='no-cash';cap=matchCap(r,'単一ラウンド');
+ }else if(SINGLE.has(r.id)&&stage==='単一ラウンド'&&single&&s.round==='Event '+Number(single[1])&&
   (r.id!=='ch7s5-trios-cash-cup'||Object.hasOwn(r.rankedEligibility||{},String(Number(single[1]))))){
   kind='rank';cap=matchCap(r,'単一ラウンド');
  }else if(FINAL_RANK.has(r.id)||FINAL_VR.has(r.id)){
