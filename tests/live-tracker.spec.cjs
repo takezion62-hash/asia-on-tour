@@ -30,3 +30,18 @@ test('LIVE TRACKER deep link, region filter, truthful empty data and navigation'
  await expect(page.locator('#page-live')).toBeVisible();
  expect(providerRequests).toEqual([]);expect(errors).toEqual([]);
 });
+
+test('live snapshot standings render partial coverage without invented prize or missing statistics',async({page})=>{
+ const now=Date.now();
+ const windows=['OCE','EU'].map(region=>({eventId:'S43_Test',windowId:'S43_Test_'+region,name:region+' Live Fixture',region,start:now-60000,end:now+3600000,fetchedAt:now-1000,pagesScanned:1,totalPages:30,rows:[{rank:12,players:['ASIA Fixture'],teamSize:2,points:55,kills:null,vrs:null,matches:null}]}));
+ await page.route('**/live-snapshot.json',r=>r.fulfill({json:{version:1,checkedAt:new Date(now).toISOString(),state:'checked',windows}}));
+ await page.goto('/#live');
+ await expect(page.locator('#live-snapshot-list')).toContainText('OCE Live Fixture');
+ await expect(page.locator('#live-snapshot-list')).toContainText('EU Live Fixture');
+ await expect(page.locator('#live-snapshot-list')).toContainText('1 / 30 ページ');
+ await expect(page.locator('#live-snapshot-list')).toContainText('ASIA Fixture');
+ await expect(page.locator('#live-snapshot-list')).toContainText('—');
+ await page.locator('#live-region-filter').selectOption('EU');
+ await expect(page.locator('#live-snapshot-list')).not.toContainText('OCE Live Fixture');
+ await expect(page.locator('#live-snapshot-list')).toContainText('EU Live Fixture');
+});
