@@ -69,3 +69,23 @@ test('duplicate account across live pages is excluded, not double counted',()=>{
  const result=rowsFromPages([p,{...p,entries:p.entries}],w,accounts);
  assert.equal(result.rows.length,0);assert.equal(result.pagesScanned,2);
 });
+
+test('collector enriches same five pages without extra API requests',async()=>{
+ const calls=[];
+ const r=await collect({...opts,schedule:[{...schedule[0],stage:'予選',seasonId:'S43'}],
+ rules:[{id:'fixture',seasonId:'S43',eventIds:['S43_Test'],advance:{OCE:12},source:'https://www.fortnite.com/fixture'}],
+ fetcher:async value=>{
+  const u=new URL(value);calls.push(u);
+  if(!u.pathname.endsWith('/leaderboard')){
+   const t=tournament('OCE');t.eventWindows[0].eventWindowId='S43_Test_Event1Round1_OCE';
+   return reply({tournaments:[t]});
+  }
+  const p=page('OCE');p.leaderboardEventWindowId='S43_Test_Event1Round1_OCE';
+  if(u.searchParams.get('page')!=='0')p.entries=[];
+  else p.entries[0].sessionHistory=[{trackedStats:{MATCH_PLAYED_STAT:1,TEAM_ELIMS_STAT_INDEX:8,VICTORY_ROYALE_STAT:1}}];
+  return reply({leaderboard:p});
+ }});
+ assert.equal(calls.length,6);assert.equal(r.windows[0].cutoff.points,55);
+ assert.equal(r.windows[0].history.length,1);
+ assert.equal(r.windows[0].rows[0].sessions[0].kills,8);
+});

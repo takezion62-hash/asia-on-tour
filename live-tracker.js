@@ -74,9 +74,83 @@
   }
   if(token===generation&&state)render();
  }
+ function playerHistory(history,player){
+  if(!Array.isArray(history))return [];
+  return history.filter(p=>p&&Number.isFinite(p.at)&&Array.isArray(p.rows)).slice(-32).map(p=>{
+   const rows=p.rows.filter(r=>Array.isArray(r.players)&&r.players.includes(player)&&Number.isSafeInteger(r.rank)&&r.rank>0&&Number.isSafeInteger(r.points)&&r.points>=0);
+   return {at:p.at,rank:rows.length===1?rows[0].rank:null,points:rows.length===1?rows[0].points:null};
+  }).sort((a,b)=>a.at-b.at);
+ }
+ function borderGap(row,cutoff){
+  if(!cutoff||!Number.isSafeInteger(cutoff.rank)||cutoff.rank<1)return null;
+  return {inside:row.rank<=cutoff.rank,rankGap:row.rank-cutoff.rank,
+   pointGap:Number.isSafeInteger(cutoff.points)&&cutoff.points>=0?row.points-cutoff.points:null};
+ }
+ function ruleUrl(value){
+  try{const u=new URL(value);return u.protocol==='https:'&&['www.fortnite.com','fortnitetracker.com'].includes(u.hostname)?u.href:null;}catch{return null;}
+ }
+ function rankChart(samples){
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 300 104');svg.setAttribute('role','img');svg.setAttribute('aria-label','順位推移（上ほど高順位）');svg.classList.add('live-rank-chart');
+  const observed=samples.filter(p=>p.rank!==null);
+  if(observed.length<2)return null;
+  const lo=Math.min(...observed.map(p=>p.rank)),hi=Math.max(...observed.map(p=>p.rank)),range=Math.max(1,hi-lo);
+  const first=samples[0].at,last=samples.at(-1).at;
+  const x=p=>40+(p.at-first)/Math.max(1,last-first)*250;
+  const y=p=>15+(p.rank-lo)/range*67;
+  function node(tag,attrs,txt){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!==undefined)e.textContent=txt;svg.append(e);}
+  node('text',{x:2,y:18,fill:'currentColor','font-size':10},'#'+lo);
+  if(hi!==lo)node('text',{x:2,y:85,fill:'currentColor','font-size':10},'#'+hi);
+  node('line',{x1:40,y1:15,x2:290,y2:15,stroke:'currentColor','stroke-opacity':.18});
+  node('line',{x1:40,y1:82,x2:290,y2:82,stroke:'currentColor','stroke-opacity':.18});
+  samples.forEach((p,i)=>{
+   if(p.rank===null)return;
+   const prev=samples[i-1];
+   if(prev&&prev.rank!==null)node('line',{x1:x(prev),y1:y(prev),x2:x(p),y2:y(p),stroke:'#56e7ee','stroke-width':2});
+   node('circle',{cx:x(p),cy:y(p),r:3,fill:'#56e7ee'});
+  });
+  node('text',{x:40,y:100,fill:'currentColor','font-size':9},stamp(first));
+  node('text',{x:290,y:100,fill:'currentColor','font-size':9,'text-anchor':'end'},stamp(last));
+  return svg;
+ }
+ function renderAnalysis(w,card,open){
+  const cutoff=w.cutoff;
+  if(cutoff&&Number.isSafeInteger(cutoff.rank)&&cutoff.rank>0){
+   const box=el('div','live-analysis-box');
+   box.append(el('strong',null,'予選ボーダー：上位 '+cutoff.rank+' 組/人'),
+    el('p','live-timing',Number.isSafeInteger(cutoff.points)?'暫定ボーダー '+cutoff.points+' PT（同点時は順位・タイブレークに注意）':'ボーダーポイント未取得（取得範囲内に該当順位がないか、判定不能）'));
+   const url=ruleUrl(cutoff.source);
+   if(url){const a=el('a','text-link','通過条件の出典 ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}
+   card.append(box);
+  }else if(w.stage==='予選')card.append(el('p','live-timing','予選通過条件：未確認'));
+  for(const r of w.rows){
+   const details=el('details','live-player-details');const key=JSON.stringify([w.windowId,r.players]);details.dataset.liveDetail=key;details.open=open.has(key);
+   details.append(el('summary',null,r.players.join(' / ')+' の順位推移・試合別成績'));
+   const gap=borderGap(r,cutoff);
+   if(gap)details.append(el('p','live-timing',(gap.inside?'暫定通過圏内':'暫定通過圏外')+' / '+(gap.rankGap>0?'あと '+gap.rankGap+' 順位':gap.rankGap===0?'ボーダー順位':'ボーダーより '+(-gap.rankGap)+' 順位上')+(gap.pointGap===null?' / PT差未取得':' / ボーダーとの差 '+(gap.pointGap>0?'+':'')+gap.pointGap+' PT')));
+   for(const player of r.players){
+    const samples=playerHistory(w.history,player);
+    details.append(el('h4',null,player+' · 順位推移'));
+    const graph=rankChart(samples);if(graph)details.append(graph);
+    if(samples.length){const log=el('div','live-history-log');
+     for(const p of samples.slice().reverse())log.append(el('p',null,stamp(p.at)+' JST · '+(p.rank===null?'取得範囲内で確認できず':'#'+p.rank+' / '+p.points+' PT')));
+     details.append(log);
+    }else details.append(el('p','live-empty','順位推移はまだ未取得です。'));
+   }
+   details.append(el('h4',null,'試合別成績（取得元の掲載順・時系列未確認）'));
+   const sessions=Array.isArray(r.sessions)?r.sessions.filter(m=>m&&Number.isSafeInteger(m.index)&&m.index>0&&Number.isSafeInteger(m.kills)&&m.kills>=0&&[0,1].includes(m.vr)):[];
+   if(sessions.length){const list=el('div','live-match-list');
+    for(const m of sessions)list.append(el('p',null,'記録 '+m.index+' · チーム '+m.kills+' K · '+(m.vr?'Victory Royale':'VRなし')));
+    details.append(list);
+   }else details.append(el('p','live-empty','個別試合の確実な記録は未取得です。'));
+   card.append(details);
+  }
+ }
  function renderSnapshots(now){
   const target=document.getElementById('live-snapshot-list');
   const status=document.getElementById('live-snapshot-status');
+  const open=new Set([...target.querySelectorAll('details[open]')].map(d=>d.dataset.liveDetail));
   target.replaceChildren();
   const windows=snapshotWindows(state.snapshot,now,region);
   const checked=parse(state.snapshot?.checkedAt);
@@ -101,6 +175,7 @@
    table.append(body);
    if(w.rows.length){const scroll=el('div','live-table-scroll');scroll.append(table);card.append(scroll);}
    else card.append(el('p','live-empty','取得ページに本人確認済みのASIA選手は見つかりませんでした。大会全体の不参加を意味しません。'));
+   renderAnalysis(w,card,open);
    target.append(card);
   }
  }
@@ -156,5 +231,5 @@
   const select=document.getElementById('live-region-filter');
   select.addEventListener('change',()=>{region=REGIONS.includes(select.value)?select.value:'all';render();});
  }
- return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,enter,leave,bind};
+ return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,enter,leave,bind};
 });

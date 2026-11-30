@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {activeWindows}=require('./live-tracker-probe.cjs');
+const {qualifierRule,cutoffFromPages,sessionDetails,updateHistory}=require('./live-tracker-analysis.cjs');
 const {trafficPlan,createPacer}=require('./osirion-traffic-policy.cjs');
 const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
 const HOUR=3600000,DAY=24*HOUR,MAX_RUN=12,MAX_DAY=48,MAX_PAGES=5;
@@ -50,8 +51,9 @@ function rowsFromPages(pages,w,accounts){
    });
   }
   if(!totals.every(Number.isSafeInteger)||!totals[0])complete=false;
+  const sessions=sessionDetails(entry);
   candidates.push({hits,row:{players:[...new Set(hits.map(id=>accounts.get(id)))].sort(),teamSize:ids.length,rank,points,
-   matches:complete?totals[0]:null,kills:complete?totals[1]:null,vrs:complete?totals[2]:null}});
+   matches:complete?totals[0]:null,kills:complete?totals[1]:null,vrs:complete?totals[2]:null,...(sessions?{sessions}:{})}});
  }
  return {totalPages,entriesScanned:entries.length,pagesScanned:pages.length,partial:totalPages>pages.length,
   rows:candidates.filter(c=>c.hits.every(id=>counts.get(id)===1)).map(c=>c.row).sort((a,b)=>a.rank-b.rank)};
@@ -68,7 +70,7 @@ function initial(previous,now){
 function cooldownReport(snapshot){
  return {checkedAt:snapshot.rateLimitCheckedAt,providerRateLimitPaused:snapshot.providerRateLimitPaused,providerRateLimitRetryAfter:snapshot.providerRateLimitRetryAfter};
 }
-async function collect({schedule,catalog,accounts,previous,traffic,now=Date.now,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))}){
+async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=Date.now,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))}){
  const started=now(),out=initial(previous,started);
  if(traffic.skip||traffic.recovering){out.state='shared-cooldown-or-recovery';return out;}
  const planned=eligibleSchedule(schedule,catalog,started,out.knownWindows);
@@ -129,7 +131,11 @@ async function collect({schedule,catalog,accounts,previous,traffic,now=Date.now,
    }
    if(!pages.length||now()>=w.end)continue;
    const s=regional.find(s=>w.fullEventId==='epicgames_'+s.eventId+'_'+region&&w.start===Date.parse(s.startUtc));
-   const sample={...w,eventId:s.eventId,name:s.name,round:s.round||'ラウンド未確認',fetchedAt:now(),...rowsFromPages(pages,w,accounts)};
+   const at=now(),data=rowsFromPages(pages,w,accounts);
+   const rule=qualifierRule(rules,s,w),cutoff=cutoffFromPages(pages,rule);
+   const prior=out.windows.find(x=>idKey(x)===idKey(w));
+   const sample={...w,eventId:s.eventId,name:s.name,round:s.round||'ラウンド未確認',stage:s.stage||null,fetchedAt:at,...data,
+    cutoff,history:updateHistory(prior?.history,data.rows,at,cutoff)};
    out.windows=out.windows.filter(x=>idKey(x)!==idKey(w));out.windows.push(sample);
   }catch(e){if(e.windowEnded)continue;out.state=e.rateLimited?'rate-limited':'provider-error';out.error=String(e.message||e).slice(0,120);break;}
  }
@@ -146,7 +152,7 @@ async function main(){
  if(!eligibleSchedule(schedule,read('tournaments.json').catalog,Date.now(),previous.knownWindows||{}).length&&!previous.windows.length)return;
  const {linkedAccounts}=require('./osirion-sync.cjs');
  const accounts=linkedAccounts({players:read('players.json'),results:require('./source-results-store.cjs').readResults(root).rows}).accounts;
- const result=await collect({schedule,catalog:read('tournaments.json').catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic});
+ const result=await collect({schedule,catalog:read('tournaments.json').catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules:read('tournament-rules.json').rules});
  // Avoid a commit on every no-op schedule. Never modify any canonical result file.
  if(!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state)return;
  fs.writeFileSync(path.join(root,'live-snapshot.json'),JSON.stringify(result,null,2)+'\n');
