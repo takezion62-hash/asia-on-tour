@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml'
+ 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
@@ -239,4 +239,23 @@ test('published attendance recheck is a reusable offline preview with explicitly
  assert.match(prepare,/gh pr create --base main/);
  assert.match(prepare,/gh workflow run tests\.yml/);
  assert.doesNotMatch(prepare,/gh pr merge|git push origin HEAD:main|git push origin main/);
+});
+
+test('live tracker measurement is explicitly approved, manual-only and read-only',()=>{
+ const workflow=read('live-tracker-probe.yml');
+ assert.match(workflow,/^on:\s*\n  workflow_dispatch:/m);
+ assert.doesNotMatch(workflow,/^  (?:push|pull_request|schedule|workflow_run):/m);
+ assert.match(workflow,/^permissions:\s*\n  contents: read/m);
+ assert.doesNotMatch(workflow,/:\s*write\b|git push|gh pr create/);
+ assert.match(workflow,/if: github\.ref == 'refs\/heads\/main'/);
+ assert.match(workflow,/ref: main/);
+ assert.match(workflow,/persist-credentials: false/);
+ assert.match(workflow,/cancel-in-progress: false/);
+ for(const name of ['auto-sync.yml','history-sync.yml','participation-sync.yml']){
+  const group=read(name).match(/^\s*group: (\S+)/m)?.[1];
+  assert.equal(group,'aot-provider-results-main');
+  assert.ok(workflow.includes('group: '+group));
+ }
+ assert.match(workflow,/node --test tests\/live-tracker-probe\.test\.cjs/);
+ assert.match(workflow,/node scripts\/live-tracker-probe\.cjs/);
 });
