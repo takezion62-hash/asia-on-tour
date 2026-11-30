@@ -18,7 +18,7 @@ function validateRegistry(doc,tournaments){
   const t=catalog.get(id);
   if(!t){fail(id,'登録済み大会カタログにありません');continue}
   if(rule.seasonId!==t.seasonId||rule.team!==t.team||rule.series!==t.series)fail(id,'シーズン/チーム/シリーズが一致しません');
-  if(!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup'].includes(rule.series))fail(id,'対応していないルールシリーズです');
+  if(!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup'].includes(rule.series))fail(id,'対応していないルールシリーズです');
   if(!Array.isArray(rule.eventIds)||!rule.eventIds.length||new Set(rule.eventIds).size!==rule.eventIds.length||
       rule.eventIds.some(x=>typeof x!=='string'||!t.sourceEventIds.includes(x)))fail(id,'EpicイベントIDがカタログと不一致');
   if(!TEAMS.has(rule.team))fail(id,'チーム形式が不正');
@@ -82,7 +82,9 @@ function validateRegistry(doc,tournaments){
    if(!expected||JSON.stringify(rule.verifiedLegacyNacExtraWindows)!==JSON.stringify(expected))
     fail(id,'2024 NA Central追加開催枠は個別に照合した日付・ラウンド・通過条件のみ許可');
   }
-  if(rule.series==='victory-cup'){
+  if(rule.series==='test-cup'){
+   if(id!=='ch7s5-zero-build-squads-test-cup'||rule.seasonId!=='S43'||rule.team!=='squad'||t.mode!=='zero-build'||JSON.stringify(rule.eventIds)!=='["S43_ZeroBuildSquadsTestCup"]'||rule.matchCaps['単一ラウンド']!==11||rule.sessionMinutes!==180||rule.noPrizes!==true||rule.autoApproval!=='review-only'||['advance','cashPrizes','cosmeticRanks','cosmeticPrizes','prizePerVictory','teamPrizePerVictory'].some(k=>rule[k]!==undefined))fail(id,'テスト大会の公式無賞金・開催形式が不一致');
+  }else if(rule.series==='victory-cup'){
    if(!positive(rule.matchCaps?.['予選'])||!positive(rule.matchCaps?.['賞金決勝']))fail(id,'Victory Cupの予選/決勝試合数上限が不足');
    if(!object(rule.advance)||!Object.keys(rule.advance).length||
       Object.entries(rule.advance).some(([region,value])=>(!REGIONS.has(region)&&!(id==='ch7s5-squads-victory-cup'&&region==='ASIA'))||!positive(value)))fail(id,'地域別予選通過順位が不正');
