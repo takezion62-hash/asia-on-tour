@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {activeWindows}=require('./live-tracker-probe.cjs');
 const {qualifierRule,cutoffFromPages,sessionDetails,updateHistory}=require('./live-tracker-analysis.cjs');
+const {retainHints}=require('./live-tracker-handoff.cjs');
 const {prizeRule,estimatePrize}=require('./live-tracker-prizes.cjs');
 const {trafficPlan,createPacer}=require('./osirion-traffic-policy.cjs');
 const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
@@ -64,7 +65,7 @@ function initial(previous,now){
  const requests=Array.isArray(start.requestTimes)?start.requestTimes.filter(t=>Number.isFinite(t)&&t>now-DAY&&t<=now):[];
  const knownWindows=Object.fromEntries(Object.entries(start.knownWindows||{}).filter(([,ws])=>Array.isArray(ws)&&ws.length&&ws.every(w=>Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.end>w.start)&&Math.max(...ws.map(w=>w.end))>now-DAY));
  const windows=Array.isArray(start.windows)?start.windows.filter(w=>Number.isFinite(w.end)&&w.end>now&&Number.isFinite(w.fetchedAt)&&w.fetchedAt<=now):[];
- return {version:1,checkedAt:iso(now),state:'idle',requestTimes:requests,regionAttempts:start.regionAttempts||{},windows,knownWindows,
+ return {version:1,checkedAt:iso(now),state:'idle',requestTimes:requests,regionAttempts:start.regionAttempts||{},windows,knownWindows,handoff:retainHints(start.handoff,start.windows,now),
   providerRateLimitPaused:start.providerRateLimitPaused===true,providerRateLimitRetryAfter:start.providerRateLimitRetryAfter||null,
   rateLimitCheckedAt:start.rateLimitCheckedAt||null,requestsThisRun:0,maxRun:MAX_RUN,maxRolling24h:MAX_DAY};
 }
@@ -140,6 +141,7 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
    const sample={...w,eventId:s.eventId,name:s.name,round:s.round||'ラウンド未確認',stage:s.stage||null,fetchedAt:at,...data,
     cutoff,history:updateHistory(prior?.history,data.rows,at,cutoff)};
    out.windows=out.windows.filter(x=>idKey(x)!==idKey(w));out.windows.push(sample);
+   out.handoff=retainHints(out.handoff,[sample],at);
   }catch(e){if(e.windowEnded)continue;out.state=e.rateLimited?'rate-limited':'provider-error';out.error=String(e.message||e).slice(0,120);break;}
  }
  out.checkedAt=iso(now());return out;
@@ -152,12 +154,12 @@ async function main(){
  if(!config.enabled||config.provider!=='osirion')return;
  const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:cooldownReport(previous)});
  const schedule=read('schedule.json').sessions;
- if(!eligibleSchedule(schedule,read('tournaments.json').catalog,Date.now(),previous.knownWindows||{}).length&&!previous.windows.length)return;
+ if(!eligibleSchedule(schedule,read('tournaments.json').catalog,Date.now(),previous.knownWindows||{}).length&&!previous.windows.length&&!previous.handoff?.length)return;
  const {linkedAccounts}=require('./osirion-sync.cjs');
  const accounts=linkedAccounts({players:read('players.json'),results:require('./source-results-store.cjs').readResults(root).rows}).accounts;
  const result=await collect({schedule,catalog:read('tournaments.json').catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules:read('tournament-rules.json').rules});
  // Avoid a commit on every no-op schedule. Never modify any canonical result file.
- if(!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state)return;
+ if(!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[]))return;
  fs.writeFileSync(path.join(root,'live-snapshot.json'),JSON.stringify(result,null,2)+'\n');
  console.log('AOT_LIVE_SYNC '+JSON.stringify({state:result.state,requests:result.requestsThisRun,rolling24h:result.requestTimes.length,windows:result.windows.length}));
 }
