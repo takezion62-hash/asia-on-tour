@@ -156,11 +156,19 @@ async function main(){
  const config=read('auto-sync-config.json');
  if(!config.enabled||config.provider!=='osirion')return;
  const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:cooldownReport(previous)});
- const schedule=read('schedule.json').sessions;
- if(!eligibleSchedule(schedule,read('tournaments.json').catalog,Date.now(),previous.knownWindows||{}).length&&!previous.windows.length&&!previous.handoff?.length)return;
- const {linkedAccounts}=require('./osirion-sync.cjs');
- const accounts=linkedAccounts({players:read('players.json'),results:require('./source-results-store.cjs').readResults(root).rows}).accounts;
- const result=await collect({schedule,catalog:read('tournaments.json').catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules:read('tournament-rules.json').rules});
+ const schedule=read('schedule.json').sessions,catalog=read('tournaments.json').catalog;
+ const active=eligibleSchedule(schedule,catalog,Date.now(),previous.knownWindows||{}).length>0;
+ if(!active&&!previous.windows.length&&!previous.handoff?.length)return;
+ // Off-hours cleanup requires neither player resolution nor canonical results.
+ // Shared cooldowns and exhausted budgets also need no expensive identity load.
+ let accounts=[],rules=[];
+ const usable=active&&!traffic.skip&&!traffic.recovering&&initial(previous,Date.now()).requestTimes.length<MAX_DAY;
+ if(usable){
+  const {linkedAccounts}=require('./osirion-sync.cjs');
+  accounts=linkedAccounts({players:read('players.json'),results:require('./source-results-store.cjs').readResults(root).rows}).accounts;
+  rules=read('tournament-rules.json').rules;
+ }
+ const result=await collect({schedule,catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules});
  // Avoid a commit on every no-op schedule. Never modify any canonical result file.
  if(!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[]))return;
  fs.writeFileSync(path.join(root,'live-snapshot.json'),JSON.stringify(result,null,2)+'\n');
