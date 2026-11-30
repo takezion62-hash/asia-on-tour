@@ -1,16 +1,152 @@
 {
   "version": 1,
-  "checkedAt": null,
-  "state": "not-collected",
-  "requestTimes": [],
-  "regionAttempts": {},
-  "windows": [],
+  "checkedAt": "2026-11-30T20:28:33.805Z",
+  "state": "checked",
+  "requestTimes": [
+    1796070505873,
+    1796070507373,
+    1796070508874,
+    1796070510375,
+    1796070511876,
+    1796070513377
+  ],
+  "regionAttempts": {
+    "EU": 1796070505873
+  },
+  "windows": [
+    {
+      "fullEventId": "epicgames_S43_ZeroBuildSquadsTestCup_EU",
+      "windowId": "S43_ZeroBuildSquadsTestCup_Event1_EU",
+      "region": "EU",
+      "start": 1796061600000,
+      "end": 1796072400000,
+      "series": "test-cup",
+      "eventId": "S43_ZeroBuildSquadsTestCup",
+      "name": "Zero Build Squads Test Cup",
+      "round": "Event 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796070513803,
+      "totalPages": 69,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [
+        {
+          "players": [
+            "SH助けて勝つシューター",
+            "bigsky",
+            "いずべすと",
+            "りむた"
+          ],
+          "teamSize": 4,
+          "rank": 31,
+          "points": 344,
+          "matches": 8,
+          "kills": 84,
+          "vrs": 2,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 9,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 26,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 24,
+              "vr": 1
+            },
+            {
+              "index": 4,
+              "kills": 15,
+              "vr": 1
+            },
+            {
+              "index": 5,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 6,
+              "kills": 4,
+              "vr": 0
+            },
+            {
+              "index": 7,
+              "kills": 6,
+              "vr": 0
+            },
+            {
+              "index": 8,
+              "kills": 0,
+              "vr": 0
+            }
+          ],
+          "prize": {
+            "perPlayer": 0,
+            "team": 0,
+            "asia": 0,
+            "currency": "USD",
+            "basis": "no-cash",
+            "ruleId": "ch7s5-zero-build-squads-test-cup",
+            "source": "https://www.fortnite.com/competitive/events/S43_ZeroBuildSquadsTestCup/?region=OCE"
+          }
+        }
+      ],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796070513803,
+          "cutoffPoints": null,
+          "rows": [
+            {
+              "players": [
+                "SH助けて勝つシューター",
+                "bigsky",
+                "いずべすと",
+                "りむた"
+              ],
+              "rank": 31,
+              "points": 344
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "knownWindows": {
+    "[\"S43_ZeroBuildSquadsTestCup\",\"EU\",1796061600000]": [
+      {
+        "fullEventId": "epicgames_S43_ZeroBuildSquadsTestCup_EU",
+        "windowId": "S43_ZeroBuildSquadsTestCup_Event1_EU",
+        "region": "EU",
+        "start": 1796061600000,
+        "end": 1796072400000,
+        "series": "test-cup"
+      }
+    ]
+  },
+  "discoveryAttempts": {},
+  "handoff": [
+    {
+      "eventId": "S43_ZeroBuildSquadsTestCup",
+      "fullEventId": "epicgames_S43_ZeroBuildSquadsTestCup_EU",
+      "windowId": "S43_ZeroBuildSquadsTestCup_Event1_EU",
+      "region": "EU",
+      "start": 1796061600000,
+      "end": 1796072400000,
+      "observedAt": 1796070513803,
+      "observedPlayers": 4
+    }
+  ],
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
-  "maxRolling24h": 48,
-  "knownWindows": {},
-  "handoff": []
+  "maxRolling24h": 48
 }
