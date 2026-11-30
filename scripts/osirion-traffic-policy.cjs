@@ -51,4 +51,7 @@ function createPacer({intervalMs,now=()=>Date.now(),sleep=ms=>new Promise(resolv
   metrics(){return {requests,waitedMs,intervalMs}}
  };
 }
-module.exports={trafficPlan,validLimitReport,createPacer};
+function liveCooldownReport(snapshot){
+ return {checkedAt:snapshot.rateLimitCheckedAt,providerRateLimitPaused:snapshot.providerRateLimitPaused,providerRateLimitRetryAfter:snapshot.providerRateLimitRetryAfter};
+}
+module.exports={trafficPlan,validLimitReport,createPacer,liveCooldownReport};
