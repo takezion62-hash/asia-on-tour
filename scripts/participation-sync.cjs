@@ -56,7 +56,7 @@ async function main(){
  const traffic=trafficPlan({historical:true,participation:true,config,
   historyStatus:read('history-sync-status.json'),
   recentStatus:read('auto-sync-status.json'),
-  participationStatus:read('participation-status.json')});
+  participationStatus:read('participation-status.json'),liveStatus:require('./osirion-traffic-policy.cjs').liveCooldownReport(read('live-snapshot.json'))});
  console.log('OSIRION_PARTICIPATION_TRAFFIC_PLAN '+JSON.stringify(traffic));
  if(traffic.skip){
   console.warn('PARTICIPATION_SHARED_COOLDOWN_SKIP '+JSON.stringify({

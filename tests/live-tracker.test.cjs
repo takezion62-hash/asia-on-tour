@@ -22,3 +22,23 @@ test('only official HTTPS event links are rendered',()=>{
  assert.ok(safeOfficialUrl('https://www.fortnite.com/competitive/events/S43_Test/?region=OCE'));
  for(const url of ['javascript:alert(1)','https://evil.example/competitive/events/test','http://www.fortnite.com/competitive/events/x','https://www.fortnite.com/other'])assert.equal(safeOfficialUrl(url),null);
 });
+
+test('snapshot freshness, region and expiry are explicit',()=>{
+ const {snapshotWindows}=require('../live-tracker.js');
+ const w={eventId:'S43_Test',windowId:'exact',name:'Cup',region:'OCE',start:now-3600000,end:now+3600000,fetchedAt:now-1000,totalPages:10,pagesScanned:1,rows:[{rank:3,points:10,players:['ASIA Example']}]};
+ assert.equal(snapshotWindows({version:1,windows:[w]},now)[0].stale,false);
+ assert.equal(snapshotWindows({version:1,windows:[{...w,fetchedAt:now-46*60000}]},now)[0].stale,true);
+ assert.equal(snapshotWindows({version:1,windows:[w]},now,'EU').length,0);
+ assert.equal(snapshotWindows({version:1,windows:[w]},now+3600000).length,0);
+});
+
+test('five-page snapshots and provider window countdowns are accepted, expiry is exact',()=>{
+ const {snapshotWindows,remainingText}=require('../live-tracker.js');
+ const w={eventId:s.eventId,windowId:'exact',name:s.name,region:s.region,start:Date.parse(s.startUtc),end:now+3600000,fetchedAt:now-1000,totalPages:10,pagesScanned:5,rows:[]};
+ const known={[JSON.stringify([s.eventId,s.region,w.start])]:[w]};
+ assert.equal(snapshotWindows({version:1,windows:[w]},now)[0].pagesScanned,5);
+ assert.equal(snapshotWindows({version:1,windows:[{...w,pagesScanned:6}]},now).length,0);
+ assert.equal(buildSessions([s],[],now,'all',known)[0].end,w.end);
+ assert.equal(buildSessions([s],[],w.end,'all',known).length,0);
+ assert.equal(remainingText(w.end,now),'1時間0分');
+});

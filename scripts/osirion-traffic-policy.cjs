@@ -12,13 +12,13 @@ function validLimitReport(status){
     until<checked||until-checked>MAX_VALID_COOLDOWN)return null;
  return {checked,until};
 }
-function trafficPlan({historical,participation=false,config,historyStatus,recentStatus,participationStatus,now=Date.now()}){
+function trafficPlan({historical,participation=false,config,historyStatus,recentStatus,participationStatus,liveStatus,now=Date.now()}){
  if(typeof historical!=='boolean'||!config||!Number.isFinite(now))
    throw new Error('Invalid Osirion traffic-plan input');
  const configured=Number(config.maxPagesPerRun);
  if(!Number.isSafeInteger(configured)||configured<1)
    throw new Error('Provider maxPagesPerRun must be a positive integer');
- const reports=[validLimitReport(historyStatus),validLimitReport(recentStatus),validLimitReport(participationStatus)]
+ const reports=[validLimitReport(historyStatus),validLimitReport(recentStatus),validLimitReport(participationStatus),validLimitReport(liveStatus)]
    .filter(Boolean).filter(x=>x.checked<=now+5*60*1000);
  const until=Math.max(0,...reports.map(x=>x.until).filter(x=>x>now));
  const recovering=reports.some(x=>x.until<=now&&now-x.until<=12*HOUR);
@@ -51,4 +51,7 @@ function createPacer({intervalMs,now=()=>Date.now(),sleep=ms=>new Promise(resolv
   metrics(){return {requests,waitedMs,intervalMs}}
  };
 }
-module.exports={trafficPlan,validLimitReport,createPacer};
+function liveCooldownReport(snapshot){
+ return {checkedAt:snapshot.rateLimitCheckedAt,providerRateLimitPaused:snapshot.providerRateLimitPaused,providerRateLimitRetryAfter:snapshot.providerRateLimitRetryAfter};
+}
+module.exports={trafficPlan,validLimitReport,createPacer,liveCooldownReport};

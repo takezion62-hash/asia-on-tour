@@ -102,7 +102,7 @@ async function main(){
  const read=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
  const config=read('auto-sync-config.json');
  if(!config.enabled||config.provider!=='osirion')throw Error('Provider disabled');
- const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json')});
+ const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:require('./osirion-traffic-policy.cjs').liveCooldownReport(read('live-snapshot.json'))});
  // Use the exact same verified-account resolution as regular sync, not aliases guessed from live names.
  const {linkedAccounts}=require('./osirion-sync.cjs');
  const accounts=linkedAccounts({players:read('players.json'),results:require('./source-results-store.cjs').readResults(root).rows}).accounts;
