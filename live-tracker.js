@@ -10,7 +10,7 @@
  const stamp=ms=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
  const parse=s=>typeof s==='string'?Date.parse(s):NaN;
  const key=s=>JSON.stringify([s.eventId,s.region,parse(s.startUtc)]);
- function buildSessions(schedule,history,now,region='all'){
+ function buildSessions(schedule,history,now,region='all',knownWindows={}){
   const byKey=new Map();
   for(const s of history||[]){
    if(!s||!s.eventId||!REGIONS.includes(s.region)||!Number.isFinite(parse(s.startUtc)))continue;
@@ -21,12 +21,14 @@
    if(!s||typeof s.eventId!=='string'||typeof s.name!=='string'||!REGIONS.includes(s.region))return;
    if(region!=='all'&&s.region!==region)return;
    const start=parse(s.startUtc);if(!Number.isFinite(start)||start>now+48*HOUR)return;
-   const end=parse(exact?.endUtc);
+   const cached=knownWindows[key(s)];
+   const verified=Array.isArray(cached)&&cached.length===1&&cached[0].start===start&&Number.isFinite(cached[0].end)&&cached[0].end>start?cached[0]:null;
+   const end=verified?verified.end:parse(exact?.endUtc);
    const validEnd=Number.isFinite(end)&&end>start;
    const state=start>now?'upcoming':validEnd?(end>now?'scheduled-active':'ended'):'unknown';
    if(state==='ended'||(state==='unknown'&&start<now-6*HOUR))return;
    const k=key(s);if(seen.has(k))return;seen.add(k);
-   rows.push({name:s.name,region:s.region,round:s.round||'ラウンド未確認',start,end:validEnd?end:null,state,url:s.url||exact?.url||null,sourceWindowId:exact?.sourceWindowId||null});
+   rows.push({eventId:s.eventId,name:s.name,region:s.region,round:s.round||'ラウンド未確認',start,end:validEnd?end:null,state,url:s.url||exact?.url||null,sourceWindowId:verified?.windowId||exact?.sourceWindowId||null});
   }
   // Exact event, region and start only; ambiguous history never supplies an end time.
   for(const s of schedule||[]){
@@ -40,13 +42,17 @@
   try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.fortnite.com'&&u.pathname.startsWith('/competitive/events/')?u.href:null;}catch{return null;}
  }
  const FRESH=45*60000;
+ function remainingText(end,now){
+  const minutes=Math.max(0,Math.ceil((end-now)/60000));
+  return (minutes>=60?Math.floor(minutes/60)+'時間':'')+(minutes%60)+'分';
+ }
  function snapshotWindows(snapshot,now,region='all'){
   if(snapshot?.version!==1||!Array.isArray(snapshot.windows))return [];
   return snapshot.windows.filter(w=>w&&REGIONS.includes(w.region)&&(region==='all'||w.region===region)&&
    typeof w.eventId==='string'&&typeof w.windowId==='string'&&typeof w.name==='string'&&
    Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start<=now&&w.end>now&&
    Number.isFinite(w.fetchedAt)&&w.fetchedAt>=w.start&&w.fetchedAt<=now&&Array.isArray(w.rows)&&
-   Number.isSafeInteger(w.totalPages)&&w.totalPages>=1&&w.pagesScanned===1)
+   Number.isSafeInteger(w.totalPages)&&w.totalPages>=1&&Number.isSafeInteger(w.pagesScanned)&&w.pagesScanned>=1&&w.pagesScanned<=5&&w.pagesScanned<=w.totalPages)
    .map(w=>({...w,stale:now-w.fetchedAt>FRESH,rows:w.rows.filter(r=>r&&Array.isArray(r.players)&&r.players.length&&r.players.every(p=>typeof p==='string')&&Number.isSafeInteger(r.rank)&&r.rank>0&&Number.isSafeInteger(r.points)&&r.points>=0)}));
  }
  let generation=0,interval=null,refreshInterval=null,region='all',state=null;
@@ -80,7 +86,8 @@
   for(const w of windows){
    const card=el('article','live-event');
    card.append(el('div','live-region',w.region+' · '+(w.stale||state.snapshotError?'古い取得結果 / 更新未確認':'暫定順位表')),
-    el('h3',null,w.name),el('p','live-timing',w.round+' · '+stamp(w.fetchedAt)+' JST取得 / '+w.pagesScanned+' / '+w.totalPages+' ページ（先頭ページのみ）'));
+    el('h3',null,w.name),el('p','live-timing',w.round+' · '+stamp(w.fetchedAt)+' JST取得 / '+w.pagesScanned+' / '+w.totalPages+' ページ（最大5ページ）'));
+   card.append(el('p','live-timing','終了まで '+remainingText(w.end,now)+' / '+stamp(w.end)+' JST予定'));
    const table=el('table','live-results-table');
    const head=el('thead'),tr=el('tr');
    for(const text of ['順位','ASIA選手','PT','チームK','VR','試合'])tr.append(el('th',null,text));
@@ -101,7 +108,7 @@
  function render(){
   if(!state)return;
   const now=Date.now();renderSnapshots(now);
-  const rows=buildSessions(state.schedule.sessions,state.history,now,region);
+  const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
   document.getElementById('live-active-count').textContent=String(active.length);
   document.getElementById('live-upcoming-count').textContent=String(upcoming.length);
@@ -115,9 +122,13 @@
     meta.append(el('span','live-region',r.region),el('span','live-state '+r.state,r.state==='upcoming'?'開催予定':r.state==='scheduled-active'?'予定上は開催中':'開始予定時刻経過・終了時刻不明'));
     const title=el('h3',null,r.name);
     const timing=el('p','live-timing',r.round+' · '+stamp(r.start)+' JST'+(r.end?' ～ '+stamp(r.end)+' JST':' / 終了時刻未確認'));
-    const footer=el('div','live-event-footer');footer.append(el('span','live-unavailable','順位表・ASIA勢の成績：未取得'));
+    const footer=el('div','live-event-footer');
+    const hasSnapshot=snapshotWindows(state.snapshot,now,region).some(w=>w.eventId===r.eventId&&w.region===r.region&&w.start===r.start);
+    footer.append(el('span','live-unavailable',hasSnapshot?'暫定順位表を上に表示':'順位表・ASIA勢の成績：未取得'));
+    if(r.state==='upcoming')card.append(el('p','live-timing','開始まで '+remainingText(r.start,now)));
+    else if(r.end)card.append(el('p','live-timing','終了まで '+remainingText(r.end,now)));
     const url=safeOfficialUrl(r.url);if(url){const a=el('a','text-link','公式大会ページ ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';footer.append(a);}
-    card.append(meta,title,timing,footer);target.append(card);
+    card.prepend(meta,title,timing);card.append(footer);target.append(card);
    }
   }
  }
@@ -145,5 +156,5 @@
   const select=document.getElementById('live-region-filter');
   select.addEventListener('change',()=>{region=REGIONS.includes(select.value)?select.value:'all';render();});
  }
- return {buildSessions,safeOfficialUrl,snapshotWindows,enter,leave,bind};
+ return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,enter,leave,bind};
 });
