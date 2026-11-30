@@ -1,0 +1,31 @@
+/* LIVE TRACKER: scoped panel styles and scrollable compact navigation. */
+#page-live .live-hero{padding:24px;background:linear-gradient(125deg,#211829,#131727 65%);border:1px solid #45344e;border-radius:18px;margin-bottom:16px}
+#page-live .live-kicker{font-size:11px;color:#f49fa5;font-weight:800;letter-spacing:.15em;margin:0 0 8px}
+#page-live .big-title{margin:0;font-size:clamp(32px,5vw,56px);line-height:1.05}
+#page-live .live-copy,#page-live .live-timing,#page-live .live-source{color:var(--muted2);font-size:13px;line-height:1.6}
+#page-live .live-notice{border-left:3px solid #eebf76;padding:10px 12px;background:#2a2430;border-radius:8px;color:#ffe4ac;font-size:13px;line-height:1.6}
+#page-live .live-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+#page-live .live-stat{padding:14px;border:1px solid var(--stroke);border-radius:14px;background:var(--panel);min-width:0}
+#page-live .live-stat strong{display:block;font-size:24px;color:var(--white);margin-top:5px}
+#page-live .live-stat span{font-size:11px;color:var(--muted2)}
+#page-live .live-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px}
+#page-live .live-controls select{margin-left:8px;max-width:100%}
+#page-live .live-panel{margin:14px 0}
+#page-live .live-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+#page-live .live-event{min-width:0;background:var(--panel2);border:1px solid var(--stroke);border-radius:12px;padding:14px;overflow-wrap:anywhere}
+#page-live .live-event h3{font-size:16px;margin:10px 0 5px}
+#page-live .live-event-meta,#page-live .live-event-footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#page-live .live-region,#page-live .live-state{font-size:11px;font-weight:750;color:var(--muted2)}
+#page-live .live-state.scheduled-active{color:#f6b3b5}
+#page-live .live-state.unknown{color:var(--gold)}
+#page-live .live-unavailable,#page-live .live-empty{font-size:13px;color:var(--muted2);line-height:1.6}
+#page-live .live-event-footer{border-top:1px solid var(--stroke);padding-top:10px}
+@media(max-width:640px){
+ .sidebar .nav{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;justify-content:flex-start}
+ .sidebar .nav button,.sidebar .nav a.audit-nav{flex:0 0 auto;width:auto;padding:8px 6px}
+ .sidebar .nav a.audit-nav svg{width:17px;height:17px;flex-basis:17px}
+ #page-live .live-hero{padding:17px}
+ #page-live .live-stats{gap:6px}
+ #page-live .live-stat{padding:9px}
+ #page-live .live-stat strong{font-size:19px}
+}
