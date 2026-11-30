@@ -89,3 +89,18 @@ test('collector enriches same five pages without extra API requests',async()=>{
  assert.equal(r.windows[0].history.length,1);
  assert.equal(r.windows[0].rows[0].sessions[0].kills,8);
 });
+
+test('finished live discovery survives pruning, without any final provider request or provisional stats',async()=>{
+ const calls=[],fetch=fetcher(calls);
+ const active=await collect({...opts,schedule:[schedule[0]],fetcher:fetch});
+ assert.equal(active.handoff.length,1);
+ assert.equal(active.handoff[0].observedPlayers,1);
+ assert.equal(active.handoff[0].windowId,win('OCE').windowId);
+ assert.equal(JSON.stringify(active.handoff).includes('ASIA Example'),false);
+ assert.equal('rank' in active.handoff[0],false);
+ const done=await collect({...opts,schedule:[schedule[0]],previous:active,now:()=>NOW+3600000,fetcher:fetch});
+ assert.equal(done.windows.length,0);
+ assert.deepEqual(done.handoff,active.handoff);
+ assert.equal(done.requestsThisRun,0);
+ assert.equal(calls.length,6);
+});
