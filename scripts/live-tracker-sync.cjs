@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {activeWindows}=require('./live-tracker-probe.cjs');
 const {qualifierRule,cutoffFromPages,sessionDetails,updateHistory}=require('./live-tracker-analysis.cjs');
+const {prizeRule,estimatePrize}=require('./live-tracker-prizes.cjs');
 const {trafficPlan,createPacer}=require('./osirion-traffic-policy.cjs');
 const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
 const HOUR=3600000,DAY=24*HOUR,MAX_RUN=12,MAX_DAY=48,MAX_PAGES=5;
@@ -133,6 +134,8 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
    const s=regional.find(s=>w.fullEventId==='epicgames_'+s.eventId+'_'+region&&w.start===Date.parse(s.startUtc));
    const at=now(),data=rowsFromPages(pages,w,accounts);
    const rule=qualifierRule(rules,s,w),cutoff=cutoffFromPages(pages,rule);
+   const policy=prizeRule(rules,s,w);
+   if(policy)data.rows=data.rows.map(row=>({...row,prize:estimatePrize(row,policy)}));
    const prior=out.windows.find(x=>idKey(x)===idKey(w));
    const sample={...w,eventId:s.eventId,name:s.name,round:s.round||'ラウンド未確認',stage:s.stage||null,fetchedAt:at,...data,
     cutoff,history:updateHistory(prior?.history,data.rows,at,cutoff)};
