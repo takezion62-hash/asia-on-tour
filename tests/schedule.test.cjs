@@ -31,7 +31,7 @@ test('every session is a real official URL, overseas region and non-region-locke
   assert.equal(x.dateJst,tokyo.slice(0,10),x.id);
   assert.equal(x.timeJst,tokyo.slice(11,16),x.id);
   assert.ok(['予選','決勝','単一ラウンド'].includes(x.stage),x.id);
-  assert.ok(['cash-cup','victory-cup','ranked-cup','performance-evaluation','skin-cup'].includes(x.series),x.id);
+  assert.ok(['cash-cup','victory-cup','ranked-cup','performance-evaluation','skin-cup','test-cup'].includes(x.series),x.id);
   assert.equal('prize' in x,false,x.id);
   assert.equal('verified' in x,false,x.id);
   assert.equal('players' in x,false,x.id);
@@ -124,5 +124,24 @@ test('regional UTC starts convert to JST including overnight and cross-month tim
 test('schedule never includes FNCS Solos Reload Qualifiers, Heats, LCQ or Finals',()=>{
  for(const x of data.sessions){
   assert.ok(!/FNCS Solos Reload|FNCSSoloReload/i.test(x.eventId+' '+x.name));
+ }
+});
+
+test('Zero Build Squads Test Cup is a separate no-prize event with six exact overseas windows',()=>{
+ const id='S43_ZeroBuildSquadsTestCup';
+ const rows=data.sessions.filter(x=>x.eventId===id);
+ assert.equal(rows.length,6);
+ const expected={OCE:'2026-11-30T07:00:00Z',ME:'2026-11-30T15:00:00Z',EU:'2026-11-30T18:00:00Z',BR:'2026-11-30T21:00:00Z',NAC:'2026-12-01T00:00:00Z',NAW:'2026-12-01T02:00:00Z'};
+ for(const [region,start] of Object.entries(expected)){
+  const matches=rows.filter(x=>x.region===region);
+  assert.equal(matches.length,1);
+  const x=matches[0];
+  assert.equal(x.startUtc,start);
+  assert.equal(Date.parse(x.endUtc)-Date.parse(x.startUtc),180*60000);
+  assert.equal(x.series,'test-cup');
+  assert.equal(x.mode,'zero-build');
+  assert.equal(x.rewardType,'none');
+  assert.equal(x.stage,'単一ラウンド');
+  assert.equal(x.sourceWindowId,id+'_Event1_'+region);
  }
 });

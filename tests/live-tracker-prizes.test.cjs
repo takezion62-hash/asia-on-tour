@@ -53,3 +53,12 @@ test('leaders use team rows once, separate formats and exclude unknown/stale cas
  assert.equal(liveLeaders([]).total,null);
  assert.equal(validPrize({...row,prize:{...p,asia:300}}),null);
 });
+
+test('registered Zero Build Squads Test Cup is explicitly no cash, with exact event and eleven match cap',()=>{
+ const f=fixture('S43_ZeroBuildSquadsTestCup','OCE','Event1','単一ラウンド','Event 1');
+ const p=policy(f);
+ assert.equal(p.kind,'no-cash');assert.equal(p.cap,11);
+ assert.equal(estimatePrize({...row,teamSize:4,matches:11},p).perPlayer,0);
+ assert.equal(estimatePrize({...row,teamSize:4,matches:12},p),null);
+ assert.equal(policy({...f,s:{...f.s,round:'Event 2'}}),null);
+});
