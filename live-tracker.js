@@ -147,6 +147,157 @@
    card.append(details);
   }
  }
+ const isAmount=n=>Number.isSafeInteger(n)&&n>=0;
+ const usd=n=>'
+  const target=document.getElementById('live-snapshot-list');
+  const status=document.getElementById('live-snapshot-status');
+  const open=new Set([...target.querySelectorAll('details[open]')].map(d=>d.dataset.liveDetail));
+  target.replaceChildren();
+  const windows=snapshotWindows(state.snapshot,now,region);
+  renderLeaders(windows);
+  const checked=parse(state.snapshot?.checkedAt);
+  const label={checked:'取得処理済み','rate-limited':'API制限で停止','shared-cooldown-or-recovery':'API制限・回復待ち','daily-budget':'24時間の取得上限に到達','provider-error':'取得エラー','no-scheduled-window':'予定上の対象なし',idle:'未取得','not-collected':'未取得'};
+  status.textContent=(state.snapshotError?'最新データの読み込み失敗 / ':'')+(label[state.snapshot?.state]||'未取得')+(Number.isFinite(checked)?' · 最終処理 '+stamp(checked)+' JST':'');
+  if(!windows.length){target.append(el('p','live-empty','現在表示できる順位表は未取得です。参加者がいないことを意味しません。'));return;}
+  for(const w of windows){
+   const card=el('article','live-event');
+   card.append(el('div','live-region',w.region+' · '+(w.stale||state.snapshotError?'古い取得結果 / 更新未確認':'暫定順位表')),
+    el('h3',null,w.name),el('p','live-timing',w.round+' · '+stamp(w.fetchedAt)+' JST取得 / '+w.pagesScanned+' / '+w.totalPages+' ページ（最大5ページ）'));
+   card.append(el('p','live-timing','終了まで '+remainingText(w.end,now)+' / '+stamp(w.end)+' JST予定'));
+   const table=el('table','live-results-table');
+   const head=el('thead'),tr=el('tr');
+   for(const text of ['順位','ASIA選手','PT','チームK','VR','試合','暫定賞金/人'])tr.append(el('th',null,text));
+   head.append(tr);table.append(head);
+   const body=el('tbody');
+   for(const r of w.rows){
+    const row=el('tr');
+    const prize=validPrize(r);
+    for(const value of [r.rank,r.players.join(' / '),r.points,r.kills,r.vrs,r.matches,prize?usd(prize.perPlayer):null])row.append(el('td',null,value==null?'—':String(value)));
+    body.append(row);
+   }
+   table.append(body);
+   if(w.rows.length){const scroll=el('div','live-table-scroll');scroll.append(table);card.append(scroll);}
+   else card.append(el('p','live-empty','取得ページに本人確認済みのASIA選手は見つかりませんでした。大会全体の不参加を意味しません。'));
+   const sourceRow=w.rows.find(r=>validPrize(r));
+   if(sourceRow){
+    const p=validPrize(sourceRow);
+    const url=ruleUrl(p.source);
+    const note=el('p','live-timing',p.basis==='rank'?'賞金は現在順位のまま終了した場合の見込み（各選手）。':p.basis==='vr'?'賞金は取得済みVR数に基づく暫定計算（各選手）。':'公式ルール上の賞金なし予選。');
+    if(url){const link=el('a','text-link',' 賞金規則 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';note.append(link);}
+    card.append(note);
+   }
+   renderAnalysis(w,card,open);
+   target.append(card);
+  }
+ }
+ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+ function render(){
+  if(!state)return;
+  const now=Date.now();renderSnapshots(now);
+  const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
+  const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
+  document.getElementById('live-active-count').textContent=String(active.length);
+  document.getElementById('live-upcoming-count').textContent=String(upcoming.length);
+  document.getElementById('live-clock').textContent=stamp(now)+' JST';
+  document.getElementById('live-schedule-source').textContent='大会予定取得日時：'+(Number.isFinite(parse(state.schedule.checkedAt))?stamp(parse(state.schedule.checkedAt))+' JST':'不明')+(state.historyIncomplete?' / 開催枠詳細の一部が未取得':'');
+  for(const [id,list] of [['live-current-list',[...active,...unknown]],['live-upcoming-list',upcoming]]){
+   const target=document.getElementById(id);target.replaceChildren();
+   if(!list.length){target.append(el('p','live-empty',id==='live-current-list'?'開催予定時刻に該当する大会は見つかりません。開催中の大会がないと確定したわけではありません。':'今後48時間の掲載予定はありません。'));continue;}
+   for(const r of list){
+    const card=el('article','live-event');const meta=el('div','live-event-meta');
+    meta.append(el('span','live-region',r.region),el('span','live-state '+r.state,r.state==='upcoming'?'開催予定':r.state==='scheduled-active'?'予定上は開催中':'開始予定時刻経過・終了時刻不明'));
+    const title=el('h3',null,r.name);
+    const timing=el('p','live-timing',r.round+' · '+stamp(r.start)+' JST'+(r.end?' ～ '+stamp(r.end)+' JST':' / 終了時刻未確認'));
+    const footer=el('div','live-event-footer');
+    const hasSnapshot=snapshotWindows(state.snapshot,now,region).some(w=>w.eventId===r.eventId&&w.region===r.region&&w.start===r.start);
+    footer.append(el('span','live-unavailable',hasSnapshot?'暫定順位表を上に表示':'順位表・ASIA勢の成績：未取得'));
+    if(r.state==='upcoming')card.append(el('p','live-timing','開始まで '+remainingText(r.start,now)));
+    else if(r.end)card.append(el('p','live-timing','終了まで '+remainingText(r.end,now)));
+    const url=safeOfficialUrl(r.url);if(url){const a=el('a','text-link','公式大会ページ ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';footer.append(a);}
+    card.prepend(meta,title,timing);card.append(footer);target.append(card);
+   }
+  }
+ }
+ async function enter(schedule,months,loadJSON){
+  const token=++generation;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;state=null;
+  document.getElementById('live-current-list').replaceChildren(el('p','live-empty','大会予定を確認中…'));
+  document.getElementById('live-upcoming-list').replaceChildren();
+  const now=Date.now();
+  const needed=new Set([dateJst(now-6*HOUR).slice(0,7),dateJst(now).slice(0,7),dateJst(now+48*HOUR).slice(0,7)]);
+  const history=[];let historyIncomplete=false;
+  for(const month of needed){
+   // Index availability differs across deployments; attempt only known month IDs.
+   const exists=months.some(m=>(typeof m==='string'?m:m?.month)===month);
+   if(!exists){historyIncomplete=true;continue;}
+   try{const j=await loadJSON('calendar-history/'+month+'.json');if(!Array.isArray(j.sessions))throw Error('invalid sessions');history.push(...j.sessions);}catch{historyIncomplete=true;}
+  }
+  if(token!==generation)return;
+  state={schedule,history,historyIncomplete};render();
+  interval=setInterval(render,30000);
+  refreshSnapshot(token,loadJSON);
+  refreshInterval=setInterval(()=>refreshSnapshot(token,loadJSON),60000);
+ }
+ function leave(){generation++;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;state=null;}
+ function bind(){
+  const select=document.getElementById('live-region-filter');
+  select.addEventListener('change',()=>{region=REGIONS.includes(select.value)?select.value:'all';render();});
+ }
+ return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,enter,leave,bind};
+});
++n.toLocaleString('en-US');
+ function validPrize(r){
+  const p=r.prize;
+  if(!p||p.currency!=='USD'||!['rank','vr','no-cash'].includes(p.basis)||!isAmount(p.perPlayer)||
+    !isAmount(p.team)||!isAmount(p.asia)||!Number.isSafeInteger(r.teamSize)||r.teamSize<1||r.teamSize>4||
+    r.players.length<1||r.players.length>r.teamSize||new Set(r.players).size!==r.players.length||
+    p.team!==p.perPlayer*r.teamSize||p.asia!==p.perPlayer*r.players.length||
+    (p.basis==='no-cash'&&p.perPlayer!==0))return null;
+  return p;
+ }
+ function liveLeaders(windows){
+  const seen=new Set(),groups={1:[],2:[],3:[],4:[]},prizes=[];
+  let total=0,unknown=0,known=0;
+  for(const w of windows){
+   if(w.stale||seen.has(w.windowId))continue;
+   seen.add(w.windowId);
+   for(const r of w.rows){
+    const entry={...r,event:w.name,region:w.region,windowId:w.windowId,fetchedAt:w.fetchedAt};
+    if(Object.hasOwn(groups,r.teamSize)&&isAmount(r.kills))groups[r.teamSize].push(entry);
+    const p=validPrize(r);
+    if(!p){unknown++;continue;}
+    known++;total+=p.asia;
+    if(p.asia>0)prizes.push({...entry,prize:p});
+   }
+  }
+  for(const group of Object.values(groups))group.sort((a,b)=>b.kills-a.kills||a.rank-b.rank||a.windowId.localeCompare(b.windowId));
+  prizes.sort((a,b)=>b.prize.asia-a.prize.asia||a.rank-b.rank);
+  return {total:known&&Number.isSafeInteger(total)?total:null,known,unknown,groups,prizes};
+ }
+ function renderLeaders(windows){
+  const panel=document.getElementById('live-leader-list'),summary=document.getElementById('live-prize-total');
+  panel.replaceChildren();
+  const data=liveLeaders(state.snapshotError?[]:windows);
+  summary.textContent=data.total===null?'未取得':usd(data.total);
+  const help=el('p','live-timing',state.snapshotError?'通信失敗のため集計停止中':'取得済み・45分以内の開催中成績のみ集計。未取得・不明・古いデータは除外。全大会の実績や確定賞金ではありません。');
+  panel.append(help);
+  if(data.known||data.unknown)panel.append(el('p','live-timing','賞金算定可能 '+data.known+' チーム / 未算定 '+data.unknown+' チーム（選択地域）'));
+  const prize=el('div','live-analysis-box');prize.append(el('strong',null,'暫定賞金ランキング（ASIA選手分・チーム別）'));
+  if(!data.prizes.length)prize.append(el('p','live-empty','取得範囲内のプラス賞金見込みは未確認。'));
+  else for(const r of data.prizes.slice(0,10))prize.append(el('p','live-timing',r.players.join(' / ')+' · '+r.region+' '+r.event+' · '+usd(r.prize.asia)+'（各 '+usd(r.prize.perPlayer)+'）'));
+  panel.append(prize);
+  for(const size of [1,2,3,4]){
+   const box=el('div','live-analysis-box');
+   box.append(el('strong',null,['','ソロ・個人K','デュオ・チームK','トリオ・チームK','スクワッド・チームK'][size]));
+   const list=data.groups[size];
+   if(!list.length)box.append(el('p','live-empty','取得済みのキルデータなし'));
+   let position=0,last=null;
+   list.slice(0,10).forEach((r,i)=>{
+    if(r.kills!==last)position=i+1;last=r.kills;
+    box.append(el('p','live-timing','#'+position+' '+r.players.join(' / ')+' · '+r.kills+' K · '+r.region+' '+r.event+'（'+stamp(r.fetchedAt)+' JST）'));
+   });
+   panel.append(box);
+  }
+ }
  function renderSnapshots(now){
   const target=document.getElementById('live-snapshot-list');
   const status=document.getElementById('live-snapshot-status');
