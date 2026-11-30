@@ -160,15 +160,15 @@ async function main(){
  const active=eligibleSchedule(schedule,catalog,Date.now(),previous.knownWindows||{}).length>0;
  if(!active&&!previous.windows.length&&!previous.handoff?.length)return;
  // Off-hours cleanup requires neither player resolution nor canonical results.
- // Shared cooldowns and exhausted budgets also need no expensive identity load.
+ // Shared cooldowns also need no expensive identity load.
  let accounts=[],rules=[];
- const usable=active&&!traffic.skip&&!traffic.recovering&&initial(previous,Date.now()).requestTimes.length<MAX_DAY;
+ const usable=active&&!traffic.skip&&!traffic.recovering;
  if(usable){
   const {linkedAccounts}=require('./osirion-sync.cjs');
   accounts=linkedAccounts({players:read('players.json'),results:require('./source-results-store.cjs').readResults(root).rows}).accounts;
   rules=read('tournament-rules.json').rules;
  }
- const result=await collect({schedule,catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules});
+ const result=await collect({schedule:active?schedule:[],catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules});
  // Avoid a commit on every no-op schedule. Never modify any canonical result file.
  if(!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[]))return;
  fs.writeFileSync(path.join(root,'live-snapshot.json'),JSON.stringify(result,null,2)+'\n');
