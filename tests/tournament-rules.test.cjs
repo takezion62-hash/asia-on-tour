@@ -11,7 +11,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
  assert.deepEqual(validateRegistry(registry,tournaments),[]);
- assert.equal(registry.rules.length,42);
+ assert.equal(registry.rules.length,43);
  assert.equal(Object.keys(RULES).length,17);
  assert.equal(Object.keys(CUT_OFFS).length,18);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
@@ -549,4 +549,20 @@ test('S35 May 2025 Console Duos official rule is source-locked and payout is per
   // schema allows other Victory tournaments.
   assert.notDeepEqual(copy.rules.find(x=>x.id===r.id),r);
  }
+});
+
+test('Zero Build Squads Test Cup is review-only and never routed to prize approval',()=>{
+ const id='ch7s5-zero-build-squads-test-cup';
+ const rule=registry.rules.find(r=>r.id===id);
+ assert.ok(rule);
+ assert.equal(rule.noPrizes,true);
+ assert.equal(rule.team,'squad');
+ assert.equal(rule.autoApproval,'review-only');
+ assert.equal(rule.matchCaps['単一ラウンド'],11);
+ assert.equal(rule.sessionMinutes,180);
+ assert.equal(RULES[id],undefined);
+ assert.equal(CUT_OFFS[id],undefined);
+ const changed=clone(registry);
+ changed.rules.find(r=>r.id===id).prizePerVictory=50;
+ assert.match(validateRegistry(changed,tournaments).join('\n'),/テスト大会/);
 });
