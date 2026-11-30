@@ -31,3 +31,14 @@ test('snapshot freshness, region and expiry are explicit',()=>{
  assert.equal(snapshotWindows({version:1,windows:[w]},now,'EU').length,0);
  assert.equal(snapshotWindows({version:1,windows:[w]},now+3600000).length,0);
 });
+
+test('five-page snapshots and provider window countdowns are accepted, expiry is exact',()=>{
+ const {snapshotWindows,remainingText}=require('../live-tracker.js');
+ const w={eventId:s.eventId,windowId:'exact',name:s.name,region:s.region,start:Date.parse(s.startUtc),end:now+3600000,fetchedAt:now-1000,totalPages:10,pagesScanned:5,rows:[]};
+ const known={[JSON.stringify([s.eventId,s.region,w.start])]:[w]};
+ assert.equal(snapshotWindows({version:1,windows:[w]},now)[0].pagesScanned,5);
+ assert.equal(snapshotWindows({version:1,windows:[{...w,pagesScanned:6}]},now).length,0);
+ assert.equal(buildSessions([s],[],now,'all',known)[0].end,w.end);
+ assert.equal(buildSessions([s],[],w.end,'all',known).length,0);
+ assert.equal(remainingText(w.end,now),'1時間0分');
+});
