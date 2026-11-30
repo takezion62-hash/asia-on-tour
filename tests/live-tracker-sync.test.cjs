@@ -31,7 +31,7 @@ test('strict leaderboard identity, team statistics, missing values and no unveri
 test('five pages per window, twelve requests at most, fair rotation and discovery cache',async()=>{
  const calls=[];const a=await collect({...opts,fetcher:fetcher(calls)});
  assert.equal(calls.length,12);assert.equal(a.windows.length,2);assert.equal(a.windows[0].pagesScanned,5);assert.deepEqual(a.windows.map(w=>w.region),['OCE','ME']);
- const b=await collect({...opts,previous:a,fetcher:fetcher(calls)});
+ const b=await collect({...opts,previous:a,now:()=>NOW+15*60000,fetcher:fetcher(calls)});
  assert.equal(b.requestsThisRun,11);assert.equal(b.windows.length,3);assert.equal(calls[12].searchParams.get('region'),'EU');assert.equal(calls.slice(12).filter(u=>!u.pathname.endsWith('/leaderboard')).length,1);
 });
 test('no schedule, cooldown, recovery or exhausted rolling budget uses zero requests',async()=>{
@@ -103,4 +103,18 @@ test('finished live discovery survives pruning, without any final provider reque
  assert.deepEqual(done.handoff,active.handoff);
  assert.equal(done.requestsThisRun,0);
  assert.equal(calls.length,6);
+});
+
+test('rapid repeat skips already fresh windows and unresolved discovery waits thirty minutes',async()=>{
+ const calls=[],f=fetcher(calls);
+ const a=await collect({...opts,schedule:[schedule[0]],fetcher:f});
+ const b=await collect({...opts,schedule:[schedule[0]],previous:a,now:()=>NOW+5*60000,fetcher:f});
+ assert.equal(b.requestsThisRun,0);assert.equal(b.windows[0].fetchedAt,a.windows[0].fetchedAt);
+ const missing=async()=>reply({tournaments:[]});
+ const c=await collect({...opts,schedule:[schedule[0]],fetcher:missing});
+ assert.equal(c.requestsThisRun,1);
+ const d=await collect({...opts,schedule:[schedule[0]],previous:c,now:()=>NOW+15*60000,fetcher:missing});
+ assert.equal(d.requestsThisRun,0);
+ const e=await collect({...opts,schedule:[schedule[0]],previous:d,now:()=>NOW+30*60000,fetcher:missing});
+ assert.equal(e.requestsThisRun,1);
 });
