@@ -22,3 +22,12 @@ test('only official HTTPS event links are rendered',()=>{
  assert.ok(safeOfficialUrl('https://www.fortnite.com/competitive/events/S43_Test/?region=OCE'));
  for(const url of ['javascript:alert(1)','https://evil.example/competitive/events/test','http://www.fortnite.com/competitive/events/x','https://www.fortnite.com/other'])assert.equal(safeOfficialUrl(url),null);
 });
+
+test('snapshot freshness, region and expiry are explicit',()=>{
+ const {snapshotWindows}=require('../live-tracker.js');
+ const w={eventId:'S43_Test',windowId:'exact',name:'Cup',region:'OCE',start:now-3600000,end:now+3600000,fetchedAt:now-1000,totalPages:10,pagesScanned:1,rows:[{rank:3,points:10,players:['ASIA Example']}]};
+ assert.equal(snapshotWindows({version:1,windows:[w]},now)[0].stale,false);
+ assert.equal(snapshotWindows({version:1,windows:[{...w,fetchedAt:now-46*60000}]},now)[0].stale,true);
+ assert.equal(snapshotWindows({version:1,windows:[w]},now,'EU').length,0);
+ assert.equal(snapshotWindows({version:1,windows:[w]},now+3600000).length,0);
+});
