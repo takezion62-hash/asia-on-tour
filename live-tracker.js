@@ -85,6 +85,7 @@
     else{
      if(vr!==null&&prev.vrs!==null&&vr>prev.vrs)add('新たなVRを観測（累計 '+vr+'）');
      if(prize!==null&&prev.prize!==null&&prize>prev.prize)add('暫定賞金見込みが増加（各 '+usd(prize)+'）');
+     else if(prize!==null&&prize>0&&prev.prize===null)add('暫定賞金見込みを初確認（各 '+usd(prize)+'）');
     }
     observations.set(k,{key:k,player,at:w.fetchedAt,end:w.end,vrs:vr===null?prev?.vrs??null:Math.max(vr,prev?.vrs??0),prize:prize===null?prev?.prize??null:Math.max(prize,prev?.prize??0)});
    }
@@ -360,7 +361,7 @@
   }));
   if(token!==generation)return;
   state={schedule,history,historyIncomplete,snapshotRevision:0};render();
-  interval=setInterval(render,30000);
+  interval=setInterval(()=>{if(!document.hidden)render();},30000);
   refreshSnapshot(token,loadJSON);
   refreshInterval=setInterval(()=>refreshSnapshot(token,loadJSON),60000);
   visibilityHandler=()=>{if(!document.hidden){render();refreshSnapshot(token,loadJSON);}};document.addEventListener('visibilitychange',visibilityHandler);
