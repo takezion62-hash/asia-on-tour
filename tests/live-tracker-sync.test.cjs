@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {eligibleSchedule,rowsFromPage,collect,cooldownReport,MAX_DAY}=require('../scripts/live-tracker-sync.cjs');
+const {eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_DAY}=require('../scripts/live-tracker-sync.cjs');
 const {trafficPlan}=require('../scripts/osirion-traffic-policy.cjs');
 const NOW=Date.parse('2026-11-30T07:30:00Z');
 const id='a'.repeat(32),other='b'.repeat(32);
@@ -11,7 +11,7 @@ function win(region){return {fullEventId:'epicgames_S43_Test_'+region,windowId:'
 function tournament(region){const w=win(region);return {eventId:w.fullEventId,eventWindows:[{eventWindowId:w.windowId,beginTime:new Date(w.start).toISOString(),endTime:new Date(w.end).toISOString()}]};}
 function page(region){const w=win(region);return {leaderboardEventId:w.fullEventId,leaderboardEventWindowId:w.windowId,totalPages:20,entries:[{rank:12,pointsEarned:55,players:[{accountId:id},{accountId:other}],sessionHistory:[{trackedStats:{MATCH_PLAYED_STAT:2,TEAM_ELIMS_STAT_INDEX:8,VICTORY_ROYALE_STAT:1}}]}]};}
 const reply=(body,status=200,headers={})=>new Response(JSON.stringify(body),{status,headers});
-function fetcher(calls){return async value=>{const u=new URL(value);calls.push(u);if(u.pathname.endsWith('/leaderboard'))return reply({leaderboard:page(u.searchParams.get('leaderboardEventId').split('_').at(-1))});return reply({tournaments:[tournament(u.searchParams.get('region'))]});};}
+function fetcher(calls){return async value=>{const u=new URL(value);calls.push(u);if(u.pathname.endsWith('/leaderboard')){const p=page(u.searchParams.get('leaderboardEventId').split('_').at(-1));if(u.searchParams.get('page')!=='0')p.entries=[];return reply({leaderboard:p});}return reply({tournaments:[tournament(u.searchParams.get('region'))]});};}
 const opts={schedule,catalog,accounts,traffic:{skip:false,recovering:false},now:()=>NOW,sleep:async()=>{}};
 test('live scan only starts for catalogued overseas scheduled windows, not ASIA or locked FNCS',()=>{
  assert.equal(eligibleSchedule([...schedule,{...schedule[0],region:'ASIA'}],catalog,NOW).length,3);
@@ -28,11 +28,11 @@ test('strict leaderboard identity, team statistics, missing values and no unveri
  p.entries.push({...p.entries[0],rank:13});
  assert.equal(rowsFromPage(p,w,accounts).rows.length,0);
 });
-test('four requests at most, two regions in one run, fair rotation and partial coverage',async()=>{
+test('five pages per window, twelve requests at most, fair rotation and discovery cache',async()=>{
  const calls=[];const a=await collect({...opts,fetcher:fetcher(calls)});
- assert.equal(calls.length,4);assert.equal(a.windows.length,2);assert.deepEqual(a.windows.map(w=>w.region),['OCE','ME']);
+ assert.equal(calls.length,12);assert.equal(a.windows.length,2);assert.equal(a.windows[0].pagesScanned,5);assert.deepEqual(a.windows.map(w=>w.region),['OCE','ME']);
  const b=await collect({...opts,previous:a,fetcher:fetcher(calls)});
- assert.equal(b.requestsThisRun,4);assert.equal(b.windows.length,3);assert.equal(calls[4].searchParams.get('region'),'EU');
+ assert.equal(b.requestsThisRun,11);assert.equal(b.windows.length,3);assert.equal(calls[12].searchParams.get('region'),'EU');assert.equal(calls.slice(12).filter(u=>!u.pathname.endsWith('/leaderboard')).length,1);
 });
 test('no schedule, cooldown, recovery or exhausted rolling budget uses zero requests',async()=>{
  const calls=[],f=fetcher(calls);
@@ -53,4 +53,19 @@ test('wrong provider window is not published and errors do not erase other activ
  let calls=0;
  const r=await collect({...opts,previous,fetcher:async()=>++calls===1?reply({tournaments:[tournament('OCE')]}):reply({leaderboard:page('ME')})});
  assert.equal(calls,2);assert.equal(r.state,'provider-error');assert.deepEqual(r.windows.map(w=>w.region),['EU']);
+});
+
+test('no API request before start or after cached official end',async()=>{
+ const calls=[],f=fetcher(calls);
+ const a=await collect({...opts,schedule:[schedule[0]],fetcher:f});
+ assert.equal(a.requestsThisRun,6);
+ const b=await collect({...opts,schedule:[schedule[0]],previous:a,now:()=>NOW+3600000,fetcher:f});
+ assert.equal(b.requestsThisRun,0);assert.equal(b.windows.length,0);
+ const c=await collect({...opts,schedule:[schedule[0]],now:()=>NOW-120000,fetcher:f});
+ assert.equal(c.requestsThisRun,0);assert.equal(calls.length,6);
+});
+test('duplicate account across live pages is excluded, not double counted',()=>{
+ const p=page('OCE'),w=win('OCE');
+ const result=rowsFromPages([p,{...p,entries:p.entries}],w,accounts);
+ assert.equal(result.rows.length,0);assert.equal(result.pagesScanned,2);
 });
