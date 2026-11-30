@@ -12,6 +12,7 @@ function buildFileMap(projectRoot = root) {
     ['/', 'index.html'], ['/index.html', 'index.html'],
     ['/verification.html', 'verification.html'],
     ['/schedule.json', 'schedule.json'],
+    ['/live-snapshot.json', 'live-snapshot.json'],
     ...['players', 'tournaments', 'updates'].map(name => ['/' + name + '.json', name + '.json'])
   ]);
   for (const name of [
