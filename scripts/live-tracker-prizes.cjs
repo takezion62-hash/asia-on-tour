@@ -16,7 +16,8 @@ function prizeRule(rules,s,w){
  const single=body.match(/^Event([1-9][0-9]*)$/),round=body.match(/^Event([1-9][0-9]*)_?Round([12])$/);
  const stage=s.stage,expected=SIZE[r.team];
  let kind=null,cap=null,limit=null;
- if(SINGLE.has(r.id)&&stage==='単一ラウンド'&&single&&s.round==='Event '+Number(single[1])){
+ if(SINGLE.has(r.id)&&stage==='単一ラウンド'&&single&&s.round==='Event '+Number(single[1])&&
+  (r.id!=='ch7s5-trios-cash-cup'||Object.hasOwn(r.rankedEligibility||{},String(Number(single[1]))))){
   kind='rank';cap=matchCap(r,'単一ラウンド');
  }else if(FINAL_RANK.has(r.id)||FINAL_VR.has(r.id)){
   const named=r.roundWindows;
@@ -24,7 +25,7 @@ function prizeRule(rules,s,w){
   const final=named?body===named.final&&s.round===named.final:round?.[2]==='2'&&s.round==='Event '+Number(round[1])+' · Round 2';
   limit=r.advance?.[s.region];
   if(!Number.isSafeInteger(limit)||limit<1)return null;
-  if(stage==='予選'&&qualifier){kind='no-cash';cap=matchCap(r,'予選');limit=null;}
+  if(stage==='予選'&&qualifier){kind='no-cash';cap=matchCap(r,'予選')||(r.id==='ch7s5-reload-zero-build-duos-cash-cup'?matchCap(r,'単一ラウンド'):null);limit=null;}
   else if(stage==='決勝'&&final){kind=FINAL_VR.has(r.id)?'vr':'rank';cap=matchCap(r,'賞金決勝')||matchCap(r,'Performance決勝')||matchCap(r,'決勝');}
  }
  if(!kind||!cap)return null;
