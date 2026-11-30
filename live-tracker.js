@@ -39,11 +39,69 @@
  function safeOfficialUrl(value){
   try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.fortnite.com'&&u.pathname.startsWith('/competitive/events/')?u.href:null;}catch{return null;}
  }
- let generation=0,interval=null,region='all',state=null;
+ const FRESH=45*60000;
+ function snapshotWindows(snapshot,now,region='all'){
+  if(snapshot?.version!==1||!Array.isArray(snapshot.windows))return [];
+  return snapshot.windows.filter(w=>w&&REGIONS.includes(w.region)&&(region==='all'||w.region===region)&&
+   typeof w.eventId==='string'&&typeof w.windowId==='string'&&typeof w.name==='string'&&
+   Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start<=now&&w.end>now&&
+   Number.isFinite(w.fetchedAt)&&w.fetchedAt>=w.start&&w.fetchedAt<=now&&Array.isArray(w.rows)&&
+   Number.isSafeInteger(w.totalPages)&&w.totalPages>=1&&w.pagesScanned===1)
+   .map(w=>({...w,stale:now-w.fetchedAt>FRESH,rows:w.rows.filter(r=>r&&Array.isArray(r.players)&&r.players.length&&r.players.every(p=>typeof p==='string')&&Number.isSafeInteger(r.rank)&&r.rank>0&&Number.isSafeInteger(r.points)&&r.points>=0)}));
+ }
+ let generation=0,interval=null,refreshInterval=null,region='all',state=null;
+ async function refreshSnapshot(token,loadJSON){
+  let snapshot;
+  try{
+   // Pages builds are not guaranteed on bot commits; fetch the public snapshot itself on production.
+   if(location.hostname==='takezion62-hash.github.io'){
+    const res=await fetch('https://raw.githubusercontent.com/takezion62-hash/asia-on-tour/main/live-snapshot.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!res.ok)throw Error('snapshot unavailable');
+    snapshot=await res.json();
+   }else snapshot=await loadJSON('live-snapshot.json');
+   if(snapshot?.version!==1||!Array.isArray(snapshot.windows))throw Error('invalid snapshot');
+   if(token!==generation||!state)return;
+   state.snapshot=snapshot;state.snapshotError=false;
+  }catch{
+   if(token!==generation||!state)return;
+   state.snapshotError=true;
+  }
+  if(token===generation&&state)render();
+ }
+ function renderSnapshots(now){
+  const target=document.getElementById('live-snapshot-list');
+  const status=document.getElementById('live-snapshot-status');
+  target.replaceChildren();
+  const windows=snapshotWindows(state.snapshot,now,region);
+  const checked=parse(state.snapshot?.checkedAt);
+  const label={checked:'取得処理済み','rate-limited':'API制限で停止','shared-cooldown-or-recovery':'API制限・回復待ち','daily-budget':'24時間の取得上限に到達','provider-error':'取得エラー','no-scheduled-window':'予定上の対象なし',idle:'未取得','not-collected':'未取得'};
+  status.textContent=(state.snapshotError?'最新データの読み込み失敗 / ':'')+(label[state.snapshot?.state]||'未取得')+(Number.isFinite(checked)?' · 最終処理 '+stamp(checked)+' JST':'');
+  if(!windows.length){target.append(el('p','live-empty','現在表示できる順位表は未取得です。参加者がいないことを意味しません。'));return;}
+  for(const w of windows){
+   const card=el('article','live-event');
+   card.append(el('div','live-region',w.region+' · '+(w.stale||state.snapshotError?'古い取得結果 / 更新未確認':'暫定順位表')),
+    el('h3',null,w.name),el('p','live-timing',w.round+' · '+stamp(w.fetchedAt)+' JST取得 / '+w.pagesScanned+' / '+w.totalPages+' ページ（先頭ページのみ）'));
+   const table=el('table','live-results-table');
+   const head=el('thead'),tr=el('tr');
+   for(const text of ['順位','ASIA選手','PT','チームK','VR','試合'])tr.append(el('th',null,text));
+   head.append(tr);table.append(head);
+   const body=el('tbody');
+   for(const r of w.rows){
+    const row=el('tr');
+    for(const value of [r.rank,r.players.join(' / '),r.points,r.kills,r.vrs,r.matches])row.append(el('td',null,value==null?'—':String(value)));
+    body.append(row);
+   }
+   table.append(body);
+   if(w.rows.length){const scroll=el('div','live-table-scroll');scroll.append(table);card.append(scroll);}
+   else card.append(el('p','live-empty','取得ページに本人確認済みのASIA選手は見つかりませんでした。大会全体の不参加を意味しません。'));
+   target.append(card);
+  }
+ }
  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
  function render(){
   if(!state)return;
-  const now=Date.now(),rows=buildSessions(state.schedule.sessions,state.history,now,region);
+  const now=Date.now();renderSnapshots(now);
+  const rows=buildSessions(state.schedule.sessions,state.history,now,region);
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
   document.getElementById('live-active-count').textContent=String(active.length);
   document.getElementById('live-upcoming-count').textContent=String(upcoming.length);
@@ -64,7 +122,7 @@
   }
  }
  async function enter(schedule,months,loadJSON){
-  const token=++generation;clearInterval(interval);interval=null;state=null;
+  const token=++generation;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;state=null;
   document.getElementById('live-current-list').replaceChildren(el('p','live-empty','大会予定を確認中…'));
   document.getElementById('live-upcoming-list').replaceChildren();
   const now=Date.now();
@@ -79,11 +137,13 @@
   if(token!==generation)return;
   state={schedule,history,historyIncomplete};render();
   interval=setInterval(render,30000);
+  refreshSnapshot(token,loadJSON);
+  refreshInterval=setInterval(()=>refreshSnapshot(token,loadJSON),60000);
  }
- function leave(){generation++;clearInterval(interval);interval=null;state=null;}
+ function leave(){generation++;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;state=null;}
  function bind(){
   const select=document.getElementById('live-region-filter');
   select.addEventListener('change',()=>{region=REGIONS.includes(select.value)?select.value:'all';render();});
  }
- return {buildSessions,safeOfficialUrl,enter,leave,bind};
+ return {buildSessions,safeOfficialUrl,snapshotWindows,enter,leave,bind};
 });
