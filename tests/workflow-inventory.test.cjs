@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml'
+ 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
@@ -258,4 +258,18 @@ test('live tracker measurement is explicitly approved, manual-only and read-only
  }
  assert.match(workflow,/node --test tests\/live-tracker-probe\.test\.cjs/);
  assert.match(workflow,/node scripts\/live-tracker-probe\.cjs/);
+});
+
+test('live refresh shares provider queue and publishes only the provisional snapshot',()=>{
+ const w=read('live-tracker-sync.yml');
+ assert.match(w,/cron: '7,37 \* \* \* \*'/);
+ assert.match(w,/workflow_dispatch:/);
+ assert.doesNotMatch(w,/^  (push|pull_request|workflow_run):/m);
+ assert.match(w,/group: aot-provider-results-main/);
+ assert.match(w,/cancel-in-progress: false/);
+ assert.match(w,/if: github\.ref == 'refs\/heads\/main'/);
+ assert.match(w,/node --test tests\/live-tracker-sync\.test\.cjs/);
+ assert.match(w,/git add -- live-snapshot\.json/);
+ assert.match(w,/git diff --cached --name-only/);
+ assert.doesNotMatch(w,/git add -A|git push [^\n]*--force|source-results|--apply/);
 });
