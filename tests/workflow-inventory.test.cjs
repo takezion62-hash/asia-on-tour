@@ -262,7 +262,7 @@ test('live tracker measurement is explicitly approved, manual-only and read-only
 
 test('live refresh shares provider queue and publishes only the provisional snapshot',()=>{
  const w=read('live-tracker-sync.yml');
- assert.match(w,/cron: '7,37 \* \* \* \*'/);
+ assert.match(w,/cron: '7,22,37,52 \* \* \* \*'/);
  assert.match(w,/workflow_dispatch:/);
  assert.doesNotMatch(w,/^  (push|pull_request|workflow_run):/m);
  assert.match(w,/group: aot-provider-results-main/);
