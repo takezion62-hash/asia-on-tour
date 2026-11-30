@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'../.github/workflows');
 const read=f=>fs.readFileSync(path.join(dir,f),'utf8');
-const writers=['auto-sync.yml','history-sync.yml','build-season-data.yml','calendar-history.yml','participation-sync.yml'].sort();
+const writers=['auto-sync.yml','history-sync.yml','build-season-data.yml','calendar-history.yml','participation-sync.yml','live-tracker-sync.yml'].sort();
 const group='aot-provider-results-main';
 test('every direct main writer uses the same non-cancelling bounded queue',()=>{
  const actual=fs.readdirSync(dir).filter(f=>/\.ya?ml$/.test(f)&&/\bgit push origin HEAD:main\b/.test(read(f))).sort();
