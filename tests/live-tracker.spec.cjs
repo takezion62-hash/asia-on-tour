@@ -88,3 +88,21 @@ test('live prizes and team kill leaders reflect region and exclude stale results
  await expect(leaders).not.toContainText('ASIA Solo');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test('favorite row, local notification history and reload persistence',async({page})=>{
+ const now=Date.now(),row=(player,rank)=>({players:[player],rank,teamSize:1,points:100,kills:10,vrs:0,matches:2});
+ const w={eventId:'S43_Test',windowId:'S43_Test_EU',name:'EU Watch Fixture',region:'EU',start:now-60000,end:now+3600000,fetchedAt:now-1000,pagesScanned:5,totalPages:10,rows:[row('Other',1),row('ASIA Favorite',8)]};
+ await page.route('**/live-snapshot.json',r=>r.fulfill({json:{version:1,state:'checked',checkedAt:new Date(now).toISOString(),windows:[w]}}));
+ await page.goto('/#live');
+ await page.getByRole('button',{name:'ASIA Favorite をお気に入りに追加',exact:true}).click();
+ await expect(page.locator('#live-favorites-list')).toContainText('ASIA Favorite');
+ await expect(page.locator('#live-notices')).toContainText('参加を確認');
+ await expect(page.locator('#live-snapshot-list tbody tr').first()).toContainText('ASIA Favorite');
+ await expect(page.locator('#live-snapshot-list tbody tr').first().locator('td').first()).toHaveText('8');
+ await page.reload();
+ await expect(page.getByRole('button',{name:'ASIA Favorite をお気に入りから解除',exact:true}).first()).toBeVisible();
+ await expect(page.locator('#live-notices li')).toHaveCount(1);
+ await page.locator('#live-notices-clear').click();
+ await expect(page.locator('#live-notices')).toContainText('通知はまだありません');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
