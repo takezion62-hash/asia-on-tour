@@ -69,3 +69,22 @@ test('live analysis displays observed cutoff, rank history gaps and individual m
  await expect(details).toContainText('チーム 8 K · Victory Royale');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test('live prizes and team kill leaders reflect region and exclude stale results',async({page})=>{
+ const now=Date.now();
+ const w=(region,teamSize,players,kills,perPlayer,age)=>({eventId:'S43_Test',windowId:'S43_Test_'+region,name:region+' Prize Fixture',region,start:now-7200000,end:now+3600000,fetchedAt:now-age,pagesScanned:5,totalPages:30,rows:[{rank:1,players,teamSize,points:200,kills,vrs:2,matches:3,prize:{currency:'USD',basis:'vr',perPlayer,team:perPlayer*teamSize,asia:perPlayer*players.length,source:'https://www.fortnite.com/competitive/rules-guidelines/'}}]});
+ const windows=[w('EU',3,['ASIA A','ASIA B'],15,800,1000),w('OCE',1,['ASIA Solo'],30,100,1000),w('ME',4,['ASIA Old'],99,500,3600000)];
+ await page.route('**/live-snapshot.json',r=>r.fulfill({json:{version:1,checkedAt:new Date(now).toISOString(),state:'checked',windows}}));
+ await page.goto('/#live');
+ await expect(page.locator('#live-prize-total')).toHaveText('$1,700');
+ const leaders=page.locator('#live-leader-list');
+ await expect(leaders).toContainText('ソロ・個人K');
+ await expect(leaders).toContainText('ASIA Solo · 30 K');
+ await expect(leaders).toContainText('ASIA A / ASIA B · 15 K');
+ await expect(leaders).not.toContainText('ASIA Old');
+ await expect(page.locator('#live-snapshot-list')).toContainText('暫定賞金/人');
+ await page.locator('#live-region-filter').selectOption('EU');
+ await expect(page.locator('#live-prize-total')).toHaveText('$1,600');
+ await expect(leaders).not.toContainText('ASIA Solo');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
