@@ -56,8 +56,69 @@
    Number.isSafeInteger(w.totalPages)&&w.totalPages>=1&&Number.isSafeInteger(w.pagesScanned)&&w.pagesScanned>=1&&w.pagesScanned<=5&&w.pagesScanned<=w.totalPages)
    .map(w=>({...w,stale:now-w.fetchedAt>FRESH,rows:w.rows.filter(r=>r&&Array.isArray(r.players)&&r.players.length&&r.players.every(p=>typeof p==='string')&&Number.isSafeInteger(r.rank)&&r.rank>0&&Number.isSafeInteger(r.points)&&r.points>=0)}));
  }
- let generation=0,interval=null,refreshInterval=null,region='all',state=null;
+ const WATCH_KEY='aot-live-watch-v1',MAX_FAVORITES=50,MAX_NOTICES=100,MAX_OBSERVATIONS=500;
+ const playerName=n=>typeof n==='string'&&n.trim()&&n.length<=200;
+ const emptyWatch=()=>({favorites:[],observations:[],notices:[]});
+ function sanitizeWatch(raw){
+  const v=raw&&typeof raw==='object'?raw:{};
+  return {favorites:[...new Set((Array.isArray(v.favorites)?v.favorites:[]).filter(playerName))].slice(0,MAX_FAVORITES),
+   observations:(Array.isArray(v.observations)?v.observations:[]).filter(x=>x&&playerName(x.player)&&typeof x.key==='string'&&x.key.length<=500&&Number.isFinite(x.at)&&Number.isFinite(x.end)&&(x.vrs===null||isAmount(x.vrs))&&(x.prize===null||isAmount(x.prize))).slice(-MAX_OBSERVATIONS),
+   notices:(Array.isArray(v.notices)?v.notices:[]).filter(x=>x&&typeof x.text==='string'&&x.text.length<=700&&Number.isFinite(x.at)).slice(0,MAX_NOTICES)};
+ }
+ function updateWatch(raw,windows,now){
+  const v=sanitizeWatch(raw),favorites=new Set(v.favorites),observations=new Map(),notices=[];
+  for(const o of v.observations)if(favorites.has(o.player)&&o.end>now-24*HOUR&&o.at<=now)observations.set(o.key,o);
+  const seen=new Set();
+  for(const w of windows){
+   if(w.stale||w.fetchedAt>now||w.end<=now||seen.has(w.windowId))continue;
+   seen.add(w.windowId);
+   const counts=new Map();
+   for(const r of w.rows)for(const player of new Set(r.players))counts.set(player,(counts.get(player)||0)+1);
+   for(const r of w.rows)for(const player of new Set(r.players)){
+    if(!favorites.has(player)||counts.get(player)!==1)continue;
+    const k=JSON.stringify([w.eventId,w.region,w.windowId,w.start,player]);
+    const prev=observations.get(k);
+    if(prev&&w.fetchedAt<=prev.at)continue;
+    const vr=isAmount(r.vrs)?r.vrs:null,prize=validPrize(r)?.perPlayer??null;
+    const add=t=>notices.push({at:w.fetchedAt,text:player+' · '+w.region+' '+w.name+'：'+t});
+    if(!prev)add('参加を確認（取得範囲内）');
+    else{
+     if(vr!==null&&prev.vrs!==null&&vr>prev.vrs)add('新たなVRを観測（累計 '+vr+'）');
+     if(prize!==null&&prev.prize!==null&&prize>prev.prize)add('暫定賞金見込みが増加（各 '+usd(prize)+'）');
+     else if(prize!==null&&prize>0&&prev.prize===null)add('暫定賞金見込みを初確認（各 '+usd(prize)+'）');
+    }
+    observations.set(k,{key:k,player,at:w.fetchedAt,end:w.end,vrs:vr===null?prev?.vrs??null:Math.max(vr,prev?.vrs??0),prize:prize===null?prev?.prize??null:Math.max(prize,prev?.prize??0)});
+   }
+  }
+  return {...v,observations:[...observations.values()].sort((a,b)=>a.at-b.at).slice(-MAX_OBSERVATIONS),notices:[...notices.reverse(),...v.notices].slice(0,MAX_NOTICES)};
+ }
+ function favoriteRows(rows,favorites){
+  const names=new Set(favorites);
+  return rows.slice().sort((a,b)=>Number(b.players.some(n=>names.has(n)))-Number(a.players.some(n=>names.has(n)))||a.rank-b.rank);
+ }
+ let watch=emptyWatch(),storageOK=true;
+ function readWatch(){try{watch=sanitizeWatch(JSON.parse(localStorage.getItem(WATCH_KEY)||'null'));}catch{storageOK=false;watch=emptyWatch();}}
+ function saveWatch(){try{localStorage.setItem(WATCH_KEY,JSON.stringify(watch));}catch{storageOK=false;}}
+ function observe(){if(!state||state.snapshotError)return;const next=updateWatch(watch,snapshotWindows(state.snapshot,Date.now()),Date.now());if(JSON.stringify(next)!==JSON.stringify(watch)){watch=next;saveWatch();}renderWatch();}
+ function toggleFavorite(name){
+  if(!playerName(name))return;
+  if(watch.favorites.includes(name)){watch.favorites=watch.favorites.filter(x=>x!==name);watch.observations=watch.observations.filter(x=>x.player!==name);}
+  else if(watch.favorites.length<MAX_FAVORITES)watch.favorites.push(name);
+  else{document.getElementById('live-watch-status').textContent='お気に入りは最大50人です。';return;}
+  saveWatch();observe();renderWatch();if(state){state.snapshotRenderKey=null;render();}
+ }
+ function renderWatch(){
+  const list=document.getElementById('live-favorites-list'),log=document.getElementById('live-notices');
+  if(!list||!log)return;
+  const chips=watch.favorites.map(n=>{const b=el('button','live-favorite-chip','★ '+n+' ×');b.type='button';b.setAttribute('aria-label',n+' をお気に入りから解除');b.onclick=()=>toggleFavorite(n);return b;});
+  list.replaceChildren(...(chips.length?chips:[el('p','live-empty','お気に入り未登録')]));
+  log.replaceChildren(...(watch.notices.length?watch.notices.map(n=>el('li',null,stamp(n.at)+' JST · '+n.text)):[el('li','live-empty','通知はまだありません。')]));
+  document.getElementById('live-watch-status').textContent=watch.favorites.length+' / 50 人'+(storageOK?' · このブラウザに保存':' · 保存不可（この画面内のみ）');
+ }
+ let generation=0,interval=null,refreshInterval=null,region='all',state=null,activeRefresh=null,visibilityHandler=null;
  async function refreshSnapshot(token,loadJSON){
+  if(token!==generation||!state||document.hidden||activeRefresh===token)return;
+  activeRefresh=token;
   let snapshot;
   try{
    // Pages builds are not guaranteed on bot commits; fetch the public snapshot itself on production.
@@ -68,11 +129,12 @@
    }else snapshot=await loadJSON('live-snapshot.json');
    if(snapshot?.version!==1||!Array.isArray(snapshot.windows))throw Error('invalid snapshot');
    if(token!==generation||!state)return;
-   state.snapshot=snapshot;state.snapshotError=false;
+   if(JSON.stringify(state.snapshot)!==JSON.stringify(snapshot)){state.snapshot=snapshot;state.snapshotRevision++;}
+   state.snapshotError=false;observe();
   }catch{
    if(token!==generation||!state)return;
    state.snapshotError=true;
-  }
+  }finally{if(activeRefresh===token)activeRefresh=null;}
   if(token===generation&&state)render();
  }
  function playerHistory(history,player){
@@ -125,9 +187,11 @@
    if(url){const a=el('a','text-link','通過条件の出典 ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}
    card.append(box);
   }else if(w.stage==='予選')card.append(el('p','live-timing','予選通過条件：未確認'));
-  for(const r of w.rows){
+  for(const r of favoriteRows(w.rows,watch.favorites)){
    const details=el('details','live-player-details');const key=JSON.stringify([w.windowId,r.players]);details.dataset.liveDetail=key;details.open=open.has(key);
    details.append(el('summary',null,r.players.join(' / ')+' の順位推移・試合別成績'));
+   let built=false;
+   const populate=()=>{if(built)return;built=true;
    const gap=borderGap(r,cutoff);
    if(gap)details.append(el('p','live-timing',(gap.inside?'暫定通過圏内':'暫定通過圏外')+' / '+(gap.rankGap>0?'あと '+gap.rankGap+' 順位':gap.rankGap===0?'ボーダー順位':'ボーダーより '+(-gap.rankGap)+' 順位上')+(gap.pointGap===null?' / PT差未取得':' / ボーダーとの差 '+(gap.pointGap>0?'+':'')+gap.pointGap+' PT')));
    for(const player of r.players){
@@ -145,6 +209,9 @@
     for(const m of sessions)list.append(el('p',null,'記録 '+m.index+' · チーム '+m.kills+' K · '+(m.vr?'Victory Royale':'VRなし')));
     details.append(list);
    }else details.append(el('p','live-empty','個別試合の確実な記録は未取得です。'));
+   };
+   if(details.open)populate();
+   details.addEventListener('toggle',()=>{if(details.open)populate();});
    card.append(details);
   }
  }
@@ -203,12 +270,14 @@
    panel.append(box);
   }
  }
- function renderSnapshots(now){
+ function renderSnapshots(now,windows){
   const target=document.getElementById('live-snapshot-list');
   const status=document.getElementById('live-snapshot-status');
+  const renderKey=JSON.stringify([state.snapshotRevision,region,state.snapshotError,watch.favorites,windows.map(w=>[w.windowId,w.stale])]);
+  if(state.snapshotRenderKey===renderKey){for(const n of target.querySelectorAll('[data-live-end]'))n.textContent='終了まで '+remainingText(Number(n.dataset.liveEnd),now)+' / '+stamp(Number(n.dataset.liveEnd))+' JST予定';return;}
+  state.snapshotRenderKey=renderKey;
   const open=new Set([...target.querySelectorAll('details[open]')].map(d=>d.dataset.liveDetail));
   target.replaceChildren();
-  const windows=snapshotWindows(state.snapshot,now,region);
   renderLeaders(windows);
   const checked=parse(state.snapshot?.checkedAt);
   const label={checked:'取得処理済み','rate-limited':'API制限で停止','shared-cooldown-or-recovery':'API制限・回復待ち','daily-budget':'24時間の取得上限に到達','provider-error':'取得エラー','no-scheduled-window':'予定上の対象なし',idle:'未取得','not-collected':'未取得'};
@@ -218,16 +287,19 @@
    const card=el('article','live-event');
    card.append(el('div','live-region',w.region+' · '+(w.stale||state.snapshotError?'古い取得結果 / 更新未確認':'暫定順位表')),
     el('h3',null,w.name),el('p','live-timing',w.round+' · '+stamp(w.fetchedAt)+' JST取得 / '+w.pagesScanned+' / '+w.totalPages+' ページ（最大5ページ）'));
-   card.append(el('p','live-timing','終了まで '+remainingText(w.end,now)+' / '+stamp(w.end)+' JST予定'));
+   const countdown=el('p','live-timing','終了まで '+remainingText(w.end,now)+' / '+stamp(w.end)+' JST予定');countdown.dataset.liveEnd=String(w.end);card.append(countdown);
    const table=el('table','live-results-table');
    const head=el('thead'),tr=el('tr');
    for(const text of ['順位','ASIA選手','PT','チームK','VR','試合','暫定賞金/人'])tr.append(el('th',null,text));
    head.append(tr);table.append(head);
    const body=el('tbody');
-   for(const r of w.rows){
+   for(const r of favoriteRows(w.rows,watch.favorites)){
     const row=el('tr');
-    const prize=validPrize(r);
-    for(const value of [r.rank,r.players.join(' / '),r.points,r.kills,r.vrs,r.matches,prize?usd(prize.perPlayer):null])row.append(el('td',null,value==null?'—':String(value)));
+    const prize=validPrize(r),names=el('td');
+    row.append(el('td',null,String(r.rank)),names);
+    if(r.players.some(n=>watch.favorites.includes(n)))row.classList.add('live-favorite-row');
+    for(const name of r.players){const b=el('button','live-star',(watch.favorites.includes(name)?'★ ':'☆ ')+name);b.type='button';b.setAttribute('aria-pressed',String(watch.favorites.includes(name)));b.setAttribute('aria-label',name+' をお気に入り'+(watch.favorites.includes(name)?'から解除':'に追加'));b.onclick=()=>toggleFavorite(name);names.append(b);}
+    for(const value of [r.points,r.kills,r.vrs,r.matches,prize?usd(prize.perPlayer):null])row.append(el('td',null,value==null?'—':String(value)));
     body.append(row);
    }
    table.append(body);
@@ -248,7 +320,7 @@
  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
  function render(){
   if(!state)return;
-  const now=Date.now();renderSnapshots(now);
+  const now=Date.now(),windows=snapshotWindows(state.snapshot,now,region);renderSnapshots(now,windows);
   const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
   document.getElementById('live-active-count').textContent=String(active.length);
@@ -264,7 +336,7 @@
     const title=el('h3',null,r.name);
     const timing=el('p','live-timing',r.round+' · '+stamp(r.start)+' JST'+(r.end?' ～ '+stamp(r.end)+' JST':' / 終了時刻未確認'));
     const footer=el('div','live-event-footer');
-    const hasSnapshot=snapshotWindows(state.snapshot,now,region).some(w=>w.eventId===r.eventId&&w.region===r.region&&w.start===r.start);
+    const hasSnapshot=windows.some(w=>w.eventId===r.eventId&&w.region===r.region&&w.start===r.start);
     footer.append(el('span','live-unavailable',hasSnapshot?'暫定順位表を上に表示':'順位表・ASIA勢の成績：未取得'));
     if(r.state==='upcoming')card.append(el('p','live-timing','開始まで '+remainingText(r.start,now)));
     else if(r.end)card.append(el('p','live-timing','終了まで '+remainingText(r.end,now)));
@@ -273,29 +345,33 @@
    }
   }
  }
- async function enter(schedule,months,loadJSON){
-  const token=++generation;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;state=null;
+ async function enter(schedule,months,loadJSON,players=[]){
+  leave();const token=++generation;readWatch();renderWatch();
+  const names=document.getElementById('live-watch-names');names.replaceChildren(...[...new Set(players.map(p=>p?.name).filter(playerName))].sort((a,b)=>a.localeCompare(b,'ja')).map(n=>{const option=el('option');option.value=n;return option;}));
   document.getElementById('live-current-list').replaceChildren(el('p','live-empty','大会予定を確認中…'));
   document.getElementById('live-upcoming-list').replaceChildren();
   const now=Date.now();
   const needed=new Set([dateJst(now-6*HOUR).slice(0,7),dateJst(now).slice(0,7),dateJst(now+48*HOUR).slice(0,7)]);
   const history=[];let historyIncomplete=false;
-  for(const month of needed){
+  await Promise.all([...needed].map(async month=>{
    // Index availability differs across deployments; attempt only known month IDs.
    const exists=months.some(m=>(typeof m==='string'?m:m?.month)===month);
-   if(!exists){historyIncomplete=true;continue;}
+   if(!exists){historyIncomplete=true;return;}
    try{const j=await loadJSON('calendar-history/'+month+'.json');if(!Array.isArray(j.sessions))throw Error('invalid sessions');history.push(...j.sessions);}catch{historyIncomplete=true;}
-  }
+  }));
   if(token!==generation)return;
-  state={schedule,history,historyIncomplete};render();
-  interval=setInterval(render,30000);
+  state={schedule,history,historyIncomplete,snapshotRevision:0};render();
+  interval=setInterval(()=>{if(!document.hidden)render();},30000);
   refreshSnapshot(token,loadJSON);
   refreshInterval=setInterval(()=>refreshSnapshot(token,loadJSON),60000);
+  visibilityHandler=()=>{if(!document.hidden){render();refreshSnapshot(token,loadJSON);}};document.addEventListener('visibilitychange',visibilityHandler);
  }
- function leave(){generation++;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;state=null;}
+ function leave(){generation++;clearInterval(interval);clearInterval(refreshInterval);interval=null;refreshInterval=null;if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);visibilityHandler=null;state=null;}
  function bind(){
   const select=document.getElementById('live-region-filter');
   select.addEventListener('change',()=>{region=REGIONS.includes(select.value)?select.value:'all';render();});
+  document.getElementById('live-watch-add').addEventListener('click',()=>{const input=document.getElementById('live-watch-input'),name=input.value.trim();const allowed=[...document.getElementById('live-watch-names').options].some(o=>o.value===name);if(!allowed){document.getElementById('live-watch-status').textContent='名鑑から選手名を選んでください。';return;}if(!watch.favorites.includes(name))toggleFavorite(name);input.value='';});
+  document.getElementById('live-notices-clear').addEventListener('click',()=>{watch.notices=[];saveWatch();renderWatch();});
  }
- return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,enter,leave,bind};
+ return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,sanitizeWatch,updateWatch,favoriteRows,enter,leave,bind};
 });
