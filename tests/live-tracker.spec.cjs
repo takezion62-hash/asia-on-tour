@@ -47,3 +47,25 @@ test('live snapshot standings render partial coverage without invented prize or 
  await expect(page.locator('#live-snapshot-list')).not.toContainText('OCE Live Fixture');
  await expect(page.locator('#live-snapshot-list')).toContainText('EU Live Fixture');
 });
+
+test('live analysis displays observed cutoff, rank history gaps and individual matches',async({page})=>{
+ const now=Date.now();
+ const row={rank:27,players:['ASIA Fixture'],teamSize:3,points:75,kills:12,vrs:1,matches:2,sessions:[{index:1,kills:4,vr:0},{index:2,kills:8,vr:1}]};
+ const w={eventId:'S43_PerformanceEvaluationTrios',windowId:'S43_PerformanceEvaluation_Event1Round1_EU',name:'EU Analysis Fixture',region:'EU',stage:'予選',start:now-3600000,end:now+3600000,fetchedAt:now-1000,pagesScanned:5,totalPages:30,rows:[row],
+ cutoff:{rank:26,points:75,source:'https://fortnitetracker.com/events/fixture'},
+ history:[{at:now-1800000,rows:[{...row,rank:35,points:40}]},{at:now-900000,rows:[]},{at:now-1000,rows:[row]}]};
+ await page.route('**/live-snapshot.json',r=>r.fulfill({json:{version:1,checkedAt:new Date(now).toISOString(),state:'checked',windows:[w]}}));
+ await page.goto('/#live');
+ const panel=page.locator('#live-snapshot-list');
+ await expect(panel).toContainText('予選ボーダー：上位 26');
+ await expect(panel).toContainText('暫定ボーダー 75 PT');
+ const details=panel.locator('details');
+ await details.locator('summary').click();
+ await expect(details).toContainText('暫定通過圏外');
+ await expect(details).toContainText('あと 1 順位');
+ await expect(details).toContainText('ボーダーとの差 0 PT');
+ await expect(details.locator('.live-rank-chart')).toBeVisible();
+ await expect(details).toContainText('取得範囲内で確認できず');
+ await expect(details).toContainText('チーム 8 K · Victory Royale');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
