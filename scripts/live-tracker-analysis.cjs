@@ -9,7 +9,7 @@ function qualifierRule(rules,s,w){
  const rule=matches[0];
  // Regional exceptions must be explicitly resolved rather than extrapolated.
  if(rule.verifiedLegacyNacWindow&&s.region==='NAC')return null;
- return {rank:rule.advance[s.region],ruleId:rule.id,source:rule.advanceSource||rule.source};
+ return {rank:rule.advance[s.region],ruleId:rule.id,source:rule.advanceSource||(rule.series==='performance-evaluation'&&rule.evidence?.[0]?.url)||rule.source};
 }
 function cutoffFromPages(pages,rule){
  if(!rule)return null;
