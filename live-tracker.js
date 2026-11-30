@@ -23,7 +23,8 @@
    const start=parse(s.startUtc);if(!Number.isFinite(start)||start>now+48*HOUR)return;
    const cached=knownWindows[key(s)];
    const verified=Array.isArray(cached)&&cached.length===1&&cached[0].start===start&&Number.isFinite(cached[0].end)&&cached[0].end>start?cached[0]:null;
-   const end=verified?verified.end:parse(exact?.endUtc);
+   const scheduledEnd=s.timingSource&&s.sourceWindowId?parse(s.endUtc):NaN;
+   const end=verified?verified.end:Number.isFinite(parse(exact?.endUtc))?parse(exact.endUtc):scheduledEnd;
    const validEnd=Number.isFinite(end)&&end>start;
    const state=start>now?'upcoming':validEnd?(end>now?'scheduled-active':'ended'):'unknown';
    if(state==='ended'||(state==='unknown'&&start<now-6*HOUR))return;
@@ -236,7 +237,7 @@
    if(sourceRow){
     const p=validPrize(sourceRow);
     const url=ruleUrl(p.source);
-    const note=el('p','live-timing',p.basis==='rank'?'賞金は現在順位のまま終了した場合の見込み（各選手）。':p.basis==='vr'?'賞金は取得済みVR数に基づく暫定計算（各選手）。':'公式ルール上の賞金なし予選。');
+    const note=el('p','live-timing',p.basis==='rank'?'賞金は現在順位のまま終了した場合の見込み（各選手）。':p.basis==='vr'?'賞金は取得済みVR数に基づく暫定計算（各選手）。':'公式ルール上の賞金なしラウンド。');
     if(url){const link=el('a','text-link',' 賞金規則 ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';note.append(link);}
     card.append(note);
    }
