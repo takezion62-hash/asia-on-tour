@@ -342,15 +342,17 @@ async function getLeaderboard(win,page){
 }
 // Balance existing Victory Cups and safely matched review-only series in the same
 // run; never let a large FNCS leaderboard starve known cash records (or vice versa).
-function selectActiveWindows(windows,state,config,time=Date.now()){
+function selectActiveWindows(windows,state,config,time=Date.now(),hints=[]){
  const pending=windows.filter(w=>{
   const item=state.windows[w.key];
   return (!item?.complete||(requiresCheckpointEpicIds(w.series)&&item?.epicIdsRetained!==true))&&(!item?.retryAfter||Date.parse(item.retryAfter)<=time);
  });
  const limit=Math.max(1,config.maxWindowsPerRun||2),selected=[],seen=new Set();
  const due=w=>{const t=Date.parse(state.windows[w.key]?.retryAfter||'');return Number.isFinite(t)&&t<=time};
+ const preferred=require('./live-tracker-handoff.cjs').matchedWindows(pending,hints,time,config.minLagMinutes).sort((a,b)=>b.end-a.end||a.key.localeCompare(b.key))[0]?.key;
  const priority=(a,b)=>{
   if(due(a)!==due(b))return due(a)?-1:1;
+  if(!due(a)&&!due(b)&&(a.key===preferred)!==(b.key===preferred))return a.key===preferred?-1:1;
   const progress=w=>{const cp=state.windows[w.key];return cp?.totalPages>0?cp.nextPage/cp.totalPages:0};
   const finishable=w=>{const cp=state.windows[w.key];const pages=cp?.complete?null:remainingPages(cp);return pages!==null&&pages<=Math.max(1,config.maxPagesPerWindowPerRun||12)};
   if(finishable(a)!==finishable(b))return finishable(a)?-1:1;
@@ -707,7 +709,13 @@ async function main(){
    scope:historical?'history':'recent',action:'persist shared cooldown; retain scan checkpoint'}));
   return;
  }
+ const handoff=historical?[]:read('live-snapshot.json').handoff||[];
  const windows=discover(all,data.tournaments.catalog,config);
+ if(!historical){
+  const extra=require('./live-tracker-handoff.cjs').testCupWindows(all,data.tournaments.catalog,config,handoff,Date.now(),discover);
+  const seen=new Set(windows.map(w=>w.key));
+  for(const w of extra)if(!seen.has(w.key)){windows.push(w);seen.add(w.key);}
+ }
  data.consoleCalendarSessions=consoleCalendarSessions(windows);
  const discoveryTime=Date.now();
  const unmappedObservations=discoverUnmappedObservations(all,data.tournaments.catalog,config,discoveryTime);
@@ -734,7 +742,8 @@ async function main(){
  const selectionConfig=dynamic?{...config,maxWindowsPerRun:Math.min(config.maxWindowsPerRun||6,Math.max(1,traffic.pageBudget-deltaReserve-discoveryReserve))}:config;
  const selectionTime=Date.now(),learnedSelections=[];
  const learning=historical?buildYieldPriority(previousHistoricalStatus?.historyYield,{enabled:config.yieldPriority?.enabled===true,now:selectionTime}):null;
- const active=historical?selectHistoricalWindows(windows,state,selectionConfig,selectionTime,data.results,recoveryRows,{learning,learnedSelections}):selectActiveWindows(windows,state,config);
+ const active=historical?selectHistoricalWindows(windows,state,selectionConfig,selectionTime,data.results,recoveryRows,{learning,learnedSelections}):selectActiveWindows(windows,state,config,selectionTime,handoff);
+ if(!historical)console.log('AOT_LIVE_HANDOFF '+JSON.stringify({eligible:require('./live-tracker-handoff.cjs').matchedWindows(windows,handoff,selectionTime,config.minLagMinutes).length,selected:require('./live-tracker-handoff.cjs').matchedWindows(active,handoff,selectionTime,config.minLagMinutes).length}));
  // The existing audit remains the baseline ranking, with actual changed choices separately recorded.
  const priorityAudit=historical?{...historicalPriorityAudit(windows,state,data.results,{limit:50,now:selectionTime}),
   yieldPriority:{enabled:learning.enabled,reason:learning.reason,observedRuns:learning.observedRuns,
