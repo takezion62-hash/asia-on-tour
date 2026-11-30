@@ -1,0 +1,40 @@
+name: AOT LIVE TRACKER phase 1 (manual measurement)
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: Overseas region to sample
+        required: true
+        type: choice
+        options:
+          - OCE
+          - ME
+          - EU
+          - BR
+          - NAC
+          - NAW
+permissions:
+  contents: read
+concurrency:
+  group: aot-provider-results-main
+  queue: max
+  cancel-in-progress: false
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Offline safety tests
+        run: node --test tests/live-tracker-probe.test.cjs
+      - name: One-time bounded live sample
+        env:
+          AOT_LIVE_REGION: ${{ inputs.region }}
+        run: node scripts/live-tracker-probe.cjs
