@@ -7,6 +7,7 @@ const {prizeRule,estimatePrize}=require('./live-tracker-prizes.cjs');
 const {trafficPlan,createPacer}=require('./osirion-traffic-policy.cjs');
 const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
 const HOUR=3600000,DAY=24*HOUR,MAX_RUN=12,MAX_DAY=48,MAX_PAGES=5;
+const MIN_REFRESH=10*60000,DISCOVERY_RETRY=30*60000;
 const BASE='https://fnapi.osirion.gg/v1/tournaments';
 const iso=n=>new Date(n).toISOString();
 const idKey=w=>w.fullEventId+'/'+w.windowId;
@@ -27,14 +28,15 @@ function eligibleSchedule(schedule,catalog,now,known={}){
  });
 }
 function rowsFromPage(l,w,accounts){return rowsFromPages([l],w,accounts);}
-function rowsFromPages(pages,w,accounts){
- if(!pages.length||pages.length>MAX_PAGES)throw Error('Invalid page count');
- for(const l of pages){
+function validatePage(l,w){
  if(!l||l.leaderboardEventId!==w.fullEventId||l.leaderboardEventWindowId!==w.windowId||
  !Array.isArray(l.entries)||!Number.isSafeInteger(l.totalPages)||l.totalPages<1||l.totalPages>2000)
   throw Error('Invalid leaderboard identity or schema');
- }
- const l=pages[0],entries=pages.flatMap(p=>p.entries);
+}
+function rowsFromPages(pages,w,accounts){
+ if(!pages.length||pages.length>MAX_PAGES)throw Error('Invalid page count');
+ for(const l of pages)validatePage(l,w);
+ const entries=pages.flatMap(p=>p.entries);
  const totalPages=Math.max(...pages.map(p=>p.totalPages));
  const candidates=[],counts=new Map();
  for(const entry of entries){
@@ -65,7 +67,7 @@ function initial(previous,now){
  const requests=Array.isArray(start.requestTimes)?start.requestTimes.filter(t=>Number.isFinite(t)&&t>now-DAY&&t<=now):[];
  const knownWindows=Object.fromEntries(Object.entries(start.knownWindows||{}).filter(([,ws])=>Array.isArray(ws)&&ws.length&&ws.every(w=>Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.end>w.start)&&Math.max(...ws.map(w=>w.end))>now-DAY));
  const windows=Array.isArray(start.windows)?start.windows.filter(w=>Number.isFinite(w.end)&&w.end>now&&Number.isFinite(w.fetchedAt)&&w.fetchedAt<=now):[];
- return {version:1,checkedAt:iso(now),state:'idle',requestTimes:requests,regionAttempts:start.regionAttempts||{},windows,knownWindows,handoff:retainHints(start.handoff,start.windows,now),
+ return {version:1,checkedAt:iso(now),state:'idle',requestTimes:requests,regionAttempts:start.regionAttempts||{},windows,knownWindows,discoveryAttempts:Object.fromEntries(Object.entries(start.discoveryAttempts||{}).filter(([,t])=>Number.isFinite(t)&&t<=now&&t>now-DISCOVERY_RETRY)),handoff:retainHints(start.handoff,start.windows,now),
   providerRateLimitPaused:start.providerRateLimitPaused===true,providerRateLimitRetryAfter:start.providerRateLimitRetryAfter||null,
   rateLimitCheckedAt:start.rateLimitCheckedAt||null,requestsThisRun:0,maxRun:MAX_RUN,maxRolling24h:MAX_DAY};
 }
@@ -107,7 +109,7 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
    const regional=planned.filter(s=>s.region===region);
    // Discover exact windows once, including already-ended windows, then stop
    // polling them after their provider-confirmed end. No guessed duration.
-   const unknown=regional.filter(s=>!out.knownWindows[scheduleKey(s)]);
+   const unknown=regional.filter(s=>!out.knownWindows[scheduleKey(s)]&&!Object.hasOwn(out.discoveryAttempts,scheduleKey(s)));
    if(unknown.length){
     const j=await request(BASE+'?'+new URLSearchParams({region,includeHistoricData:'false'}));
     if(!Array.isArray(j.tournaments))throw Error('Invalid tournament list');
@@ -116,10 +118,11 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
      const wins=activeWindows(j.tournaments,catalog,region,start).filter(w=>
       w.fullEventId==='epicgames_'+s.eventId+'_'+region&&w.start===start);
      if(wins.length)out.knownWindows[scheduleKey(s)]=wins;
+     else out.discoveryAttempts[scheduleKey(s)]=now();
     }
    }
    const wins=[...new Map(regional.flatMap(s=>out.knownWindows[scheduleKey(s)]||[]).map(w=>[idKey(w),w])).values()]
-    .filter(w=>w.start<=now()&&w.end>now());
+    .filter(w=>w.start<=now()&&w.end>now()&&!out.windows.some(p=>idKey(p)===idKey(w)&&now()-p.fetchedAt<MIN_REFRESH));
    wins.sort((a,b)=>(out.windows.find(w=>idKey(w)===idKey(a))?.fetchedAt||0)-(out.windows.find(w=>idKey(w)===idKey(b))?.fetchedAt||0)||a.end-b.end);
    const w=wins[0];if(!w)continue;
    const pages=[];
@@ -127,7 +130,7 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
     const data=await request(BASE+'/leaderboard?'+new URLSearchParams({leaderboardEventId:w.fullEventId,leaderboardEventWindowId:w.windowId,page:String(page)}),w.end);
     const l=data.leaderboard;
     // Validate each page before proceeding. No stale page merge or duplicate team count.
-    rowsFromPage(l,w,accounts);
+    validatePage(l,w);
     pages.push(l);
     if(page+1>=l.totalPages)break;
    }
@@ -164,4 +167,4 @@ async function main(){
  console.log('AOT_LIVE_SYNC '+JSON.stringify({state:result.state,requests:result.requestsThisRun,rolling24h:result.requestTimes.length,windows:result.windows.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_RUN,MAX_DAY,MAX_PAGES};
+module.exports={eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_RUN,MAX_DAY,MAX_PAGES,MIN_REFRESH,DISCOVERY_RETRY};
