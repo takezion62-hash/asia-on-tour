@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-01T08:02:43.282Z",
+  "checkedAt": "2026-12-01T08:40:50.654Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -40,7 +40,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-01T08:02:49.951Z"
+    "reconciledAt": "2026-12-01T08:40:58.855Z"
   },
   "coverage": {
     "total": 143,
@@ -99,7 +99,7 @@
         "region": "EU",
         "series": "test-cup",
         "status": "partial",
-        "nextPage": 20,
+        "nextPage": 30,
         "totalPages": 70,
         "retryAfter": null,
         "errorCode": null
@@ -134,7 +134,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 16,
-    "waitedMs": 5187,
+    "waitedMs": 6092,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -144,7 +144,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-01T08:02:30.156Z",
+    "observedAt": "2026-12-01T08:40:37.710Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -153,8 +153,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "8085afba5f2502a809c32f4b",
-      "measuredAt": "2026-12-01T08:02:43.282Z",
+      "runId": "d3cf1ae725f82aaebb8d6b38",
+      "measuredAt": "2026-12-01T08:40:50.654Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -932,17 +932,43 @@
         "scannedPages": 10,
         "providerRequests": 16,
         "savedRecheck": null
+      },
+      {
+        "runId": "d3cf1ae725f82aaebb8d6b38",
+        "measuredAt": "2026-12-01T08:40:50.654Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 10,
+        "providerRequests": 16,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 15,
+        "pendingAtStart": 16,
         "newCandidates": 1,
-        "observedCandidates": 16,
+        "observedCandidates": 17,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 15,
+        "oldPendingAfter": 16,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
@@ -953,22 +979,23 @@
         "newCandidatePublicationRate": 0
       },
       "last30Runs": {
-        "runs": 29,
-        "pendingAtStart": 59,
+        "runs": 30,
+        "pendingAtStart": 62,
         "newCandidates": 49,
-        "observedCandidates": 108,
+        "observedCandidates": 111,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 59,
+        "oldPendingAfter": 62,
         "oldOtherRemoved": 0,
         "published": 46,
         "newPublished": 46,
         "newPendingAfter": 3,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 42.59,
+        "autoPublicationRate": 41.44,
         "newCandidatePublicationRate": 93.88
       }
     }
-  }
+  },
+  "partialTeams": []
 }
