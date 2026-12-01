@@ -713,6 +713,9 @@ async function main(){
  const windows=discover(all,data.tournaments.catalog,config);
  if(!historical){
   const extra=require('./live-tracker-handoff.cjs').testCupWindows(all,data.tournaments.catalog,config,handoff,Date.now(),discover);
+  // December Mobile Test Cups are intentionally review-only even if LIVE did
+  // not find a player. Exact registered IDs only, same ordinary scan budget.
+  extra.push(...discover(all,data.tournaments.catalog.filter(t=>['ch7s5-mobile-test-cup','ch7s5-touch-only-mobile-test-cup'].includes(t.id)),{...config,reviewSeries:['test-cup'],priorityReview:null}));
   const seen=new Set(windows.map(w=>w.key));
   for(const w of extra)if(!seen.has(w.key)){windows.push(w);seen.add(w.key);}
  }
