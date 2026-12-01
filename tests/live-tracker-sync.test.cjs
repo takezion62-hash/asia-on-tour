@@ -118,3 +118,15 @@ test('rapid repeat skips already fresh windows and unresolved discovery waits th
  const e=await collect({...opts,schedule:[schedule[0]],previous:d,now:()=>NOW+30*60000,fetcher:missing});
  assert.equal(e.requestsThisRun,1);
 });
+
+test('fallback due gate skips duplicate triggers and off-hours, recovers overdue and newly started sessions',()=>{
+ const {refreshDue}=require('../scripts/live-tracker-sync.cjs');
+ const now=NOW,one=[schedule[0]];
+ assert.equal(refreshDue(one,catalog,{checkedAt:null},now),true);
+ assert.equal(refreshDue(one,catalog,{checkedAt:new Date(now-1000).toISOString()},now),false);
+ assert.equal(refreshDue(one,catalog,{checkedAt:new Date(now-14*60000).toISOString()},now),true);
+ assert.equal(refreshDue(one,catalog,{checkedAt:new Date(now-120000).toISOString()},now),true);
+ assert.equal(refreshDue([],catalog,{checkedAt:null},now),false);
+ assert.equal(refreshDue([] ,catalog,{windows:[{end:now-1}]},now),true);
+ assert.equal(refreshDue(one,catalog,{knownWindows:{[JSON.stringify([one[0].eventId,one[0].region,Date.parse(one[0].startUtc)])]:[{start:now-60000,end:now-1}]}},now),false);
+});
