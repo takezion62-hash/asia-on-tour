@@ -130,3 +130,21 @@ test('fallback due gate skips duplicate triggers and off-hours, recovers overdue
  assert.equal(refreshDue([] ,catalog,{windows:[{end:now-1}]},now),true);
  assert.equal(refreshDue(one,catalog,{knownWindows:{[JSON.stringify([one[0].eventId,one[0].region,Date.parse(one[0].startUtc)])]:[{start:now-60000,end:now-1}]}},now),false);
 });
+
+test('mixed team observations survive the end of LIVE without granting canonical result or ASIA status',async()=>{
+ const calls=[],f=fetcher(calls);
+ const result=await collect({...opts,schedule:[schedule[0]],fetcher:f});
+ assert.equal(result.windows[0].rows[0].players.length,1);
+ assert.equal(result.partialTeams.length,1);
+ const p=result.partialTeams[0];
+ assert.equal(p.players[0],'ASIA Example');
+ assert.deepEqual(p.teammates,[{epicId:other,name:null}]);
+ assert.equal(p.teamSize,2);
+ assert.equal(p.kills,8);
+ assert.equal(p.origin,'live');
+ const done=await collect({...opts,schedule:[schedule[0]],previous:result,now:()=>NOW+3600000,fetcher:f});
+ assert.equal(done.windows.length,0);
+ assert.deepEqual(done.partialTeams,result.partialTeams);
+ assert.equal(done.requestsThisRun,0);
+ assert.equal(calls.length,6);
+});
