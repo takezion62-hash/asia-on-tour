@@ -53,20 +53,32 @@ async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,
   const r=await fetcher(base+path,{headers,signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw Error('Actions read failed: HTTP '+r.status);
   const j=await r.json();
-  if(!Array.isArray(j.workflow_runs)||!Number.isSafeInteger(j.total_count)||j.total_count<j.workflow_runs.length)
+  if(!Array.isArray(j.workflow_runs)||!Number.isSafeInteger(j.total_count)||j.total_count<0||
+    j.workflow_runs.some(run=>!run||!Number.isSafeInteger(run.id)||typeof run.status!=='string'||!Number.isFinite(Date.parse(run.created_at))))
    throw Error('Invalid Actions run list');
-  return j;
+  return {...j,nextPage:/(?:^|,)\s*<[^>]+>;\s*rel="next"/.test(r.headers.get('link')||'')};
  };
- // Search active runs separately, so a long-waiting job outside the latest
- // history page cannot be mistaken for a missing trigger.
+ // GitHub's filtered total_count is not a stable pagination boundary. Follow
+ // pagination using fixed allowlisted URLs and confirm even a short first page
+ // when the reported count disagrees. Never treat a capped scan as idle.
  async function busyRuns(){
-  const active=[];
   for(const status of ACTIVE){
-   const j=await get('runs?branch=main&status='+status+'&per_page=100');
-   if(j.total_count>j.workflow_runs.length)throw Error('Incomplete active run listing; refuse dispatch');
-   active.push(...j.workflow_runs.filter(r=>targetOf(r)&&r.status!=='completed'));
+   const seen=new Set();
+   for(let page=1;page<=10;page++){
+    const j=await get('runs?branch=main&status='+status+'&per_page=100&page='+page);
+    const active=j.workflow_runs.filter(r=>targetOf(r)&&r.status!=='completed');
+    if(active.length)return active;
+    if(j.workflow_runs.length>100||j.workflow_runs.some(r=>seen.has(r.id)))
+     throw Error('Invalid active run pagination; refuse dispatch');
+    for(const r of j.workflow_runs)seen.add(r.id);
+    // Empty terminal pages are authoritative for the filtered result, even
+    // when total_count reflects a larger or concurrently changing history.
+    if(!j.nextPage&&(j.workflow_runs.length===0||
+      (j.workflow_runs.length<100&&j.total_count<=seen.size)))break;
+    if(page===10)throw Error('Incomplete active run listing; refuse dispatch');
+   }
   }
-  return active;
+  return [];
  }
  const active=await busyRuns();
  if(active.length)return plan({now,runs:{},active,enabled,liveDue,cooldown});
