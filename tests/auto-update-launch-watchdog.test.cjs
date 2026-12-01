@@ -1,0 +1,90 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {TARGETS,slot,plan,inspect}=require('../scripts/auto-update-launch-watchdog.cjs');
+const now=Date.parse('2026-12-01T15:00:00Z'),min=60000,hour=60*min;
+const live='live-tracker-sync.yml',recent='auto-sync.yml',history='history-sync.yml',participation='participation-sync.yml',calendar='calendar-history.yml';
+const run=(file,at,status='completed',conclusion='success',id=1)=>({id,name:TARGETS.find(t=>t.file===file).name,path:'.github/workflows/'+file,status,conclusion,created_at:new Date(at).toISOString()});
+const enabled=Object.fromEntries(TARGETS.map(t=>[t.file,true]));
+const fresh=()=>Object.fromEntries(TARGETS.map((t,i)=>[t.file,[run(t.file,now-5*min,'completed','success',i+1)]]));
+const choose=(overrides={})=>plan({now,runs:fresh(),enabled,...overrides});
+test('normal successful or failed attempts are not retried; disabled scanners stay disabled',()=>{
+ assert.equal(choose().action,'not-due');
+ const runs=fresh();runs[history]=[run(history,now-hour,'completed','failure')];
+ assert.equal(choose({runs}).action,'not-due');
+ runs[history]=[run(history,now-7*hour)];
+ assert.equal(choose({runs,enabled:{...enabled,[history]:false}}).action,'not-due');
+ assert.equal(choose({runs,cooldown:true}).action,'provider-cooldown');
+});
+test('missed slots are recovered after grace, respecting each original UTC cadence',()=>{
+ for(const file of [recent,history,participation,calendar]){
+  const t=TARGETS.find(t=>t.file===file),runs=fresh();
+  runs[file]=[run(file,now-2*t.interval)];
+  assert.deepEqual(choose({runs}),{action:'dispatch',target:file});
+  const expected=slot(t,now);
+  assert.ok(expected<=now-30*min);
+  assert.ok(expected>now-30*min-t.interval);
+ }
+ const t=TARGETS.find(t=>t.file===calendar);
+ assert.equal(new Date(slot(t,Date.parse('2026-12-01T00:01:00Z'))).toISOString(),'2026-11-30T02:29:00.000Z');
+ const r=fresh();r[recent]=[run(recent,now-2*hour)];
+ assert.equal(choose({runs:r}).action,'not-due');
+});
+test('LIVE takes precedence only when due and no recent attempt exists',()=>{
+ const runs=fresh();runs[live]=[run(live,now-45*min)];runs[history]=[run(history,now-8*hour)];
+ assert.equal(choose({runs,liveDue:true}).target,live);
+ assert.equal(choose({runs,liveDue:false}).target,history);
+ assert.equal(choose({liveDue:true}).action,'not-due');
+});
+test('a pending or running scanner is reported, never canceled, displaced or duplicated',()=>{
+ for(const status of ['queued','pending','in_progress','waiting','requested']){
+  const active=[run(history,now-45*min,status,null,987)];
+  const result=choose({active,liveDue:true});
+  assert.equal(result.action,'busy');assert.equal(result.target,null);
+  assert.equal(result.waiting[0].id,987);assert.equal(result.waiting[0].ageMinutes,45);
+ }
+});
+test('Actions-only inspection dispatches one allowlisted main workflow, skips busy and fails closed',async()=>{
+ const runs=fresh();runs[history]=[run(history,now-8*hour)];
+ const make=({busy=false,race=false,paged=false,post=204}={})=>{
+  const calls=[];let statusReads=0;
+  return {calls,fetcher:async(url,opts)=>{
+   calls.push({url,opts});
+   if(opts.method==='POST')return new Response(null,{status:post});
+   if(url.includes('/actions/runs?')){
+    statusReads++;
+    const entries=busy||(race&&statusReads>5)?[run(history,now-hour,'pending',null,33)]:[];
+    return Response.json({total_count:paged?101:entries.length,workflow_runs:entries});
+   }
+   const t=TARGETS.find(t=>url.includes('/workflows/'+t.file+'/runs?'));
+   if(!t)throw Error('unexpected endpoint');
+   return Response.json({total_count:runs[t.file].length,workflow_runs:runs[t.file]});
+  }};
+ };
+ const args={token:'fixture-token',repo:'takezion62-hash/asia-on-tour',now,enabled,liveDue:false,cooldown:false};
+ const good=make();assert.deepEqual(await inspect({...args,fetcher:good.fetcher}),{action:'dispatched',target:history});
+ const posts=good.calls.filter(c=>c.opts.method==='POST');assert.equal(posts.length,1);
+ assert.match(posts[0].url,/\/workflows\/history-sync\.yml\/dispatches$/);
+ assert.deepEqual(JSON.parse(posts[0].opts.body),{ref:'main'});
+ assert.ok(good.calls.every(c=>c.url.startsWith('https://api.github.com/repos/takezion62-hash/asia-on-tour/actions/')));
+ for(const mode of [{busy:true},{race:true}]){
+  const m=make(mode);assert.equal((await inspect({...args,fetcher:m.fetcher})).action,'busy');
+  assert.equal(m.calls.filter(c=>c.opts.method==='POST').length,0);
+ }
+ const incomplete=make({paged:true});await assert.rejects(inspect({...args,fetcher:incomplete.fetcher}),/Incomplete active run listing/);
+ const fail=make({post:403});await assert.rejects(inspect({...args,fetcher:fail.fetcher}),/HTTP 403/);
+ const other=make();await assert.rejects(inspect({...args,repo:'other/repo',fetcher:other.fetcher}),/trusted repository/);
+ assert.equal(other.calls.length,0);
+});
+test('watchdog runs only trusted main code, no data publication or scanner safety changes',()=>{
+ const root=path.resolve(__dirname,'..'),workflow=fs.readFileSync(path.join(root,'.github/workflows/auto-update-launch-watchdog.yml'),'utf8');
+ assert.match(workflow,/actions: write/);assert.match(workflow,/contents: read/);
+ assert.match(workflow,/persist-credentials: false/);assert.match(workflow,/ref: main/);
+ assert.match(workflow,/head_repository.full_name == github.repository/);
+ assert.match(workflow,/cron: '13,43 \* \* \* \*'/);
+ assert.doesNotMatch(workflow,/contents: write|pull_request:|git push|osirion-sync\.cjs/);
+ for(const t of TARGETS){
+  const original=fs.readFileSync(path.join(root,'.github/workflows',t.file),'utf8');
+  assert.match(original,/group: aot-provider-results-main/);
+  assert.match(original,/cancel-in-progress: false/);
+ }
+});
