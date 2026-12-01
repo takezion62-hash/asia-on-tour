@@ -52,7 +52,7 @@ function valid(r,now){
   r.date===new Date(r.start+9*3600000).toISOString().slice(0,10)&&r.source===source(r.eventId,r.region,r.windowId)&&
   int(r.rank)&&r.rank>0&&int(r.points)&&[2,3,4].includes(r.teamSize)&&Array.isArray(r.players)&&r.players.length>0&&
   r.players.every(n=>typeof n==='string'&&n.trim())&&new Set(r.players).size===r.players.length&&Array.isArray(r.teammates)&&r.teammates.length>0&&
-  r.players.length+r.teammates.length===r.teamSize&&r.teammates.every(t=>epicId(t?.epicId)===t.epicId&&(t.name===null||name(t.name)))&&
+  r.players.length+r.teammates.length===r.teamSize&&r.teammates.every(t=>t&&epicId(t.epicId)!==null&&epicId(t.epicId)===t.epicId&&(t.name===null||name(t.name)))&&
   new Set(r.teammates.map(t=>t.epicId)).size===r.teammates.length;
 }
 function retain(previous,fresh,now,accounts){
