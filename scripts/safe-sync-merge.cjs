@@ -18,7 +18,7 @@ const teamOverlapProtected=id=>id===SQUADS_ID||isConsole(id);
 const VALID_SCOPES=new Set(['history','auto']);
 const SOURCE_FILES=[
   'players.json','tournaments.json','tournament-rules.json',
-  'scripts/osirion-sync.cjs','scripts/new-player-history-delta.cjs','scripts/auto-sync-core.cjs',
+  'scripts/osirion-sync.cjs','scripts/new-player-history-delta.cjs','scripts/auto-sync-core.cjs','scripts/partial-team-discovery.cjs',
   'scripts/dynamic-history-budget.cjs','scripts/review-recovery-priority.cjs','scripts/scan-efficiency.cjs',
   'scripts/history-yield-metrics.cjs','scripts/history-yield-priority.cjs','scripts/player-discovery.cjs',
   'scripts/verified-history-approval.cjs',
@@ -307,6 +307,7 @@ function mergeSnapshots(scope,base,scanned,latest,reviewed={version:1,entries:[]
  // the newest successful provider snapshot, even when a later scan is rate-limited.
  const discovery=newestDiscoveryReport(scanStatus.unmappedDiscovery,latestStatus.unmappedDiscovery);
  if(discovery!==undefined)status.unmappedDiscovery=discovery;
+ if(Array.isArray(scanStatus.partialTeams)||Array.isArray(latestStatus.partialTeams))status.partialTeams=require('./partial-team-discovery.cjs').retain(latestStatus.partialTeams,scanStatus.partialTeams,Math.max(Date.parse(scanStatus.checkedAt)||0,Date.parse(latestStatus.checkedAt)||0));
  // Manual adjudications performed while the scan ran ALWAYS take precedence.
  for(const [k,v] of Object.entries(latestStatus))
   if(/^manual|^lastCorrectedReviewAt$|^lastReviewedBatchAt$/.test(k))status[k]=v;
