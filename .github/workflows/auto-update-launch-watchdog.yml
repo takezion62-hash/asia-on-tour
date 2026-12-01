@@ -1,0 +1,47 @@
+name: AOT automatic update launch watchdog
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/auto-update-launch-watchdog.yml'
+      - 'scripts/auto-update-launch-watchdog.cjs'
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Data and site tests
+      - Rebuild lightweight season data
+      - AOT safe results auto-sync
+      - AOT historical rule-verified result approval
+      - AOT verified participation archive
+      - AOT historical tournament calendar discovery
+      - AOT LIVE TRACKER bounded refresh
+    branches: [main]
+    types: [completed]
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: aot-auto-update-launch-watchdog
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.repository == 'takezion62-hash/asia-on-tour' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch' || github.event.workflow_run.event == 'push')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Never run untrusted PR code or download upstream artifacts.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - name: Validate dispatch safeguards
+        run: node --test tests/auto-update-launch-watchdog.test.cjs
+      - name: Recover at most one overdue existing workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/auto-update-launch-watchdog.cjs

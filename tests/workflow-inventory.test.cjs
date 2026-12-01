@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml'
+ 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
