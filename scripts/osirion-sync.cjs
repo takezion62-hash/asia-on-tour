@@ -12,6 +12,7 @@ const {requiresCheckpointEpicIds}=require('./tournament-approval-policy.cjs');
 const {runApprovals}=require('./tournament-approval-router.cjs');
 const {recheckSaved}=require('./saved-candidate-recheck.cjs');
 const {isConsole}=require('./automatic-console-duos-approval.cjs');
+const {isS38}=require('./automatic-s38-team-victory-approval.cjs');
 const {buildDiscoveryReport}=require('./unmapped-tournament-discovery.cjs');
 const {cutoffForWindow}=require('./automatic-cosmetic-approval.cjs');
 const {cashLimitForWindow}=require('./automatic-cash-approval.cjs');
@@ -205,7 +206,7 @@ function discoverUnmapped(all,catalog,opts,time=Date.now()){
 // Only official, season-specific Round 1 advancement cutoffs are trusted.
 // Unmapped seasons/types remain review-only without an inferred cutoff.
 function advancementLimit(win){
- if(win.kind!=='予選')return null;
+ if(win.kind!=='予選'||isS38(win.tournamentId))return null;
  const isEU=win.region==='EU',isNAC=win.region==='NAC';
  const type=win.tournamentId;
  // 2024 Epic rules had a unified NA region. Never convert this cutoff to NAC/NAW.
@@ -609,11 +610,11 @@ function selectHistoricalWindows(windows,state,config,time=Date.now(),records=[]
 // discover() so historical date/region/series and round filters are identical.
 function consoleCalendarSessions(windows){
  const sessions=[];
- for(const month of new Set(windows.filter(w=>isConsole(w.tournamentId)).map(w=>String(w.dateJst||w.date||'').slice(0,7)))){
+ for(const month of new Set(windows.filter(w=>isConsole(w.tournamentId)||isS38(w.tournamentId)).map(w=>String(w.dateJst||w.date||'').slice(0,7)))){
   if(!/^\d{4}-\d{2}$/.test(month))continue;
   const file='calendar-history/'+month+'.json';
   if(!fs.existsSync(path.join(root,file)))continue;
-  sessions.push(...(read(file).sessions||[]).filter(s=>isConsole(s.tournamentId)));
+  sessions.push(...(read(file).sessions||[]).filter(s=>isConsole(s.tournamentId)||isS38(s.tournamentId)));
  }
  return sessions;
 }
