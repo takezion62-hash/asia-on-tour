@@ -204,8 +204,9 @@ function mergeSnapshots(scope,base,scanned,latest,reviewed={version:1,entries:[]
  for(const candidate of c[rFile]){
   if(baseIds.has(candidate.id))continue;
   if(candidate.verified!==true||candidate.reviewOnly===true||
-      (candidate.kind==='参加確認'&&
-       (mobileTest.isMobile(candidate.tournamentId)?!(approvalData?.mobileTestEnabled===true&&mobileTest.verifyPublished(candidate,c[cFile].windows,{...approvalData,results:b[rFile]})):(scope!=='history'||!verifiedHistoryAttendance(candidate,scanned,base,approvalData))))||
+      (mobileTest.isMobile(candidate.tournamentId)?
+       !(candidate.kind==='参加確認'&&approvalData?.mobileTestEnabled===true&&mobileTest.verifyPublished(candidate,c[cFile].windows,{...approvalData,results:b[rFile]})):
+       (candidate.kind==='参加確認'&&(scope!=='history'||!verifiedHistoryAttendance(candidate,scanned,base,approvalData))))||
       candidate.prize===undefined)
    fail('scanner attempted an unverified publication: '+candidate.id);
   if(reviewedIds.has(candidate.id)){duplicates.push(candidate.id);continue}
