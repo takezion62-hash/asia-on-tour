@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-01T09:18:30.606Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-01T14:10:32.976Z",
+  "state": "checked",
   "requestTimes": [
     1796070505873,
     1796070507373,
@@ -19,13 +19,43 @@
     1796114492846,
     1796114494348,
     1796114496671,
-    1796114509963
+    1796114509963,
+    1796134231043,
+    1796134232543
   ],
   "regionAttempts": {
     "EU": 1796070505873,
-    "OCE": 1796114491345
+    "OCE": 1796114491345,
+    "ME": 1796134231043
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_ME",
+      "windowId": "S43_MobileZeroBuildTestCup_Event1_ME",
+      "region": "ME",
+      "start": 1796133600000,
+      "end": 1796139000000,
+      "series": "test-cup",
+      "eventId": "S43_MobileZeroBuildTestCup",
+      "name": "Mobile Test Cup (Mobile Only)",
+      "round": "Event 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796134232974,
+      "totalPages": 1,
+      "entriesScanned": 45,
+      "pagesScanned": 1,
+      "partial": false,
+      "rows": [],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796134232974,
+          "cutoffPoints": null,
+          "rows": []
+        }
+      ]
+    }
+  ],
   "knownWindows": {
     "[\"S43_ZeroBuildSquadsTestCup\",\"EU\",1796061600000]": [
       {
@@ -45,6 +75,26 @@
         "start": 1796108400000,
         "end": 1796115600000,
         "series": "performance-evaluation"
+      }
+    ],
+    "[\"S43_MobileZeroBuildTestCup\",\"ME\",1796133600000]": [
+      {
+        "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_ME",
+        "windowId": "S43_MobileZeroBuildTestCup_Event1_ME",
+        "region": "ME",
+        "start": 1796133600000,
+        "end": 1796139000000,
+        "series": "test-cup"
+      }
+    ],
+    "[\"S43_MobileZeroBuildTestCupAll\",\"ME\",1796133600000]": [
+      {
+        "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_ME",
+        "windowId": "S43_MobileZeroBuildTestCupAll_ME",
+        "region": "ME",
+        "start": 1796133600000,
+        "end": 1796139000000,
+        "series": "test-cup"
       }
     ]
   },
@@ -75,7 +125,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 2,
   "maxRun": 12,
   "maxRolling24h": 48
 }
