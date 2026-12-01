@@ -380,7 +380,11 @@ if(require.main===module){
    const approvalData={players:read(path.resolve(__dirname,'..'),'players.json'),
     tournaments:read(path.resolve(__dirname,'..'),'tournaments.json'),schedule:read(path.resolve(__dirname,'..'),'schedule.json'),
     mobileTestEnabled:read(path.resolve(__dirname,'..'),prefix(scope)+'-config.json').autoApproveMobileTest===true};
-   if(approvalData.mobileTestEnabled)approvalData.verifiedAccounts=require('./osirion-sync.cjs').linkedAccounts({...approvalData,results:base.docs['results.json']}).accounts;
+   if(approvalData.mobileTestEnabled){
+    const {linkedAccounts}=require('./osirion-sync.cjs');
+    const baseResults=base.docs['results.json'];
+    approvalData.verifiedAccounts=linkedAccounts({...approvalData,results:baseResults}).accounts;
+   }
    const output=mergeSnapshots(scope,base,scanned,latest,ledger,approvalData);
    saveMerged(scope,output);
    console.log('AOT_SAFE_SYNC_MERGED '+JSON.stringify(output.report));
