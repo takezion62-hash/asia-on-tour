@@ -29,7 +29,10 @@ test('both departments and all six overseas regions are discoverable and publish
   assert.equal(result.approved,true,JSON.stringify(result));assert.equal(result.record.prize,0);
   assert.equal(result.record.kind,'参加確認');assert.equal(result.record.reviewOnly,undefined);
   assert.equal(verifyPublished(result.record,checkpoints,x.data,now),true);
-  const routed=runApprovals([x.row],[x.win],checkpoints,x.data,{autoApproveMobileTest:true});
+  // Fixed fixture time: the six regions finish on different calendar dates.
+  // Do not depend on the wall clock of the CI runner.
+  const routed=runApprovals([x.row],[x.win],checkpoints,x.data,{autoApproveMobileTest:true},
+   {load:p=>{assert.equal(p.id,'mobileTest');return {evaluate:(...args)=>evaluate(...args,now)};}});
   assert.equal(routed.approved.length,1);assert.ok(routed.verifiedParticipationIds.has(x.row.id));
   assert.equal(applyProposals(x.data,routed.approved,new Date(now).toISOString(),{verifiedParticipationIds:routed.verifiedParticipationIds}),1);
  }
