@@ -69,12 +69,22 @@ const available=new Set([...db.reviews.auto.proposals,...db.reviews.history.prop
 // A growing pending queue is not an error: review at most 100 entries per run,
 // leaving all later candidates untouched for subsequent dedicated reviews.
 const queued=[...new Set([...TARGET_IDS.filter(x=>available.has(x)),...available])];
-const target=queued.slice(0,100),deferred=queued.length-target.length;
+// At month rollover the official archive may not exist yet. Keep those
+// candidates pending rather than fabricate an archive or abort all older reviews.
+const pendingRows=[...db.reviews.auto.proposals,...db.reviews.history.proposals];
+const missingMonths=new Set(),blocked=new Set();
+for(const row of pendingRows){
+ const month=row.date.slice(0,7);
+ if(!fs.existsSync(path.join(ROOT,'calendar-history',month+'.json'))){
+  missingMonths.add(month);blocked.add(row.id);
+ }
+}
+const target=queued.filter(id=>!blocked.has(id)).slice(0,100),deferred=queued.length-target.length;
 if(target.length>100)throw Error('Pending review exceeds bounded 100-item safety limit');
 const oldCash=rs=>rs.reduce((n,x)=>n+Math.round((x.prize||0)*100),0);
 const oldPersonal=rs=>rs.reduce((n,x)=>n+personalCents(x)*roster(x).length,0);
 if(target.length===0){
- console.log('PENDING_REVIEW_20261114 '+JSON.stringify({mode:dry?'dry-run':'apply',pending:0,alreadyResolved:TARGET_IDS.length,added:0}));
+ console.log('PENDING_REVIEW_20261114 '+JSON.stringify({mode:dry?'dry-run':'apply',pending:queued.length,deferred,missingCalendarMonths:[...missingMonths].sort(),alreadyResolved:TARGET_IDS.filter(x=>!available.has(x)).length,added:0}));
  process.exit(0);
 }
 const months=new Set([...db.reviews.auto.proposals,...db.reviews.history.proposals]
@@ -99,7 +109,7 @@ if(approvals.length)throw Error('Approval audit failed '+JSON.stringify(approval
 const updates=validateUpdateLog(plan.next.results,plan.next.updates);
 if(updates.length)throw Error('Update log failed '+JSON.stringify(updates.slice(0,5)));
 const report={
- mode:dry?'dry-run':'apply',pending:target.length,deferred,
+ mode:dry?'dry-run':'apply',pending:target.length,deferred,missingCalendarMonths:[...missingMonths].sort(),
  alreadyResolved:TARGET_IDS.filter(x=>!available.has(x)).length,additionalDiscovered:target.filter(x=>!TARGET_IDS.includes(x)).length,
  added:plan.published.length,duplicates:plan.duplicates.length,
  held:plan.held.length,oldCount:db.results.length,newCount:plan.next.results.length,
