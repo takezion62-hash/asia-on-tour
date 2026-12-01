@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Refresh due LIVE standings before background work
+        run: bash scripts/live-priority-refresh.sh
       - name: Scan confirmed Epic-ID players, not all public leaderboard participants
         run: node scripts/participation-sync.cjs
       - name: Validate published achievements and participation safety
