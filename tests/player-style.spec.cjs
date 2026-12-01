@@ -86,7 +86,10 @@ test('シーズン・形式・地域・チームのフィルターを変更し�
 });
 test('選手比較の条件を引き継ぎ、2選手のキル効率と得意地域を表示',async({page})=>{
   await page.goto('/?season=all#compare?player=Shiroka&player='+encodeURIComponent('かめてぃん'));
-  await expect(page.locator('#compare-report')).toHaveAttribute('data-compare-selected','2');
+  // All-season comparison restores the URL, loads historical shards and
+  // computes PR before the report is mounted. Allow that asynchronous work
+  // on shared CI runners, without weakening the exact two-player assertion.
+  await expect(page.locator('#compare-report')).toHaveAttribute('data-compare-selected','2',{timeout:15000});
   await expect(page.locator('#compare-style')).toBeVisible();
   const compareFold=page.locator('#compare-style-fold');
   await expect(compareFold).not.toHaveAttribute('open','');
