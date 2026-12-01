@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-12-01T22:39:32.193Z",
-  "total": 11,
+  "sourceCheckedAt": "2026-12-01T22:44:09.732Z",
+  "total": 14,
   "alreadyResolved": 0,
   "byYear": [
     {
       "name": "2024",
-      "count": 7
+      "count": 8
     },
     {
       "name": "2026",
-      "count": 4
+      "count": 6
     }
   ],
   "byRegion": [
     {
       "name": "ME",
-      "count": 2
+      "count": 3
     },
     {
       "name": "NAC",
-      "count": 7
+      "count": 9
     },
     {
       "name": "NAW",
@@ -28,6 +28,14 @@
     }
   ],
   "byTournament": [
+    {
+      "name": "Console Zero Build Solo Victory Cup / NAC / 2026",
+      "count": 1
+    },
+    {
+      "name": "Reload Duos Cash Cup (Console) / ME / 2024",
+      "count": 1
+    },
     {
       "name": "Scott Pilgrim Cup Battle Royale / ME / 2026",
       "count": 1
@@ -45,6 +53,10 @@
       "count": 1
     },
     {
+      "name": "Touch-Only Test Cup / NAC / 2026",
+      "count": 1
+    },
+    {
       "name": "ZB Solo Victory Cup / NAC / 2024",
       "count": 7
     }
@@ -55,8 +67,12 @@
       "count": 2
     },
     {
+      "name": "partial-scan",
+      "count": 2
+    },
+    {
       "name": "rules-review",
-      "count": 9
+      "count": 10
     }
   ],
   "queue": [
@@ -358,6 +374,39 @@
       "rewardState": "source-amount-present-not-verified-by-triage"
     },
     {
+      "id": "auto-s39-3221897fecbb",
+      "origin": "history",
+      "date": "2026-02-20",
+      "year": "2026",
+      "region": "NAC",
+      "tournamentId": "ch7s1-touch-only-test-cup",
+      "event": "Touch-Only Test Cup",
+      "round": "Round 3 / 参加確認",
+      "player": "RVL ぐれーぷふぁんぼーい",
+      "kind": "参加確認",
+      "rank": 879,
+      "points": 10,
+      "kills": 1,
+      "vrs": 0,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S39_MobileTestCup/?region=NAC&round=S39_MobileTestCup_Round3_NAC",
+      "status": "rules-review",
+      "action": "公式規則・賞金・突破・スキン条件を個別確認",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": true,
+        "observedPartial": false,
+        "seenPages": 10,
+        "totalPages": 10,
+        "sourceKey": "epicgames_S39_MobileTestCup_NAC/S39_MobileTestCup_Round3_NAC",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
       "id": "auto-s43-df6cd868029d",
       "origin": "recent",
       "date": "2026-11-24",
@@ -419,6 +468,72 @@
         "seenPages": 37,
         "totalPages": 37,
         "sourceKey": "epicgames_S43_SquadsVictoryCup_NAW/S43_SquadsVictoryCup_Event2_Round1_NAW",
+        "possibleExistingId": null
+      },
+      "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s31-3ad6b231eaae",
+      "origin": "history",
+      "date": "2024-09-28",
+      "year": "2024",
+      "region": "ME",
+      "tournamentId": "ch5s4-reload-duos-cash-cup-console",
+      "event": "Reload Duos Cash Cup (Console)",
+      "round": "Event 4 · Round 1 / 参加確認",
+      "player": "かぷせるてぃーてぃーTTていてい / あおねこ",
+      "kind": "参加確認",
+      "rank": 2199,
+      "points": 24,
+      "kills": 32,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S31_PlatformReloadDuosCashCupConsole/?region=ME&round=S31_PlatformReloadDuosCashCupConsole_Event4Round1_ME",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 22,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S31_PlatformReloadDuosCashCupConsole_ME/S31_PlatformReloadDuosCashCupConsole_Event4Round1_ME",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s42-c4e4395a5363",
+      "origin": "history",
+      "date": "2026-08-30",
+      "year": "2026",
+      "region": "NAC",
+      "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
+      "event": "Console Zero Build Solo Victory Cup",
+      "round": "Event 1 · Round 1 / 予選",
+      "player": "MushyGoose6356",
+      "kind": "予選",
+      "rank": 245,
+      "points": 247,
+      "kills": 9,
+      "vrs": 1,
+      "prize": 0,
+      "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event1Round1_NAC",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "順位表の取得が完了していません",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 3,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event1Round1_NAC",
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
