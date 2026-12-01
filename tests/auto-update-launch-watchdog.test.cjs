@@ -45,15 +45,20 @@ test('a pending or running scanner is reported, never canceled, displaced or dup
 });
 test('Actions-only inspection dispatches one allowlisted main workflow, skips busy and fails closed',async()=>{
  const runs=fresh();runs[history]=[run(history,now-8*hour)];
- const make=({busy=false,race=false,paged=false,post=204}={})=>{
+ const make=({busy=false,race=false,paged=false,hiddenBusy=false,repeated=false,post=204}={})=>{
   const calls=[];let statusReads=0;
   return {calls,fetcher:async(url,opts)=>{
    calls.push({url,opts});
    if(opts.method==='POST')return new Response(null,{status:post});
    if(url.includes('/actions/runs?')){
     statusReads++;
-    const entries=busy||(race&&statusReads>5)?[run(history,now-hour,'pending',null,33)]:[];
-    return Response.json({total_count:paged?101:entries.length,workflow_runs:entries});
+    const page=Number(new URL(url).searchParams.get('page'));
+    const unrelated={...run(history,now-hour,'pending',null,88),name:'Other job',path:'.github/workflows/other.yml'};
+    const entries=busy||(race&&statusReads>5)||(hiddenBusy&&page===2)?[run(history,now-hour,'pending',null,33)]:
+     repeated||((paged||hiddenBusy)&&page===1)?[unrelated]:[];
+    const more=(hiddenBusy||paged)&&page===1;
+    return Response.json({total_count:paged||hiddenBusy||repeated?101:entries.length,workflow_runs:entries},
+      {headers:more?{link:'<https://api.github.com/example?page=2>; rel="next"'}:{}});
    }
    const t=TARGETS.find(t=>url.includes('/workflows/'+t.file+'/runs?'));
    if(!t)throw Error('unexpected endpoint');
@@ -66,11 +71,13 @@ test('Actions-only inspection dispatches one allowlisted main workflow, skips bu
  assert.match(posts[0].url,/\/workflows\/history-sync\.yml\/dispatches$/);
  assert.deepEqual(JSON.parse(posts[0].opts.body),{ref:'main'});
  assert.ok(good.calls.every(c=>c.url.startsWith('https://api.github.com/repos/takezion62-hash/asia-on-tour/actions/')));
- for(const mode of [{busy:true},{race:true}]){
+ for(const mode of [{busy:true},{race:true},{hiddenBusy:true}]){
   const m=make(mode);assert.equal((await inspect({...args,fetcher:m.fetcher})).action,'busy');
   assert.equal(m.calls.filter(c=>c.opts.method==='POST').length,0);
  }
- const incomplete=make({paged:true});await assert.rejects(inspect({...args,fetcher:incomplete.fetcher}),/Incomplete active run listing/);
+ const paged=make({paged:true});assert.equal((await inspect({...args,fetcher:paged.fetcher})).action,'dispatched');
+ const incomplete=make({repeated:true});await assert.rejects(inspect({...args,fetcher:incomplete.fetcher}),/Invalid active run pagination/);
+ assert.equal(incomplete.calls.filter(c=>c.opts.method==='POST').length,0);
  const fail=make({post:403});await assert.rejects(inspect({...args,fetcher:fail.fetcher}),/HTTP 403/);
  const other=make();await assert.rejects(inspect({...args,repo:'other/repo',fetcher:other.fetcher}),/trusted repository/);
  assert.equal(other.calls.length,0);
