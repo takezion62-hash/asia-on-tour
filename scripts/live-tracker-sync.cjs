@@ -162,7 +162,15 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
    out.handoff=retainHints(out.handoff,[sample],at);
    const cat=catalog.find(c=>c.sourceEventIds?.includes(s.eventId)&&c.seasonId===s.eventId.split('_')[0]);
    const size={solo:1,duo:2,trio:3,squad:4}[cat?.team];
-   if(size)out.partialTeams=mixed.retain(out.partialTeams,mixed.observations(pages.flatMap(p=>p.entries),sample,accounts,at,{size}),at,accounts);
+   if(size){
+    const normalized=new Map(data.rows.map(r=>[JSON.stringify([r.rank,r.players]),r]));
+    const normalize=e=>{
+     const names=e.players.map(p=>accounts.get(String(p.accountId).toLowerCase())).filter(Boolean).sort();
+     const r=normalized.get(JSON.stringify([e.rank,names]));
+     return r&&Number.isSafeInteger(r.matches)&&Number.isSafeInteger(r.kills)&&Number.isSafeInteger(r.vrs)&&r.vrs<=r.matches?r:null;
+    };
+    out.partialTeams=mixed.retain(out.partialTeams,mixed.observations(pages.flatMap(p=>p.entries),sample,accounts,at,{size,normalize}),at,accounts);
+   }
   }catch(e){if(e.windowEnded)continue;out.state=e.rateLimited?'rate-limited':'provider-error';out.error=String(e.message||e).slice(0,120);break;}
  }
  out.checkedAt=iso(now());return out;
