@@ -83,7 +83,17 @@ function validateRegistry(doc,tournaments){
     fail(id,'2024 NA Central追加開催枠は個別に照合した日付・ラウンド・通過条件のみ許可');
   }
   if(rule.series==='test-cup'){
-   if(id!=='ch7s5-zero-build-squads-test-cup'||rule.seasonId!=='S43'||rule.team!=='squad'||t.mode!=='zero-build'||JSON.stringify(rule.eventIds)!=='["S43_ZeroBuildSquadsTestCup"]'||rule.matchCaps['単一ラウンド']!==11||rule.sessionMinutes!==180||rule.noPrizes!==true||rule.autoApproval!=='review-only'||['advance','cashPrizes','cosmeticRanks','cosmeticPrizes','prizePerVictory','teamPrizePerVictory'].some(k=>rule[k]!==undefined))fail(id,'テスト大会の公式無賞金・開催形式が不一致');
+   const exact={
+    'ch7s5-zero-build-squads-test-cup':{event:'S43_ZeroBuildSquadsTestCup',team:'squad',mode:'zero-build',cap:11,minutes:180},
+    'ch7s5-mobile-test-cup':{event:'S43_MobileZeroBuildTestCup',team:'solo',mode:'reload-zero-build',cap:8,minutes:90,platform:'mobile'},
+    'ch7s5-touch-only-mobile-test-cup':{event:'S43_MobileZeroBuildTestCupAll',team:'solo',mode:'reload-zero-build',cap:8,minutes:90,platform:'mobile'}
+   }[id];
+   if(!exact||rule.seasonId!=='S43'||rule.team!==exact.team||t.mode!==exact.mode||
+    JSON.stringify(rule.eventIds)!==JSON.stringify([exact.event])||
+    rule.matchCaps['単一ラウンド']!==exact.cap||Object.keys(rule.matchCaps).length!==1||
+    rule.sessionMinutes!==exact.minutes||rule.noPrizes!==true||rule.autoApproval!=='review-only'||
+    (exact.platform&&(rule.platform!==exact.platform||t.platform!==exact.platform||rule.mode!==exact.mode))||
+    ['advance','cashPrizes','cosmeticRanks','cosmeticPrizes','prizePerVictory','teamPrizePerVictory'].some(k=>rule[k]!==undefined))fail(id,'テスト大会の公式無賞金・開催形式が不一致');
   }else if(rule.series==='victory-cup'){
    if(!positive(rule.matchCaps?.['予選'])||!positive(rule.matchCaps?.['賞金決勝']))fail(id,'Victory Cupの予選/決勝試合数上限が不足');
    if(!object(rule.advance)||!Object.keys(rule.advance).length||
@@ -152,19 +162,19 @@ function validateRegistry(doc,tournaments){
        fail(id,'デュオ予選の大会ID・開催形式・本人ID・地域別通過順位・決勝賞金単価が公式規則と不一致');
    } else if(rule.autoApproval!==undefined)fail(id,'Victory Cupの未対応自動承認方式');
   }else if(rule.series==='performance-evaluation'){
-   if(rule.autoApproval!=='verified-performance-vr'||rule.seasonId!=='S43'||
-     rule.team!=='trio'||rule.eventIds?.length!==1||
-     rule.eventIds[0]!=='S43_PerformanceEvaluationTrios'||
-     rule.windowIdPrefix!=='S43_PerformanceEvaluation')
+   const all=id==='ch7s5-performance-evaluation-trios-all',original=id==='ch7s5-performance-evaluation-trios';
+   const event=all?'S43_PerformanceEvaluationTriosAll':'S43_PerformanceEvaluationTrios';
+   const prefix=all?'S43_PerformanceEvaluationAll':'S43_PerformanceEvaluation';
+   const regions=all?['BR','EU','ME','NAC','NAW','OCE']:['EU','NAC'];
+   if((!all&&!original)||rule.autoApproval!=='verified-performance-vr'||rule.seasonId!=='S43'||
+     rule.team!=='trio'||rule.eventIds?.length!==1||rule.eventIds[0]!==event||rule.windowIdPrefix!==prefix)
      fail(id,'S43トリオの検証済み大会IDと承認方式のみ許可');
-   if(!positive(rule.matchCaps?.['予選'])||!positive(rule.matchCaps?.['Performance決勝'])||
-     rule.matchCaps['Performance決勝']!==4||rule.matchCaps['予選']>8)
+   if(!positive(rule.matchCaps?.['予選'])||rule.matchCaps['Performance決勝']!==4||rule.matchCaps['予選']>8||(all&&rule.matchCaps['予選']!==8))
      fail(id,'予選・Performance決勝の試合上限が不正');
-   if(!object(rule.advance)||Object.keys(rule.advance).sort().join(',')!=='EU,NAC'||
-     rule.advance.EU!==26||rule.advance.NAC!==26)
-     fail(id,'S43 EU/NAC予選突破は上位26チーム');
-   if(!positive(rule.prizePerVictory)||rule.prizePerVictory!==400||
-     rule.finalWinPoints!==100||rule.powerRankingTop!==5000)
+   if(!object(rule.advance)||Object.keys(rule.advance).sort().join(',')!==regions.join(',')||
+     regions.some(r=>rule.advance[r]!==26))
+     fail(id,'S43 EU/NAC予選突破は上位26チーム（All版は海外6地域）');
+   if(rule.prizePerVictory!==400||rule.finalWinPoints!==100||rule.powerRankingTop!==(all?200000:5000))
      fail(id,'S43決勝VR単価・ポイント・参加条件が不正');
    if(rule.cashPrizes!==undefined||rule.cosmeticRanks!==undefined)
      fail(id,'Performance Evaluationに他大会の賞金条件を混在させない');
