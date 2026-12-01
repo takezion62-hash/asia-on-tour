@@ -27,6 +27,18 @@ function eligibleSchedule(schedule,catalog,now,known={}){
    (c[0].series!=='fncs'||/^fncs-division-1(?:-practice)?$/.test(c[0].subtype||''));
  });
 }
+// Recovery triggers use the same current schedule and persisted state.
+// They never open a second provider path or force a refresh outside a window.
+function refreshDue(schedule,catalog,previous,now){
+ const p=previous||{},active=eligibleSchedule(schedule,catalog,now,p.knownWindows||{});
+ if((p.windows||[]).some(w=>Number.isFinite(w.end)&&w.end<=now))return true;
+ if(retainHints(p.handoff,[],now).length!==(p.handoff||[]).length)return true;
+ if(!active.length)return false;
+ const last=Date.parse(p.checkedAt);
+ if(!Number.isFinite(last)||last>now||now-last>=14*60000)return true;
+ // A newly started event must not wait behind a check of a different region.
+ return active.some(s=>Date.parse(s.startUtc)>last);
+}
 function rowsFromPage(l,w,accounts){return rowsFromPages([l],w,accounts);}
 function validatePage(l,w){
  if(!l||l.leaderboardEventId!==w.fullEventId||l.leaderboardEventWindowId!==w.windowId||
@@ -154,9 +166,16 @@ async function main(){
  const read=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
  const previous=read('live-snapshot.json');
  const config=read('auto-sync-config.json');
- if(!config.enabled||config.provider!=='osirion')return;
- const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:cooldownReport(previous)});
  const schedule=read('schedule.json').sessions,catalog=read('tournaments.json').catalog;
+ if(process.argv.includes('--check-due')){
+  const due=config.enabled&&config.provider==='osirion'&&refreshDue(schedule,catalog,previous,Date.now());
+  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'due='+Boolean(due)+'\n');
+  console.log('AOT_LIVE_DUE '+JSON.stringify({due:Boolean(due),lastCheckedAt:previous.checkedAt}));
+  return;
+ }
+ if(!config.enabled||config.provider!=='osirion')return;
+ if(!refreshDue(schedule,catalog,previous,Date.now()))return;
+ const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:cooldownReport(previous)});
  const active=eligibleSchedule(schedule,catalog,Date.now(),previous.knownWindows||{}).length>0;
  if(!active&&!previous.windows.length&&!previous.handoff?.length)return;
  // Off-hours cleanup requires neither player resolution nor canonical results.
@@ -170,9 +189,10 @@ async function main(){
  }
  const result=await collect({schedule:active?schedule:[],catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules});
  // Avoid a commit on every no-op schedule. Never modify any canonical result file.
- if(!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[]))return;
+ const heartbeatDue=active&&(!Number.isFinite(Date.parse(previous.checkedAt))||Date.now()-Date.parse(previous.checkedAt)>=30*60000);
+ if(!heartbeatDue&&!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[]))return;
  fs.writeFileSync(path.join(root,'live-snapshot.json'),JSON.stringify(result,null,2)+'\n');
  console.log('AOT_LIVE_SYNC '+JSON.stringify({state:result.state,requests:result.requestsThisRun,rolling24h:result.requestTimes.length,windows:result.windows.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_RUN,MAX_DAY,MAX_PAGES,MIN_REFRESH,DISCOVERY_RETRY};
+module.exports={refreshDue,eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_RUN,MAX_DAY,MAX_PAGES,MIN_REFRESH,DISCOVERY_RETRY};

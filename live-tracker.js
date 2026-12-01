@@ -42,7 +42,22 @@
  function safeOfficialUrl(value){
   try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.fortnite.com'&&u.pathname.startsWith('/competitive/events/')?u.href:null;}catch{return null;}
  }
- const FRESH=45*60000;
+ const FRESH=45*60000,DELAY=30*60000;
+ function refreshHealth(sessions,snapshot,now,failed=false){
+  const active=sessions.filter(s=>s.start<=now&&(s.state==='scheduled-active'||s.state==='unknown'&&now-s.start<4*HOUR));
+  const checked=parse(snapshot?.checkedAt);
+  const age=Number.isFinite(checked)&&checked<=now?Math.floor((now-checked)/60000):null;
+  if(failed)return {level:'error',message:'LIVEデータの通信失敗。最新状態を確認できません。',age,missing:active.length};
+  if(!active.length)return {level:'idle',message:'選択地域に開催予定上の追跡対象なし。',age,missing:0};
+  const windows=snapshotWindows(snapshot,now);
+  const missing=active.filter(s=>!windows.some(w=>w.eventId===s.eventId&&w.region===s.region&&w.start===s.start&&now-w.fetchedAt<=DELAY));
+  if(!missing.length)return {level:'ok',message:'追跡対象の順位表を30分以内に取得済み（取得範囲内）。',age,missing:0};
+  const overdue=missing.filter(s=>now-s.start>=DELAY);
+  if(['rate-limited','shared-cooldown-or-recovery','daily-budget','provider-error'].includes(snapshot?.state))
+   return {level:'warning',message:'一部の順位表が未更新：API制限・取得上限・取得エラーの状態を確認してください。',age,missing:missing.length};
+  if(overdue.length)return {level:'warning',message:'更新遅延：'+overdue.map(s=>s.region+' '+s.name).join(' / ')+' の30分以内の順位表取得を確認できません。',age,missing:missing.length};
+  return {level:'pending',message:'大会開始直後・順位表取得待ち。',age,missing:missing.length};
+ }
  function remainingText(end,now){
   const minutes=Math.max(0,Math.ceil((end-now)/60000));
   return (minutes>=60?Math.floor(minutes/60)+'時間':'')+(minutes%60)+'分';
@@ -323,6 +338,13 @@
   const now=Date.now(),windows=snapshotWindows(state.snapshot,now,region);renderSnapshots(now,windows);
   const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
+  const health=refreshHealth(rows,state.snapshot,now,state.snapshotError);
+  const indicator=document.getElementById('live-refresh-health');
+  if(indicator){
+   const message=health.message+' / 最終処理 '+(health.age===null?'未確認':health.age+'分前');
+   if(indicator.textContent!==message)indicator.textContent=message;
+   indicator.dataset.level=health.level;
+  }
   document.getElementById('live-active-count').textContent=String(active.length);
   document.getElementById('live-upcoming-count').textContent=String(upcoming.length);
   document.getElementById('live-clock').textContent=stamp(now)+' JST';
@@ -373,5 +395,5 @@
   document.getElementById('live-watch-add').addEventListener('click',()=>{const input=document.getElementById('live-watch-input'),name=input.value.trim();const allowed=[...document.getElementById('live-watch-names').options].some(o=>o.value===name);if(!allowed){document.getElementById('live-watch-status').textContent='名鑑から選手名を選んでください。';return;}if(!watch.favorites.includes(name))toggleFavorite(name);input.value='';});
   document.getElementById('live-notices-clear').addEventListener('click',()=>{watch.notices=[];saveWatch();renderWatch();});
  }
- return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,sanitizeWatch,updateWatch,favoriteRows,enter,leave,bind};
+ return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,refreshHealth,sanitizeWatch,updateWatch,favoriteRows,enter,leave,bind};
 });
