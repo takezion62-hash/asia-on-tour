@@ -1,14 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-01T19:40:16.097Z",
+  "checkedAt": "2026-12-01T22:38:29.850Z",
   "state": "checked",
   "requestTimes": [
-    1796070505873,
-    1796070507373,
-    1796070508874,
-    1796070510375,
-    1796070511876,
-    1796070513377,
     1796111805477,
     1796111806977,
     1796111808478,
@@ -35,27 +29,36 @@
     1796154011473,
     1796154012974,
     1796154014473,
-    1796154015973
+    1796154015973,
+    1796164699176,
+    1796164700675,
+    1796164702175,
+    1796164703675,
+    1796164705175,
+    1796164706675,
+    1796164708176,
+    1796164709677
   ],
   "regionAttempts": {
-    "EU": 1796154008473,
+    "EU": 1796164706991,
     "OCE": 1796114491345,
-    "ME": 1796154014724
+    "ME": 1796154014724,
+    "BR": 1796164699176
   },
   "windows": [
     {
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
-      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_EU",
-      "region": "EU",
-      "start": 1796148000000,
-      "end": 1796155200000,
+      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_BR",
+      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_BR",
+      "region": "BR",
+      "start": 1796158800000,
+      "end": 1796166000000,
       "series": "performance-evaluation",
       "eventId": "S43_PerformanceEvaluationTriosAll",
       "name": "Fortnite Performance Evaluation",
       "round": "Event 1 · Round 1",
       "stage": "予選",
-      "fetchedAt": 1796154014719,
-      "totalPages": 100,
+      "fetchedAt": 1796164706985,
+      "totalPages": 21,
       "entriesScanned": 500,
       "pagesScanned": 5,
       "partial": true,
@@ -64,48 +67,38 @@
         "rank": 26,
         "ruleId": "ch7s5-performance-evaluation-trios-all",
         "source": "https://fortnite.gg/events/epicgames_S43_PerformanceEvaluationTriosAll_OCE",
-        "points": 252,
+        "points": 219,
         "state": "observed"
       },
       "history": [
         {
-          "at": 1796151289971,
-          "cutoffPoints": 160,
-          "rows": []
-        },
-        {
-          "at": 1796154014719,
-          "cutoffPoints": 252,
+          "at": 1796164706985,
+          "cutoffPoints": 219,
           "rows": []
         }
       ]
     },
     {
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_ME",
-      "windowId": "S43_PerformanceEvaluationAll_Event1Round2_ME",
-      "region": "ME",
-      "start": 1796148000000,
-      "end": 1796155200000,
+      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
+      "windowId": "S43_PerformanceEvaluationAll_Event1Round2_EU",
+      "region": "EU",
+      "start": 1796158800000,
+      "end": 1796166000000,
       "series": "performance-evaluation",
       "eventId": "S43_PerformanceEvaluationTriosAll",
       "name": "Fortnite Performance Evaluation",
       "round": "Event 1 · Round 2",
       "stage": "決勝",
-      "fetchedAt": 1796154016096,
+      "fetchedAt": 1796164709849,
       "totalPages": 1,
-      "entriesScanned": 24,
+      "entriesScanned": 25,
       "pagesScanned": 1,
       "partial": false,
       "rows": [],
       "cutoff": null,
       "history": [
         {
-          "at": 1796151292822,
-          "cutoffPoints": null,
-          "rows": []
-        },
-        {
-          "at": 1796154016096,
+          "at": 1796164709849,
           "cutoffPoints": null,
           "rows": []
         }
@@ -113,16 +106,6 @@
     }
   ],
   "knownWindows": {
-    "[\"S43_ZeroBuildSquadsTestCup\",\"EU\",1796061600000]": [
-      {
-        "fullEventId": "epicgames_S43_ZeroBuildSquadsTestCup_EU",
-        "windowId": "S43_ZeroBuildSquadsTestCup_Event1_EU",
-        "region": "EU",
-        "start": 1796061600000,
-        "end": 1796072400000,
-        "series": "test-cup"
-      }
-    ],
     "[\"S43_PerformanceEvaluationTriosAll\",\"OCE\",1796108400000]": [
       {
         "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
@@ -172,6 +155,26 @@
         "end": 1796155200000,
         "series": "performance-evaluation"
       }
+    ],
+    "[\"S43_PerformanceEvaluationTriosAll\",\"BR\",1796158800000]": [
+      {
+        "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_BR",
+        "windowId": "S43_PerformanceEvaluationAll_Event1Round1_BR",
+        "region": "BR",
+        "start": 1796158800000,
+        "end": 1796166000000,
+        "series": "performance-evaluation"
+      }
+    ],
+    "[\"S43_PerformanceEvaluationTriosAll\",\"EU\",1796158800000]": [
+      {
+        "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
+        "windowId": "S43_PerformanceEvaluationAll_Event1Round2_EU",
+        "region": "EU",
+        "start": 1796158800000,
+        "end": 1796166000000,
+        "series": "performance-evaluation"
+      }
     ]
   },
   "discoveryAttempts": {},
@@ -201,7 +204,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 6,
+  "requestsThisRun": 8,
   "maxRun": 12,
   "maxRolling24h": 48
 }
