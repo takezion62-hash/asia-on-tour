@@ -27,7 +27,7 @@ for attempt in 1 2 3; do
   if git push origin HEAD:main; then exit 0; fi
   git fetch origin main
   # Do not replay an observation if its API budget ledger or inputs changed.
-  if ! git diff --quiet HEAD^ origin/main -- live-snapshot.json schedule.json tournaments.json tournament-rules.json players.json auto-sync-config.json history-sync-status.json auto-sync-status.json participation-status.json scripts/; then
+  if ! git diff --quiet HEAD^ origin/main -- live-snapshot.json schedule.json tournaments.json tournament-rules.json players.json auto-sync-config.json history-sync-status.json auto-sync-status.json participation-status.json source-results/ scripts/; then
     echo 'AOT_LIVE_PRIORITY source changed; stop before further provider requests'
     exit 1
   fi
