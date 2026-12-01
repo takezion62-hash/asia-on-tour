@@ -1,26 +1,26 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-11-30T10:45:49.942Z",
+  "checkedAt": "2026-12-01T02:06:18.877Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 0,
+  "selectedWindows": 1,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 757,
-  "trackedWindows": 153,
-  "found": 2,
+  "trackedWindows": 146,
+  "found": 3,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 0,
-  "completedWindows": 153,
+  "scannedPages": 10,
+  "completedWindows": 145,
   "identityConflicts": 3,
-  "alreadyRegistered": 273,
-  "autoApprovedTotal": 4001,
+  "alreadyRegistered": 259,
+  "autoApprovedTotal": 4028,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 2,
+  "manualReviewCandidates": 3,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
@@ -30,69 +30,85 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 130,
-  "reviewOnlyCandidates": 0,
-  "unmappedEvents": 0,
-  "unmappedEventIds": [],
-  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち2件。既存の戦績・賞金は保持。",
+  "reviewOnlyWindows": 131,
+  "reviewOnlyCandidates": 1,
+  "unmappedEvents": 3,
+  "unmappedEventIds": [
+    "S43_MobileZeroBuildTestCup",
+    "S43_MobileZeroBuildTestCupAll",
+    "S43_PerformanceEvaluationTriosAll"
+  ],
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち3件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 2,
-    "reconciledAt": "2026-11-30T10:45:56.007Z"
+    "keptPending": 3,
+    "reconciledAt": "2026-12-01T02:06:24.186Z"
   },
   "coverage": {
-    "total": 153,
-    "completed": 153,
+    "total": 146,
+    "completed": 145,
     "notStarted": 0,
-    "partial": 0,
+    "partial": 1,
     "retryWaiting": 0,
     "retryDue": 0,
-    "remaining": 0,
+    "remaining": 1,
     "retryCount": 0,
-    "completionPercent": 100,
+    "completionPercent": 99.3,
     "byRegion": {
-      "OCE": {
-        "total": 23,
-        "completed": 23,
-        "pending": 0
-      },
-      "ME": {
-        "total": 24,
-        "completed": 24,
-        "pending": 0
-      },
-      "EU": {
-        "total": 30,
-        "completed": 30,
-        "pending": 0
-      },
-      "BR": {
-        "total": 24,
-        "completed": 24,
-        "pending": 0
-      },
       "NAC": {
-        "total": 28,
-        "completed": 28,
+        "total": 27,
+        "completed": 27,
         "pending": 0
       },
       "NAW": {
         "total": 24,
         "completed": 24,
         "pending": 0
+      },
+      "OCE": {
+        "total": 22,
+        "completed": 22,
+        "pending": 0
+      },
+      "ME": {
+        "total": 22,
+        "completed": 22,
+        "pending": 0
+      },
+      "EU": {
+        "total": 29,
+        "completed": 28,
+        "pending": 1
+      },
+      "BR": {
+        "total": 22,
+        "completed": 22,
+        "pending": 0
       }
     },
     "byYear": {
       "2026": {
-        "total": 153,
-        "completed": 153,
-        "pending": 0
+        "total": 146,
+        "completed": 145,
+        "pending": 1
       }
     },
-    "outsideScopeCheckpoints": 71,
-    "samples": []
+    "outsideScopeCheckpoints": 79,
+    "samples": [
+      {
+        "window": "epicgames_S43_ZeroBuildSquadsTestCup_EU/S43_ZeroBuildSquadsTestCup_Event1_EU",
+        "date": "2026-12-01",
+        "region": "EU",
+        "series": "test-cup",
+        "status": "partial",
+        "nextPage": 10,
+        "totalPages": 70,
+        "retryAfter": null,
+        "errorCode": null
+      }
+    ]
   },
   "manuallyPublished": 337,
   "lastReviewedBatchAt": "2026-11-30T10:36:11.854Z",
@@ -108,7 +124,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 0,
+  "processedWindows": 1,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -121,8 +137,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 6,
-    "waitedMs": 3398,
+    "requests": 16,
+    "waitedMs": 7022,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -132,38 +148,366 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-11-30T10:45:49.922Z",
-    "totalEvents": 0,
-    "entries": [],
+    "observedAt": "2026-12-01T02:06:05.580Z",
+    "totalEvents": 3,
+    "entries": [
+      {
+        "eventId": "S43_MobileZeroBuildTestCup",
+        "seasonId": "S43",
+        "titles": [
+          "Mobile Test Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAC",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-01",
+        "lastDateJst": "2026-12-02",
+        "windowCount": 6,
+        "observationCount": 6,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_ME",
+            "windowId": "S43_MobileZeroBuildTestCup_Event1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-01T14:00:00.000Z",
+            "endUtc": "2026-12-01T15:30:00.000Z",
+            "dateJst": "2026-12-01"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_EU",
+            "windowId": "S43_MobileZeroBuildTestCup_Event1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-01T17:00:00.000Z",
+            "endUtc": "2026-12-01T18:30:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_NAC",
+            "windowId": "S43_MobileZeroBuildTestCup_Event1_NAC",
+            "region": "NAC",
+            "startUtc": "2026-12-01T23:00:00.000Z",
+            "endUtc": "2026-12-02T00:30:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_NAW",
+            "windowId": "S43_MobileZeroBuildTestCup_Event1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-02T01:00:00.000Z",
+            "endUtc": "2026-12-02T02:30:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_OCE",
+            "windowId": "S43_MobileZeroBuildTestCup_Event1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-01T06:00:00.000Z",
+            "endUtc": "2026-12-01T07:30:00.000Z",
+            "dateJst": "2026-12-01"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_BR",
+            "windowId": "S43_MobileZeroBuildTestCup_Event1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-01T20:00:00.000Z",
+            "endUtc": "2026-12-01T21:30:00.000Z",
+            "dateJst": "2026-12-02"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S43_MobileZeroBuildTestCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S43_MobileZeroBuildTestCupAll",
+        "seasonId": "S43",
+        "titles": [
+          "Mobile Test Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAC",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-01",
+        "lastDateJst": "2026-12-02",
+        "windowCount": 6,
+        "observationCount": 6,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_ME",
+            "windowId": "S43_MobileZeroBuildTestCupAll_ME",
+            "region": "ME",
+            "startUtc": "2026-12-01T14:00:00.000Z",
+            "endUtc": "2026-12-01T15:30:00.000Z",
+            "dateJst": "2026-12-01"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_EU",
+            "windowId": "S43_MobileZeroBuildTestCupAll_EU",
+            "region": "EU",
+            "startUtc": "2026-12-01T17:00:00.000Z",
+            "endUtc": "2026-12-01T18:30:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_NAC",
+            "windowId": "S43_MobileZeroBuildTestCupAll_NAC",
+            "region": "NAC",
+            "startUtc": "2026-12-01T23:00:00.000Z",
+            "endUtc": "2026-12-02T00:30:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_NAW",
+            "windowId": "S43_MobileZeroBuildTestCupAll_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-02T01:00:00.000Z",
+            "endUtc": "2026-12-02T02:30:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_OCE",
+            "windowId": "S43_MobileZeroBuildTestCupAll_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-01T06:00:00.000Z",
+            "endUtc": "2026-12-01T07:30:00.000Z",
+            "dateJst": "2026-12-01"
+          },
+          {
+            "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_BR",
+            "windowId": "S43_MobileZeroBuildTestCupAll_BR",
+            "region": "BR",
+            "startUtc": "2026-12-01T20:00:00.000Z",
+            "endUtc": "2026-12-01T21:30:00.000Z",
+            "dateJst": "2026-12-02"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S43_MobileZeroBuildTestCupAll/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S43_PerformanceEvaluationTriosAll",
+        "seasonId": "S43",
+        "titles": [
+          "Fortnite Performance Evaluation"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAC",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-01",
+        "lastDateJst": "2026-12-02",
+        "windowCount": 12,
+        "observationCount": 12,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_ME",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round2_ME",
+            "region": "ME",
+            "startUtc": "2026-12-01T18:00:00.000Z",
+            "endUtc": "2026-12-01T20:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_ME",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-01T15:00:00.000Z",
+            "endUtc": "2026-12-01T17:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round2_EU",
+            "region": "EU",
+            "startUtc": "2026-12-01T21:00:00.000Z",
+            "endUtc": "2026-12-01T23:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-01T18:00:00.000Z",
+            "endUtc": "2026-12-01T20:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAC",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round2_NAC",
+            "region": "NAC",
+            "startUtc": "2026-12-02T03:00:00.000Z",
+            "endUtc": "2026-12-02T05:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAC",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round1_NAC",
+            "region": "NAC",
+            "startUtc": "2026-12-02T00:00:00.000Z",
+            "endUtc": "2026-12-02T02:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round2_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-02T05:00:00.000Z",
+            "endUtc": "2026-12-02T07:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-02T02:00:00.000Z",
+            "endUtc": "2026-12-02T04:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round2_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-01T10:00:00.000Z",
+            "endUtc": "2026-12-01T12:00:00.000Z",
+            "dateJst": "2026-12-01"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-01T07:00:00.000Z",
+            "endUtc": "2026-12-01T09:00:00.000Z",
+            "dateJst": "2026-12-01"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_BR",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round2_BR",
+            "region": "BR",
+            "startUtc": "2026-12-02T00:00:00.000Z",
+            "endUtc": "2026-12-02T02:00:00.000Z",
+            "dateJst": "2026-12-02"
+          },
+          {
+            "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_BR",
+            "windowId": "S43_PerformanceEvaluationAll_Event1Round1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-01T21:00:00.000Z",
+            "endUtc": "2026-12-01T23:00:00.000Z",
+            "dateJst": "2026-12-02"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      }
+    ],
     "automaticPublicationAuthorized": false
   },
   "automationMetrics": {
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "38024f06d6a703f48c1b407a",
-      "measuredAt": "2026-11-30T10:45:49.942Z",
+      "runId": "0e0ae350ecd81488fa10016c",
+      "measuredAt": "2026-12-01T02:06:18.877Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
-      "newCandidates": 0,
-      "observedCandidates": 2,
+      "newCandidates": 1,
+      "observedCandidates": 3,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 2,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 0,
+      "newPendingAfter": 1,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
-      "newCandidatePublicationRate": null,
-      "pendingAtEnd": 2,
+      "newCandidatePublicationRate": 0,
+      "pendingAtEnd": 3,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 0,
-      "providerRequests": 6,
+      "scannedPages": 10,
+      "providerRequests": 16,
       "savedRecheck": null
     },
     "runs": [
@@ -868,42 +1212,68 @@
         "scannedPages": 0,
         "providerRequests": 6,
         "savedRecheck": null
+      },
+      {
+        "runId": "0e0ae350ecd81488fa10016c",
+        "measuredAt": "2026-12-01T02:06:18.877Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 1,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 1,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 10,
+        "providerRequests": 16,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
         "pendingAtStart": 14,
-        "newCandidates": 0,
-        "observedCandidates": 14,
+        "newCandidates": 1,
+        "observedCandidates": 15,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 14,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 0,
+        "newPendingAfter": 1,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null
+        "newCandidatePublicationRate": 0
       },
       "last30Runs": {
-        "runs": 27,
-        "pendingAtStart": 54,
-        "newCandidates": 48,
-        "observedCandidates": 102,
+        "runs": 28,
+        "pendingAtStart": 56,
+        "newCandidates": 49,
+        "observedCandidates": 105,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 54,
+        "oldPendingAfter": 56,
         "oldOtherRemoved": 0,
         "published": 46,
         "newPublished": 46,
-        "newPendingAfter": 2,
+        "newPendingAfter": 3,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 45.1,
-        "newCandidatePublicationRate": 95.83
+        "autoPublicationRate": 43.81,
+        "newCandidatePublicationRate": 93.88
       }
     }
   }
