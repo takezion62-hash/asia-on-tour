@@ -4,24 +4,31 @@ const SIZE={solo:1,duo:2,trio:3,squad:4};
 const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
 const SINGLE=new Set(['ch7s5-trios-cash-cup','ch7s5-arenas-cash-cup']);
 const FINAL_RANK=new Set(['ch7s5-reload-zero-build-duos-cash-cup','ch7s5-playstation-cup-battle-royale','ch7s5-playstation-cup-zero-build']);
-const FINAL_VR=new Set(['ch7s5-squads-victory-cup','ch7s5-performance-evaluation-trios']);
+const FINAL_VR=new Set(['ch7s5-squads-victory-cup','ch7s5-performance-evaluation-trios','ch7s5-performance-evaluation-trios-all']);
 const nonnegative=n=>Number.isSafeInteger(n)&&n>=0;
 function prizeRule(rules,s,w){
  if(!REGIONS.includes(s.region)||w.region!==s.region||w.fullEventId!=='epicgames_'+s.eventId+'_'+s.region||w.start!==Date.parse(s.startUtc))return null;
  const rs=(rules||[]).filter(r=>r.seasonId===s.seasonId&&r.eventIds?.includes(s.eventId));
  if(rs.length!==1)return null;
  const r=rs[0],prefix=r.windowIdPrefix||s.eventId,suffix='_'+s.region;
- if(typeof w.windowId!=='string'||!w.windowId.startsWith(prefix+'_')||!w.windowId.endsWith(suffix)||!SIZE[r.team]||typeof r.source!=='string')return null;
+ if(typeof w.windowId!=='string')return null;
+ // Touch-only session has no Event1 suffix, and is distinct from Mobile Only.
+ if(r.id==='ch7s5-touch-only-mobile-test-cup'&&r.noPrizes===true&&s.stage==='単一ラウンド'&&s.round==='Session 1'&&w.windowId===s.eventId+suffix){
+  const cap=matchCap(r,'単一ラウンド');
+  return cap?{rule:r,kind:'no-cash',cap,limit:null,expected:SIZE[r.team],region:s.region}:null;
+ }
+ if(!w.windowId.startsWith(prefix+'_')||!w.windowId.endsWith(suffix)||!SIZE[r.team]||typeof r.source!=='string')return null;
  const body=w.windowId.slice(prefix.length+1,-suffix.length);
  const single=body.match(/^Event([1-9][0-9]*)$/),round=body.match(/^Event([1-9][0-9]*)_?Round([12])$/);
  const stage=s.stage,expected=SIZE[r.team];
  let kind=null,cap=null,limit=null;
- if(r.id==='ch7s5-zero-build-squads-test-cup'&&r.noPrizes===true&&stage==='単一ラウンド'&&body==='Event1'&&s.round==='Event 1'){
+ if(['ch7s5-zero-build-squads-test-cup','ch7s5-mobile-test-cup'].includes(r.id)&&r.noPrizes===true&&stage==='単一ラウンド'&&body==='Event1'&&s.round==='Event 1'){
   kind='no-cash';cap=matchCap(r,'単一ラウンド');
  }else if(SINGLE.has(r.id)&&stage==='単一ラウンド'&&single&&s.round==='Event '+Number(single[1])&&
   (r.id!=='ch7s5-trios-cash-cup'||Object.hasOwn(r.rankedEligibility||{},String(Number(single[1]))))){
   kind='rank';cap=matchCap(r,'単一ラウンド');
  }else if(FINAL_RANK.has(r.id)||FINAL_VR.has(r.id)){
+  if(r.id==='ch7s5-performance-evaluation-trios-all'&&round?.[1]!=='1')return null;
   const named=r.roundWindows;
   const qualifier=named?body===named.qualifier&&s.round===named.qualifier:round?.[2]==='1'&&s.round==='Event '+Number(round[1])+' · Round 1';
   const final=named?body===named.final&&s.round===named.final:round?.[2]==='2'&&s.round==='Event '+Number(round[1])+' · Round 2';
