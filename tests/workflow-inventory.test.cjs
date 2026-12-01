@@ -262,9 +262,22 @@ test('live tracker measurement is explicitly approved, manual-only and read-only
 
 test('live refresh shares provider queue and publishes only the provisional snapshot',()=>{
  const w=read('live-tracker-sync.yml');
- assert.match(w,/cron: '7,22,37,52 \* \* \* \*'/);
+ for(const minute of [8,23,38,53])assert.ok(w.includes("cron: '"+minute+" * * * *'"));
  assert.match(w,/workflow_dispatch:/);
- assert.doesNotMatch(w,/^  (push|pull_request|workflow_run):/m);
+ assert.doesNotMatch(w,/^  pull_request:/m);
+ assert.match(w,/workflow_run:\s*\n\s*workflows:/);
+ assert.match(w,/types: \[completed\]/);
+ assert.match(w,/github\.event\.workflow_run\.head_branch == 'main'/);
+ assert.match(w,/github\.event\.workflow_run\.head_repository\.full_name == github\.repository/);
+ assert.match(w,/node scripts\/live-tracker-sync\.cjs --check-due/);
+ assert.match(w,/if: steps\.due\.outputs\.due == 'true'/);
+ const push=w.slice(w.indexOf('  push:'),w.indexOf('  workflow_dispatch:'));
+ assert.match(push,/branches: \[main\]/);
+ assert.doesNotMatch(push,/live-snapshot\.json/);
+ for(const file of ['auto-sync.yml','history-sync.yml','participation-sync.yml','calendar-history.yml']){
+  const name=read(file).match(/^name: (.+)$/m)[1];
+  assert.ok(w.includes('- '+name),file);
+ }
  assert.match(w,/group: aot-provider-results-main/);
  assert.match(w,/cancel-in-progress: false/);
  assert.match(w,/if: github\.ref == 'refs\/heads\/main'/);
