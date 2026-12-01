@@ -44,7 +44,7 @@ function runApprovals(pending,windows,checkpoints,data,config,{historical=false,
    for(const row of result.approved)if(row.kind==='参加確認'&&row.reviewOnly!==true&&row.verified===true&&row.prize===0)
     verifiedParticipationIds.add(row.id);
   }
-  if(policy.id==='playstation'){
+  if(policy.id==='playstation'||policy.id==='mobileTest'){
    const grant=new Set(result.participationIds||[]);
    for(const row of result.approved)if(grant.has(row.id)&&row.kind==='参加確認'&&row.verified===true&&row.prize===0&&row.reviewOnly!==true)
     verifiedParticipationIds.add(row.id);

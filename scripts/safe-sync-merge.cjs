@@ -15,7 +15,8 @@ const {measure:measureHistoryYield}=require('./history-yield-metrics.cjs');
 const {ID:SQUADS_ID,overlaps:squadOverlap}=require('./automatic-squads-approval.cjs');
 const {isConsole,overlaps:consoleOverlap}=require('./automatic-console-duos-approval.cjs');
 const {isS38,overlaps:s38Overlap}=require('./automatic-s38-team-victory-approval.cjs');
-const teamOverlapProtected=id=>id===SQUADS_ID||isConsole(id)||isS38(id);
+const mobileTest=require('./automatic-mobile-test-approval.cjs');
+const teamOverlapProtected=id=>id===SQUADS_ID||isConsole(id)||isS38(id)||mobileTest.isMobile(id);
 const VALID_SCOPES=new Set(['history','auto']);
 const SOURCE_FILES=[
   'players.json','tournaments.json','tournament-rules.json',
@@ -40,7 +41,7 @@ const SOURCE_FILES=[
   'scripts/automatic-playstation-approval.cjs',
   'scripts/verified-partial-page.cjs',
   'scripts/automatic-squads-approval.cjs',
-  'scripts/automatic-console-duos-approval.cjs','scripts/automatic-s38-team-victory-approval.cjs',
+  'scripts/automatic-console-duos-approval.cjs','scripts/automatic-s38-team-victory-approval.cjs','scripts/automatic-mobile-test-approval.cjs',
   'calendar-history/2025-11.json','calendar-history/2025-05.json',
   'calendar-history/2025-08.json',
   'calendar-history/2025-09.json',
@@ -203,8 +204,9 @@ function mergeSnapshots(scope,base,scanned,latest,reviewed={version:1,entries:[]
  for(const candidate of c[rFile]){
   if(baseIds.has(candidate.id))continue;
   if(candidate.verified!==true||candidate.reviewOnly===true||
-      (candidate.kind==='参加確認'&&
-       (scope!=='history'||!verifiedHistoryAttendance(candidate,scanned,base,approvalData)))||
+      (mobileTest.isMobile(candidate.tournamentId)?
+       !(candidate.kind==='参加確認'&&approvalData?.mobileTestEnabled===true&&mobileTest.verifyPublished(candidate,c[cFile].windows,{...approvalData,results:b[rFile]})):
+       (candidate.kind==='参加確認'&&(scope!=='history'||!verifiedHistoryAttendance(candidate,scanned,base,approvalData))))||
       candidate.prize===undefined)
    fail('scanner attempted an unverified publication: '+candidate.id);
   if(reviewedIds.has(candidate.id)){duplicates.push(candidate.id);continue}
@@ -215,7 +217,7 @@ function mergeSnapshots(scope,base,scanned,latest,reviewed={version:1,entries:[]
    continue;
   }
   if(teamOverlapProtected(candidate.tournamentId)){
-   const check=isS38(candidate.tournamentId)?s38Overlap:isConsole(candidate.tournamentId)?consoleOverlap:squadOverlap;
+   const check=mobileTest.isMobile(candidate.tournamentId)?mobileTest.overlaps:isS38(candidate.tournamentId)?s38Overlap:isConsole(candidate.tournamentId)?consoleOverlap:squadOverlap;
    const overlap=[...existing.values()].find(old=>check(old,candidate,approvalData?.players?.confirmedAliases));
    if(overlap){conflicts.push({id:candidate.id,existingId:overlap.id,reason:'same squad window/rank or overlapping mixed roster',source:candidate.source});continue}
   }
@@ -376,7 +378,13 @@ if(require.main===module){
    const latest=snapshot(scope);
    const ledger=read(path.resolve(__dirname,'..'),'history-sync-reviewed.json');
    const approvalData={players:read(path.resolve(__dirname,'..'),'players.json'),
-    tournaments:read(path.resolve(__dirname,'..'),'tournaments.json')};
+    tournaments:read(path.resolve(__dirname,'..'),'tournaments.json'),schedule:read(path.resolve(__dirname,'..'),'schedule.json'),
+    mobileTestEnabled:read(path.resolve(__dirname,'..'),prefix(scope)+'-config.json').autoApproveMobileTest===true};
+   if(approvalData.mobileTestEnabled){
+    const {linkedAccounts}=require('./osirion-sync.cjs');
+    const baseResults=base.docs['results.json'];
+    approvalData.verifiedAccounts=linkedAccounts({...approvalData,results:baseResults}).accounts;
+   }
    const output=mergeSnapshots(scope,base,scanned,latest,ledger,approvalData);
    saveMerged(scope,output);
    console.log('AOT_SAFE_SYNC_MERGED '+JSON.stringify(output.report));

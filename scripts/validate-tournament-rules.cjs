@@ -91,7 +91,7 @@ function validateRegistry(doc,tournaments){
    if(!exact||rule.seasonId!=='S43'||rule.team!==exact.team||t.mode!==exact.mode||
     JSON.stringify(rule.eventIds)!==JSON.stringify([exact.event])||
     rule.matchCaps['単一ラウンド']!==exact.cap||Object.keys(rule.matchCaps).length!==1||
-    rule.sessionMinutes!==exact.minutes||rule.noPrizes!==true||rule.autoApproval!=='review-only'||
+    rule.sessionMinutes!==exact.minutes||rule.noPrizes!==true||rule.autoApproval!==(exact.platform?'verified-mobile-test-attendance':'review-only')||
     (exact.platform&&(rule.platform!==exact.platform||t.platform!==exact.platform||rule.mode!==exact.mode))||
     ['advance','cashPrizes','cosmeticRanks','cosmeticPrizes','prizePerVictory','teamPrizePerVictory'].some(k=>rule[k]!==undefined))fail(id,'テスト大会の公式無賞金・開催形式が不一致');
   }else if(rule.series==='victory-cup'){

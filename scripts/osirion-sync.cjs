@@ -13,6 +13,7 @@ const {runApprovals}=require('./tournament-approval-router.cjs');
 const {recheckSaved}=require('./saved-candidate-recheck.cjs');
 const {isConsole}=require('./automatic-console-duos-approval.cjs');
 const {isS38}=require('./automatic-s38-team-victory-approval.cjs');
+const {isMobile}=require('./automatic-mobile-test-approval.cjs');
 const {buildDiscoveryReport}=require('./unmapped-tournament-discovery.cjs');
 const {cutoffForWindow}=require('./automatic-cosmetic-approval.cjs');
 const {cashLimitForWindow}=require('./automatic-cash-approval.cjs');
@@ -368,6 +369,12 @@ function selectActiveWindows(windows,state,config,time=Date.now(),hints=[]){
    if(!seen.has(win.key)){selected.push(win);seen.add(win.key)}
   }
  };
+ // Reserve one existing selection slot for a due Mobile board, without
+ // expanding the run budget or bypassing retry/cooldown rules.
+ if(config.autoApproveMobileTest===true){
+  const mobile=pending.filter(w=>isMobile(w.tournamentId)).sort(priority);
+  if(mobile.length){const w=mobile[0];selected.push(w);seen.add(w.key);}
+ }
  const victory=pending.filter(w=>w.series==='victory-cup');
  const review=pending.filter(w=>w.series!=='victory-cup');
  if(victory.length&&review.length){
@@ -712,12 +719,12 @@ async function main(){
   return;
  }
  const handoff=historical?[]:read('live-snapshot.json').handoff||[];
- const windows=discover(all,data.tournaments.catalog,config);
+ const recentCatalog=historical?data.tournaments.catalog:data.tournaments.catalog.filter(t=>t.series!=='test-cup'||isMobile(t.id));
+ const windows=discover(all,recentCatalog,config);
  if(!historical){
   const extra=require('./live-tracker-handoff.cjs').testCupWindows(all,data.tournaments.catalog,config,handoff,Date.now(),discover);
-  // December Mobile Test Cups are intentionally review-only even if LIVE did
-  // not find a player. Exact registered IDs only, same ordinary scan budget.
-  extra.push(...discover(all,data.tournaments.catalog.filter(t=>['ch7s5-mobile-test-cup','ch7s5-touch-only-mobile-test-cup'].includes(t.id)),{...config,reviewSeries:['test-cup'],priorityReview:null}));
+  // Other test cups remain limited to the existing exact LIVE handoff.
+  // The two Mobile cups are now explicitly included by recent reviewSeries.
   const seen=new Set(windows.map(w=>w.key));
   for(const w of extra)if(!seen.has(w.key)){windows.push(w);seen.add(w.key);}
  }
