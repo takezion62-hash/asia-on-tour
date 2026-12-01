@@ -76,6 +76,33 @@ function observe(state,win,entries,normalize,accounts,blocked,{homeOnly=false,no
   }
  }
 }
+// LIVE and recent-scan leads can start the existing discovery process, but
+// never constitute ASIA home evidence or a verified name mapping.
+function importPartialTeams(state,rows,accounts,blocked,now){
+ const mixed=require('./partial-team-discovery.cjs');
+ const knownNames=new Set(accounts.map(a=>a.player)),knownIds=new Set(accounts.map(a=>a.epicAccountId));
+ const byId=new Map(state.candidates.map(c=>[c.epicId,c]));
+ for(const r of mixed.retain([],rows,now)){
+  if(!r.players.some(n=>knownNames.has(n)))continue;
+  for(const t of r.teammates){
+   if(!clean(t.name)||knownIds.has(t.epicId)||blocked.ids.has(t.epicId))continue;
+   let c=byId.get(t.epicId);
+   if(!c){
+    if(state.candidates.length>=MAX_CANDIDATES){
+     const victim=state.candidates.filter(x=>!x.home.length&&!x.conflicts.length&&x.foreign.length===1&&!x.foreign[0].knownTeammate).sort((a,b)=>a.lastSeen.localeCompare(b.lastSeen))[0];
+     if(!victim)continue;
+     state.candidates.splice(state.candidates.indexOf(victim),1);byId.delete(victim.epicId);
+    }
+    c={epicId:t.epicId,lastSeen:new Date(r.observedAt).toISOString(),foreign:[],home:[],conflicts:[]};
+    state.candidates.push(c);byId.set(t.epicId,c);
+   }
+   if(Date.parse(c.lastSeen)<r.observedAt)c.lastSeen=new Date(r.observedAt).toISOString();
+   const e=evidence({...r,key:r.fullEventId+'/'+r.windowId,dateJst:r.date},r,t.name,true);
+   put(c.foreign,e);
+   if(fncsType(r.eventId))put(c.conflicts,e);
+  }
+ }
+}
 function evidenceWindows(events,now){
  const out=new Map();
  for(const t of events||[]){
@@ -162,4 +189,4 @@ function registrationPlan(state,data,now){
  }
  return {additions,decisions};
 }
-module.exports={init,observe,occupied,evidenceWindows,verify,pending,classify,registrationPlan,fncsType};
+module.exports={init,observe,importPartialTeams,occupied,evidenceWindows,verify,pending,classify,registrationPlan,fncsType};

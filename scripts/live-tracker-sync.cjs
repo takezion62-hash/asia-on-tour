@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {activeWindows}=require('./live-tracker-probe.cjs');
 const {qualifierRule,cutoffFromPages,sessionDetails,updateHistory}=require('./live-tracker-analysis.cjs');
 const {retainHints}=require('./live-tracker-handoff.cjs');
+const mixed=require('./partial-team-discovery.cjs');
 const {prizeRule,estimatePrize}=require('./live-tracker-prizes.cjs');
 const {trafficPlan,createPacer}=require('./osirion-traffic-policy.cjs');
 const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
@@ -33,6 +34,7 @@ function refreshDue(schedule,catalog,previous,now){
  const p=previous||{},active=eligibleSchedule(schedule,catalog,now,p.knownWindows||{});
  if((p.windows||[]).some(w=>Number.isFinite(w.end)&&w.end<=now))return true;
  if(retainHints(p.handoff,[],now).length!==(p.handoff||[]).length)return true;
+ if(mixed.retain(p.partialTeams,[],now).length!==(p.partialTeams||[]).length)return true;
  if(!active.length)return false;
  const last=Date.parse(p.checkedAt);
  if(!Number.isFinite(last)||last>now||now-last>=14*60000)return true;
@@ -79,7 +81,7 @@ function initial(previous,now){
  const requests=Array.isArray(start.requestTimes)?start.requestTimes.filter(t=>Number.isFinite(t)&&t>now-DAY&&t<=now):[];
  const knownWindows=Object.fromEntries(Object.entries(start.knownWindows||{}).filter(([,ws])=>Array.isArray(ws)&&ws.length&&ws.every(w=>Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.end>w.start)&&Math.max(...ws.map(w=>w.end))>now-DAY));
  const windows=Array.isArray(start.windows)?start.windows.filter(w=>Number.isFinite(w.end)&&w.end>now&&Number.isFinite(w.fetchedAt)&&w.fetchedAt<=now):[];
- return {version:1,checkedAt:iso(now),state:'idle',requestTimes:requests,regionAttempts:start.regionAttempts||{},windows,knownWindows,discoveryAttempts:Object.fromEntries(Object.entries(start.discoveryAttempts||{}).filter(([,t])=>Number.isFinite(t)&&t<=now&&t>now-DISCOVERY_RETRY)),handoff:retainHints(start.handoff,start.windows,now),
+ return {version:1,checkedAt:iso(now),state:'idle',requestTimes:requests,regionAttempts:start.regionAttempts||{},windows,knownWindows,discoveryAttempts:Object.fromEntries(Object.entries(start.discoveryAttempts||{}).filter(([,t])=>Number.isFinite(t)&&t<=now&&t>now-DISCOVERY_RETRY)),handoff:retainHints(start.handoff,start.windows,now),partialTeams:mixed.retain(start.partialTeams,[],now),
   providerRateLimitPaused:start.providerRateLimitPaused===true,providerRateLimitRetryAfter:start.providerRateLimitRetryAfter||null,
   rateLimitCheckedAt:start.rateLimitCheckedAt||null,requestsThisRun:0,maxRun:MAX_RUN,maxRolling24h:MAX_DAY};
 }
@@ -88,6 +90,7 @@ function cooldownReport(snapshot){
 }
 async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=Date.now,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))}){
  const started=now(),out=initial(previous,started);
+ if(accounts.size)out.partialTeams=mixed.retain(out.partialTeams,[],started,accounts);
  if(traffic.skip||traffic.recovering){out.state='shared-cooldown-or-recovery';return out;}
  const planned=eligibleSchedule(schedule,catalog,started,out.knownWindows);
  const regions=[...new Set(planned.map(s=>s.region))].sort((a,b)=>(out.regionAttempts[a]||0)-(out.regionAttempts[b]||0)||REGIONS.indexOf(a)-REGIONS.indexOf(b));
@@ -157,6 +160,17 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
     cutoff,history:updateHistory(prior?.history,data.rows,at,cutoff)};
    out.windows=out.windows.filter(x=>idKey(x)!==idKey(w));out.windows.push(sample);
    out.handoff=retainHints(out.handoff,[sample],at);
+   const cat=catalog.find(c=>c.sourceEventIds?.includes(s.eventId)&&c.seasonId===s.eventId.split('_')[0]);
+   const size={solo:1,duo:2,trio:3,squad:4}[cat?.team];
+   if(size){
+    const normalized=new Map(data.rows.map(r=>[JSON.stringify([r.rank,r.players]),r]));
+    const normalize=e=>{
+     const names=e.players.map(p=>accounts.get(String(p.accountId).toLowerCase())).filter(Boolean).sort();
+     const r=normalized.get(JSON.stringify([e.rank,names]));
+     return r&&Number.isSafeInteger(r.matches)&&Number.isSafeInteger(r.kills)&&Number.isSafeInteger(r.vrs)&&r.vrs<=r.matches?r:null;
+    };
+    out.partialTeams=mixed.retain(out.partialTeams,mixed.observations(pages.flatMap(p=>p.entries),sample,accounts,at,{size,normalize}),at,accounts);
+   }
   }catch(e){if(e.windowEnded)continue;out.state=e.rateLimited?'rate-limited':'provider-error';out.error=String(e.message||e).slice(0,120);break;}
  }
  out.checkedAt=iso(now());return out;
@@ -177,7 +191,7 @@ async function main(){
  if(!refreshDue(schedule,catalog,previous,Date.now()))return;
  const traffic=trafficPlan({historical:false,config,historyStatus:read('history-sync-status.json'),recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:cooldownReport(previous)});
  const active=eligibleSchedule(schedule,catalog,Date.now(),previous.knownWindows||{}).length>0;
- if(!active&&!previous.windows.length&&!previous.handoff?.length)return;
+ if(!active&&!previous.windows.length&&!previous.handoff?.length&&!previous.partialTeams?.length)return;
  // Off-hours cleanup requires neither player resolution nor canonical results.
  // Shared cooldowns also need no expensive identity load.
  let accounts=[],rules=[];
@@ -190,7 +204,7 @@ async function main(){
  const result=await collect({schedule:active?schedule:[],catalog,accounts:new Map(accounts.map(x=>[x.epicAccountId,x.player])),previous,traffic,rules});
  // Avoid a commit on every no-op schedule. Never modify any canonical result file.
  const heartbeatDue=active&&(!Number.isFinite(Date.parse(previous.checkedAt))||Date.now()-Date.parse(previous.checkedAt)>=30*60000);
- if(!heartbeatDue&&!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[]))return;
+ if(!heartbeatDue&&!result.requestsThisRun&&result.windows.length===previous.windows.length&&result.state===previous.state&&JSON.stringify(result.handoff)===JSON.stringify(previous.handoff||[])&&JSON.stringify(result.partialTeams)===JSON.stringify(previous.partialTeams||[]))return;
  fs.writeFileSync(path.join(root,'live-snapshot.json'),JSON.stringify(result,null,2)+'\n');
  console.log('AOT_LIVE_SYNC '+JSON.stringify({state:result.state,requests:result.requestsThisRun,rolling24h:result.requestTimes.length,windows:result.windows.length}));
 }

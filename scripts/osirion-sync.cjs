@@ -27,6 +27,7 @@ const {planActiveBudget,allowance:dynamicAllowance,summary:budgetSummary}=requir
 const {runDelta:runNewPlayerDelta}=require('./new-player-history-delta.cjs');
 const {trafficPlan,createPacer}=require('./osirion-traffic-policy.cjs');
 const playerDiscovery=require('./player-discovery.cjs');
+const mixedTeams=require('./partial-team-discovery.cjs');
 const root=path.resolve(__dirname,'..');
 const read=name=>name==='results.json'?readResults(root).rows:JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 const write=(name,obj)=>name==='results.json'?publishResults(root,obj):fs.writeFileSync(path.join(root,name),JSON.stringify(obj,null,2)+'\n');
@@ -736,6 +737,11 @@ async function main(){
  const discoveryEnabled=historical&&dynamic&&config.playerDiscovery?.enabled===true;
  const discoveryState=discoveryEnabled?playerDiscovery.init(previousHistoricalStatus?.playerDiscovery,data,Date.now()):null;
  const discoveryBlocked=discoveryEnabled?playerDiscovery.occupied(data):null;
+ const knownTeamAccounts=new Map(accounts.map(a=>[a.epicAccountId,a.player]));
+ let partialTeams=mixedTeams.retain(read(prefix+'-status.json').partialTeams,[],Date.now(),knownTeamAccounts);
+ if(discoveryState)playerDiscovery.importPartialTeams(discoveryState,
+  [...(read('live-snapshot.json').partialTeams||[]),...(read('auto-sync-status.json').partialTeams||[])],
+  accounts,discoveryBlocked,Date.now());
  const discoveryReserve=discoveryState&&playerDiscovery.pending(discoveryState)?3:0;
  const reviewLedger=dynamic?read('history-sync-reviewed.json').entries:[];
  const approvalLedger=dynamic?read('approval-history.json').entries:[];
@@ -901,7 +907,12 @@ async function main(){
    if(pageRanks.length)checkpoint.lastSeenRank=pageRanks[pageRanks.length-1];
    const crossed=checkpoint.rankingOrderValid&&cutoff!==null&&pageRanks.some(rank=>rank>cutoff);
    const eligibleRows=cutoff===null?l.entries:l.entries.filter(e=>!Number.isSafeInteger(e.rank)||e.rank<=cutoff);
-   if(discoveryState)playerDiscovery.observe(discoveryState,win,eligibleRows,normalizeRow,accounts,discoveryBlocked);
+   // Discover mixed rosters even below the qualifying cutoff; do not feed those
+   // rows into the existing award approval route.
+   if(discoveryState)playerDiscovery.observe(discoveryState,win,l.entries,normalizeRow,accounts,discoveryBlocked);
+   const cat=data.tournaments.catalog.find(t=>t.id===win.tournamentId);
+   const size={solo:1,duo:2,trio:3,squad:4}[cat?.team];
+   if(size)partialTeams=mixedTeams.retain(partialTeams,mixedTeams.observations(l.entries,{...win,name:cat.name},knownTeamAccounts,Date.now(),{size,origin:'finished',normalize:normalizeRow}),Date.now(),knownTeamAccounts);
    const entries=eligibleRows.map(e=>normalizeRow(e,win));
    invalidRows+=entries.filter(x=>!x).length;
    const found=prepare({entries:entries.filter(Boolean)},previewConfig,data).proposals;
@@ -969,6 +980,7 @@ async function main(){
  const cumulativeApprovals=data.updates.entries.filter(x=>x.title?.startsWith('公式規則で自動承認：')).reduce((sum,x)=>sum+(x.recordIds?.length||0),0);
  const status={version:1,state:'checked',checkedAt:stamp,mode:'review',scope:historical?'history':'recent',dateMode:historical?(storedConfig.toDate==='rolling'?'rolling':'fixed'):null,selectedWindows:active.length,fromDate:historical?config.fromDate:null,toDate:historical?config.toDate:null,provider:'osirion',linkedPlayers:accounts.length,trackedWindows:windows.length,found:unique.size,skipped:invalidRows,imported,scannedPages:scanned,completedWindows:finished,identityConflicts:conflicts.length,alreadyRegistered:recordedFromReview,autoApprovedTotal:cumulativeApprovals,invalidCachedCandidates:invalidCached,manualReviewCandidates:manuallyHeld,autoApprovedParticipationThisRun:verifiedParticipationIds.size,autoApprovedCosmeticThisRun:importedCosmetics,autoApprovedCashThisRun:cash.approved.length,autoApprovedPerformanceThisRun:performance.approved.length,autoApprovedUnrealThisRun:unreal.approved.length,autoApprovedDuoQualifierThisRun:duo.approved.length,autoApprovedPlayStationThisRun:playstation.approved.length,autoApprovedSquadsThisRun:squads.approved.length,autoApprovedConsoleDuosThisRun:consoleDuos.approved.length,timeLimitReached,processedWindows,providerRateLimitPaused:rateLimited,providerRateLimitRetryAfter:rateLimitRetryAfter,providerTraffic:{...traffic,...providerPacer.metrics()},
   ...(historical?{newlyCompletedWindows,newPlayerBackfill:playerBackfill,savedRecheck}:{}),retryWindows:coverage.retryCount,coverage,...(historical?{reviewRecovery:reviewRecoverySummary,dynamicReviewBudget:dynamic?{enabled:true,applied:Boolean(allocation),deltaAttempts,remainingPageBudget:Math.max(0,budget),...(allocation?budgetSummary(allocation,allocationObserved):{})}:null,priorityAudit:{...priorityAudit,selected:selectedPriority}}:{}),transientFailures,malformedFailures,skippedLeaderboards:skippedLeaderboards.slice(0,15),reviewOnlyWindows,reviewOnlyCandidates,unmappedEvents:unmapped.length,unmappedEventIds:unmapped.slice(0,12),unmappedDiscovery,message:'Osirionで'+accounts.length+'アカウントIDを追跡。今回の公式規則による自動承認'+imported+'件、追加確認待ち'+unique.size+'件、名義照合保留'+conflicts.length+'件。'};
+ status.partialTeams=partialTeams;
  if(discoveryState){discoveryState.checkedAt=stamp;status.playerDiscovery=discoveryState}
  if(historical)status.historyYieldObservation={measuredAt:stamp,windows:active.filter(w=>allocationObserved[w.key]?.attempted>0).map(w=>({
   key:w.key,tournamentId:w.tournamentId,region:w.region,series:w.series,seasonId:w.seasonId,...allocationObserved[w.key]}))};

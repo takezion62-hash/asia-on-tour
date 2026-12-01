@@ -150,7 +150,58 @@
    if(token!==generation||!state)return;
    state.snapshotError=true;
   }finally{if(activeRefresh===token)activeRefresh=null;}
+  if(token!==generation||!state)return;
+  // The ordinary result scan is a separate, slower static JSON feed.
+  // A fetch failure here must never invalidate the active LIVE snapshot.
+  if(!state.partialCheckedAt||Date.now()-state.partialCheckedAt>=5*60000){
+   state.partialCheckedAt=Date.now();
+   try{
+    const doc=location.hostname==='takezion62-hash.github.io'?
+     await fetch('https://raw.githubusercontent.com/takezion62-hash/asia-on-tour/main/auto-sync-status.json',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('recent status unavailable');return r.json();}):
+     await loadJSON('auto-sync-status.json');
+    if(token===generation&&state){state.recentPartial=doc?.partialTeams||[];state.partialError=false;}
+   }catch{if(token===generation&&state)state.partialError=true;}
+  }
   if(token===generation&&state)render();
+ }
+ function partialRows(snapshot,recent,now,region='all',registered=new Set()){
+  const map=new Map();
+  for(const r of [...(Array.isArray(snapshot)?snapshot:[]),...(Array.isArray(recent)?recent:[])]){
+   if(!r||typeof r.id!=='string'||!REGIONS.includes(r.region)||(region!=='all'&&r.region!==region)||
+    !Number.isFinite(r.observedAt)||r.observedAt>now||r.observedAt<=now-21*24*HOUR||
+    !Number.isSafeInteger(r.teamSize)||!Array.isArray(r.players)||!r.players.length||
+    !Array.isArray(r.teammates)||!r.teammates.length||r.players.length+r.teammates.length!==r.teamSize||
+    !r.teammates.every(t=>typeof t?.epicId==='string'&&/^[a-f0-9]{32}$/.test(t.epicId))||
+    !['live','finished'].includes(r.origin)||!Number.isFinite(r.end))continue;
+   if(r.teammates.every(t=>registered.has(t.epicId)))continue;
+   const old=map.get(r.id);
+   if(!old||r.origin==='finished'&&old.origin==='live'||r.origin===old.origin&&r.observedAt>=old.observedAt)map.set(r.id,r);
+  }
+  return [...map.values()].sort((a,b)=>b.observedAt-a.observedAt||a.id.localeCompare(b.id));
+ }
+ function renderPartialTeams(now){
+  const target=document.getElementById('live-partial-teams');if(!target)return;
+  const list=partialRows(state.snapshot?.partialTeams,state.recentPartial,now,region,state.registeredIds);
+  const key=JSON.stringify([list,state.partialError,state.snapshotError]);
+  if(key===state.partialKey)return;state.partialKey=key;
+  target.replaceChildren();
+  target.append(el('p','live-timing',list.length+' 組（直近21日・取得範囲内） / 本人確認・主戦場調査待ち。確定戦績・賞金集計とは別枠。'+(state.partialError?' 終了後データの取得に失敗。':'')));
+  if(!list.length){target.append(el('p','live-empty','現在、取得済みの部分確認チームはありません。'));return;}
+  for(const r of list.slice(0,30)){
+   const card=el('details','live-event live-partial-team');
+   const summary=el('summary',null,r.region+' · '+r.name+' · '+r.rank+'位 / '+r.players.length+'/'+r.teamSize+'人確認');
+   card.append(summary,el('p','live-timing',r.date+' · '+r.round+' · '+(r.origin==='finished'?'終了後取得（未承認）':'LIVE時点の暫定記録')+' · '+stamp(r.observedAt)+' JST'));
+   card.append(el('p',null,'確認済みASIA選手：'+r.players.join(' / ')));
+   card.append(el('p','live-timing','チーム '+r.points+' PT'+(Number.isSafeInteger(r.kills)?' / '+r.kills+' K / '+r.vrs+' VR / '+r.matches+'試合':'')));
+   for(const t of r.teammates){
+    const line=el('div','live-partial-member');
+    line.append(el('span',null,(t.name||'表示名不明')+'（'+(state.registeredIds.has(t.epicId)?'登録済み・再取得待ち':'主戦場未確認')+'）'),el('code',null,t.epicId));
+    card.append(line);
+   }
+   const url=safeOfficialUrl(r.source);if(url){const a=el('a','text-link','公式順位表 ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';card.append(a);}
+   target.append(card);
+  }
+  if(list.length>30)target.append(el('p','live-timing','最新30組を表示（保存上限あり）。'));
  }
  function playerHistory(history,player){
   if(!Array.isArray(history))return [];
@@ -314,6 +365,10 @@
     row.append(el('td',null,String(r.rank)),names);
     if(r.players.some(n=>watch.favorites.includes(n)))row.classList.add('live-favorite-row');
     for(const name of r.players){const b=el('button','live-star',(watch.favorites.includes(name)?'★ ':'☆ ')+name);b.type='button';b.setAttribute('aria-pressed',String(watch.favorites.includes(name)));b.setAttribute('aria-label',name+' をお気に入り'+(watch.favorites.includes(name)?'から解除':'に追加'));b.onclick=()=>toggleFavorite(name);names.append(b);}
+    if(r.players.length<r.teamSize){
+     const p=state.snapshot?.partialTeams?.find(t=>t.origin==='live'&&t.windowId===w.windowId&&t.fullEventId===w.fullEventId&&t.observedAt===w.fetchedAt&&t.rank===r.rank&&JSON.stringify(t.players)===JSON.stringify(r.players));
+     names.append(el('span','live-unconfirmed',r.players.length+'/'+r.teamSize+'人確認'+(p?' / 未確認：'+p.teammates.map(t=>t.name||'表示名不明').join(' / '):'')));
+    }
     for(const value of [r.points,r.kills,r.vrs,r.matches,prize?usd(prize.perPlayer):null])row.append(el('td',null,value==null?'—':String(value)));
     body.append(row);
    }
@@ -335,7 +390,7 @@
  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
  function render(){
   if(!state)return;
-  const now=Date.now(),windows=snapshotWindows(state.snapshot,now,region);renderSnapshots(now,windows);
+  const now=Date.now(),windows=snapshotWindows(state.snapshot,now,region);renderSnapshots(now,windows);renderPartialTeams(now);
   const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
   const health=refreshHealth(rows,state.snapshot,now,state.snapshotError);
@@ -382,7 +437,9 @@
    try{const j=await loadJSON('calendar-history/'+month+'.json');if(!Array.isArray(j.sessions))throw Error('invalid sessions');history.push(...j.sessions);}catch{historyIncomplete=true;}
   }));
   if(token!==generation)return;
-  state={schedule,history,historyIncomplete,snapshotRevision:0};render();
+  const registeredIds=new Set(players.filter(p=>p?.epicAccountVerified===true&&/^[a-f0-9]{32}$/i.test(p.epicAccountId||'')).map(p=>p.epicAccountId.toLowerCase()));
+  for(const p of players){const match=String(p?.trackerProfileUrl||'').match(/[?&]id=([a-f0-9-]{36})(?:&|$)/i);if(match)registeredIds.add(match[1].replace(/-/g,'').toLowerCase());}
+  state={schedule,history,historyIncomplete,snapshotRevision:0,registeredIds};render();
   interval=setInterval(()=>{if(!document.hidden)render();},30000);
   refreshSnapshot(token,loadJSON);
   refreshInterval=setInterval(()=>refreshSnapshot(token,loadJSON),60000);
@@ -395,5 +452,5 @@
   document.getElementById('live-watch-add').addEventListener('click',()=>{const input=document.getElementById('live-watch-input'),name=input.value.trim();const allowed=[...document.getElementById('live-watch-names').options].some(o=>o.value===name);if(!allowed){document.getElementById('live-watch-status').textContent='名鑑から選手名を選んでください。';return;}if(!watch.favorites.includes(name))toggleFavorite(name);input.value='';});
   document.getElementById('live-notices-clear').addEventListener('click',()=>{watch.notices=[];saveWatch();renderWatch();});
  }
- return {buildSessions,safeOfficialUrl,snapshotWindows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,refreshHealth,sanitizeWatch,updateWatch,favoriteRows,enter,leave,bind};
+ return {buildSessions,safeOfficialUrl,snapshotWindows,partialRows,remainingText,playerHistory,borderGap,validPrize,liveLeaders,refreshHealth,sanitizeWatch,updateWatch,favoriteRows,enter,leave,bind};
 });
