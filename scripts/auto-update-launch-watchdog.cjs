@@ -64,7 +64,7 @@ async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,
   for(const status of ACTIVE){
    const j=await get('runs?branch=main&status='+status+'&per_page=100');
    if(j.total_count>j.workflow_runs.length)throw Error('Incomplete active run listing; refuse dispatch');
-   active.push(...j.workflow_runs.filter(targetOf));
+   active.push(...j.workflow_runs.filter(r=>targetOf(r)&&r.status!=='completed'));
   }
   return active;
  }
