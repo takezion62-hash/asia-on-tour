@@ -1,5 +1,6 @@
 'use strict';
 const {selectRules}=require('./tournament-approval-policy.cjs');
+const s38Team=require('./automatic-s38-team-victory-approval.cjs');
 const {advancementCutoff,validMatchCount,individualVrPrize}=require('./tournament-rule-engine.cjs');
 // Narrow, rule-backed auto approval. Only allow-listed historical events qualify.
 // A zero-VR final can be recorded as $0 because the rules pay per final-round VR.
@@ -15,6 +16,7 @@ const participants=r=>Array.isArray(r.players)&&r.players.length?r.players:[r.pl
 const identity=r=>[r.date,r.region,r.tournamentId,roundId(r.round),participants(r).slice().sort().join('|')].join('::');
 const decline=reason=>({approved:false,reason});
 function vrPrefixEvidence(row,win,cp,data,now=Date.now()){
+ if(s38Team.isS38(row?.tournamentId))return s38Team.vrPrefixEvidence(row,win,cp,data,now);
  const rule=RULES[row?.tournamentId];
  if(!rule||rule.team!=='solo'||row.kind!=='賞金決勝'||row.reviewOnly===true||row.vrs<=0||
   win?.series!=='victory-cup'||!/Round2(?:_|$)/.test(win.windowId||'')||
@@ -29,6 +31,7 @@ function legacyNacQualifier(row,win,rule){
   w.dateJst===row.date&&w.dateJst===win.dateJst&&w.windowId===win.windowId);
 }
 function qualificationEvidence(row,win,cp,data,now=Date.now()){
+ if(s38Team.isS38(row?.tournamentId))return s38Team.qualificationEvidence(row,win,cp,data,now);
  const rule=RULES[row?.tournamentId];
  if(!rule||!['solo','squad'].includes(rule.team)||rule.id==='ch7s5-squads-victory-cup'||
   rule.autoApproval==='verified-duo-qualifier-only'||row.kind!=='予選'||row.reviewOnly===true||
@@ -43,6 +46,7 @@ function qualificationEvidence(row,win,cp,data,now=Date.now()){
   require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],rule.team);
 }
 function decide(row,win,checkpoint,data,now=Date.now()){
+ if(s38Team.isS38(row?.tournamentId))return s38Team.decide(row,win,checkpoint,data,now);
  if(row?.reviewOnly===true||row?.kind==='参加確認'||win?.kind==='参加確認'||(win?.series&&win.series!=='victory-cup'))return decline('確認専用大会は自動承認不可');
  // A verified 0-VR final has $0 under official VR-only rules. Its observed
  // rows need not wait for thousands of unrelated leaderboard pages.
@@ -180,7 +184,10 @@ function evaluate(proposals,windows,checkpoints,data){
    if(state?.proposals?.some(r=>r.id===x.id)){window=lookup.get(key);checkpoint=state;break}
   }
   if(!window){held.push({id:x.id,reason:'大会ウィンドウが見つかりません'});continue}
-  const choice=decide(x,window,checkpoint,data);
+  if(s38Team.isS38(x.tournamentId)&&Object.values(checkpoints).filter(cp=>cp?.proposals?.some(r=>r.id===x.id)).length!==1){
+   held.push({id:x.id,reason:'保存開催枠が重複または欠落'});continue;
+  }
+  const choice=decide(x,window,checkpoint,s38Team.isS38(x.tournamentId)?{...data,results:[...data.results,...approved]}:data);
   if(!choice.approved){held.push({id:x.id,reason:choice.reason});continue}
   const key=identity(choice.record);
   if(seen.has(key)){held.push({id:x.id,reason:'自動承認内の重複'});continue}

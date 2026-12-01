@@ -14,7 +14,8 @@ const {measure:measureAutomation}=require('./automation-metrics.cjs');
 const {measure:measureHistoryYield}=require('./history-yield-metrics.cjs');
 const {ID:SQUADS_ID,overlaps:squadOverlap}=require('./automatic-squads-approval.cjs');
 const {isConsole,overlaps:consoleOverlap}=require('./automatic-console-duos-approval.cjs');
-const teamOverlapProtected=id=>id===SQUADS_ID||isConsole(id);
+const {isS38,overlaps:s38Overlap}=require('./automatic-s38-team-victory-approval.cjs');
+const teamOverlapProtected=id=>id===SQUADS_ID||isConsole(id)||isS38(id);
 const VALID_SCOPES=new Set(['history','auto']);
 const SOURCE_FILES=[
   'players.json','tournaments.json','tournament-rules.json',
@@ -39,8 +40,8 @@ const SOURCE_FILES=[
   'scripts/automatic-playstation-approval.cjs',
   'scripts/verified-partial-page.cjs',
   'scripts/automatic-squads-approval.cjs',
-  'scripts/automatic-console-duos-approval.cjs',
-  'calendar-history/2025-05.json',
+  'scripts/automatic-console-duos-approval.cjs','scripts/automatic-s38-team-victory-approval.cjs',
+  'calendar-history/2025-11.json','calendar-history/2025-05.json',
   'calendar-history/2025-08.json',
   'calendar-history/2025-09.json',
   'calendar-history/2025-10.json',
@@ -214,7 +215,7 @@ function mergeSnapshots(scope,base,scanned,latest,reviewed={version:1,entries:[]
    continue;
   }
   if(teamOverlapProtected(candidate.tournamentId)){
-   const check=isConsole(candidate.tournamentId)?consoleOverlap:squadOverlap;
+   const check=isS38(candidate.tournamentId)?s38Overlap:isConsole(candidate.tournamentId)?consoleOverlap:squadOverlap;
    const overlap=[...existing.values()].find(old=>check(old,candidate,approvalData?.players?.confirmedAliases));
    if(overlap){conflicts.push({id:candidate.id,existingId:overlap.id,reason:'same squad window/rank or overlapping mixed roster',source:candidate.source});continue}
   }

@@ -97,7 +97,7 @@ function validateRegistry(doc,tournaments){
   }else if(rule.series==='victory-cup'){
    if(!positive(rule.matchCaps?.['予選'])||!positive(rule.matchCaps?.['賞金決勝']))fail(id,'Victory Cupの予選/決勝試合数上限が不足');
    if(!object(rule.advance)||!Object.keys(rule.advance).length||
-      Object.entries(rule.advance).some(([region,value])=>(!REGIONS.has(region)&&!(id==='ch7s5-squads-victory-cup'&&region==='ASIA'))||!positive(value)))fail(id,'地域別予選通過順位が不正');
+      Object.entries(rule.advance).some(([region,value])=>(!REGIONS.has(region)&&!(['ch7s5-squads-victory-cup','ch6mini2-duos-victory-cash-cup','ch6mini2-squads-victory-cash-cup'].includes(id)&&region==='ASIA'))||!positive(value)))fail(id,'地域別予選通過順位が不正');
    // S43 Squads Battle Royale: one final win = 100pt, $50 per player,
    // or $200 across four members. Never silently change another event.
    if(id==='ch7s5-squads-victory-cup'&&(
@@ -116,7 +116,17 @@ function validateRegistry(doc,tournaments){
     fail(id,'2024 Solo BR/ZB公式決勝1VR=$100・試合上限・旧NA地域対応が不一致');
    if(rule.cosmeticRanks!==undefined)fail(id,'Victory Cupにスキン順位は登録不可');
    if(rule.prizePerVictory!==undefined&&(!positive(rule.prizePerVictory)||rule.prizePerVictory>10000))fail(id,'VR賞金単価が不正');
-   if(rule.autoApproval==='verified-qualifier-participation'){
+   const s38Spec={'ch6mini2-duos-victory-cash-cup':{team:'duo',event:'S38_DuosVictoryCup',size:2,major:400,minor:200},'ch6mini2-squads-victory-cash-cup':{team:'squad',event:'S38_SquadsVictoryCup',size:4,major:200,minor:100}}[id];
+   if(s38Spec||rule.autoApproval==='verified-s38-team-vr'){
+    if(!s38Spec||rule.autoApproval!=='verified-s38-team-vr'||rule.seasonId!=='S38'||rule.team!==s38Spec.team||
+     JSON.stringify(rule.eventIds)!==JSON.stringify([s38Spec.event])||rule.source!=='https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cash-cups-november-2025-official-rules'||
+     rule.matchCaps?.['予選']!==7||rule.matchCaps?.['賞金決勝']!==3||Object.keys(rule.matchCaps||{}).length!==2||
+     Object.keys(rule.advance||{}).sort().join(',')!=='ASIA,BR,EU,ME,NAC,NAW,OCE'||
+     ['EU','NAC'].some(r=>rule.advance?.[r]!==s38Spec.major)||['ASIA','BR','ME','NAW','OCE'].some(r=>rule.advance?.[r]!==s38Spec.minor)||
+     rule.prizePerVictory!==100||rule.teamPrizePerVictory!==100*s38Spec.size||rule.finalWinPoints!==100||
+     rule.cashPrizes!==undefined||rule.cosmeticRanks!==undefined)
+      fail(id,'S38公式チームVR賞金・開催形式・地域別突破枠が不一致');
+   } else if(rule.autoApproval==='verified-qualifier-participation'){
      // The only nonqualifier attendance rule: verified S42 Solo Reload.
      if(id!=='ch7s4-solo-reload-victory-cup'||rule.seasonId!=='S42'||
        rule.team!=='solo'||rule.matchCaps['予選']!==8||

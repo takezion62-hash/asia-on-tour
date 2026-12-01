@@ -5,7 +5,7 @@ const {rules}=require('../tournament-rules.json');
 const REGIONS=Object.freeze(['ME','EU','NAC','NAW','OCE','BR']);
 const TEAMS=Object.freeze(['solo','duo','trio','squad']);
 const POLICIES=Object.freeze([
- {id:'verified',flag:'autoApproveVerified',historicalOnly:true,series:['victory-cup'],modes:[undefined,'verified-qualifier-participation','verified-duo-qualifier-only'],adapter:'./verified-history-approval.cjs'},
+ {id:'verified',flag:'autoApproveVerified',historicalOnly:true,series:['victory-cup'],modes:[undefined,'verified-qualifier-participation','verified-duo-qualifier-only','verified-s38-team-vr'],adapter:'./verified-history-approval.cjs'},
  {id:'cosmetic',flag:'autoApproveCosmetic',series:['skin-cup'],modes:[undefined,'verified-team-rank'],adapter:'./automatic-cosmetic-approval.cjs'},
  {id:'cash',flag:'autoApproveCash',series:['cash-cup'],modes:['verified-team-rank'],extra:'verified-duo-round2-rank',adapter:'./automatic-cash-approval.cjs'},
  {id:'performance',flag:'autoApprovePerformance',series:['performance-evaluation'],modes:['verified-performance-vr'],adapter:'./automatic-performance-approval.cjs'},
