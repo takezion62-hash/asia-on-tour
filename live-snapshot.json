@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-01T14:10:32.976Z",
+  "checkedAt": "2026-12-01T18:54:52.822Z",
   "state": "checked",
   "requestTimes": [
     1796070505873,
@@ -21,35 +21,75 @@
     1796114496671,
     1796114509963,
     1796134231043,
-    1796134232543
+    1796134232543,
+    1796151279030,
+    1796151280530,
+    1796151282031,
+    1796151285808,
+    1796151288139,
+    1796151289640,
+    1796151291141,
+    1796151292642
   ],
   "regionAttempts": {
-    "EU": 1796070505873,
+    "EU": 1796151279030,
     "OCE": 1796114491345,
-    "ME": 1796134231043
+    "ME": 1796151289977
   },
   "windows": [
     {
-      "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_ME",
-      "windowId": "S43_MobileZeroBuildTestCup_Event1_ME",
+      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
+      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_EU",
+      "region": "EU",
+      "start": 1796148000000,
+      "end": 1796155200000,
+      "series": "performance-evaluation",
+      "eventId": "S43_PerformanceEvaluationTriosAll",
+      "name": "Fortnite Performance Evaluation",
+      "round": "Event 1 · Round 1",
+      "stage": "予選",
+      "fetchedAt": 1796151289971,
+      "totalPages": 100,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [],
+      "cutoff": {
+        "rank": 26,
+        "ruleId": "ch7s5-performance-evaluation-trios-all",
+        "source": "https://fortnite.gg/events/epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+        "points": 160,
+        "state": "observed"
+      },
+      "history": [
+        {
+          "at": 1796151289971,
+          "cutoffPoints": 160,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_ME",
+      "windowId": "S43_PerformanceEvaluationAll_Event1Round2_ME",
       "region": "ME",
-      "start": 1796133600000,
-      "end": 1796139000000,
-      "series": "test-cup",
-      "eventId": "S43_MobileZeroBuildTestCup",
-      "name": "Mobile Test Cup (Mobile Only)",
-      "round": "Event 1",
-      "stage": "単一ラウンド",
-      "fetchedAt": 1796134232974,
+      "start": 1796148000000,
+      "end": 1796155200000,
+      "series": "performance-evaluation",
+      "eventId": "S43_PerformanceEvaluationTriosAll",
+      "name": "Fortnite Performance Evaluation",
+      "round": "Event 1 · Round 2",
+      "stage": "決勝",
+      "fetchedAt": 1796151292822,
       "totalPages": 1,
-      "entriesScanned": 45,
+      "entriesScanned": 24,
       "pagesScanned": 1,
       "partial": false,
       "rows": [],
       "cutoff": null,
       "history": [
         {
-          "at": 1796134232974,
+          "at": 1796151292822,
           "cutoffPoints": null,
           "rows": []
         }
@@ -96,6 +136,26 @@
         "end": 1796139000000,
         "series": "test-cup"
       }
+    ],
+    "[\"S43_PerformanceEvaluationTriosAll\",\"EU\",1796148000000]": [
+      {
+        "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_EU",
+        "windowId": "S43_PerformanceEvaluationAll_Event1Round1_EU",
+        "region": "EU",
+        "start": 1796148000000,
+        "end": 1796155200000,
+        "series": "performance-evaluation"
+      }
+    ],
+    "[\"S43_PerformanceEvaluationTriosAll\",\"ME\",1796148000000]": [
+      {
+        "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_ME",
+        "windowId": "S43_PerformanceEvaluationAll_Event1Round2_ME",
+        "region": "ME",
+        "start": 1796148000000,
+        "end": 1796155200000,
+        "series": "performance-evaluation"
+      }
     ]
   },
   "discoveryAttempts": {},
@@ -125,7 +185,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 2,
+  "requestsThisRun": 8,
   "maxRun": 12,
   "maxRolling24h": 48
 }
