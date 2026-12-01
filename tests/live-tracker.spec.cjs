@@ -106,3 +106,23 @@ test('favorite row, local notification history and reload persistence',async({pa
  await expect(page.locator('#live-notices')).toContainText('通知はまだありません');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test('one verified ASIA player displays two unconfirmed teammates and separate post-event evidence',async({page})=>{
+ const now=Date.now(),hour=3600000;
+ const w={eventId:'S43_Test',fullEventId:'epicgames_S43_Test_OCE',windowId:'S43_Test_Event1_OCE',region:'OCE',name:'Mixed Fixture',round:'Event 1',start:now-hour,end:now+hour,fetchedAt:now-1000,pagesScanned:1,totalPages:1,rows:[{rank:4,players:['ASIA Fixture'],teamSize:3,points:120,kills:8,vrs:1,matches:3}]};
+ const r={id:'f'.repeat(24),eventId:w.eventId,fullEventId:w.fullEventId,windowId:w.windowId,region:w.region,name:w.name,round:w.round,start:w.start,end:w.end,observedAt:w.fetchedAt,date:new Date(now+9*hour).toISOString().slice(0,10),origin:'live',rank:4,points:120,players:['ASIA Fixture'],teamSize:3,teammates:[{epicId:'e'.repeat(32),name:'Unconfirmed B'},{epicId:'d'.repeat(32),name:'Unconfirmed C'}],source:'https://www.fortnite.com/competitive/events/S43_Test/?region=OCE&round=S43_Test_Event1_OCE'};
+ const finished={...r,id:'c'.repeat(24),name:'Finished Mixed Fixture',origin:'finished',start:now-7*hour,end:now-5*hour,observedAt:now-1000};
+ await page.route('**/live-snapshot.json',route=>route.fulfill({json:{version:1,checkedAt:new Date(now).toISOString(),state:'checked',windows:[w],partialTeams:[r]}}));
+ await page.route('**/auto-sync-status.json',route=>route.fulfill({json:{version:1,partialTeams:[finished]}}));
+ await page.goto('/#live');
+ await expect(page.locator('#live-snapshot-list')).toContainText('1/3人確認');
+ await expect(page.locator('#live-snapshot-list')).toContainText('Unconfirmed B');
+ const panel=page.locator('#live-partial-teams');
+ await expect(panel).toContainText('Finished Mixed Fixture');
+ await panel.locator('details').filter({hasText:'Finished Mixed Fixture'}).locator('summary').click();
+ await expect(panel.locator('details[open]')).toContainText('終了後取得（未承認）');
+ await expect(panel.locator('details[open]')).toContainText('e'.repeat(32));
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.locator('#live-region-filter').selectOption('EU');
+ await expect(panel).not.toContainText('Mixed Fixture');
+});
