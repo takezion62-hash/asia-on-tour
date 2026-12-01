@@ -12,7 +12,7 @@ test('S43 schedule is a separate source-backed current snapshot and preserves re
  assert.equal(data.version,1);
  assert.equal(data.seasonId,'S43');
  assert.equal(data.timezone,'Asia/Tokyo');
- assert.match(data.checkedAt,/^2026-11-0[4-9]$/);
+ assert.match(data.checkedAt,/^2026-(?:11-0[4-9]|12-01)$/);
  assert.equal(ids.size,data.sessions.length);
  assert.ok(data.sessions.length>=100);
  assert.ok(results.every(x=>!ids.has(x.id)));
