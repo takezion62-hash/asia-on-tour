@@ -1,19 +1,157 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-01T05:10:54.830Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-01T07:56:53.398Z",
+  "state": "checked",
   "requestTimes": [
     1796070505873,
     1796070507373,
     1796070508874,
     1796070510375,
     1796070511876,
-    1796070513377
+    1796070513377,
+    1796111805477,
+    1796111806977,
+    1796111808478,
+    1796111809978,
+    1796111811478,
+    1796111812978
   ],
   "regionAttempts": {
-    "EU": 1796070505873
+    "EU": 1796070505873,
+    "OCE": 1796111805477
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_OCE",
+      "region": "OCE",
+      "start": 1796108400000,
+      "end": 1796115600000,
+      "series": "performance-evaluation",
+      "eventId": "S43_PerformanceEvaluationTriosAll",
+      "name": "Fortnite Performance Evaluation",
+      "round": "Event 1 · Round 1",
+      "stage": "予選",
+      "fetchedAt": 1796111813396,
+      "totalPages": 9,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [
+        {
+          "players": [
+            "ARIKA",
+            "りーくらむ",
+            "明太釜玉うどん4玉とり天追加で"
+          ],
+          "teamSize": 3,
+          "rank": 73,
+          "points": 104,
+          "matches": 3,
+          "kills": 9,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 1,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 6,
+              "vr": 1
+            },
+            {
+              "index": 3,
+              "kills": 2,
+              "vr": 0
+            }
+          ],
+          "prize": {
+            "perPlayer": 0,
+            "team": 0,
+            "asia": 0,
+            "currency": "USD",
+            "basis": "no-cash",
+            "ruleId": "ch7s5-performance-evaluation-trios-all",
+            "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-chapter-7-official-rules"
+          }
+        },
+        {
+          "players": [
+            "rakirye",
+            "あおねこ",
+            "なおきん"
+          ],
+          "teamSize": 3,
+          "rank": 476,
+          "points": 56,
+          "matches": 3,
+          "kills": 17,
+          "vrs": 0,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 4,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 4,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 9,
+              "vr": 0
+            }
+          ],
+          "prize": {
+            "perPlayer": 0,
+            "team": 0,
+            "asia": 0,
+            "currency": "USD",
+            "basis": "no-cash",
+            "ruleId": "ch7s5-performance-evaluation-trios-all",
+            "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-chapter-7-official-rules"
+          }
+        }
+      ],
+      "cutoff": {
+        "rank": 26,
+        "ruleId": "ch7s5-performance-evaluation-trios-all",
+        "source": "https://fortnite.gg/events/epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+        "points": 122,
+        "state": "observed"
+      },
+      "history": [
+        {
+          "at": 1796111813396,
+          "cutoffPoints": 122,
+          "rows": [
+            {
+              "players": [
+                "ARIKA",
+                "りーくらむ",
+                "明太釜玉うどん4玉とり天追加で"
+              ],
+              "rank": 73,
+              "points": 104
+            },
+            {
+              "players": [
+                "rakirye",
+                "あおねこ",
+                "なおきん"
+              ],
+              "rank": 476,
+              "points": 56
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "knownWindows": {
     "[\"S43_ZeroBuildSquadsTestCup\",\"EU\",1796061600000]": [
       {
@@ -24,10 +162,30 @@
         "end": 1796072400000,
         "series": "test-cup"
       }
+    ],
+    "[\"S43_PerformanceEvaluationTriosAll\",\"OCE\",1796108400000]": [
+      {
+        "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+        "windowId": "S43_PerformanceEvaluationAll_Event1Round1_OCE",
+        "region": "OCE",
+        "start": 1796108400000,
+        "end": 1796115600000,
+        "series": "performance-evaluation"
+      }
     ]
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S43_PerformanceEvaluationTriosAll",
+      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
+      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_OCE",
+      "region": "OCE",
+      "start": 1796108400000,
+      "end": 1796115600000,
+      "observedAt": 1796111813396,
+      "observedPlayers": 6
+    },
     {
       "eventId": "S43_ZeroBuildSquadsTestCup",
       "fullEventId": "epicgames_S43_ZeroBuildSquadsTestCup_EU",
@@ -42,7 +200,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
