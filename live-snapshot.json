@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T00:17:55.473Z",
-  "state": "provider-error",
+  "checkedAt": "2026-12-02T02:07:26.764Z",
+  "state": "checked",
   "requestTimes": [
     1796111805477,
     1796111806977,
@@ -46,39 +46,90 @@
     1796169611491,
     1796169612992,
     1796169614493,
-    1796170675026
+    1796170675026,
+    1796177240314,
+    1796177241813,
+    1796177243313,
+    1796177245827
   ],
   "regionAttempts": {
     "EU": 1796164706991,
     "OCE": 1796114491345,
     "ME": 1796154014724,
     "BR": 1796169611716,
-    "NAC": 1796170675025
+    "NAC": 1796170675025,
+    "NAW": 1796177240314
   },
   "windows": [
     {
-      "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_NAC",
-      "windowId": "S43_MobileZeroBuildTestCup_Event1_NAC",
-      "region": "NAC",
-      "start": 1796166000000,
-      "end": 1796171400000,
+      "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_NAW",
+      "windowId": "S43_MobileZeroBuildTestCup_Event1_NAW",
+      "region": "NAW",
+      "start": 1796173200000,
+      "end": 1796178600000,
       "series": "test-cup",
       "eventId": "S43_MobileZeroBuildTestCup",
       "name": "Mobile Test Cup (Mobile Only)",
       "round": "Event 1",
       "stage": "単一ラウンド",
-      "fetchedAt": 1796169611714,
-      "totalPages": 11,
-      "entriesScanned": 500,
-      "pagesScanned": 5,
+      "fetchedAt": 1796177246762,
+      "totalPages": 8,
+      "entriesScanned": 300,
+      "pagesScanned": 3,
       "partial": true,
-      "rows": [],
+      "rows": [
+        {
+          "players": [
+            "gurabon"
+          ],
+          "teamSize": 1,
+          "rank": 3,
+          "points": 184,
+          "matches": 3,
+          "kills": 24,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 12,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 6,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 6,
+              "vr": 0
+            }
+          ],
+          "prize": {
+            "perPlayer": 0,
+            "team": 0,
+            "asia": 0,
+            "currency": "USD",
+            "basis": "no-cash",
+            "ruleId": "ch7s5-mobile-test-cup",
+            "source": "https://www.fortnite.com/competitive/events/S43_MobileZeroBuildTestCup/?region=EU"
+          }
+        }
+      ],
       "cutoff": null,
       "history": [
         {
-          "at": 1796169611714,
+          "at": 1796177246762,
           "cutoffPoints": null,
-          "rows": []
+          "rows": [
+            {
+              "players": [
+                "gurabon"
+              ],
+              "rank": 3,
+              "points": 184
+            }
+          ]
         }
       ]
     }
@@ -193,10 +244,50 @@
         "end": 1796176800000,
         "series": "performance-evaluation"
       }
+    ],
+    "[\"S43_MobileZeroBuildTestCup\",\"NAW\",1796173200000]": [
+      {
+        "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_NAW",
+        "windowId": "S43_MobileZeroBuildTestCup_Event1_NAW",
+        "region": "NAW",
+        "start": 1796173200000,
+        "end": 1796178600000,
+        "series": "test-cup"
+      }
+    ],
+    "[\"S43_MobileZeroBuildTestCupAll\",\"NAW\",1796173200000]": [
+      {
+        "fullEventId": "epicgames_S43_MobileZeroBuildTestCupAll_NAW",
+        "windowId": "S43_MobileZeroBuildTestCupAll_NAW",
+        "region": "NAW",
+        "start": 1796173200000,
+        "end": 1796178600000,
+        "series": "test-cup"
+      }
+    ],
+    "[\"S43_PerformanceEvaluationTriosAll\",\"NAW\",1796176800000]": [
+      {
+        "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
+        "windowId": "S43_PerformanceEvaluationAll_Event1Round1_NAW",
+        "region": "NAW",
+        "start": 1796176800000,
+        "end": 1796184000000,
+        "series": "performance-evaluation"
+      }
     ]
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S43_MobileZeroBuildTestCup",
+      "fullEventId": "epicgames_S43_MobileZeroBuildTestCup_NAW",
+      "windowId": "S43_MobileZeroBuildTestCup_Event1_NAW",
+      "region": "NAW",
+      "start": 1796173200000,
+      "end": 1796178600000,
+      "observedAt": 1796177246762,
+      "observedPlayers": 1
+    },
     {
       "eventId": "S43_PerformanceEvaluationTriosAll",
       "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_OCE",
@@ -222,8 +313,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 1,
+  "requestsThisRun": 4,
   "maxRun": 12,
-  "maxRolling24h": 48,
-  "error": "Invalid leaderboard identity or schema"
+  "maxRolling24h": 48
 }
