@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml'
+ 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
@@ -285,4 +285,29 @@ test('live refresh shares provider queue and publishes only the provisional snap
  assert.match(w,/git add -- live-snapshot\.json/);
  assert.match(w,/git diff --cached --name-only/);
  assert.doesNotMatch(w,/git add -A|git push [^\n]*--force|source-results|--apply/);
+});
+
+
+test('independent operations monitor is hourly and isolates PR tests from issue-writing main jobs',()=>{
+ const w=read('independent-operations-monitor.yml');
+ assert.match(w,/^on:\s*\n  schedule:\s*\n    - cron: '31 \* \* \* \*'/m);
+ assert.match(w,/^  workflow_dispatch:/m);
+ assert.match(w,/^  pull_request:/m);
+ assert.doesNotMatch(w,/^  (?:push|workflow_run|pull_request_target):/m);
+ assert.match(w,/^permissions:\s*\n  contents: read\nconcurrency:/m);
+ assert.match(w,/cancel-in-progress: false/);
+ const start=w.indexOf('\n  test:\n'),monitorStart=w.indexOf('\n  monitor:\n');
+ assert.ok(start>=0&&monitorStart>start);
+ const checks=w.slice(start,monitorStart),monitor=w.slice(monitorStart);
+ assert.match(checks,/node --test tests\/independent-operations-monitor\.test\.cjs/);
+ assert.match(checks,/persist-credentials: false/);
+ assert.doesNotMatch(checks,/\bwrite\b|GH_TOKEN|github\.token|run: node scripts\/independent-operations-monitor\.cjs/);
+ assert.match(monitor,/needs: test/);
+ assert.match(monitor,/if: github\.repository == 'takezion62-hash\/asia-on-tour' && github\.ref == 'refs\/heads\/main' && \(github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\)/);
+ assert.match(monitor,/permissions:\s*\n\s*contents: read\s*\n\s*actions: read\s*\n\s*issues: write/);
+ assert.match(monitor,/ref: main/);
+ assert.match(monitor,/persist-credentials: false/);
+ assert.match(monitor,/timeout-minutes: 4/);
+ assert.match(monitor,/run: node scripts\/independent-operations-monitor\.cjs/);
+ assert.doesNotMatch(w,/contents: write|actions: write|pull-requests: write|git push|gh pr merge|gh workflow run/);
 });
