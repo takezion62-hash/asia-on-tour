@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-04T02:32:49.990Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-04T03:24:19.610Z",
+  "state": "checked",
   "requestTimes": [
     1796346326323,
     1796346327822,
@@ -16,14 +16,15 @@
     1796349497639,
     1796349499139,
     1796349500639,
-    1796349502140
+    1796349502140,
+    1796354659002
   ],
   "regionAttempts": {
     "EU": 1796164706991,
     "OCE": 1796114491345,
     "ME": 1796154014724,
     "BR": 1796169611716,
-    "NAC": 1796349496138,
+    "NAC": 1796354659002,
     "NAW": 1796177240314
   },
   "windows": [],
@@ -39,7 +40,9 @@
       }
     ]
   },
-  "discoveryAttempts": {},
+  "discoveryAttempts": {
+    "[\"S43_PerformanceEvaluationTrios\",\"NAC\",1796353200000]": 1796354659610
+  },
   "handoff": [
     {
       "eventId": "S43_PerformanceEvaluationTrios",
@@ -118,7 +121,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 1,
   "maxRun": 12,
   "maxRolling24h": 48
 }
