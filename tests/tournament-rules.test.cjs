@@ -11,8 +11,8 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
  assert.deepEqual(validateRegistry(registry,tournaments),[]);
- assert.equal(registry.rules.length,48);
- assert.equal(Object.keys(RULES).length,19);
+ assert.equal(registry.rules.length,49);
+ assert.equal(Object.keys(RULES).length,20);
  assert.equal(Object.keys(CUT_OFFS).length,18);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
  assert.ok(mobile,'S42 EU Mobile Mini Venture rule remains registered');
@@ -565,4 +565,53 @@ test('Zero Build Squads Test Cup is review-only and never routed to prize approv
  const changed=clone(registry);
  changed.rules.find(r=>r.id===id).prizePerVictory=50;
  assert.match(validateRegistry(changed,tournaments).join('\n'),/テスト大会/);
+});
+
+test('S39 December Reload Duos reviewed publication: scoped rule, two Epic IDs, observed ranks and zero cash',()=>{
+ const {decide,ID,EVENT}=require('../scripts/verified-s39-reload-dec.cjs');
+ const crypto=require('node:crypto');
+ const rule=registry.rules.find(r=>r.id===ID);
+ assert.deepEqual(rule.eventIds,[EVENT]);
+ assert.deepEqual(rule.advance,{EU:300,NAC:300,NAW:120,OCE:120,ME:120,BR:120,ASIA:120});
+ assert.equal(rule.prizePerVictory,100);assert.equal(rule.teamPrizePerVictory,200);
+ for(const mutate of [r=>r.eventIds.push('S39_ReloadCashVictoryCup_Jan'),r=>r.advance.NAW=20,r=>r.teamPrizePerVictory=100,r=>r.matchCaps['予選']=7]){
+  const bad=clone(registry);mutate(bad.rules.find(r=>r.id===ID));assert.ok(validateRegistry(bad,tournaments).length);
+ }
+ const now=Date.parse('2025-12-07T10:00:00Z');
+ function fixture({rank=120,round=1,region='NAW',event=1,matches=3,vrs=0,points=0}={}){
+  const windowId='S39_ReloadCashVictoryCup_Event'+event+'Round'+round+'_'+region;
+  const key='epicgames_'+EVENT+'_'+region+'/'+windowId;
+  const source='https://www.fortnite.com/competitive/events/'+EVENT+'/?region='+region+'&round='+windowId;
+  const date='2025-12-06',label='Event '+event+' · Round '+round,kind=round===1?'予選':'賞金決勝';
+  const ids=['a'.repeat(32),'b'.repeat(32)],people=['Example A','Example B'];
+  const id='auto-s39-'+crypto.createHash('sha256').update(JSON.stringify([EVENT+'/'+windowId,ids])).digest('hex').slice(0,12);
+  const row={id,seasonId:'S39',tournamentId:ID,date,region,event:'Reload Duos Victory Cup',players:people,player:people.join(' / '),teamAccountIds:ids,verified:true,kind,round:label+' / '+kind,rank,matches,vrs,points,kills:4,prize:round===1?0:null,source};
+  const start=Date.parse('2025-12-06T02:00:00Z'),end=start+(round===1?120:60)*60000;
+  const win={key,eventId:EVENT,windowId,tournamentId:ID,seasonId:'S39',region,dateJst:date,kind,round:row.round,end};
+  const session={id:key,eventId:EVENT,sourceWindowId:windowId,tournamentId:ID,seasonId:'S39',region,dateJst:date,name:row.event,mode:'reload',series:'victory-cup',round:label,stage:round===1?'予選':'決勝',url:source,startUtc:new Date(start).toISOString(),endUtc:new Date(end).toISOString()};
+  const cp={complete:false,rankingOrderValid:true,pages:3,nextPage:3,totalPages:10,lastSeenRank:Math.max(301,rank),lastSuccessAt:'2025-12-07T00:00:00Z',proposals:[row]};
+  const data={results:[],players:{candidates:people.map(name=>({name})),confirmedAliases:{}},tournaments,reviewSession:session,verifiedAccounts:people.map((player,i)=>({player,epicAccountId:ids[i],confirmed:true}))};
+  return {row,win,cp,data};
+ }
+ function result(f){return decide(f.row,f.win,f.cp,f.data,now)}
+ assert.equal(result(fixture()).record.round,'Event 1 · Round 1 / 予選突破');
+ assert.equal(result(fixture({rank:121})).record.round,'Event 1 · Round 1 / 予選');
+ assert.equal(result(fixture({region:'NAC',rank:300})).record.round,'Event 1 · Round 1 / 予選突破');
+ assert.equal(result(fixture({round:2,rank:100})).record.prize,0);
+ assert.equal(result(fixture({round:2,rank:8,vrs:1,points:100})).approved,false,'positive cash requires separate review');
+ assert.equal(result(fixture({round:2,rank:8,vrs:0,points:100})).approved,false,'inconsistent VR points');
+ assert.equal(result(fixture({round:2,rank:121})).approved,false);
+ assert.equal(result(fixture({matches:11})).approved,false);
+ assert.equal(result(fixture({region:'OCE'})).approved,false,'shortened or rescheduled Event 1 is held');
+ for(const mutate of [
+  f=>f.win.eventId='S39_ReloadCashVictoryCup_Jan',
+  f=>f.data.reviewSession.endUtc='2025-12-06T02:20:00Z',
+  f=>f.cp.lastSeenRank=120,
+  f=>f.cp.lastSuccessAt='2025-12-06T04:01:00Z',
+  f=>f.data.verifiedAccounts.pop(),
+  f=>f.data.results.push({...f.row,id:'manual-existing'}),
+  f=>f.cp.proposals.push({...f.row}),
+  f=>{f.row.id='auto-s39-000000000000';f.cp.proposals=[f.row]},
+  f=>delete f.data.reviewSession
+ ]){const f=fixture();mutate(f);assert.equal(result(f).approved,false);}
 });

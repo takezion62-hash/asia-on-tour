@@ -159,7 +159,7 @@ function apply(db,input){
       const win={key:cp.key,eventId:session.eventId,windowId:session.sourceWindowId,dateJst:session.dateJst,
         tournamentId:row.tournamentId,seasonId:row.seasonId,region:row.region,round:row.round,kind:row.kind,
         end:Date.parse(session.endUtc),allowPartialQualifier:input.allowPartialQualifier===true};
-      const decision=verifiedRuleDecide(row,win,cp.checkpoint,{players:db.players,tournaments:db.tournaments,results:next.results});
+      const decision=verifiedRuleDecide(row,win,cp.checkpoint,{players:db.players,tournaments:db.tournaments,results:next.results,reviewSession:session});
       if(!decision.approved)throw Error('公式規則による承認条件を満たさない: '+id+' / '+decision.reason);
       record=decision.record;rule=decision.rule;
     }
