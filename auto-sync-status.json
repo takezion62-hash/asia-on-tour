@@ -1,24 +1,24 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-04T13:53:28.163Z",
+  "checkedAt": "2026-12-04T17:30:46.134Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 0,
+  "selectedWindows": 2,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 761,
-  "trackedWindows": 155,
+  "linkedPlayers": 764,
+  "trackedWindows": 153,
   "found": 2,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 0,
-  "completedWindows": 149,
+  "completedWindows": 147,
   "identityConflicts": 3,
-  "alreadyRegistered": 253,
-  "autoApprovedTotal": 4157,
+  "alreadyRegistered": 251,
+  "autoApprovedTotal": 4163,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 2,
   "autoApprovedCosmeticThisRun": 0,
@@ -28,9 +28,26 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 0,
-  "skippedLeaderboards": [],
-  "reviewOnlyWindows": 143,
+  "malformedFailures": 2,
+  "skippedLeaderboards": [
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
+      "page": 0,
+      "attempt": 4,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC page=0]: totalPages=0",
+      "retryAfter": "2026-12-06T17:30:44.891Z"
+    },
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR",
+      "page": 0,
+      "attempt": 4,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR page=0]: totalPages=0",
+      "retryAfter": "2026-12-06T17:30:46.127Z"
+    }
+  ],
+  "reviewOnlyWindows": 141,
   "reviewOnlyCandidates": 0,
   "unmappedEvents": 0,
   "unmappedEventIds": [],
@@ -40,11 +57,11 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-04T13:53:34.213Z"
+    "reconciledAt": "2026-12-04T17:30:51.542Z"
   },
   "coverage": {
-    "total": 155,
-    "completed": 149,
+    "total": 153,
+    "completed": 147,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 6,
@@ -54,8 +71,8 @@
     "completionPercent": 96.1,
     "byRegion": {
       "ME": {
-        "total": 25,
-        "completed": 24,
+        "total": 23,
+        "completed": 22,
         "pending": 1
       },
       "EU": {
@@ -86,35 +103,13 @@
     },
     "byYear": {
       "2026": {
-        "total": 155,
-        "completed": 149,
+        "total": 153,
+        "completed": 147,
         "pending": 6
       }
     },
-    "outsideScopeCheckpoints": 96,
+    "outsideScopeCheckpoints": 98,
     "samples": [
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
-        "date": "2026-12-02",
-        "region": "NAC",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-04T15:20:34.847Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR",
-        "date": "2026-12-02",
-        "region": "BR",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-04T15:20:36.099Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
         "date": "2026-12-02",
@@ -158,6 +153,28 @@
         "totalPages": null,
         "retryAfter": "2026-12-05T21:54:34.562Z",
         "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
+        "date": "2026-12-02",
+        "region": "NAC",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-06T17:30:44.891Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR",
+        "date": "2026-12-02",
+        "region": "BR",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-06T17:30:46.127Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
       }
     ]
   },
@@ -175,7 +192,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 0,
+  "processedWindows": 2,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -188,8 +205,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 6,
-    "waitedMs": 3690,
+    "requests": 8,
+    "waitedMs": 4565,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -199,7 +216,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-04T13:53:27.969Z",
+    "observedAt": "2026-12-04T17:30:44.560Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -208,8 +225,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "49356ee2695032f175a94ced",
-      "measuredAt": "2026-12-04T13:53:28.163Z",
+      "runId": "61436b96ac7fb124ccf0c379",
+      "measuredAt": "2026-12-04T17:30:46.134Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -230,7 +247,7 @@
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 0,
-      "providerRequests": 6,
+      "providerRequests": 8,
       "savedRecheck": null
     },
     "runs": [
@@ -1351,6 +1368,32 @@
         "scannedPages": 0,
         "providerRequests": 6,
         "savedRecheck": null
+      },
+      {
+        "runId": "61436b96ac7fb124ccf0c379",
+        "measuredAt": "2026-12-04T17:30:46.134Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 8,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -1391,37 +1434,6 @@
     }
   },
   "partialTeams": [
-    {
-      "id": "43ba3ef3e3bef3ad53fe01fb",
-      "eventId": "S43_PerformanceEvaluationTriosAll",
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
-      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_NAW",
-      "region": "NAW",
-      "name": "Fortnite Performance Evaluation",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796176800000,
-      "end": 1796184000000,
-      "observedAt": 1796247333184,
-      "date": "2026-12-02",
-      "origin": "finished",
-      "rank": 13,
-      "points": 334,
-      "teamSize": 3,
-      "players": [
-        "Fuukun",
-        "Minipiyo"
-      ],
-      "teammates": [
-        {
-          "epicId": "000b828ce2904e63b1b0dd5a5b8f67e2",
-          "name": "Rаinyǃ"
-        }
-      ],
-      "matches": 6,
-      "kills": 49,
-      "vrs": 3,
-      "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/?region=NAW&round=S43_PerformanceEvaluationAll_Event1Round1_NAW"
-    },
     {
       "id": "bd28fb9a33d8b70affb43b80",
       "eventId": "S43_PerformanceEvaluationTriosAll",
@@ -1486,37 +1498,6 @@
       "kills": 57,
       "vrs": 2,
       "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/?region=NAW&round=S43_PerformanceEvaluationAll_Event1Round1_NAW"
-    },
-    {
-      "id": "03699216fd8e69794cbe0c6c",
-      "eventId": "S43_PerformanceEvaluationTriosAll",
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
-      "windowId": "S43_PerformanceEvaluationAll_Event1Round2_NAW",
-      "region": "NAW",
-      "name": "Fortnite Performance Evaluation",
-      "round": "Event 1 · Round 2 / 参加確認",
-      "start": 1796187600000,
-      "end": 1796194800000,
-      "observedAt": 1796247330270,
-      "date": "2026-12-02",
-      "origin": "finished",
-      "rank": 11,
-      "points": 0,
-      "teamSize": 3,
-      "players": [
-        "Fuukun",
-        "Minipiyo"
-      ],
-      "teammates": [
-        {
-          "epicId": "000b828ce2904e63b1b0dd5a5b8f67e2",
-          "name": "Rаinyǃ"
-        }
-      ],
-      "matches": 4,
-      "kills": 13,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/?region=NAW&round=S43_PerformanceEvaluationAll_Event1Round2_NAW"
     },
     {
       "id": "a5a46fa5e5373b74940a0137",
