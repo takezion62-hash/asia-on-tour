@@ -118,7 +118,15 @@ function publish({dryRun=false}={}){
  ensure(cat?.team==='trio'&&cat.seasonId==='S43'&&cat.series==='performance-evaluation'&&cat.mode==='battle-royale'&&cat.sourceEventIds?.includes(EVENT),'catalog differs');
  const sessions=read('calendar-history/2026-12.json').sessions;
  for(const round of [1,2])ensure(sessions.filter(s=>s.dateJst===DATE&&s.region===REGION&&s.tournamentId===ID&&s.eventId===EVENT&&s.sourceWindowId===window(round)&&s.url===source(round)&&Date.parse(s.endUtc)-Date.parse(s.startUtc)===120*60000).length===1,'calendar mismatch');
- const linked=require('./osirion-sync.cjs').linkedAccounts({results,players});
+ // Legacy team records use profileUrl for the first eligible member (the same
+ // convention enforced by data-checks.cjs), not for the entire player string.
+ // Normalize only the identity lookup projection; keep historical rows unchanged.
+ const identityRows=results.map(row=>{
+  if(!row.profileUrl||!Array.isArray(row.players)||row.players.length<2)return row;
+  const {profileUrl,...rest}=row;
+  return {...rest,profiles:[{name:row.players[0],url:profileUrl},...(row.profiles||[])]};
+ });
+ const linked=require('./osirion-sync.cjs').linkedAccounts({results:identityRows,players});
  const byId=new Map(linked.accounts.map(x=>[x.epicAccountId,x.player]));
  const byName=new Map();
  for(const x of linked.accounts){if(!byName.has(x.player))byName.set(x.player,new Set());byName.get(x.player).add(x.epicAccountId)}
