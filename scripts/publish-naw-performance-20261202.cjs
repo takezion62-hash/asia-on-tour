@@ -192,5 +192,6 @@ function publish({dryRun=false}={}){
  }
  return {dryRun,added:fresh.map(x=>x.id),skipped,playerChanges,canonicalNames:MEMBERS.map(m=>[m[0],names.get(norm(m[2]))])};
 }
-if(require.main===module)console.log('OWNER_NAW_PERFORMANCE '+JSON.stringify(publish({dryRun:process.argv.includes('--dry-run')})));
+// Export the audit verifier before CLI execution: validate-approvals loads it during publish.
 module.exports={validRow,publish};
+if(require.main===module)console.log('OWNER_NAW_PERFORMANCE '+JSON.stringify(publish({dryRun:process.argv.includes('--dry-run')})));
