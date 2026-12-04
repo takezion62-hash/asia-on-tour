@@ -1,0 +1,48 @@
+name: AOT independent operations monitor
+on:
+  schedule:
+    - cron: '31 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/independent-operations-monitor.yml'
+      - 'scripts/independent-operations-monitor.cjs'
+      - 'tests/independent-operations-monitor.test.cjs'
+permissions:
+  contents: read
+concurrency:
+  group: aot-independent-operations-monitor-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - run: node --test tests/independent-operations-monitor.test.cjs
+  monitor:
+    needs: test
+    if: github.repository == 'takezion62-hash/asia-on-tour' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - name: Read workflow status, freshness and team heartbeat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/independent-operations-monitor.cjs
