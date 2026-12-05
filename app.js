@@ -1629,7 +1629,7 @@
       }
       const partners=[...teammates].map(([name,count])=>({name,count}))
         .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ja'));
-      const partnerHTML=partners.length?partners.slice(0,8).map(partner=>
+      const partnerHTML=partners.length?partners.slice(0,3).map(partner=>
         '<li class="profile-partner-row"><a href="'+escape(profileHref(partner.name))+'" data-open-profile="'+escape(partner.name)+'">'+escape(partner.name)+'</a>'
         +'<span>'+format(partner.count)+'件</span></li>'
       ).join(''):'<li class="profile-snapshot-empty">この期間に掲載されたチーム戦の相方はいません</li>';
@@ -1640,7 +1640,7 @@
         +'<div class="profile-snapshot-details"><div class="profile-snapshot-panel" data-profile-modes>'
         +'<h3>大会形式別の掲載戦績</h3><ul class="profile-mode-list">'+modeHTML+'</ul>'
         +'<p class="profile-snapshot-note">大会開催形式が確認できない戦績は「形式未確認」に分類。順位や賞金の優劣ではなく、掲載された戦績の件数です。</p></div>'
-        +'<div class="profile-snapshot-panel" data-profile-partners><h3>チーム戦で組んだ相方 <small>上位8名</small></h3>'
+        +'<div class="profile-snapshot-panel" data-profile-partners><h3>チーム戦で組んだ相方 <small>上位3名</small></h3>'
         +'<ul class="profile-partner-list">'+partnerHTML+'</ul>'
         +'<p class="profile-snapshot-note">同じチームとして掲載された戦績の件数で、固定デュオや所属を意味しません。別名義からの推測統合は行いません。</p></div></div>'
         +'<p class="profile-snapshot-note">※ 確認済みKILLS・VRはチーム戦の数値を含むため、個人が単独で記録した合計とは限りません。未確認値は0として加算していません。</p></section>';
@@ -1988,6 +1988,11 @@
       renderProfileGrowth(info.name);
       renderProfileStyle(info.name);
       window.AOTParticipation?.renderProfile(info.name);
+      window.AsiaTeamChemistry?.mount($('#profile-content [data-profile-partners]'),{
+        name:info.name,records:info.events,periodLabel:seasonScope(),classify:classifyTournamentRecord,
+        sourceOf:tournamentSource,personalPrize:individualPrize,href:profileHref,
+        isKnown:name=>candidateNames.has(name)||lifetimePlayerIndex().byName.has(name)
+      });
       window.AsiaProfileLayout?.mount(info.name,seasonScope());
       window.AOTQuickFind?.decorateProfile(info.name);
       return true;
