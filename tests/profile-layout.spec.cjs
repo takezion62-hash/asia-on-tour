@@ -71,3 +71,26 @@ test('スマホの横スクロールタブ・キーボード操作・シーズ�
     document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2
   )).toBe(true);
 });
+
+test('相方分析は必要時だけ描画し、編成・地域を切り替えてプロフィールへ移動できる', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/?season=all#player='+encodeURIComponent('Lily'));
+  await expect(page.locator('#profile-title')).toHaveText('Lily');
+  await page.locator('[data-profile-tab="analysis"]').click();
+  const fold=page.locator('#profile-chemistry');
+  await expect(fold).toBeVisible();
+  await expect(fold.locator('.chemistry-body')).toBeEmpty();
+  await fold.locator(':scope > summary').click();
+  await expect(fold.locator('[data-chemistry-filter="team"]')).toBeVisible();
+  await fold.locator('[data-chemistry-filter="team"]').selectOption('duo');
+  await expect(fold.locator('.chemistry-card').first()).toBeVisible();
+  await fold.locator('[data-chemistry-filter="group"]').selectOption('lineup');
+  await expect(fold.locator('.chemistry-card').first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+  const first=fold.locator('.chemistry-card h3 a').first();
+  const name=await first.textContent();
+  await first.click();
+  await expect(page.locator('#profile-title')).toHaveText(name);
+  expect(errors).toEqual([]);
+});
