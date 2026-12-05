@@ -1989,6 +1989,18 @@
       renderProfileStyle(info.name);
       window.AOTParticipation?.renderProfile(info.name);
       window.AsiaProfileLayout?.mount(info.name,seasonScope());
+      const chemistryHost=$('#profile-panel-analysis');
+      if(chemistryHost)window.AsiaTeamChemistry?.mount(chemistryHost,info.events,info.name,{
+        classify:classifyTournamentRecord,source:tournamentSource,prize:individualPrize,
+        period:seasonScope(),modes:styleChoices('mode'),
+        qualification:(r,t)=>!!AotPR.qualificationEvidence(r,t),
+        outside:(r,t)=>{
+          const cutoff=AotPR.officialQualificationCutoff(r,t);
+          return Number.isInteger(r.rank)&&r.rank>0&&(
+            r.qualification==='outside-cutoff'||r.status==='通過圏外'||
+            (cutoff!==null&&r.rank>cutoff&&AotPR.verifiedQualificationSource(r,t)));
+        }
+      });
       window.AOTQuickFind?.decorateProfile(info.name);
       return true;
     }
