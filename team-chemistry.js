@@ -32,10 +32,16 @@
    const key=source.eventId&&source.roundId?json([r.date,r.region,source.eventId,source.roundId]):
     numbered?json([r.date,r.region,t.id,numbered[0]]):null;
    if(!r.id){excluded++;continue}
+   // In mixed-region team records, a single eligible member is still a
+   // team participant. Never treat the entire team prize as their cash.
+   const share=r.prizePerPlayer, amount=personalPrize(r);
+   const cash=r.prize===0?0:
+    Number.isFinite(amount)&&amount>0&&Number.isFinite(share)&&share>0&&
+    share*eligible.length<=r.prize+0.001?share:null;
    const appearance={id:r.id,key,team:t.team,mode:t.mode,region:r.region,members:sortNames(members.filter(n=>n!==name)),
     matches:positive(r.matches)&&nonneg(r.vrs)&&r.vrs<=r.matches?r.matches:null,
     vrs:positive(r.matches)&&nonneg(r.vrs)&&r.vrs<=r.matches?r.vrs:null,
-    cash:personalPrize(r)>0?personalPrize(r):r.prize===0?0:null,
+    cash,
     qualify:r.kind==='予選'&&positive(r.rank)?
       /(?:予選突破|予選通過)\s*$/.test(String(r.round||''))?true:
       /突破圏外|通過圏外|予選敗退/.test(String(r.round||'')+' '+String(r.note||''))?false:null:null,
