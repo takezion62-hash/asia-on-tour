@@ -71,6 +71,8 @@ on:
       - data/manual-approvals/20261119-s30-eu-zb-solo-eight.json
       - scripts/publish-s43-trios-event3-20261122.cjs
       - scripts/publish-naw-performance-20261202.cjs
+      - scripts/publish-me-performance-20261202.cjs
+      - scripts/apply-ras-rename-20261205.cjs
       - data/manual-approvals/20261123-s43-trios-event3-ten.json
       - scripts/apply-verified-tracker-finals.cjs
       - scripts/apply-verified-s43-squads-finals.cjs
@@ -382,6 +384,10 @@ jobs:
             node scripts/repair-touch-only-calendar.cjs
             node scripts/publish-naw-performance-20261202.cjs --dry-run
             node scripts/publish-naw-performance-20261202.cjs
+            node scripts/publish-me-performance-20261202.cjs --dry-run
+            node scripts/publish-me-performance-20261202.cjs
+            node scripts/apply-ras-rename-20261205.cjs --dry-run
+            node scripts/apply-ras-rename-20261205.cjs --apply
             node scripts/validate-data.cjs
             node scripts/validate-approvals.cjs
             node scripts/validate-updates.cjs
