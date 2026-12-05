@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-04T23:16:19.158Z",
+  "checkedAt": "2026-12-05T07:48:36.663Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -9,16 +9,16 @@
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 764,
-  "trackedWindows": 146,
+  "linkedPlayers": 768,
+  "trackedWindows": 134,
   "found": 2,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 0,
-  "completedWindows": 140,
+  "completedWindows": 128,
   "identityConflicts": 3,
-  "alreadyRegistered": 241,
-  "autoApprovedTotal": 4171,
+  "alreadyRegistered": 226,
+  "autoApprovedTotal": 4172,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 2,
   "autoApprovedCosmeticThisRun": 0,
@@ -30,7 +30,7 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 134,
+  "reviewOnlyWindows": 122,
   "reviewOnlyCandidates": 0,
   "unmappedEvents": 0,
   "unmappedEventIds": [],
@@ -40,39 +40,19 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-04T23:16:24.918Z"
+    "reconciledAt": "2026-12-05T07:48:44.251Z"
   },
   "coverage": {
-    "total": 146,
-    "completed": 140,
+    "total": 134,
+    "completed": 128,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 6,
     "retryDue": 0,
     "remaining": 6,
     "retryCount": 6,
-    "completionPercent": 95.9,
+    "completionPercent": 95.5,
     "byRegion": {
-      "BR": {
-        "total": 24,
-        "completed": 23,
-        "pending": 1
-      },
-      "NAC": {
-        "total": 29,
-        "completed": 28,
-        "pending": 1
-      },
-      "NAW": {
-        "total": 25,
-        "completed": 24,
-        "pending": 1
-      },
-      "OCE": {
-        "total": 21,
-        "completed": 20,
-        "pending": 1
-      },
       "ME": {
         "total": 21,
         "completed": 20,
@@ -82,16 +62,36 @@
         "total": 26,
         "completed": 25,
         "pending": 1
+      },
+      "BR": {
+        "total": 21,
+        "completed": 20,
+        "pending": 1
+      },
+      "NAC": {
+        "total": 25,
+        "completed": 24,
+        "pending": 1
+      },
+      "NAW": {
+        "total": 21,
+        "completed": 20,
+        "pending": 1
+      },
+      "OCE": {
+        "total": 20,
+        "completed": 19,
+        "pending": 1
       }
     },
     "byYear": {
       "2026": {
-        "total": 146,
-        "completed": 140,
+        "total": 134,
+        "completed": 128,
         "pending": 6
       }
     },
-    "outsideScopeCheckpoints": 105,
+    "outsideScopeCheckpoints": 117,
     "samples": [
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
@@ -181,15 +181,15 @@
   "providerTraffic": {
     "skip": false,
     "retryAfter": null,
-    "recovering": false,
+    "recovering": true,
     "historical": false,
     "participation": false,
     "configuredPages": 50,
-    "pageBudget": 30,
+    "pageBudget": 12,
     "minRequestIntervalMs": 1200,
-    "reason": "steady-state",
+    "reason": "cautious-recovery",
     "requests": 6,
-    "waitedMs": 4248,
+    "waitedMs": 4085,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -199,7 +199,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-04T23:16:19.114Z",
+    "observedAt": "2026-12-05T07:48:36.604Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -208,8 +208,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "f6bf4791e1ead03a0fdb6827",
-      "measuredAt": "2026-12-04T23:16:19.158Z",
+      "runId": "0dfea178ba2ec720daab0c17",
+      "measuredAt": "2026-12-05T07:48:36.663Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -1429,6 +1429,32 @@
         "scannedPages": 0,
         "providerRequests": 6,
         "savedRecheck": null
+      },
+      {
+        "runId": "0dfea178ba2ec720daab0c17",
+        "measuredAt": "2026-12-05T07:48:36.663Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 6,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -1499,74 +1525,6 @@
       "kills": 60,
       "vrs": 2,
       "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/?region=NAW&round=S43_PerformanceEvaluationAll_Event1Round1_NAW"
-    },
-    {
-      "id": "d897bce2edaea3f2107199d7",
-      "eventId": "S43_PerformanceEvaluationTriosAll",
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
-      "windowId": "S43_PerformanceEvaluationAll_Event1Round1_NAW",
-      "region": "NAW",
-      "name": "Fortnite Performance Evaluation",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796176800000,
-      "end": 1796184000000,
-      "observedAt": 1796247333184,
-      "date": "2026-12-02",
-      "origin": "finished",
-      "rank": 11,
-      "points": 341,
-      "teamSize": 3,
-      "players": [
-        "Rise"
-      ],
-      "teammates": [
-        {
-          "epicId": "72b80d98d7d94670ba31ef9a208e2934",
-          "name": "ZETA yumä5x"
-        },
-        {
-          "epicId": "785aa4de6a844a29badb195ba05a3e74",
-          "name": "zeta koyotaǃ"
-        }
-      ],
-      "matches": 6,
-      "kills": 57,
-      "vrs": 2,
-      "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/?region=NAW&round=S43_PerformanceEvaluationAll_Event1Round1_NAW"
-    },
-    {
-      "id": "a5a46fa5e5373b74940a0137",
-      "eventId": "S43_PerformanceEvaluationTriosAll",
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTriosAll_NAW",
-      "windowId": "S43_PerformanceEvaluationAll_Event1Round2_NAW",
-      "region": "NAW",
-      "name": "Fortnite Performance Evaluation",
-      "round": "Event 1 · Round 2 / 参加確認",
-      "start": 1796187600000,
-      "end": 1796194800000,
-      "observedAt": 1796247330270,
-      "date": "2026-12-02",
-      "origin": "finished",
-      "rank": 17,
-      "points": 0,
-      "teamSize": 3,
-      "players": [
-        "Rise"
-      ],
-      "teammates": [
-        {
-          "epicId": "72b80d98d7d94670ba31ef9a208e2934",
-          "name": "ZETA yumä5x"
-        },
-        {
-          "epicId": "785aa4de6a844a29badb195ba05a3e74",
-          "name": "zeta koyotaǃ"
-        }
-      ],
-      "matches": 4,
-      "kills": 10,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTriosAll/?region=NAW&round=S43_PerformanceEvaluationAll_Event1Round2_NAW"
     },
     {
       "id": "1e7434ea621b09e452119605",
