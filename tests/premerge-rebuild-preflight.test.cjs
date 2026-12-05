@@ -20,6 +20,21 @@ test('preflight always runs exact production publisher/validators in their actua
   pos('scripts/build-season-data.cjs --check'));
 });
 
+test('expanded rebuild budget accepts planned steps but rejects excessive sequences',()=>{
+ const last='            node scripts/build-candidate-triage.cjs --check';
+ const count=parseWorkflow(workflow).length;
+ assert.ok(count>=163&&count<=200);
+ const append=n=>workflow.replace(last,('            node scripts/validate-data.cjs\n').repeat(n)+last);
+ assert.equal(parseWorkflow(append(200-count)).length,200);
+ assert.throws(()=>parseWorkflow(append(201-count)),/unexpected rebuild command count: 201/);
+ const steps=parseWorkflow(workflow).map(x=>x.join(' '));
+ for(const script of ['scripts/publish-owner-eight-20261206.cjs','scripts/restore-s26-me-calendar-20261206.cjs']){
+  const dry=steps.indexOf(script+' --dry-run');
+  const apply=steps.indexOf(script+(script.includes('publish-')?' --apply':''));
+  assert.ok(dry>=0&&apply===dry+1&&apply<steps.indexOf('scripts/validate-approvals.cjs'));
+ }
+});
+
 test('known publisher-order regression fails before a PR can merge',()=>{
  const first='            node scripts/publish-reviewonly-round1-20261116.cjs\n';
  const second='            node scripts/publish-pending-review-20261114.cjs\n';

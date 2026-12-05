@@ -74,6 +74,8 @@ on:
       - scripts/publish-me-performance-20261202.cjs
       - scripts/apply-ras-rename-20261205.cjs
       - scripts/publish-owner-historical-duos-20261205.cjs
+      - scripts/publish-owner-eight-20261206.cjs
+      - scripts/restore-s26-me-calendar-20261206.cjs
       - data/manual-approvals/20261123-s43-trios-event3-ten.json
       - scripts/apply-verified-tracker-finals.cjs
       - scripts/apply-verified-s43-squads-finals.cjs
@@ -391,6 +393,10 @@ jobs:
             node scripts/apply-ras-rename-20261205.cjs --apply
             node scripts/publish-owner-historical-duos-20261205.cjs --dry-run
             node scripts/publish-owner-historical-duos-20261205.cjs --apply
+            node scripts/publish-owner-eight-20261206.cjs --dry-run
+            node scripts/publish-owner-eight-20261206.cjs --apply
+            node scripts/restore-s26-me-calendar-20261206.cjs --dry-run
+            node scripts/restore-s26-me-calendar-20261206.cjs
             node scripts/validate-data.cjs
             node scripts/validate-approvals.cjs
             node scripts/validate-updates.cjs
@@ -408,7 +414,7 @@ jobs:
             git add -A review-reports
             git add -A review-reports
             git add candidate-triage.json
-            git add calendar-history.json calendar-history/2026-02.json
+            git add calendar-history.json calendar-history/2026-02.json calendar-history/2023-09.json
             if [ -f cash-promotion-history.json ]; then git add cash-promotion-history.json; fi
             if git diff --cached --quiet; then
               echo "Season and candidate triage indexes are current"
