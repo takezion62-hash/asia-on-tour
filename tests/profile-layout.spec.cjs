@@ -71,3 +71,25 @@ test('スマホの横スクロールタブ・キーボード操作・シーズ�
     document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2
   )).toBe(true);
 });
+
+test('相方分析は既存の成績タブ内で折りたたみ、開いた時だけ集計する', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/?season=all#player='+encodeURIComponent('Rise'));
+  await expect(page.locator('#profile-title')).toHaveText('Rise');
+  await expect(page.locator('#profile-section-nav [role="tab"]')).toHaveCount(4);
+  const fold=page.locator('#profile-team-chemistry');
+  await expect(fold).toBeHidden();
+  await page.locator('[data-profile-tab="season"]').click();
+  await expect(fold).toBeVisible();
+  await expect(fold).not.toHaveAttribute('open','');
+  await expect(fold.locator('.chemistry-controls')).toHaveCount(0);
+  await fold.locator('summary').click();
+  await expect(fold.locator('.chemistry-controls')).toBeVisible();
+  await fold.locator('[data-chemistry-filter="team"]').selectOption('trio');
+  await expect(fold.locator('.chemistry-status')).toContainText('開催枠');
+  await fold.locator('[data-chemistry-filter="view"]').selectOption('lineups');
+  await expect(fold.locator('.chemistry-row').first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+  await fold.locator('summary').click();
+  await expect(fold.locator('.chemistry-controls')).toBeHidden();
+});
