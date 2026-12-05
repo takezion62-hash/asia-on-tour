@@ -18,6 +18,7 @@ function buildFileMap(projectRoot = root) {
   for (const name of [
     'participation-index.json', 'participation-status.json',
     'calendar-history-index.json', 'calendar-history-status.json',
+    'calendar-history-legacy.json',
     'auto-sync-status.json', 'auto-sync-review.json',
     'history-sync-status.json', 'history-sync-review.json',
     'candidate-triage.json', 'tournament-rules.json',
