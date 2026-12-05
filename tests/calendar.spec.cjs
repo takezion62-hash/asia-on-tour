@@ -197,17 +197,32 @@ test('開催予定のみ・掲載結果のみの表示を切り替えても既�
 });
 
 test('予定には非Division1 FNCSやASIA開催を混ぜず、S42閲覧中もS43の公式予定が見える',async({page})=>{
+ // Exercise the schedule filter with a deterministic snapshot, independent of
+ // live archive growth (which intentionally hides already-published windows).
+ const date='2026-11-07';
+ const fixture=(id,name,region,series,seasonId='S43')=>({id,seasonId,name,eventId:'S43_Test_'+id,region,series,mode:'battle-royale',round:'Event 1 · Round 1',stage:'予選',dateJst:date,timeJst:'12:00',startUtc:date+'T03:00:00Z',url:'https://www.fortnite.com/competitive/events/S43_Test_'+id+'/?region='+region});
+ await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,seasonId:'S43',seasonLabel:'CH7 S5',checkedAt:date,timezone:'Asia/Tokyo',sessions:[
+   fixture('calendar-oce-allowed','Trios Cash Cup Battle Royale','OCE','cash-cup'),
+   fixture('calendar-me-allowed','FNCS Division 1','ME','fncs'),
+   fixture('calendar-fncs-excluded','FNCS Solos Reload Qualifiers','OCE','fncs'),
+   fixture('calendar-asia-excluded','Trios Cash Cup Battle Royale','ASIA','cash-cup'),
+   fixture('calendar-s42-excluded','Trios Cash Cup Battle Royale','NAW','cash-cup','S42')
+ ]})}));
+ await page.route('**/calendar-history/2026-11.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,month:'2026-11',sessions:[]})}));
  await page.goto('/?season=S42#calendar?month=2026-11&date=2026-11-07');
  await expect(page.locator('#season-select')).toHaveValue('S42');
  const all=page.locator('.calendar-upcoming-event');
- expect(await all.count()).toBeGreaterThan(0);
- expect(await all.allTextContents()).not.toContain('FNCS Solos Reload Qualifiers');
+ await expect(all).toHaveCount(2);
+ await expect(page.locator('[data-scheduled-id="calendar-oce-allowed"]')).toBeVisible();
+ await expect(page.locator('[data-scheduled-id="calendar-me-allowed"]')).toBeVisible();
+ for(const id of ['calendar-fncs-excluded','calendar-asia-excluded','calendar-s42-excluded'])await expect(page.locator('[data-scheduled-id="'+id+'"]')).toHaveCount(0);
  for(const el of await all.allTextContents()){
    expect(el).not.toMatch(/FNCS Solos Reload|FNCS Solos Reload Finals|FNCS Solos Reload Qualifiers/);
  }
  await page.locator('#calendar-region').selectOption('OCE');
  await expect(page.locator('#calendar-region')).toHaveValue('OCE');
  const scheduled=page.locator('.calendar-upcoming-event');
+ await expect(scheduled).toHaveCount(1);
  for(const txt of await scheduled.allTextContents())expect(txt).toContain('OCE');
  await expect(page.locator('.calendar-note')).toContainText('公式大会ID・開始日時');
 });
