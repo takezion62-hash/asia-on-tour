@@ -52,3 +52,17 @@
   .profile-records-fold>.profile-history{padding:0 9px 9px}
 }
 @media(prefers-reduced-motion:reduce){.profile-section-panel{animation:none}.profile-section-tab,.profile-shortcut{transition:none}}
+
+/* Detailed teammate metrics stay inside the existing seasonal snapshot. */
+.chemistry-fold{margin-top:12px;border-top:1px solid #394963;padding-top:10px;min-width:0}
+.chemistry-fold>summary{cursor:pointer;color:#a5e5ed;font-size:12px;font-weight:800;padding:6px 0;overflow-wrap:anywhere}
+.chemistry-fold>summary:focus-visible,.chemistry-control select:focus-visible{outline:2px solid #84dfef;outline-offset:2px}
+.chemistry-body{min-width:0;padding-top:8px}.chemistry-period,.chemistry-status{font-size:11px;color:#a9b9d5;line-height:1.65;margin:0 0 10px}
+.chemistry-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.chemistry-control{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#bac8df;min-width:0}
+.chemistry-control select{min-width:0;width:100%;font:inherit;padding:7px;border:1px solid #4e5a79;border-radius:7px;background:#202940;color:#eff1ff}
+.chemistry-list{display:grid;gap:8px;margin-bottom:10px}.chemistry-row{border:1px solid #394963;border-radius:9px;background:#192236;padding:10px;min-width:0}
+.chemistry-name{font-weight:800;font-size:13px;line-height:1.6;overflow-wrap:anywhere;color:#eff1ff}.chemistry-name a{color:#9ee5ef}.chemistry-regions{display:block;font-size:10px;color:#a9b9d5;font-weight:400;margin:3px 0 7px}
+.chemistry-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chemistry-metric{min-width:0;display:flex;flex-direction:column;gap:3px}.chemistry-metric span,.chemistry-metric small{font-size:10px;color:#a9b9d5;overflow-wrap:anywhere}.chemistry-metric strong{font-size:14px;color:#f0e7ff;overflow-wrap:anywhere}
+.chemistry-body>button[hidden]{display:none!important}
+@media(max-width:360px){.chemistry-controls{grid-template-columns:minmax(0,1fr)}}
