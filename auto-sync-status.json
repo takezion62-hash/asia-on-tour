@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-05T17:14:19.939Z",
+  "checkedAt": "2026-12-05T20:52:46.031Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,12 +10,12 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 793,
-  "trackedWindows": 132,
+  "trackedWindows": 131,
   "found": 2,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 0,
-  "completedWindows": 126,
+  "completedWindows": 125,
   "identityConflicts": 3,
   "alreadyRegistered": 217,
   "autoApprovedTotal": 4176,
@@ -30,34 +30,34 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 120,
+  "reviewOnlyWindows": 119,
   "reviewOnlyCandidates": 0,
-  "unmappedEvents": 0,
-  "unmappedEventIds": [],
+  "unmappedEvents": 4,
+  "unmappedEventIds": [
+    "S44_PerformanceEvaluationTrios",
+    "S44_ReloadDuosCashCup",
+    "S44_ReloadZBDuosCashCup",
+    "S44_TriosCashCup"
+  ],
   "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち2件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-05T17:14:26.808Z"
+    "reconciledAt": "2026-12-05T20:52:54.356Z"
   },
   "coverage": {
-    "total": 132,
-    "completed": 126,
+    "total": 131,
+    "completed": 125,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 6,
     "retryDue": 0,
     "remaining": 6,
     "retryCount": 6,
-    "completionPercent": 95.5,
+    "completionPercent": 95.4,
     "byRegion": {
-      "BR": {
-        "total": 21,
-        "completed": 20,
-        "pending": 1
-      },
       "NAC": {
         "total": 25,
         "completed": 24,
@@ -82,16 +82,21 @@
         "total": 25,
         "completed": 24,
         "pending": 1
+      },
+      "BR": {
+        "total": 20,
+        "completed": 19,
+        "pending": 1
       }
     },
     "byYear": {
       "2026": {
-        "total": 132,
-        "completed": 126,
+        "total": 131,
+        "completed": 125,
         "pending": 6
       }
     },
-    "outsideScopeCheckpoints": 119,
+    "outsideScopeCheckpoints": 120,
     "samples": [
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
@@ -189,7 +194,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 6,
-    "waitedMs": 4423,
+    "waitedMs": 2930,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -199,17 +204,494 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-05T17:14:19.874Z",
-    "totalEvents": 0,
-    "entries": [],
+    "observedAt": "2026-12-05T20:52:45.984Z",
+    "totalEvents": 4,
+    "entries": [
+      {
+        "eventId": "S44_PerformanceEvaluationTrios",
+        "seasonId": "S44",
+        "titles": [
+          "Fortnite Performance Evaluation"
+        ],
+        "observedRegions": [
+          "EU"
+        ],
+        "firstDateJst": "2026-12-07",
+        "lastDateJst": "2026-12-18",
+        "windowCount": 6,
+        "observationCount": 6,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
+            "windowId": "S44_PerformanceEvaluation_Event3Round2_EU",
+            "region": "EU",
+            "startUtc": "2026-12-17T20:00:00.000Z",
+            "endUtc": "2026-12-17T22:00:00.000Z",
+            "dateJst": "2026-12-18"
+          },
+          {
+            "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
+            "windowId": "S44_PerformanceEvaluation_Event3Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-17T17:00:00.000Z",
+            "endUtc": "2026-12-17T19:00:00.000Z",
+            "dateJst": "2026-12-18"
+          },
+          {
+            "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
+            "windowId": "S44_PerformanceEvaluation_Event2Round2_EU",
+            "region": "EU",
+            "startUtc": "2026-12-10T20:00:00.000Z",
+            "endUtc": "2026-12-10T22:00:00.000Z",
+            "dateJst": "2026-12-11"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_PerformanceEvaluationTrios/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_ReloadDuosCashCup",
+        "seasonId": "S44",
+        "titles": [
+          "Duos Reload Cash Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-08",
+        "lastDateJst": "2026-12-16",
+        "windowCount": 10,
+        "observationCount": 10,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_ME",
+            "windowId": "S44_ReloadDuosCashCup_Event2Round1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-15T15:00:00.000Z",
+            "endUtc": "2026-12-15T17:30:00.000Z",
+            "dateJst": "2026-12-16"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_ME",
+            "windowId": "S44_ReloadDuosCashCup_Event1Round1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-08T15:00:00.000Z",
+            "endUtc": "2026-12-08T17:30:00.000Z",
+            "dateJst": "2026-12-09"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_EU",
+            "windowId": "S44_ReloadDuosCashCup_Event2Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-15T18:00:00.000Z",
+            "endUtc": "2026-12-15T20:30:00.000Z",
+            "dateJst": "2026-12-16"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_EU",
+            "windowId": "S44_ReloadDuosCashCup_Event1Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-08T18:00:00.000Z",
+            "endUtc": "2026-12-08T20:30:00.000Z",
+            "dateJst": "2026-12-09"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+            "windowId": "S44_ReloadDuosCashCup_Event2Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-16T02:00:00.000Z",
+            "endUtc": "2026-12-16T04:30:00.000Z",
+            "dateJst": "2026-12-16"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+            "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-09T02:00:00.000Z",
+            "endUtc": "2026-12-09T04:30:00.000Z",
+            "dateJst": "2026-12-09"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+            "windowId": "S44_ReloadDuosCashCup_Event2Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-15T07:00:00.000Z",
+            "endUtc": "2026-12-15T09:30:00.000Z",
+            "dateJst": "2026-12-15"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+            "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-08T07:00:00.000Z",
+            "endUtc": "2026-12-08T09:30:00.000Z",
+            "dateJst": "2026-12-08"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_BR",
+            "windowId": "S44_ReloadDuosCashCup_Event2Round1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-15T21:00:00.000Z",
+            "endUtc": "2026-12-15T23:30:00.000Z",
+            "dateJst": "2026-12-16"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosCashCup_BR",
+            "windowId": "S44_ReloadDuosCashCup_Event1Round1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-08T21:00:00.000Z",
+            "endUtc": "2026-12-08T23:30:00.000Z",
+            "dateJst": "2026-12-09"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_ReloadZBDuosCashCup",
+        "seasonId": "S44",
+        "titles": [
+          "Duos ZB Reload Cash Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-13",
+        "lastDateJst": "2026-12-19",
+        "windowCount": 10,
+        "observationCount": 10,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_ME",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round2_ME",
+            "region": "ME",
+            "startUtc": "2026-12-18T15:00:00.000Z",
+            "endUtc": "2026-12-18T17:15:00.000Z",
+            "dateJst": "2026-12-19"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_ME",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-13T11:00:00.000Z",
+            "endUtc": "2026-12-13T13:30:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_EU",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round2_EU",
+            "region": "EU",
+            "startUtc": "2026-12-18T18:00:00.000Z",
+            "endUtc": "2026-12-18T20:15:00.000Z",
+            "dateJst": "2026-12-19"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_EU",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-13T14:00:00.000Z",
+            "endUtc": "2026-12-13T16:30:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_NAW",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round2_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-19T02:00:00.000Z",
+            "endUtc": "2026-12-19T04:15:00.000Z",
+            "dateJst": "2026-12-19"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_NAW",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-13T22:00:00.000Z",
+            "endUtc": "2026-12-14T00:30:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_OCE",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round2_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-18T07:00:00.000Z",
+            "endUtc": "2026-12-18T09:15:00.000Z",
+            "dateJst": "2026-12-18"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_OCE",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-13T03:00:00.000Z",
+            "endUtc": "2026-12-13T05:30:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_BR",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round2_BR",
+            "region": "BR",
+            "startUtc": "2026-12-18T21:00:00.000Z",
+            "endUtc": "2026-12-18T23:15:00.000Z",
+            "dateJst": "2026-12-19"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_BR",
+            "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-13T17:00:00.000Z",
+            "endUtc": "2026-12-13T19:30:00.000Z",
+            "dateJst": "2026-12-14"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_TriosCashCup",
+        "seasonId": "S44",
+        "titles": [
+          "Trios Cash Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-07",
+        "lastDateJst": "2026-12-15",
+        "windowCount": 15,
+        "observationCount": 15,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_ME",
+            "windowId": "S44_TriosCashCup_Event2Round1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-14T15:00:00.000Z",
+            "endUtc": "2026-12-14T18:00:00.000Z",
+            "dateJst": "2026-12-15"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_ME",
+            "windowId": "S44_TriosCashCup_Event1Round2_ME",
+            "region": "ME",
+            "startUtc": "2026-12-13T15:00:00.000Z",
+            "endUtc": "2026-12-13T17:40:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_ME",
+            "windowId": "S44_TriosCashCup_Event1Round1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-07T15:00:00.000Z",
+            "endUtc": "2026-12-07T18:00:00.000Z",
+            "dateJst": "2026-12-08"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_EU",
+            "windowId": "S44_TriosCashCup_Event2Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-14T18:00:00.000Z",
+            "endUtc": "2026-12-14T21:00:00.000Z",
+            "dateJst": "2026-12-15"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_EU",
+            "windowId": "S44_TriosCashCup_Event1Round2_EU",
+            "region": "EU",
+            "startUtc": "2026-12-13T18:00:00.000Z",
+            "endUtc": "2026-12-13T20:40:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_EU",
+            "windowId": "S44_TriosCashCup_Event1Round1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-07T18:00:00.000Z",
+            "endUtc": "2026-12-07T21:00:00.000Z",
+            "dateJst": "2026-12-08"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_NAW",
+            "windowId": "S44_TriosCashCup_Event2Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-15T02:00:00.000Z",
+            "endUtc": "2026-12-15T05:00:00.000Z",
+            "dateJst": "2026-12-15"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_NAW",
+            "windowId": "S44_TriosCashCup_Event1Round2_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-14T02:00:00.000Z",
+            "endUtc": "2026-12-14T04:40:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_NAW",
+            "windowId": "S44_TriosCashCup_Event1Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-08T02:00:00.000Z",
+            "endUtc": "2026-12-08T05:00:00.000Z",
+            "dateJst": "2026-12-08"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+            "windowId": "S44_TriosCashCup_Event2Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-14T07:00:00.000Z",
+            "endUtc": "2026-12-14T10:00:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+            "windowId": "S44_TriosCashCup_Event1Round2_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-13T07:00:00.000Z",
+            "endUtc": "2026-12-13T09:40:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+            "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-07T07:00:00.000Z",
+            "endUtc": "2026-12-07T10:00:00.000Z",
+            "dateJst": "2026-12-07"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_BR",
+            "windowId": "S44_TriosCashCup_Event2Round1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-14T21:00:00.000Z",
+            "endUtc": "2026-12-15T00:00:00.000Z",
+            "dateJst": "2026-12-15"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_BR",
+            "windowId": "S44_TriosCashCup_Event1Round2_BR",
+            "region": "BR",
+            "startUtc": "2026-12-13T21:00:00.000Z",
+            "endUtc": "2026-12-13T23:40:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosCashCup_BR",
+            "windowId": "S44_TriosCashCup_Event1Round1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-07T21:00:00.000Z",
+            "endUtc": "2026-12-08T00:00:00.000Z",
+            "dateJst": "2026-12-08"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      }
+    ],
     "automaticPublicationAuthorized": false
   },
   "automationMetrics": {
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "127e7ef47f22f3134507abe1",
-      "measuredAt": "2026-12-05T17:14:19.939Z",
+      "runId": "d0f3a2e4ef543c8bf8b5f895",
+      "measuredAt": "2026-12-05T20:52:46.031Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -1511,6 +1993,32 @@
       {
         "runId": "127e7ef47f22f3134507abe1",
         "measuredAt": "2026-12-05T17:14:19.939Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 6,
+        "savedRecheck": null
+      },
+      {
+        "runId": "d0f3a2e4ef543c8bf8b5f895",
+        "measuredAt": "2026-12-05T20:52:46.031Z",
         "mode": "provider-scan",
         "pendingAtStart": 2,
         "newCandidates": 0,
