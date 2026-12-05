@@ -494,6 +494,10 @@ test('Scott Pilgrim Zero Build reward and attendance share the same NAC session'
 
 
 test('legacy verified dates appear in historical-only mode without invented start times',async({page})=>{
+ const response=await page.request.get('/calendar-history-legacy.json');
+ expect(response.status(),'public historical calendar JSON must be served').toBe(200);
+ const legacy=await response.json();
+ expect(legacy.sessions.some(e=>e.dateJst==='2022-06-30'&&e.region==='ME')).toBe(true);
  await page.goto('/?season=all#calendar?month=2022-06&date=2022-06-30&region=ME&scope=scheduled');
  const card=page.locator('[data-scheduled-id="epicgames_S21_SoloCashCup_ME/S21_SoloCashCup_ME_Event1_Round2"]');
  await expect(card).toHaveCount(1);
