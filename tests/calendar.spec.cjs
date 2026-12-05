@@ -491,3 +491,21 @@ test('Scott Pilgrim Zero Build reward and attendance share the same NAC session'
  await expect(section.locator('[data-tournament-record]')).toHaveCount(source.length);
  await expect(section).toContainText('参加確認');await expect(section).toContainText('スキン大会');
 });
+
+
+test('legacy verified dates appear in historical-only mode without invented start times',async({page})=>{
+ const response=await page.request.get('/calendar-history-legacy.json');
+ expect(response.status(),'public historical calendar JSON must be served').toBe(200);
+ const legacy=await response.json();
+ expect(legacy.sessions.some(e=>e.dateJst==='2022-06-30'&&e.region==='ME')).toBe(true);
+ await page.goto('/?season=all#calendar?month=2022-06&date=2022-06-30&region=ME&scope=scheduled');
+ const card=page.locator('[data-scheduled-id="epicgames_S21_SoloCashCup_ME/S21_SoloCashCup_ME_Event1_Round2"]');
+ await expect(card).toHaveCount(1);
+ await expect(card).toContainText('開始時刻未確認');
+ await expect(card).toContainText('大会結果・出典');
+ await expect(page.locator('select[data-calendar-filter="month"] option[value="2022-06"]')).toHaveCount(1);
+ await page.goto('/?season=all#calendar?month=2023-09&date=2023-09-18&region=ME&scope=scheduled');
+ const exact=page.locator('[data-scheduled-id="epicgames_S26_DuosZBVictoryCashCup_ME/S26_DuosZBVictoryCashCup_Event2Round2_ME"]');
+ await expect(exact).toHaveCount(1);
+ await expect(exact).toContainText('日本時間 00:00 開始');
+});

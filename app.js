@@ -34,10 +34,19 @@
         }).catch(error=>{fullResultsPromise=null;throw error});
       return fullResultsPromise;
     }
-    const [records,playerData,tournamentData,updateData,scheduleData,historyCalendarIndex]=await Promise.all([
+    const [records,playerData,tournamentData,updateData,scheduleData,historyCalendarIndex,legacyHistory]=await Promise.all([
       initialSeason==='all'?ensureAllResults():fetchSeason(initialSeason),
-      loadJSON('players.json'),loadJSON('tournaments.json'),loadJSON('updates.json'),loadJSON('schedule.json'),loadJSON('calendar-history-index.json')
+      loadJSON('players.json'),loadJSON('tournaments.json'),loadJSON('updates.json'),loadJSON('schedule.json'),loadJSON('calendar-history-index.json'),loadJSON('calendar-history-legacy.json').catch(()=>({version:1,sessions:[]}))
     ]);
+    const officialHistoryMonths=new Set(historyCalendarIndex.months.map(x=>x.month));
+    const legacyByMonth=new Map();
+    for(const e of legacyHistory.version===1&&Array.isArray(legacyHistory.sessions)?legacyHistory.sessions:[]){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(e.dateJst)||typeof e.sourceWindowId!=='string')continue;
+      const month=e.dateJst.slice(0,7);
+      if(!legacyByMonth.has(month))legacyByMonth.set(month,[]);
+      legacyByMonth.get(month).push(e);
+    }
+    for(const [month,sessions] of legacyByMonth)if(!officialHistoryMonths.has(month))historyCalendarIndex.months.push({month,count:sessions.length});
     const siteData={results:records,players:playerData,tournaments:tournamentData,updates:updateData,schedule:scheduleData,calendarHistory:historyCalendarIndex};
     if(!Array.isArray(siteData.results)||!Array.isArray(siteData.players.candidates)||!Array.isArray(siteData.tournaments.catalog)||!Array.isArray(siteData.updates.entries)||!Array.isArray(siteData.schedule.sessions)||!Array.isArray(siteData.calendarHistory.months))
       throw new Error('Invalid ASIA ON TOUR data files');
@@ -648,11 +657,13 @@
     function ensureCalendarHistoryMonth(month){
       if(calendarHistoryCache.has(month)||calendarHistoryLoading.has(month))return;
       const entry=siteData.calendarHistory.months.find(x=>x.month===month);
-      if(!entry){calendarHistoryCache.set(month,[]);return}
+      const legacy=legacyByMonth.get(month)||[];
+      if(!entry||!officialHistoryMonths.has(month)){calendarHistoryCache.set(month,legacy);return}
       calendarHistoryLoading.add(month);
       loadJSON('calendar-history/'+month+'.json').then(data=>{
         if(data.version!==1||data.month!==month||!Array.isArray(data.sessions)||data.sessions.some(x=>x.dateJst.slice(0,7)!==month))throw Error('Invalid historic calendar month: '+month);
-        calendarHistoryCache.set(month,data.sessions.map(e=>{
+        const officialIds=new Set(data.sessions.map(e=>e.sourceWindowId+'|'+e.region+'|'+e.dateJst));
+        calendarHistoryCache.set(month,[...data.sessions,...legacy.filter(e=>!officialIds.has(e.sourceWindowId+'|'+e.region+'|'+e.dateJst))].map(e=>{
           const touch=touchOnlyDisplayStage(e.tournamentId,e.url);
           return touch?{...e,round:touch.round,stage:touch.kind==='予選'?'予選':'決勝'}:e;
         }));
@@ -689,7 +700,7 @@
           ||(filters.mode!=='all'&&e.mode!==filters.mode)
           ||(filters.stage!=='all'&&(touchOnlyDisplayStage(e.tournamentId,e.url)?.kind||e.stage)!==filters.stage))return false;
         // Do not show a redundant schedule card when this exact round has published AOT results.
-        if(historic&&published.some(p=>p.date===e.dateJst&&p.region===e.region&&p.id===e.tournamentId
+        if(historic&&filters.scope!=='scheduled'&&published.some(p=>p.date===e.dateJst&&p.region===e.region&&p.id===e.tournamentId
           &&(!p.window||p.window===e.sourceWindowId)
           &&(calendarRoundSignature(p.round)===calendarRoundSignature(e.round)
             ||(e.round==='ラウンド詳細未確認'
@@ -742,21 +753,23 @@
       const cards=entries.map(e=>{
         const historic=!!e.sourceWindowId,status=historic?'開催履歴':Date.now()<Date.parse(e.startUtc)?'開催予定':'開始時刻経過';
         const link=safeUrl(e.url),time=typeof e.timeJst==='string'?e.timeJst:'—';
+        const timeLabel=e.timeConfirmed===false?'開始時刻未確認':'日本時間 '+time+' 開始';
+        const linkLabel=e.evidenceType==='verified-result-date'?'大会結果・出典 ↗':'Epic大会ページ ↗';
         return '<article class="calendar-upcoming-event'+(historic?' is-history':'')+'" data-scheduled-id="'+escape(e.id)+'">'
           +'<div class="calendar-event-top"><span class="calendar-event-tag '+(historic?'is-history':'is-upcoming')+'">'+status+'</span>'
           +'<span class="calendar-event-tag is-region">'+escape(e.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(e.stage)+'</span>'
           +(e.rewardType==='cosmetic'?'<span class="calendar-event-tag">コスメ報酬</span>':'')+'</div>'
           +'<h3>'+escape(e.name)+'</h3>'
-          +'<p><strong>日本時間 '+escape(time)+' 開始</strong> · '+escape(e.round)+'</p>'
-          +(link?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">Epic大会ページ ↗</a></p>':'')
-          +'<p class="calendar-upcoming-note">'+(historic?'過去の大会開催日をAPIで確認。ASIA選手の出場・戦績・賞金は未確認':'開催日程のみ確認。出場・結果・賞金獲得は未確認')+'</p></article>';
+          +'<p><strong>'+escape(timeLabel)+'</strong> · '+escape(e.round)+'</p>'
+          +(link?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
+          +'<p class="calendar-upcoming-note">'+(historic?(e.evidenceType==='verified-result-date'?'掲載済み戦績の出典から開催日・ラウンドを確認。開始時刻未確認':e.evidenceType==='verified-historical-window'?'個別の開催枠を出典から確認。':'過去の大会開催日をAPIで確認。ASIA選手の出場・戦績・賞金は未確認'):'開催日程のみ確認。出場・結果・賞金獲得は未確認')+'</p></article>';
       }).join('');
       list.insertAdjacentHTML('beforeend',cards);
       root.querySelector('.calendar-detail-head h2').textContent=filters.date.replace(/-/g,'/')+' の大会';
       root.querySelector('.calendar-detail-head p').textContent+=' · 開催履歴'+format(entries.filter(e=>!!e.sourceWindowId).length)+'枠 · 予定'+format(entries.filter(e=>!e.sourceWindowId).length)+'枠';
       root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、過去の大会開催履歴と今シーズンの開催予定も確認できるよ。';
-      root.querySelector('.calendar-note').textContent='※ 開催履歴はOsirion大会APIの終了済みウィンドウ、開催予定は今季の日程（'+siteData.schedule.checkedAt+'時点）から取得。公式大会ID・開始日時を根拠とし、FNCS Division 1以外のFNCS予選は対象外。開催履歴・予定は戦績や獲得賞金・AOT PR・称号に加算しません。';
+      root.querySelector('.calendar-note').textContent='※ 開催履歴はOsirion大会APIの終了済みウィンドウと出典確認済みの過去大会戦績（時刻未確認の場合あり）、開催予定は今季の日程（'+siteData.schedule.checkedAt+'時点）から取得。公式大会ID・開始日時を根拠とし、FNCS Division 1以外のFNCS予選は対象外。開催履歴・予定は戦績や獲得賞金・AOT PR・称号に加算しません。';
       root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。';
     }
     function renderCalendar(){
