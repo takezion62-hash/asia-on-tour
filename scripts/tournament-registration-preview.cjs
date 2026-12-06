@@ -37,6 +37,7 @@ function suggestions(rule){
  return variants.map(fields=>({fields,routes:policyIds({...rule,...fields})})).filter(x=>x.routes.length);
 }
 function windowRoutes(rule,win,routes){
+ if(rule.seasonId==='S44')return require('./automatic-s44-approval.cjs').stageFor(rule,win)?routes.filter(id=>['cash','performance'].includes(id)):[];
  if(!obj(win)||!matchesWindow(rule,win,win.kind))return [];
  const ids=[];
  if(routes.includes('verified')&&['予選','賞金決勝'].includes(win.kind)){
@@ -108,8 +109,8 @@ function diagnose(input,{registry,tournaments,recent={},history={}}){
  if(rule.series==='victory-cup'){cap('予選');cap('賞金決勝');if(E.individualVrPrize(rule,1)===null)hold('rule.prizePerVictory','正のVR賞金は単価未確認。0VR例外は既存専用条件のみ')}
  if(rule.series==='skin-cup'){cap('スキン大会');if(!['solo','duo'].includes(rule.team))hold('rule.team','既存スキン承認はソロ／デュオのみ')}
  if(rule.series==='cash-cup'){
-  cap('単一ラウンド');if(duo){cap('賞金決勝');if(rule.cashFinalAutoApproval!=='verified-duo-round2-rank')hold('rule.cashFinalAutoApproval','決勝は別方式が必要')}
-  if(!obj(rule.rankedEligibility))miss('rule.rankedEligibility','公式参加条件が必要');
+  if(rule.seasonId==='S44'&&rule.advance){cap('予選');cap('賞金決勝')}else{cap('単一ラウンド');if(duo){cap('賞金決勝');if(rule.cashFinalAutoApproval!=='verified-duo-round2-rank')hold('rule.cashFinalAutoApproval','決勝は別方式が必要')}}
+  if(!obj(rule.rankedEligibility)&&!(rule.id==='ch8s1-reload-zero-build-duos-cash-cup'&&str(rule.note)))miss('rule.rankedEligibility','公式参加条件が必要');
  }
  if(rule.series==='performance-evaluation'){
   cap('予選');cap('Performance決勝');
@@ -123,7 +124,7 @@ function diagnose(input,{registry,tournaments,recent={},history={}}){
   if(!pos(rule.sessionMinutes)||!pos(rule.finalSessionMinutes))miss('rule.sessionMinutes/finalSessionMinutes','予選・決勝の公式時間が必要');
  }
  if(['unreal-cup','nvidia-cup'].includes(rule.series)){cap('単一ラウンド');if(!rule.sessionDates)miss('rule.sessionDates','公式開催日が必要')}
- const advance=['victory-cup','performance-evaluation','playstation-cup'].includes(rule.series)||(rule.series==='cash-cup'&&duo);
+ const advance=['victory-cup','performance-evaluation','playstation-cup'].includes(rule.series)||(rule.series==='cash-cup'&&(duo||(rule.seasonId==='S44'&&obj(rule.advance))));
  const cash=['cash-cup','unreal-cup','nvidia-cup','playstation-cup'].includes(rule.series);
  for(const region of [...new Set(regions)].filter(x=>REGIONS.includes(x))){
   const item={region,overseas:region!=='ASIA',advance:null,cosmeticRank:null,payingRank:null};
