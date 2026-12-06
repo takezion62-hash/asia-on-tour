@@ -66,8 +66,8 @@ test('8種類の実績と4形式を定義し、不正なURL条件を既存の選
   assert.deepEqual(normalized, { metric: 'prize', region: 'all', mode: 'all', series: 'all', finalKind: 'all', platform: 'all' });
 });
 
-test('開催地域6地域を独立に絞り込み、国籍やプロフィール文字列から判定しない', () => {
-  const regions = ['ME', 'EU', 'NAC', 'NAW', 'OCE', 'BR'];
+test('開催地域7地域を独立に絞り込み、国籍やプロフィール文字列から判定しない', () => {
+  const regions = ['ME', 'EU', 'NAC', 'NAE', 'NAW', 'OCE', 'BR'];
   const rows = regions.map((region, index) => record(region, { region, player: 'Japan ' + region, prize: (index + 1) * 100 }));
   for (const [index, region] of regions.entries()) {
     const report = build(rows, { region });
@@ -75,7 +75,7 @@ test('開催地域6地域を独立に絞り込み、国籍やプロフィール�
     assert.equal(report.recordCount, 1);
     assert.equal(report.totalPrize, (index + 1) * 100);
   }
-  assert.equal(build(rows).recordCount, 6);
+  assert.equal(build(rows).recordCount, 7);
 });
 
 test('通常BR・ZB・Reload・Reload ZBを混同せず、未確認形式は全形式だけに含める', () => {
