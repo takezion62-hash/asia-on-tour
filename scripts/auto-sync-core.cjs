@@ -37,7 +37,7 @@ function createIndex(config,data){
     accounts.set(id,x.player);
   }
   for(const x of config.windows){
-    if(!x?.eventId||!x.windowId||!dateOK(x.dateJst)||!REGIONS.has(x.region)||!['予選','決勝','賞金決勝','スキン大会','参加確認'].includes(x.kind)||!x.round)throw Error('大会ウィンドウ設定が不正');
+    if(!x?.eventId||!x.windowId||!dateOK(x.dateJst)||!(REGIONS.has(x.region)||(x.seasonId==='S44'&&x.region==='NAE'))||!['予選','決勝','賞金決勝','スキン大会','参加確認'].includes(x.kind)||!x.round)throw Error('大会ウィンドウ設定が不正');
     const t=data.tournaments.catalog.find(y=>y.id===x.tournamentId);
     if(!t||!t.sourceEventIds.includes(x.eventId)||t.seasonId!==x.seasonId||!['solo','duo','trio','squad'].includes(t.team))throw Error('大会カタログ不一致: '+x.windowId);
     if(!x.windowId.startsWith(x.seasonId+'_')||!x.windowId.endsWith('_'+x.region))throw Error('地域/シーズンが不一致');
