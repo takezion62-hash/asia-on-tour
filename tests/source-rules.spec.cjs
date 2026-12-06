@@ -251,7 +251,7 @@ test('S44 rules display all eight registered cards and keep NAE and legacy rules
  await page.locator('#source-rule-region').selectOption('NAE');
  await expect(perf).toContainText('上位33');
  await expect(perf).toContainText('個人 USD 400');
- await expect(perf).toContainText('確認専用');
+ await expect(perf).toContainText('予選突破・決勝VRを自動掲載');
  await page.locator('#source-rule-region').selectOption('NAC');
  await expect(perf).toContainText('NAC：対象外または未確認');
  await expect(perf).not.toContainText('S43開催枠');
