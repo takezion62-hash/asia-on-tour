@@ -206,7 +206,26 @@
         :'<span class="source-rule-region is-unknown">'+esc(r)+'：対象外または未確認</span>').join('');
       out+='<div class="source-rule-fact"><span>公式予選通過条件</span><div class="source-rule-regions">'+values+'</div></div>';
     }
-    if(Number.isFinite(rule.prizePerVictory))out+=fact('決勝1VR賞金','個人 
+    if(Number.isFinite(rule.prizePerVictory))out+=fact('決勝1VR賞金','個人 USD '+fmtNumber(rule.prizePerVictory)+' / チーム USD '+fmtNumber(rule.teamPrizePerVictory));
+    if(rule.cashPrizes){
+      const rows=regions.map(r=>{
+        const tiers=rule.cashPrizes.tiers?.[r];
+        if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown">'+esc(r)+'：対象外または未確認</div>';
+        let prev=0;
+        return '<div class="source-rule-cash-region"><h4>'+esc(r)+'</h4>'+tiers.map(t=>{
+          const first=prev+1;prev=t.through;
+          return '<div class="source-rule-cash-tier"><span>'+esc(first===t.through?first+'位':first+'〜'+t.through+'位')+'</span><strong>USD '+fmtNumber(t.perPlayer)+'</strong></div>';
+        }).join('')+'</div>';
+      }).join('');
+      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance?'決勝':'最終順位')+'）</span><div class="source-rule-cash-grid">'+rows+'</div></div>';
+    }
+    if(rule.cosmeticPrizes?.items)out+=fact('公式報酬候補',rule.cosmeticPrizes.items.join(' / '));
+    if(rule.sessionMinutes)out+=fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':''));
+    const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));
+    if(sessions.length)out+='<details class="source-rule-dates"><summary>登録済み開催日程（日本時間）</summary><div>'+sessions.map(s=>'<p><strong>'+esc(s.region)+'</strong> '+esc(s.round)+' · '+esc(s.dateJst)+' '+esc(s.timeJst)+'</p>').join('')+'</div></details>';
+    return out+'<p class="source-rule-warning">※ S44の公式規則は確認専用。各開催枠の最終条件・本人ID・順位表を確認するまで自動承認しません。</p>';
+  }
+  function ruleMarkup(entry){
     const rule=state.rules.get(entry.id),present=Boolean(rule);
     const ids=rule?.eventIds?.length?rule.eventIds:entry.sourceEventIds||[];
     const url=safeUrl(rule?.source);
