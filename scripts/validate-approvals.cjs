@@ -447,6 +447,7 @@ function audit(results,ledger,players,{promotionEvidence}={}){
    errors.push('Unknown decision/policy: '+entry.id);continue;
   }
   if(r.source!==entry.source||r.verified!==true)errors.push('Published source or verification flag changed: '+entry.id);
+  if(entry.policy==='owner-ten-20261206'&&!require('./publish-owner-ten-20261206.cjs').validRow(r,entry,players))errors.push('Owner ten screenshot evidence altered: '+entry.id);
   if(entry.policy==='owner-eight-20261206'&&!require('./publish-owner-eight-20261206.cjs').validRow(r,entry,players))errors.push('Owner eight screenshot evidence altered: '+entry.id);
   if(entry.policy==='owner-historical-duos-20261205'&&!require('./publish-owner-historical-duos-20261205.cjs').validRow(r,entry,players))errors.push('Owner historical duo screenshot evidence altered: '+entry.id);
   if(entry.policy==='owner-me-performance-20261202'&&!require('./publish-me-performance-20261202.cjs').validRow(r,entry))errors.push('Owner ME Performance screenshot evidence altered: '+entry.id);
