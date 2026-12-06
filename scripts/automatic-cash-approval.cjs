@@ -6,6 +6,7 @@ const {individualRankPrize,payingRank,matchCap}=require('./tournament-rule-engin
 const {verifiedPartialPage,verifiedRankBoundary,FOUR_HOURS,sameScannedCandidate}=require('./verified-partial-page.cjs');
 const {sameRound}=require('./automatic-duo-qualifier-approval.cjs');
 const RULES=selectRules('cash');
+const s44=require('./automatic-s44-approval.cjs');
 const people=row=>Array.isArray(row?.players)&&row.players.length?row.players:[row?.player];
 const teamKey=row=>people(row).slice().sort((a,b)=>a.localeCompare(b,'ja')).join('|');
 const decline=reason=>({approved:false,reason});
@@ -13,6 +14,7 @@ const cashPrize=individualRankPrize;
 function cashLimitForWindow(win){
  const rule=RULES[win?.tournamentId];
  if(!rule)return null;
+ if(rule.seasonId==='S44'){const stage=s44.stageFor(rule,win);return stage?(stage.qualifier?stage.cutoff:payingRank(rule,win.region)):null}
  if(rule.cashFinalAutoApproval==='verified-duo-round2-rank'){
   const final=eventWindow(rule,win,{rounds:[2]});
   return final&&rule.matchCaps['賞金決勝']===6&&rule.advance?.[win.region]===20?20:null;
@@ -29,6 +31,7 @@ function cashLimitForWindow(win){
 // Only registered cash windows; Reload Round 2's participant cap (20) is not its paying rank.
 function prizePrefixEvidence(row,win,cp,now=Date.now()){
  const rule=RULES[row?.tournamentId];
+ if(rule?.seasonId==='S44')return false;
  if(!rule||row?.verified!==true||row.reviewOnly!==true||row.kind!=='参加確認'||row.prize!==null||
   row.tournamentId!==win?.tournamentId||row.seasonId!==win.seasonId||row.region!==win.region||
   row.date!==win.dateJst||row.round!==win.round||row.kind!==win.kind||
@@ -134,6 +137,7 @@ function decideReloadDuoFinal(row,win,checkpoint,data,now=Date.now()){
 function decide(row,win,checkpoint,data,now=Date.now()){
  const rule=RULES[row?.tournamentId];
  if(!rule)return decline('公式賞金ルールが自動掲載対応として登録されていません');
+ if(rule.seasonId==='S44')return s44.decide(rule,row,win,checkpoint,data,now);
  if(rule.cashFinalAutoApproval==='verified-duo-round2-rank')return decideReloadDuoFinal(row,win,checkpoint,data,now);
  if(!row?.reviewOnly||row.kind!=='参加確認'||row.prize!==null||row.verified!==true)
   return decline('確認済みのCash Cup参加候補ではありません');

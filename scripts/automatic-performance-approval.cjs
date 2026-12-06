@@ -5,12 +5,14 @@ const {advancementCutoff,matchCap,qualifies,individualVrPrize}=require('./tourna
 // personal $400 per VR. Legacy seasons and other event formats stay review-only.
 const {verifiedPartialPage,verifiedVrFinal,verifiedQualification}=require('./verified-partial-page.cjs');
 const RULES=selectRules('performance');
+const s44=require('./automatic-s44-approval.cjs');
 const roster=row=>Array.isArray(row?.players)&&row.players.length?row.players:[row?.player];
 const teamSignature=row=>roster(row).slice().sort((a,b)=>a.localeCompare(b,'ja')).join('|');
 const decline=reason=>({approved:false,reason});
 function evaluationStage(win){
  const rule=RULES[win?.tournamentId];
  if(!rule||advancementCutoff(rule,win.region)===null)return null;
+ if(rule.seasonId==='S44')return s44.stageFor(rule,win);
  if(rule.id==='ch7s5-performance-evaluation-trios'&&!['EU','NAC'].includes(win.region))return null;
  const stage=eventWindow(rule,win);
  return stage&&(rule.id!=='ch7s5-performance-evaluation-trios-all'||stage.event===1)?{rule,event:stage.event,round:stage.round}:null;
@@ -39,6 +41,7 @@ function sameAppearance(left,right){
 }
 function vrPrefixEvidence(row,win,cp,data,now=Date.now()){
  const state=evaluationStage(win),rule=state?.rule;
+ if(rule?.seasonId==='S44')return false;
  return state?.round===2&&row?.kind==='参加確認'&&row.reviewOnly===true&&row.vrs>0&&
   row.rank<=advancementCutoff(rule,win.region)&&
   verifiedVrFinal(row,win,cp,rule,{now,stage:'Performance決勝',requirePoints:true})&&
@@ -46,13 +49,15 @@ function vrPrefixEvidence(row,win,cp,data,now=Date.now()){
 }
 function qualificationEvidence(row,win,cp,data,now=Date.now()){
  const state=evaluationStage(win),rule=state?.rule;
+ if(rule?.seasonId==='S44')return state.round===1&&s44.decide(rule,row,win,cp,data,now).approved;
  return state?.round===1&&row?.kind==='参加確認'&&row.reviewOnly===true&&row.prize===null&&
   verifiedQualification(row,win,cp,rule,advancementCutoff(rule,win.region),{now})&&
   Array.isArray(row.teamAccountIds)&&require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],'trio');
 }
 function decide(row,win,checkpoint,data,now=Date.now()){
  const state=evaluationStage(win),rule=state?.rule;
- if(!rule)return decline('公式ルールで登録されたS43 Performance Evaluationではありません');
+ if(!rule)return decline('公式ルールで登録されたPerformance Evaluationではありません');
+ if(rule.seasonId==='S44')return s44.decide(rule,row,win,checkpoint,data,now);
  if(!row?.reviewOnly||row.kind!=='参加確認'||row.prize!==null||row.verified!==true||
     !/^auto-s43-[0-9a-f]{12}$/.test(row.id||''))
   return decline('確定したAPI参加候補と一致しません');

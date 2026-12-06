@@ -27,7 +27,7 @@ function validateRegistry(doc,tournaments){
   if(!url||url.protocol!=='https:'||!URL_HOSTS.has(url.hostname)||url.username||url.password||url.hash)fail(id,'Epic公式規則URLが不正');
   if(!object(rule.matchCaps)||!Object.keys(rule.matchCaps).length||
      Object.entries(rule.matchCaps).some(([name,value])=>!['予選','賞金決勝','スキン大会','単一ラウンド','Performance決勝'].includes(name)||!positive(value)||value>40))fail(id,'公式試合数上限が不正');
-  // S44 rules are display/verification only; do not route them through S43-specific approvals.
+  // S44 exact approval modes and independent regional rules.
   if(rule.seasonId==='S44'){
    const specs={
     'ch8s1-performance-evaluation-trios':{caps:{'予選':8,'Performance決勝':4},advance:33,regions:['EU','NAE'],vr:400},
@@ -40,15 +40,16 @@ function validateRegistry(doc,tournaments){
     'ch8s1-duos-reload-ranked-cup-zb':{caps:{'単一ラウンド':12},cosmetic:true}
    };
    const spec=specs[id],regions=['ASIA','BR','EU','ME','NAE','NAW','OCE'];
-   if(!spec||rule.autoApproval!=='review-only'||rule.cashFinalAutoApproval!==undefined||
+   const approval=spec?.vr?'verified-performance-vr':spec?.cash&&id!=='ch8s1-arenas-fight-night'?'verified-team-rank':'review-only';
+   if(!spec||rule.autoApproval!==approval||rule.cashFinalAutoApproval!==undefined||
       JSON.stringify(rule.eventIds)!==JSON.stringify(t.sourceEventIds)||
       JSON.stringify(rule.matchCaps)!==JSON.stringify(spec?.caps)||
       !rule.source.includes('fortnite-infinite-season-1-official-rules')||!rule.note)
-      fail(id,'S44の確認専用・大会ID・公式試合上限・出典が不正');
+      fail(id,'S44の承認方式・大会ID・公式試合上限・出典が不正');
    if(spec){
     const expected=(spec.regions||regions).slice().sort().join(',');
     if(spec.advance?(Object.keys(rule.advance||{}).sort().join(',')!==expected||Object.values(rule.advance||{}).some(n=>n!==spec.advance)):rule.advance!==undefined)fail(id,'S44公式通過枠が不正');
-    if(spec.vr?(rule.prizePerVictory!==spec.vr||rule.teamPrizePerVictory!==1200||rule.powerRankingTop!==5000):rule.prizePerVictory!==undefined||rule.teamPrizePerVictory!==undefined)fail(id,'S44 VR賞金が不正');
+    if(spec.vr?(rule.prizePerVictory!==spec.vr||rule.teamPrizePerVictory!==1200||rule.powerRankingTop!==5000||rule.finalWinPoints!==100||rule.windowIdPrefix!=='S44_PerformanceEvaluation'):rule.prizePerVictory!==undefined||rule.teamPrizePerVictory!==undefined)fail(id,'S44 VR賞金が不正');
     if(spec.cash){
       const cash=rule.cashPrizes;
       if(cash?.basis!=='per-player'||cash.currency!=='USD'||Object.keys(cash.tiers||{}).sort().join(',')!==expected)fail(id,'S44地域別個人賞金表が不正');
@@ -56,6 +57,17 @@ function validateRegistry(doc,tournaments){
         let prev=0,amount=Infinity;
         if(!Array.isArray(rows)||rows[0]?.through!==1)fail(id,region+'賞金表の先頭が不正');
         else for(const row of rows){if(!positive(row.through)||row.through<=prev||!positive(row.perPlayer)||row.perPlayer>amount)fail(id,region+'賞金表が不正');prev=row.through;amount=row.perPlayer;}
+      }
+      if(id!=='ch8s1-arenas-fight-night'){
+       const small=[[1,300],[2,250],[3,200],[4,150],[5,100]];
+       const medium=[[1,400],[2,300],[3,200],[5,150],[10,100]];
+       const eu=[[1,1000],[2,750],[3,500],[4,400],[5,300],[10,200],[20,100]];
+       const nae=[[1,750],[2,500],[3,400],[4,300],[5,200],[10,150],[15,100]];
+       const zb=[[1,600],[2,450],[3,300],[4,200],[5,150],[8,100]];
+       for(const region of regions){
+        const expected=(id==='ch8s1-reload-zero-build-duos-cash-cup'?(['EU','NAE'].includes(region)?zb:small):region==='EU'?eu:region==='NAE'?nae:['BR','NAW'].includes(region)?medium:small).map(([through,perPlayer])=>({through,perPlayer}));
+        if(JSON.stringify(rule.cashPrizes?.tiers?.[region])!==JSON.stringify(expected))fail(id,region+' S44公式個人賞金と不一致');
+       }
       }
     }else if(rule.cashPrizes!==undefined)fail(id,'S44異なる報酬方式を混在させない');
     if(spec.cosmetic?(!Array.isArray(rule.cosmeticPrizes?.items)||!rule.cosmeticPrizes.items.length||rule.cosmeticPrizes.thresholdStatus!=='window-specific'||rule.cosmeticRanks!==undefined):rule.cosmeticPrizes!==undefined)fail(id,'S44 Rankedの開催枠固有報酬条件が不正');
