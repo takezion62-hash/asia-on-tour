@@ -15,7 +15,7 @@
     }catch{return null}
   };
   const regionLabels=['ME','EU','NAC','NAW','OCE','BR'];
-  const seriesLabel={ 'victory-cup':'Victory Cup','cash-cup':'Cash Cup','skin-cup':'スキン大会','icon-cup':'Icon Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','playstation-cup':'PlayStation Cup','unreal-cup':'Unreal Cup','nvidia-cup':'NVIDIA Cup','test-cup':'Test Cup' };
+  const seriesLabel={ 'victory-cup':'Victory Cup','cash-cup':'Cash Cup','skin-cup':'スキン大会','icon-cup':'Icon Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','playstation-cup':'PlayStation Cup','unreal-cup':'Unreal Cup','nvidia-cup':'NVIDIA Cup','test-cup':'Test Cup','ranked-cup':'Ranked Cup' };
   const modeLabel={solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'};
   const fmtNumber=value=>Number(value).toLocaleString('ja-JP');
   const state={catalog:[],rules:new Map(),sessions:[],search:'',region:'all',status:'registered',visible:12};
@@ -196,6 +196,35 @@
       '全順位表・本人Epic ID・開催地域・開催回・順位の完全照合が取れた場合のみ自動承認します。'+
       '賞金・賞品の実際の受給資格と支払・配布は別途審査が必要です。</p>';
   }
+  function s44ReviewMarkup(rule){
+    const fact=(label,value)=>'<div class="source-rule-fact"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';
+    const regions=state.region==='all'?['OCE','ASIA','ME','EU','BR','NAE','NAW']:[state.region];
+    let out=fact('大会概要',rule.note);
+    if(rule.advance){
+      const values=regions.map(r=>Object.hasOwn(rule.advance,r)
+        ?'<span class="source-rule-region">'+esc(r)+' <strong>上位'+fmtNumber(rule.advance[r])+'</strong></span>'
+        :'<span class="source-rule-region is-unknown">'+esc(r)+'：対象外または未確認</span>').join('');
+      out+='<div class="source-rule-fact"><span>公式予選通過条件</span><div class="source-rule-regions">'+values+'</div></div>';
+    }
+    if(Number.isFinite(rule.prizePerVictory))out+=fact('決勝1VR賞金','個人 USD '+fmtNumber(rule.prizePerVictory)+' / チーム USD '+fmtNumber(rule.teamPrizePerVictory));
+    if(rule.cashPrizes){
+      const rows=regions.map(r=>{
+        const tiers=rule.cashPrizes.tiers?.[r];
+        if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown">'+esc(r)+'：対象外または未確認</div>';
+        let prev=0;
+        return '<div class="source-rule-cash-region"><h4>'+esc(r)+'</h4>'+tiers.map(t=>{
+          const first=prev+1;prev=t.through;
+          return '<div class="source-rule-cash-tier"><span>'+esc(first===t.through?first+'位':first+'〜'+t.through+'位')+'</span><strong>USD '+fmtNumber(t.perPlayer)+'</strong></div>';
+        }).join('')+'</div>';
+      }).join('');
+      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance?'決勝':'最終順位')+'）</span><div class="source-rule-cash-grid">'+rows+'</div></div>';
+    }
+    if(rule.cosmeticPrizes?.items)out+=fact('公式報酬候補',rule.cosmeticPrizes.items.join(' / '));
+    if(rule.sessionMinutes)out+=fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':''));
+    const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));
+    if(sessions.length)out+='<details class="source-rule-dates"><summary>登録済み開催日程（日本時間）</summary><div>'+sessions.map(s=>'<p><strong>'+esc(s.region)+'</strong> '+esc(s.round)+' · '+esc(s.dateJst)+' '+esc(s.timeJst)+'</p>').join('')+'</div></details>';
+    return out+'<p class="source-rule-warning">※ S44の公式規則は確認専用。各開催枠の最終条件・本人ID・順位表を確認するまで自動承認しません。</p>';
+  }
   function ruleMarkup(entry){
     const rule=state.rules.get(entry.id),present=Boolean(rule);
     const ids=rule?.eventIds?.length?rule.eventIds:entry.sourceEventIds||[];
@@ -236,7 +265,7 @@
       '<p class="source-rule-warning">※ 各部門は別の大会ID・形式・報酬圏。現金賞金は$0。衣装等の実際の配布・受給資格は別途確認が必要です。本人Epic IDと保存済み順位表を照合した場合に限り順位報酬として掲載します。ポイント報酬は順位賞とは別の獲得条件です。</p>':'';
     const matchCaps=Object.entries(rule?.matchCaps||{}).map(([stage,limit])=>esc(stage)+' 最大'+fmtNumber(limit)+'試合').join(' / ');
     const details=present?
-      '<div class="source-rule-facts">'+conditions+cash+evalNote+squadsNote+cosmeticDetail+
+      '<div class="source-rule-facts">'+(rule.seasonId==='S44'?s44ReviewMarkup(rule):conditions+cash+evalNote+squadsNote+cosmeticDetail)+
       '<div class="source-rule-fact"><span>試合数の上限</span><strong>'+esc(matchCaps||'未登録')+'</strong></div></div>'
       :'<div class="source-rule-facts"><div class="source-rule-fact"><span>現在の調査状況</span>'+
         '<strong>'+(researchLinks.length?'Epic公式資料の参照先あり · 条件の登録待ち':'公式条件の調査待ち')+'</strong></div>'+

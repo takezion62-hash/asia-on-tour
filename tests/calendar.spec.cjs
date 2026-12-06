@@ -269,6 +269,9 @@ test('カレンダーの大会名から2026/09/06 ME決勝だけを表示し、�
 });
 
 test('大会開催枠の共有URLを開き直しても限定表示を維持し、大会全体へ切り替え・戻る操作が動く',async({page})=>{
+  // This scenario loads the full historical archive twice and traverses browser history.
+  // Keep all state/count assertions; allow extra time on the shared mobile CI runner.
+  test.setTimeout(90_000);
   const source=rows.find(row=>row.date==='2026-09-06'&&row.region==='ME'
     &&row.event==='Console Zero Build Solo Victory Cup'&&row.kind==='賞金決勝');
   expect(source).toBeTruthy();
@@ -276,13 +279,13 @@ test('大会開催枠の共有URLを開き直しても限定表示を維持し�
   const expectedCount=rows.filter(row=>tournamentKey(row,data)===id&&row.date===source.date
     &&row.region===source.region&&(row.round||'ラウンド未確認')===(source.round||'ラウンド未確認')
     &&row.kind===source.kind).length;
-  await page.goto('/?season=all#calendar?month=2026-09&date=2026-09-06');
+  await page.goto('/?season=all#calendar?month=2026-09&date=2026-09-06',{waitUntil:'domcontentloaded'});
   const link=page.locator('.calendar-event h3 a[data-tournament-region="ME"]')
     .filter({hasText:source.event}).first();
   await link.click();
   const scopedURL=page.url();
   await expect(page.locator('[data-tournament-record]')).toHaveCount(expectedCount);
-  await page.reload();
+  await page.reload({waitUntil:'domcontentloaded'});
   await expect(page.locator('.tournament-selected-scope')).toBeVisible();
   await expect(page.locator('[data-tournament-record]')).toHaveCount(expectedCount);
   await page.locator('.tournament-show-all').click();
@@ -291,10 +294,10 @@ test('大会開催枠の共有URLを開き直しても限定表示を維持し�
   const fullCount=rows.filter(row=>tournamentKey(row,data)===id).length;
   await expect(page.locator('[data-tournament-record]')).toHaveCount(fullCount);
   expect(fullCount).toBeGreaterThan(expectedCount);
-  await page.goBack();
+  await page.goBack({waitUntil:'domcontentloaded'});
   await expect(page.locator('.tournament-selected-scope')).toBeVisible();
   await expect(page.locator('[data-tournament-record]')).toHaveCount(expectedCount);
-  await page.goBack();
+  await page.goBack({waitUntil:'domcontentloaded'});
   await expect(page.locator('#page-calendar')).toBeVisible();
   await expect(page.locator('.calendar-day.is-selected')).toHaveAttribute('data-calendar-day','2026-09-06');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);

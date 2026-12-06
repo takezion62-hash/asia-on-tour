@@ -18,7 +18,7 @@ function validateRegistry(doc,tournaments){
   const t=catalog.get(id);
   if(!t){fail(id,'登録済み大会カタログにありません');continue}
   if(rule.seasonId!==t.seasonId||rule.team!==t.team||rule.series!==t.series)fail(id,'シーズン/チーム/シリーズが一致しません');
-  if(!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup'].includes(rule.series))fail(id,'対応していないルールシリーズです');
+  if(!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup','ranked-cup'].includes(rule.series))fail(id,'対応していないルールシリーズです');
   if(!Array.isArray(rule.eventIds)||!rule.eventIds.length||new Set(rule.eventIds).size!==rule.eventIds.length||
       rule.eventIds.some(x=>typeof x!=='string'||!t.sourceEventIds.includes(x)))fail(id,'EpicイベントIDがカタログと不一致');
   if(!TEAMS.has(rule.team))fail(id,'チーム形式が不正');
@@ -27,6 +27,42 @@ function validateRegistry(doc,tournaments){
   if(!url||url.protocol!=='https:'||!URL_HOSTS.has(url.hostname)||url.username||url.password||url.hash)fail(id,'Epic公式規則URLが不正');
   if(!object(rule.matchCaps)||!Object.keys(rule.matchCaps).length||
      Object.entries(rule.matchCaps).some(([name,value])=>!['予選','賞金決勝','スキン大会','単一ラウンド','Performance決勝'].includes(name)||!positive(value)||value>40))fail(id,'公式試合数上限が不正');
+  // S44 rules are display/verification only; do not route them through S43-specific approvals.
+  if(rule.seasonId==='S44'){
+   const specs={
+    'ch8s1-performance-evaluation-trios':{caps:{'予選':8,'Performance決勝':4},advance:33,regions:['EU','NAE'],vr:400},
+    'ch8s1-trios-cash-cup':{caps:{'予選':11,'賞金決勝':6},advance:33,cash:true},
+    'ch8s1-reload-duos-cash-cup':{caps:{'単一ラウンド':12},cash:true},
+    'ch8s1-reload-zero-build-duos-cash-cup':{caps:{'予選':12,'賞金決勝':6},advance:20,cash:true},
+    'ch8s1-arenas-fight-night':{caps:{'単一ラウンド':2},cash:true,regions:['BR','EU','NAE']},
+    'ch8s1-solo-ranked-cup-br':{caps:{'単一ラウンド':11},cosmetic:true},
+    'ch8s1-solo-ranked-cup-zb':{caps:{'単一ラウンド':11},cosmetic:true},
+    'ch8s1-duos-reload-ranked-cup-zb':{caps:{'単一ラウンド':12},cosmetic:true}
+   };
+   const spec=specs[id],regions=['ASIA','BR','EU','ME','NAE','NAW','OCE'];
+   if(!spec||rule.autoApproval!=='review-only'||rule.cashFinalAutoApproval!==undefined||
+      JSON.stringify(rule.eventIds)!==JSON.stringify(t.sourceEventIds)||
+      JSON.stringify(rule.matchCaps)!==JSON.stringify(spec?.caps)||
+      !rule.source.includes('fortnite-infinite-season-1-official-rules')||!rule.note)
+      fail(id,'S44の確認専用・大会ID・公式試合上限・出典が不正');
+   if(spec){
+    const expected=(spec.regions||regions).slice().sort().join(',');
+    if(spec.advance?(Object.keys(rule.advance||{}).sort().join(',')!==expected||Object.values(rule.advance||{}).some(n=>n!==spec.advance)):rule.advance!==undefined)fail(id,'S44公式通過枠が不正');
+    if(spec.vr?(rule.prizePerVictory!==spec.vr||rule.teamPrizePerVictory!==1200||rule.powerRankingTop!==5000):rule.prizePerVictory!==undefined||rule.teamPrizePerVictory!==undefined)fail(id,'S44 VR賞金が不正');
+    if(spec.cash){
+      const cash=rule.cashPrizes;
+      if(cash?.basis!=='per-player'||cash.currency!=='USD'||Object.keys(cash.tiers||{}).sort().join(',')!==expected)fail(id,'S44地域別個人賞金表が不正');
+      else for(const [region,rows] of Object.entries(cash.tiers)){
+        let prev=0,amount=Infinity;
+        if(!Array.isArray(rows)||rows[0]?.through!==1)fail(id,region+'賞金表の先頭が不正');
+        else for(const row of rows){if(!positive(row.through)||row.through<=prev||!positive(row.perPlayer)||row.perPlayer>amount)fail(id,region+'賞金表が不正');prev=row.through;amount=row.perPlayer;}
+      }
+    }else if(rule.cashPrizes!==undefined)fail(id,'S44異なる報酬方式を混在させない');
+    if(spec.cosmetic?(!Array.isArray(rule.cosmeticPrizes?.items)||!rule.cosmeticPrizes.items.length||rule.cosmeticPrizes.thresholdStatus!=='window-specific'||rule.cosmeticRanks!==undefined):rule.cosmeticPrizes!==undefined)fail(id,'S44 Rankedの開催枠固有報酬条件が不正');
+   }
+   continue;
+  }
+  if(rule.series==='ranked-cup')fail(id,'Ranked CupはS44の確認専用規則のみ対応');
   // Unify old NA with NAC only for individually verified event/window IDs.
   // Any other NA or NAC conversion remains forbidden by default.
   if(rule.verifiedLegacyNacWindow!==undefined){
