@@ -223,7 +223,7 @@
     if(rule.sessionMinutes)out+=fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':''));
     const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));
     if(sessions.length)out+='<details class="source-rule-dates"><summary>登録済み開催日程（日本時間）</summary><div>'+sessions.map(s=>'<p><strong>'+esc(s.region)+'</strong> '+esc(s.round)+' · '+esc(s.dateJst)+' '+esc(s.timeJst)+'</p>').join('')+'</div></details>';
-    return out+'<p class="source-rule-warning">※ S44の公式規則は確認専用。各開催枠の最終条件・本人ID・順位表を確認するまで自動承認しません。</p>';
+    return out+'<p class="source-rule-warning">'+(rule.autoApproval==='review-only'?'※ S44の公式規則は確認専用。各開催枠の最終条件・本人ID・順位表を確認するまで自動承認しません。':'※ S44は終了4時間後の確定順位表・公式開催日時・全員のEpic IDを照合した場合のみ自動掲載します。受給資格・実際の支払いは未確認。')+'</p>';
   }
   function ruleMarkup(entry){
     const rule=state.rules.get(entry.id),present=Boolean(rule);

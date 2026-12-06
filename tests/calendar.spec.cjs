@@ -528,3 +528,35 @@ test('legacy verified dates appear in historical-only mode without invented star
  await page.locator('#calendar-region').selectOption('NAC');
  await expect(card).toHaveCount(0);
  });
+
+test('2024 exact Solo Victory Round1 attendance and qualifiers share one calendar slot without promoting results',async({page})=>{
+ const eligible=rows.filter(r=>r.date==='2024-06-18'&&r.region==='NAC'&&r.tournamentId==='ch5s3-solo-victory-cup'&&r.source.includes('Event3Round1_NAC'));
+ expect(eligible.some(r=>r.kind==='参加確認')).toBeTruthy();
+ expect(eligible.some(r=>r.kind==='予選')).toBeTruthy();
+ expect(new Set(eligible.map(sessionKey)).size).toBe(1);
+ await page.goto('/?season=all#calendar?month=2024-06&date=2024-06-18&region=NAC&mode=battle-royale&scope=results');
+ const card=page.locator('.calendar-event').filter({hasText:'Solo Victory Cup Battle Royale'}).filter({hasText:'Round 1'});
+ await expect(card).toHaveCount(1);
+ await expect(card).toContainText('Event 3 · Round 1 / 予選');
+ await card.locator('h3 a').click();
+ await expect(page.locator('#page-tournament')).toBeVisible();
+ await expect(page.locator('[data-tournament-record]')).toHaveCount(eligible.length);
+ expect(eligible.filter(r=>r.kind==='参加確認').every(r=>r.prize===0&&r.rank>5000)).toBe(true);
+});
+test('Solo Series Finals calendar has Day1 and Day2 dates, cumulative cash only at Day2',async({page})=>{
+ await page.goto('/?season=all#calendar?month=2026-01&date=2026-01-25&region=ME&scope=scheduled');
+ const d1=page.locator('[data-scheduled-id="epicgames_S39_SoloSeriesCupFinal_ME/S39_SoloSeriesCupFinal_Day1_ME"]');
+ await expect(d1).toHaveCount(1);
+ await expect(d1).toContainText('Day 1 Finals');
+ await expect(d1).toContainText('1回だけ集計');
+ await page.goto('/?season=all#calendar?month=2026-01&date=2026-01-26&region=ME&scope=scheduled');
+ const d2=page.locator('[data-scheduled-id="epicgames_S39_SoloSeriesCupFinal_ME/S39_SoloSeriesCupFinal_Day2_ME"]');
+ await expect(d2).toHaveCount(1);
+ await expect(d2).toContainText('Day 2 Finals');
+ // Existing NAW cumulative result is already in the canonical archive.
+ await page.goto('/?season=all#calendar?month=2026-01&date=2026-01-26&region=NAW&scope=all');
+ const cumulative=page.locator('.calendar-event').filter({hasText:'Solo Series Finals'}).filter({hasText:'Day 1–2 Finals'});
+ await expect(cumulative).toHaveCount(1);
+ await expect(cumulative).toContainText('賞金は1回のみ集計');
+ await expect(page.locator('[data-scheduled-id="epicgames_S39_SoloSeriesCupFinal_NAW/S39_SoloSeriesCupFinal_Day2_NAW"]')).toHaveCount(0);
+});
