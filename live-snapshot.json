@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-06T18:20:14.083Z",
+  "checkedAt": "2026-12-06T20:42:38.665Z",
   "state": "checked",
   "requestTimes": [
     1796581206235,
@@ -8,10 +8,12 @@
     1796581209236,
     1796581210737,
     1796581212237,
-    1796581213738
+    1796581213738,
+    1796589757028,
+    1796589758530
   ],
   "regionAttempts": {
-    "EU": 1796581206235,
+    "EU": 1796589757028,
     "OCE": 1796114491345,
     "ME": 1796154014724,
     "BR": 1796169611716,
@@ -21,32 +23,26 @@
   "windows": [
     {
       "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
-      "windowId": "S44_PerformanceEvaluation_Event1Round1_EU",
+      "windowId": "S44_PerformanceEvaluation_Event1Round2_EU",
       "region": "EU",
-      "start": 1796576400000,
-      "end": 1796583600000,
+      "start": 1796587200000,
+      "end": 1796594400000,
       "series": "performance-evaluation",
       "eventId": "S44_PerformanceEvaluationTrios",
       "name": "Fortnite Performance Evaluation",
-      "round": "Event 1 · Round 1",
-      "stage": "予選",
-      "fetchedAt": 1796581214078,
-      "totalPages": 8,
-      "entriesScanned": 500,
-      "pagesScanned": 5,
-      "partial": true,
+      "round": "Event 1 · Round 2",
+      "stage": "決勝",
+      "fetchedAt": 1796589758664,
+      "totalPages": 1,
+      "entriesScanned": 31,
+      "pagesScanned": 1,
+      "partial": false,
       "rows": [],
-      "cutoff": {
-        "rank": 33,
-        "ruleId": "ch8s1-performance-evaluation-trios",
-        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-fortnite-infinite-season-1-official-rules?region=NAC",
-        "points": 151,
-        "state": "observed"
-      },
+      "cutoff": null,
       "history": [
         {
-          "at": 1796581214078,
-          "cutoffPoints": 151,
+          "at": 1796589758664,
+          "cutoffPoints": null,
           "rows": []
         }
       ]
@@ -60,6 +56,16 @@
         "region": "EU",
         "start": 1796576400000,
         "end": 1796583600000,
+        "series": "performance-evaluation"
+      }
+    ],
+    "[\"S44_PerformanceEvaluationTrios\",\"EU\",1796587200000]": [
+      {
+        "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
+        "windowId": "S44_PerformanceEvaluation_Event1Round2_EU",
+        "region": "EU",
+        "start": 1796587200000,
+        "end": 1796594400000,
         "series": "performance-evaluation"
       }
     ]
@@ -111,7 +117,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 6,
+  "requestsThisRun": 2,
   "maxRun": 12,
   "maxRolling24h": 48
 }
