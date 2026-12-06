@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-06T13:19:52.419Z",
+  "checkedAt": "2026-12-06T13:31:42.606Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,14 +10,14 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 806,
-  "trackedWindows": 128,
+  "trackedWindows": 127,
   "found": 2,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 0,
-  "completedWindows": 122,
+  "completedWindows": 121,
   "identityConflicts": 3,
-  "alreadyRegistered": 195,
+  "alreadyRegistered": 173,
   "autoApprovedTotal": 4237,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 2,
@@ -30,7 +30,7 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 116,
+  "reviewOnlyWindows": 115,
   "reviewOnlyCandidates": 0,
   "unmappedEvents": 0,
   "unmappedEventIds": [],
@@ -40,11 +40,11 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-06T13:20:01.179Z"
+    "reconciledAt": "2026-12-06T13:31:50.543Z"
   },
   "coverage": {
-    "total": 128,
-    "completed": 122,
+    "total": 127,
+    "completed": 121,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 6,
@@ -53,11 +53,6 @@
     "retryCount": 6,
     "completionPercent": 95.3,
     "byRegion": {
-      "ME": {
-        "total": 20,
-        "completed": 19,
-        "pending": 1
-      },
       "EU": {
         "total": 25,
         "completed": 24,
@@ -82,16 +77,21 @@
         "total": 19,
         "completed": 18,
         "pending": 1
+      },
+      "ME": {
+        "total": 19,
+        "completed": 18,
+        "pending": 1
       }
     },
     "byYear": {
       "2026": {
-        "total": 128,
-        "completed": 122,
+        "total": 127,
+        "completed": 121,
         "pending": 6
       }
     },
-    "outsideScopeCheckpoints": 123,
+    "outsideScopeCheckpoints": 124,
     "samples": [
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
@@ -189,7 +189,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 7,
-    "waitedMs": 4084,
+    "waitedMs": 4422,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -199,7 +199,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-06T13:19:52.371Z",
+    "observedAt": "2026-12-06T13:31:42.558Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -208,8 +208,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "62c190ad37ce3b577e7e4856",
-      "measuredAt": "2026-12-06T13:19:52.419Z",
+      "runId": "a1c0a7136851c408e4888727",
+      "measuredAt": "2026-12-06T13:31:42.606Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -1741,6 +1741,32 @@
         "scannedPages": 0,
         "providerRequests": 7,
         "savedRecheck": null
+      },
+      {
+        "runId": "a1c0a7136851c408e4888727",
+        "measuredAt": "2026-12-06T13:31:42.606Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 7,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -1763,19 +1789,19 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 62,
+        "pendingAtStart": 61,
         "newCandidates": 10,
-        "observedCandidates": 72,
+        "observedCandidates": 71,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 62,
+        "oldPendingAfter": 61,
         "oldOtherRemoved": 0,
         "published": 6,
         "newPublished": 6,
         "newPendingAfter": 4,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 8.33,
+        "autoPublicationRate": 8.45,
         "newCandidatePublicationRate": 60
       }
     }
