@@ -33,7 +33,7 @@ const mixedTeams=require('./partial-team-discovery.cjs');
 const root=path.resolve(__dirname,'..');
 const read=name=>name==='results.json'?readResults(root).rows:JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 const write=(name,obj)=>name==='results.json'?publishResults(root,obj):fs.writeFileSync(path.join(root,name),JSON.stringify(obj,null,2)+'\n');
-const regions=['ME','EU','NAC','NAW','OCE','BR'];
+const regions=['ME','EU','NAC','NAE', 'NAW','OCE','BR'];
 let providerPacer=null;
 function configureProviderPacing(intervalMs){
  providerPacer=createPacer({intervalMs});
@@ -110,8 +110,8 @@ function linkedAccounts(data){
 }
 function parseStage(windowId){
  if(typeof windowId!=='string')return null;
- const event=windowId.match(/Event(\d+)_?Round([12])_(ME|EU|NAC|NAW|OCE|BR)$/);
- const day=windowId.match(/_Round([12])_Day(\d+)_(ME|EU|NAC|NAW|OCE|BR)$/);
+ const event=windowId.match(/Event(\d+)_?Round([12])_(ME|EU|NAC|NAE|NAW|OCE|BR)$/);
+ const day=windowId.match(/_Round([12])_Day(\d+)_(ME|EU|NAC|NAE|NAW|OCE|BR)$/);
  if(!event&&!day)return null;
  const stage=Number(event?event[2]:day[1]);
  const label=event?'Event '+Number(event[1]):'Day '+Number(day[2]);
@@ -122,7 +122,7 @@ function parseStage(windowId){
 function parseReviewStage(windowId){
  const touch=require('./touch-only-stage.cjs').touchStage(windowId);
  if(touch)return {round:touch.round+' / 参加確認',kind:'参加確認'};
- if(typeof windowId!=='string'||!/_?(ME|EU|NAC|NAW|OCE|BR)$/.test(windowId))return null;
+ if(typeof windowId!=='string'||!/_?(ME|EU|NAC|NAE|NAW|OCE|BR)$/.test(windowId))return null;
  const event=windowId.match(/(?:^|_)Event(\d+)_?Round(\d+)(?:_|$)/i);
  const day=windowId.match(/(?:^|_)Round(\d+)_Day(\d+)(?:_|$)/i);
  const generic=windowId.match(/(?:^|_)Event(\d+)(?:_|$)/i);
