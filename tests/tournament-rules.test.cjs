@@ -11,7 +11,17 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
  assert.deepEqual(validateRegistry(registry,tournaments),[]);
- assert.equal(registry.rules.length,49);
+ assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,49);
+ const current=registry.rules.filter(r=>r.seasonId==='S44');
+ const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
+ assert.equal(current.length,8);
+ assert.deepEqual(current.map(r=>r.id).sort(),catalog.map(r=>r.id).sort());
+ for(const rule of current){
+  assert.equal(rule.autoApproval,'review-only');
+  assert.equal(rule.cashFinalAutoApproval,undefined);
+  assert.equal(RULES[rule.id],undefined);
+  assert.equal(CUT_OFFS[rule.id],undefined);
+ }
  assert.equal(Object.keys(RULES).length,20);
  assert.equal(Object.keys(CUT_OFFS).length,18);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
@@ -614,4 +624,16 @@ test('S39 December Reload Duos reviewed publication: scoped rule, two Epic IDs, 
   f=>{f.row.id='auto-s39-000000000000';f.cp.proposals=[f.row]},
   f=>delete f.data.reviewSession
  ]){const f=fixture();mutate(f);assert.equal(result(f).approved,false);}
+});
+
+test('S44 rules remain review-only and never inherit S43 region or advancement conditions',()=>{
+ const current=registry.rules.filter(r=>r.seasonId==='S44');
+ const performance=current.find(r=>r.id==='ch8s1-performance-evaluation-trios');
+ assert.deepEqual(performance.advance,{EU:33,NAE:33});
+ assert.equal(performance.prizePerVictory,400);
+ for(const rule of current){
+  const mutated=clone(registry);
+  mutated.rules.find(r=>r.id===rule.id).autoApproval='verified-team-rank';
+  assert.match(validateRegistry(mutated,tournaments).join('\n'),/S44/);
+ }
 });
