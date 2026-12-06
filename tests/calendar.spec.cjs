@@ -161,6 +161,9 @@ test('シーズンを切り替えると対象期間の最新掲載月へ移動�
 
 
 test('S43海外開催予定を結果と別に表示し、日本時間とEpic公式リンクを確認できる',async({page})=>{
+ // Preserve the S43 regression as a season-specific fixture after rollover.
+ const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'..','schedule.json'),'utf8'));
+ await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...previous,seasonId:'S43',seasonLabel:'CH7 S5',sessions:previous.sessions.filter(s=>s.seasonId==='S43')})}));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/?season=all#calendar?month=2026-11&date=2026-11-08&region=ME&series=cash-cup&mode=reload-zero-build&stage=予選');
  await expect(page.locator('#page-calendar')).toBeVisible();
@@ -509,3 +512,16 @@ test('legacy verified dates appear in historical-only mode without invented star
  await expect(exact).toHaveCount(1);
  await expect(exact).toContainText('日本時間 00:00 開始');
 });
+
+ test('S44 NAE schedule remains separate from NAC and is visible in the calendar',async({page})=>{
+ const schedule=JSON.parse(fs.readFileSync(path.join(__dirname,'..','schedule.json'),'utf8'));
+ const session=schedule.sessions.find(s=>s.seasonId==='S44'&&s.region==='NAE'&&s.eventId==='S44_PerformanceEvaluationTrios'&&s.stage==='予選');
+ expect(session).toBeTruthy();
+ await page.goto('/?season=all#calendar?month='+session.dateJst.slice(0,7)+'&date='+session.dateJst+'&region=NAE&scope=scheduled');
+ const card=page.locator('[data-scheduled-id="'+session.id+'"]');
+ await expect(card).toHaveCount(1);
+ await expect(card).toContainText('NAE');
+ await expect(card).toContainText('日本時間 '+session.timeJst);
+ await page.locator('#calendar-region').selectOption('NAC');
+ await expect(card).toHaveCount(0);
+ });

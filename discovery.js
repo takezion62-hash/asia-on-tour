@@ -8,7 +8,7 @@
   else root.AOTDiscovery=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
-  const REGIONS=Object.freeze(['ME','EU','NAC','NAW','OCE','BR']);
+  const REGIONS=Object.freeze(['ME','EU','NAC','NAE', 'NAW','OCE','BR']);
   const STORAGE_KEY='aot.player-favorites.v1';
   const MAX_FAVORITES=30;
   const text=x=>String(x??'').normalize('NFKC').toLocaleLowerCase('ja').trim()

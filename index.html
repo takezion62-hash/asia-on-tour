@@ -230,6 +230,7 @@
     .region-tag{display:inline-flex;align-items:center;border-radius:7px;font-size:11px;padding:4px 7px;font-weight:900;white-space:nowrap}
     [data-region="ME"]{--region-bg:#302046;--region-border:#9b73c9;--region-text:#d8b4fe}
     [data-region="EU"]{--region-bg:#172b4d;--region-border:#4878b7;--region-text:#93c5fd}
+    [data-region="NAE"]{--region-bg:#302444;--region-border:#9b77cf;--region-text:#dfc5ff}
     [data-region="NAC"]{--region-bg:#123541;--region-border:#32869b;--region-text:#67e8f9}
     [data-region="NAW"]{--region-bg:#432a17;--region-border:#b77536;--region-text:#fdba74}
     [data-region="OCE"]{--region-bg:#103c32;--region-border:#358d70;--region-text:#6ee7b7}
@@ -898,7 +899,7 @@
       <div class="side-bottom"><div class="disclaimer">UNOFFICIAL FAN PROJECT<br>Epic Gamesとは無関係の非公式サイトです</div></div>
     </aside>
     <main class="main" id="top">
-      <div class="topbar"><div class="eyebrow">FORTNITE / COMPETITIVE / ASIA OVERSEAS</div><div class="top-actions"><button type="button" class="quick-find-launch" data-page="search" aria-label="大会と選手を検索">⌕ まとめて検索</button><div class="season-control"><label for="season-select">集計期間</label><select id="season-select" aria-label="シーズンを選択"><option value="all">全期間</option><option value="S43" selected>CH7 S5</option><option value="S42">CH7 S4</option></select></div><span class="season-scope" id="season-scope" aria-live="polite">集計対象：CH7 S5</span></div></div>
+      <div class="topbar"><div class="eyebrow">FORTNITE / COMPETITIVE / ASIA OVERSEAS</div><div class="top-actions"><button type="button" class="quick-find-launch" data-page="search" aria-label="大会と選手を検索">⌕ まとめて検索</button><div class="season-control"><label for="season-select">集計期間</label><select id="season-select" aria-label="シーズンを選択"><option value="all">全期間</option><option value="S44" selected>CH8 S1</option><option value="S43">CH7 S5</option><option value="S42">CH7 S4</option></select></div><span class="season-scope" id="season-scope" aria-live="polite">集計対象：CH8 S1</span></div></div>
       <section class="section active" id="page-home">
         <div class="hero"><div class="hero-copy"><div class="mini-label"><span class="live-dot"></span> <span id="home-season-label">CH7 S5 · OVERSEAS ARCHIVE</span></div><h1>ASIA <span class="tour">ON<br>TOUR.</span></h1><p>日本・ASIA勢は、世界でどこまで戦えるのか<br><span id="home-season-description">CH7 S5の海外サーバー挑戦を記録する</span></p><small>FROM ASIA. ACROSS EVERY REGION.</small></div><div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="planet"></div><span class="spot a"></span><span class="spot b"></span><span class="spot c"></span></div></div>
         <button type="button" class="quick-find-home" data-page="search">⌕ 大会・選手・日付・地域をまとめて検索 <small>気になる選手や大会をすぐ見つける →</small></button>
@@ -928,7 +929,7 @@
           <label for="quickfind-query">キーワード<input id="quickfind-query" type="search" maxlength="160" autocomplete="off" placeholder="例：かめてぃん ME 2026/09/22" aria-label="大会・選手をまとめて検索"></label>
           <div class="quickfind-filter-row">
             <label for="quickfind-date">開催日<input id="quickfind-date" type="date" aria-label="開催日で絞り込む"></label>
-            <label for="quickfind-region">地域<select id="quickfind-region" aria-label="地域で絞り込む"><option value="all">すべての地域</option><option>ME</option><option>EU</option><option>NAC</option><option>NAW</option><option>OCE</option><option>BR</option></select></label>
+            <label for="quickfind-region">地域<select id="quickfind-region" aria-label="地域で絞り込む"><option value="all">すべての地域</option><option>ME</option><option>EU</option><option>NAC</option><option>NAE</option><option>NAW</option><option>OCE</option><option>BR</option></select></label>
             <button id="quickfind-clear" type="button">検索条件をクリア</button>
           </div>
         </div>
@@ -937,7 +938,7 @@
         <div id="quickfind-favorites" class="quickfind-favorites"></div>
         <div id="quickfind-results"></div>
       </section>
-      <section class="section" id="page-results"><div class="page-label">ARCHIVE / 01</div><h1 class="big-title">OVERSEAS RESULTS</h1><p class="explainer" id="archive-season-description">CH7 S5の海外大会アーカイブ。</p><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-results" type="search" placeholder="選手名・大会名を検索" aria-label="選手名や大会名で検索"></div><select id="region-filter" aria-label="遠征先で絞り込み"><option value="all">すべての地域</option><option>ME</option><option>EU</option><option>NAC</option><option>NAW</option><option>OCE</option><option>BR</option></select><select id="stage-filter" aria-label="大会区分で絞り込み"><option value="all">すべての区分</option><option value="賞金決勝">賞金決勝</option><option value="決勝">決勝</option><option value="予選">予選</option><option value="Practice決勝">Practice決勝</option><option value="Performance決勝">Performance決勝</option><option value="スキン大会">スキン大会</option><option value="参加確認">参加確認</option></select><select id="sort-results" aria-label="並び替え"><option value="date">新しい順</option><option value="oldest">古い順</option><option value="rank">順位が高い順</option><option value="kills">キル数順</option><option value="vrs">ビクロイ数が多い順</option><option value="prize">賞金額が多い順</option><option value="points">ポイントが高い順</option><option value="registered">登録が新しい順</option></select><label class="toggle"><input type="checkbox" id="prize-only"> 🏆 賞金獲得のみ</label></div><div class="panel-header"><h2>遠征結果 <span id="result-count">0件</span></h2></div><p class="prize-row-note">🏆 <strong>金色の行＝賞金獲得確定</strong>　·　「賞金決勝」は賞金獲得を意味しないため、賞金ゼロや未確認は別の表示にしているよ</p><p class="footnote" id="unified-participation-status" aria-live="polite">本人ID確認済みの参加記録を読み込み中…</p><div id="result-pagination-top"></div><div id="result-table"></div><div id="result-pagination-bottom"></div><div class="export-tools"><button type="button" class="btn sm ghost" id="export-csv">↓ CSVを書き出し</button></div><p class="footnote">CSVは表示ページに関係なく、選択シーズンと現在の絞り込み結果の全件を出力するよ。chapter・season・seasonId列で各行の対象シーズンを確認できます。デュオの戦績はチーム単位で1行・賞金はチーム合計、prizePerPlayer列は各選手の金額。このサイトは閲覧専用で、掲載済みの戦績を検索・閲覧できるよ</p>
+      <section class="section" id="page-results"><div class="page-label">ARCHIVE / 01</div><h1 class="big-title">OVERSEAS RESULTS</h1><p class="explainer" id="archive-season-description">CH8 S1の海外大会アーカイブ。</p><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-results" type="search" placeholder="選手名・大会名を検索" aria-label="選手名や大会名で検索"></div><select id="region-filter" aria-label="遠征先で絞り込み"><option value="all">すべての地域</option><option>ME</option><option>EU</option><option>NAC</option><option>NAE</option><option>NAW</option><option>OCE</option><option>BR</option></select><select id="stage-filter" aria-label="大会区分で絞り込み"><option value="all">すべての区分</option><option value="賞金決勝">賞金決勝</option><option value="決勝">決勝</option><option value="予選">予選</option><option value="Practice決勝">Practice決勝</option><option value="Performance決勝">Performance決勝</option><option value="スキン大会">スキン大会</option><option value="参加確認">参加確認</option></select><select id="sort-results" aria-label="並び替え"><option value="date">新しい順</option><option value="oldest">古い順</option><option value="rank">順位が高い順</option><option value="kills">キル数順</option><option value="vrs">ビクロイ数が多い順</option><option value="prize">賞金額が多い順</option><option value="points">ポイントが高い順</option><option value="registered">登録が新しい順</option></select><label class="toggle"><input type="checkbox" id="prize-only"> 🏆 賞金獲得のみ</label></div><div class="panel-header"><h2>遠征結果 <span id="result-count">0件</span></h2></div><p class="prize-row-note">🏆 <strong>金色の行＝賞金獲得確定</strong>　·　「賞金決勝」は賞金獲得を意味しないため、賞金ゼロや未確認は別の表示にしているよ</p><p class="footnote" id="unified-participation-status" aria-live="polite">本人ID確認済みの参加記録を読み込み中…</p><div id="result-pagination-top"></div><div id="result-table"></div><div id="result-pagination-bottom"></div><div class="export-tools"><button type="button" class="btn sm ghost" id="export-csv">↓ CSVを書き出し</button></div><p class="footnote">CSVは表示ページに関係なく、選択シーズンと現在の絞り込み結果の全件を出力するよ。chapter・season・seasonId列で各行の対象シーズンを確認できます。デュオの戦績はチーム単位で1行・賞金はチーム合計、prizePerPlayer列は各選手の金額。このサイトは閲覧専用で、掲載済みの戦績を検索・閲覧できるよ</p>
 
       </section>
       <section class="section" id="page-players"><div class="page-label">DATABASE / 02</div><h1 class="big-title">ASIA PLAYERS</h1><p class="explainer" id="players-season-description">選択期間の掲載選手。</p><section class="aot-pr-section" id="aot-pr-section" aria-labelledby="aot-pr-title">
@@ -964,7 +965,7 @@
     <button type="button" data-ranking-platform="mobile" aria-pressed="false" aria-controls="player-earnings-leaders">モバイル</button>
   </div>
   <p class="ranking-platform-note">大会の参加機種条件で分類します。コンソールはPlayStation専用大会も含みます。クロスプラットフォーム大会での個人の使用機種は問いません。機種未確認の戦績は総合にのみ含めます。</p>
-  <div class="ranking-regions" role="group" aria-label="開催地域"><button type="button" id="ranking-region-all" data-ranking-region="all" aria-pressed="true" aria-controls="player-earnings-leaders">ALL</button><button type="button" id="ranking-region-ME" data-ranking-region="ME" data-region="ME" aria-pressed="false" aria-controls="player-earnings-leaders">ME</button><button type="button" id="ranking-region-EU" data-ranking-region="EU" data-region="EU" aria-pressed="false" aria-controls="player-earnings-leaders">EU</button><button type="button" id="ranking-region-NAC" data-ranking-region="NAC" data-region="NAC" aria-pressed="false" aria-controls="player-earnings-leaders">NAC</button><button type="button" id="ranking-region-NAW" data-ranking-region="NAW" data-region="NAW" aria-pressed="false" aria-controls="player-earnings-leaders">NAW</button><button type="button" id="ranking-region-OCE" data-ranking-region="OCE" data-region="OCE" aria-pressed="false" aria-controls="player-earnings-leaders">OCE</button><button type="button" id="ranking-region-BR" data-ranking-region="BR" data-region="BR" aria-pressed="false" aria-controls="player-earnings-leaders">BR</button></div>
+  <div class="ranking-regions" role="group" aria-label="開催地域"><button type="button" id="ranking-region-all" data-ranking-region="all" aria-pressed="true" aria-controls="player-earnings-leaders">ALL</button><button type="button" id="ranking-region-ME" data-ranking-region="ME" data-region="ME" aria-pressed="false" aria-controls="player-earnings-leaders">ME</button><button type="button" id="ranking-region-EU" data-ranking-region="EU" data-region="EU" aria-pressed="false" aria-controls="player-earnings-leaders">EU</button><button type="button" id="ranking-region-NAC" data-ranking-region="NAC" data-region="NAC" aria-pressed="false" aria-controls="player-earnings-leaders">NAC</button><button type="button" id="ranking-region-NAE" data-ranking-region="NAE" data-region="NAE" aria-pressed="false" aria-controls="player-earnings-leaders">NAE</button><button type="button" id="ranking-region-NAW" data-ranking-region="NAW" data-region="NAW" aria-pressed="false" aria-controls="player-earnings-leaders">NAW</button><button type="button" id="ranking-region-OCE" data-ranking-region="OCE" data-region="OCE" aria-pressed="false" aria-controls="player-earnings-leaders">OCE</button><button type="button" id="ranking-region-BR" data-ranking-region="BR" data-region="BR" aria-pressed="false" aria-controls="player-earnings-leaders">BR</button></div>
   <p class="ranking-region-note">地域は大会が開催されたサーバー地域です。選手の国籍ではありません。</p>
   <div class="ranking-filters">
     <label class="ranking-field" for="ranking-metric"><span>ランキング項目</span><select id="ranking-metric"><option value="prize">個人獲得賞金</option><option value="prizeCount">賞金獲得回数</option><option value="finals">掲載済み決勝出場記録</option><option value="wins">賞金決勝・総合優勝</option><option value="podiums">賞金決勝・総合TOP3</option><option value="vrs">海外VR合計</option><option id="ranking-metric-regions" value="regions">遠征地域数</option><option value="skins">スキン獲得回数</option></select></label>
@@ -981,7 +982,7 @@
       <section class="section" id="page-live" aria-labelledby="live-title">
         <div class="live-hero"><p class="live-kicker">ASIA ON TOUR / LIVE TRACKER · PREVIEW</p><h1 class="big-title" id="live-title">LIVE TRACKER</h1><p class="live-copy">海外大会を地域別に追跡する観戦ページ。上部の集計シーズンに関係なく、現在の大会予定を日本時間で表示します。</p><p class="live-notice">試験運用：順位表は先頭最大5ページ・15分ごとの試験取得。開催時間内のみ（取得上限・遅延あり）。未取得の成績・賞金・参加人数を0件とは扱いません。</p></div>
         <div class="live-stats"><div class="live-stat"><span>予定上は開催中</span><strong id="live-active-count">—</strong></div><div class="live-stat"><span>今後48時間の予定</span><strong id="live-upcoming-count">—</strong></div><div class="live-stat"><span>取得済みASIA勢・暫定賞金</span><strong id="live-prize-total">未取得</strong></div></div>
-        <div class="live-controls"><label for="live-region-filter">地域<select id="live-region-filter"><option value="all">全海外地域</option><option>OCE</option><option>ME</option><option>EU</option><option>BR</option><option>NAC</option><option>NAW</option></select></label><span class="live-source" id="live-clock"></span></div>
+        <div class="live-controls"><label for="live-region-filter">地域<select id="live-region-filter"><option value="all">全海外地域</option><option>OCE</option><option>ME</option><option>EU</option><option>BR</option><option>NAC</option><option>NAE</option><option>NAW</option></select></label><span class="live-source" id="live-clock"></span></div>
         <p class="live-source" id="live-schedule-source"></p>
         <div class="panel live-panel" id="live-watch-panel"><h2>お気に入り・LIVE通知 <span>WATCHLIST</span></h2>
           <p class="live-timing">名鑑から選手を登録すると、暫定順位表で優先表示。取得範囲内での参加確認・VR増加・暫定賞金の新高値をこのページで通知します。初回取得は参加確認のみ。ページを開いている間の観測であり、プッシュ通知・確定賞金ではありません。</p>
@@ -1094,7 +1095,7 @@
               <input type="search" id="source-rule-search" placeholder="大会名・シーズン・イベントID" autocomplete="off">
             </label>
             <label for="source-rule-region">確認する開催地域
-              <select id="source-rule-region"><option value="all">全地域</option><option value="ME">ME</option><option value="EU">EU</option><option value="NAC">NAC</option><option value="NAW">NAW</option><option value="OCE">OCE</option><option value="BR">BR</option><option value="ASIA">ASIA（ルール参照）</option></select>
+              <select id="source-rule-region"><option value="all">全地域</option><option value="ME">ME</option><option value="EU">EU</option><option value="NAC">NAC</option><option value="NAE">NAE</option><option value="NAW">NAW</option><option value="OCE">OCE</option><option value="BR">BR</option><option value="ASIA">ASIA（ルール参照）</option></select>
             </label>
             <label for="source-rule-filter">ルール登録状況
               <select id="source-rule-filter"><option value="registered">公式規則登録済み</option><option value="all">すべての大会</option><option value="pending">ルール未登録のみ</option></select>
@@ -1110,22 +1111,22 @@
     </main>
   </div>
 
-  <script src="./rankings.js" defer></script>
+  <script src="./rankings.js?v=s44-nae-20261206" defer></script>
   <script src="./aot-pr.js?v=1.12.0" defer></script>
-  <script src="./participation-pr.js?v=1.0.0" defer></script>
+  <script src="./participation-pr.js?v=s44-nae-20261206" defer></script>
   <script src="./achievements.js?v=8-dual-world-triple-vr-20261107" defer></script>
   <script src="./growth.js?v=1" defer></script>
-  <script src="./player-style.js?v=four-axis-v6-20261112" defer></script>
+  <script src="./player-style.js?v=s44-nae-20261206" defer></script>
   <script src="./player-style-view.js?v=four-axis-v6-20261112" defer></script>
-  <script src="./compare.js?v=1" defer></script>
+  <script src="./compare.js?v=s44-nae-20261206" defer></script>
   <script src="./tracker-summary.js?v=tracker-basics-v1-20261110" defer></script>
   <script src="./participation-ui.js?v=unified-participation-20261129" defer></script>
   <script src="./profile-layout.js?v=profile-tabs-v1-20261112" defer></script>
-  <script src="./discovery.js?v=discovery-20261112" defer></script>
+  <script src="./discovery.js?v=s44-nae-20261206" defer></script>
   <script src="./discovery-ui.js?v=1" defer></script>
-  <script src="./live-tracker.js?v=9-partial" defer></script>
+  <script src="./live-tracker.js?v=s44-nae-20261206" defer></script>
   <script src="./team-chemistry.js?v=1" defer></script>
-  <script src="./app.js?v=legacy-calendar-20261206" defer></script>
+  <script src="./app.js?v=s44-nae-20261206" defer></script>
   <script src="./auto-sync-ui.js?v=5-new-player-backfill" defer></script>
   <script src="./source-rules.js?v=12-widowmaker-zb-mobile-20261120" defer></script>
 </body>

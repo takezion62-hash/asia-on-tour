@@ -9,7 +9,7 @@
   else root.AsiaPlayerStyle=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
-  const REGIONS=Object.freeze(['ME','EU','NAC','NAW','OCE','BR']);
+  const REGIONS=Object.freeze(['ME','EU','NAC','NAE', 'NAW','OCE','BR']);
   const TEAMS=Object.freeze(['solo','duo','trio','squad']);
   const STYLES=Object.freeze({attack:'高火力型',victory:'勝ち切り型',balanced:'バランス型',unrated:'分析データ不足'});
   const FILTER_DEFAULTS=Object.freeze({season:'all',team:'all',mode:'all',series:'all',region:'all'});

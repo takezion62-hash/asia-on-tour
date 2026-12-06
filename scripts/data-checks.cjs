@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const trackerSummary = require('../tracker-summary.js');
-const regions = ['ME', 'EU', 'NAC', 'NAW', 'OCE', 'BR'];
+const regions = ['ME', 'EU', 'NAC', 'NAE', 'NAW', 'OCE', 'BR'];
 const axes = ['series', 'mode', 'subtype', 'team', 'platform'];
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const text = x => typeof x === 'string' && x.trim().length > 0 && x === x.trim();
@@ -167,7 +167,7 @@ function validateData(data) {
     check(!ids.has(id), 'results.json', id, 'id', '戦績IDが重複しています。'); ids.add(id);
     check(row.kind !== 'コスメ大会', 'results.json', id, 'kind', '大会区分は「スキン大会」に統一してください。');
     check(/^\d{4}-\d{2}-\d{2}$/.test(row.date) && !Number.isNaN(Date.parse(row.date)) && new Date(row.date).toISOString().slice(0, 10) === row.date, 'results.json', id, 'date', '実在する日付をYYYY-MM-DD形式で指定してください。');
-    check(regions.includes(row.region), 'results.json', id, 'region', '地域はME・EU・NAC・NAW・OCE・BRのいずれかです。');
+    check(regions.includes(row.region), 'results.json', id, 'region', '地域はME・EU・NAC・NAE・NAW・OCE・BRのいずれかです。');
     for (const field of ['rank', 'points', 'kills', 'vrs', 'prize']) {
       check(Object.hasOwn(row, field), 'results.json', id, field, '必須フィールドがありません。不明な値はnullにしてください。');
       if (row[field] === null) continue;

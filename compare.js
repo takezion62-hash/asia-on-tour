@@ -9,7 +9,7 @@
   else root.AsiaCompare=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
-  const REGIONS=Object.freeze(['ME','EU','NAC','NAW','OCE','BR']);
+  const REGIONS=Object.freeze(['ME','EU','NAC','NAE', 'NAW','OCE','BR']);
   const MODES=Object.freeze(['battle-royale','zero-build','reload','reload-zero-build']);
   const FINAL_KINDS=new Set(['賞金決勝','決勝','Practice決勝','Performance決勝']);
   const MAX_PLAYERS=3;

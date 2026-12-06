@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const REGIONS=new Set(['ME','EU','NAC','NAW','OCE','BR']);
+const REGIONS=new Set(['ME','EU','NAC','NAE','NAW','OCE','BR']);
 const UNREAL_REGIONS=['EU','NAC','NAW','BR','ME','ASIA','OCE'];
 const TEAMS=new Set(['solo','duo','trio','squad']);
 const URL_HOSTS=new Set(['fortnite.com','www.fortnite.com']);

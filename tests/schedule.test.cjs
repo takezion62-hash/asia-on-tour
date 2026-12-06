@@ -8,11 +8,11 @@ const data=JSON.parse(fs.readFileSync(path.join(root,'schedule.json'),'utf8'));
 const results=require('./production-results.cjs');
 const regions=['ME','EU','NAC','NAW','OCE','BR'];
 const ids=new Set(data.sessions.map(x=>x.id));
-test('S43 schedule is a separate source-backed current snapshot and preserves results',()=>{
+test('S44 schedule is a separate source-backed current snapshot and preserves results',()=>{
  assert.equal(data.version,1);
- assert.equal(data.seasonId,'S43');
+ assert.equal(data.seasonId,'S44');
  assert.equal(data.timezone,'Asia/Tokyo');
- assert.match(data.checkedAt,/^2026-(?:11-0[4-9]|12-01)$/);
+ assert.match(data.checkedAt,/^2026-12-\d{2}$/);
  assert.equal(ids.size,data.sessions.length);
  assert.ok(data.sessions.length>=100);
  assert.ok(results.every(x=>!ids.has(x.id)));
@@ -21,8 +21,8 @@ test('S43 schedule is a separate source-backed current snapshot and preserves re
 });
 test('every session is a real official URL, overseas region and non-region-locked tournament',()=>{
  for(const x of data.sessions){
-  assert.equal(x.seasonId,'S43',x.id);
-  assert.ok(regions.includes(x.region),x.id);
+  assert.ok(['S43','S44'].includes(x.seasonId),x.id);
+  assert.ok((x.seasonId==='S44'?[...regions,'NAE']:regions).includes(x.region),x.id);
   assert.ok(!/\bfncs\b/i.test(x.name)||/FNCS\s+Division\s*1/i.test(x.name),x.id);
   assert.equal(x.url,'https://www.fortnite.com/competitive/events/'+x.eventId+'/?region='+x.region,x.id);
   assert.ok(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00Z$/.test(x.startUtc),x.id);
@@ -145,3 +145,11 @@ test('Zero Build Squads Test Cup is a separate no-prize event with six exact ove
   assert.equal(x.sourceWindowId,id+'_Event1_'+region);
  }
 });
+
+ test('S44 retains separate NAE sessions and historic S43 evidence',()=>{
+ const current=data.sessions.filter(s=>s.seasonId==='S44');
+ assert.ok(current.length>=136);
+ assert.ok(current.some(s=>s.region==='NAE'));
+ assert.ok(data.sessions.some(s=>s.seasonId==='S43'&&s.region==='NAC'));
+ assert.ok(current.every(s=>!('prize' in s)));
+ });

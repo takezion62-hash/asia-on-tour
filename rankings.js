@@ -6,7 +6,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const REGIONS = Object.freeze(['ME', 'EU', 'NAC', 'NAW', 'OCE', 'BR']);
+  const REGIONS = Object.freeze(['ME', 'EU', 'NAC', 'NAE', 'NAW', 'OCE', 'BR']);
   const MODES = Object.freeze(['battle-royale', 'zero-build', 'reload', 'reload-zero-build']);
   // Tournament eligibility, not the player's input device. PlayStation-only
   // tournaments are a subset of console; unknown is never inferred.

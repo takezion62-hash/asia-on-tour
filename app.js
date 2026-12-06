@@ -12,7 +12,7 @@
       throw new Error('Invalid season data manifest');
     const requestId=new URL(window.location.href).searchParams.get('season');
     const initialSeason=Object.hasOwn(manifest.scopes,requestId)?requestId:
-      (Object.hasOwn(manifest.scopes,'S43')?'S43':'all');
+      (Object.hasOwn(manifest.scopes,'S44')?'S44':Object.hasOwn(manifest.scopes,'S43')?'S43':'all');
     const seasonPromises=new Map(),seasonRankingsCache=new Map();
     let fullResults=null,fullResultsPromise=null;
     async function fetchSeason(id){
@@ -56,7 +56,7 @@
     let builtIn=siteData.results;
     const updateEntries=siteData.updates?.entries||[];
     const candidates=siteData.players.candidates;
-    const regions=['ME','EU','NAC','NAW','OCE','BR'];
+    const regions=['ME','EU','NAC','NAE', 'NAW','OCE','BR'];
     const discovery=window.AOTDiscovery;
     if(!discovery||discovery.VERSION!==1)throw new Error('Unified discovery module missing');
     const $=s=>document.querySelector(s);
@@ -183,7 +183,7 @@
       return classified;
     }
     // Season identity is explicit metadata, never inferred from dates or S-number arithmetic.
-    const currentSeasonId='S43';
+    const currentSeasonId=siteData.schedule?.seasonId||'S43';
     const unknownSeason=()=>({id:'unknown',seasonId:'unknown',chapter:null,season:null,label:'未確認'});
     function buildSeasonMetadata(){
       const definitions=new Map(),conflicts=new Set();
@@ -494,7 +494,7 @@
         tournament:t,
         aliases:siteData.players.confirmedAliases||{},
         labels:[...tournamentAxes.flatMap(a=>tournamentAxisValues(t,a.key).map(value=>tournamentLabel(a.key,value))),
-          {ME:'中東',EU:'ヨーロッパ',NAC:'北米中部',NAW:'北米西部',OCE:'オセアニア',BR:'ブラジル'}[e.region]||'']
+          {ME:'中東',EU:'ヨーロッパ',NAC:'北米中部',NAE:'北米東部',NAW:'北米西部',OCE:'オセアニア',BR:'ブラジル'}[e.region]||'']
       });
     }
     function tournamentFilterCounts(axis,filters={}){
@@ -722,7 +722,7 @@
       }
       const selector=root.querySelector('#calendar-series');
       if(selector){
-        selector.insertAdjacentHTML('beforeend','<option value="ranked-cup">Ranked Cup</option>');
+        if(!selector.querySelector('option[value="ranked-cup"]'))selector.insertAdjacentHTML('beforeend','<option value="ranked-cup">Ranked Cup</option>');
         selector.value=filters.series;
       }
       const stage=root.querySelector('#calendar-stage');
@@ -2295,7 +2295,7 @@
           +(source?'<a class="home-record-source" href="'+escape(source)+'" target="_blank" rel="noopener noreferrer">出典で確認 ↗</a>':'<span class="home-record-detail">出典URL未登録</span>')+'</article>';
       }).join(''):'<div class="empty">この期間に掲載できる確認済みの賞金・総合TOP3・スキン報酬記録はまだありません。</div>';
     }
-    function renderHome(){const a=all(),summary=manifest.scopes[selectedSeason];$('#stat-results').textContent=summary?.count??a.length;$('#stat-players').textContent=summary?.players??new Set(a.flatMap(names)).size;$('#stat-regions').textContent=summary?.regions??new Set(a.map(e=>e.region)).size;$('#stat-top10').textContent=summary?.top10??a.filter(e=>e.rank<=10).length;const latest=a.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,3);$('#latest-results').innerHTML=latest.length?latest.map(resultCard).join(''):'<div class="empty">まだ戦績が登録されていないよ</div>';$('#region-breakdown').innerHTML=regions.map(r=>{const n=summary?.regionCounts?.[r]??a.filter(e=>e.region===r).length;const percent=(summary?.count??a.length)?(n/(summary?.count??a.length)*100):0;return `<div class="region-entry"><div class="reg-left"><div class="flag" data-region="${escape(r)}">${escape(r)}</div><div class="reg-details"><strong>${{ME:'中東',EU:'ヨーロッパ',NAC:'北米中部',NAW:'北米西部',OCE:'オセアニア',BR:'ブラジル'}[r]}</strong><small>${n?'登録あり':'未登録'}</small><div class="reg-bar"><span style="width:${percent}%"></span></div></div></div><span class="reg-count">${n}</span></div>`}).join('');renderHomeShowcase();renderHomeRecords()}
+    function renderHome(){const a=all(),summary=manifest.scopes[selectedSeason];$('#stat-results').textContent=summary?.count??a.length;$('#stat-players').textContent=summary?.players??new Set(a.flatMap(names)).size;$('#stat-regions').textContent=summary?.regions??new Set(a.map(e=>e.region)).size;$('#stat-top10').textContent=summary?.top10??a.filter(e=>e.rank<=10).length;const latest=a.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,3);$('#latest-results').innerHTML=latest.length?latest.map(resultCard).join(''):'<div class="empty">まだ戦績が登録されていないよ</div>';$('#region-breakdown').innerHTML=regions.map(r=>{const n=summary?.regionCounts?.[r]??a.filter(e=>e.region===r).length;const percent=(summary?.count??a.length)?(n/(summary?.count??a.length)*100):0;return `<div class="region-entry"><div class="reg-left"><div class="flag" data-region="${escape(r)}">${escape(r)}</div><div class="reg-details"><strong>${{ME:'中東',EU:'ヨーロッパ',NAC:'北米中部',NAE:'北米東部',NAW:'北米西部',OCE:'オセアニア',BR:'ブラジル'}[r]}</strong><small>${n?'登録あり':'未登録'}</small><div class="reg-bar"><span style="width:${percent}%"></span></div></div></div><span class="reg-count">${n}</span></div>`}).join('');renderHomeShowcase();renderHomeRecords()}
     function renderPlayerCard(p){const events=seasonPlayerIndex().byName.get(p.name)||[];const sum=playerPrizeTotal(p.name);const evolution=manifest.previews?.[p.name]||(fullResults?achievementsForPlayer(p.name).evolution:{earnedStages:0,totalStages:0});const featured=evolution.featured;return `<a class="player" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}"><div class="player-top"><div class="avatar">${escape(p.initials)}</div><div><div class="player-name">${escape(p.name)}</div><div class="player-region">🌏 遠征関連選手 · ${events.length?'戦績掲載中':'海外結果を調査中'}</div></div></div><div class="player-blurb"><span class="season-biography-note">${candidateNames.has(p.name)?'紹介文：CH7 S4時点':'掲載選手'}</span>${escape(p.desc)}</div><div class="player-achievement-preview" data-player-achievement="${escape(featured?.id||'none')}" data-evolution-tier="${escape(featured?.current?.tier||'locked')}"><span aria-hidden="true">${escape(featured?.icon||'🏅')}</span> ${escape(featured?.current?.title||'実績に挑戦中')} <small>· ${format(evolution.earnedStages)}/${format(evolution.totalStages)}</small></div><div class="player-earnings${sum?'':' zero'}"><span>🏆 ${escape(seasonLabel())}の確認済み賞金<br><small>掲載済み・確認済みの個人累計</small></span><strong>${events.length?'$'+format(sum):'未登録'}</strong></div><div class="player-bottom"><span>掲載された海外戦績 <strong>${events.length}</strong> 件</span><span class="player-card-action">プロフィールを見る →</span></div></a>`}
     let visible=[]; let selectedPlayer=null;
     const ARCHIVE_PAGE_SIZE=50;

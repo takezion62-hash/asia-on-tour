@@ -10,7 +10,7 @@
   else root.AotParticipationPR=api;
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
-  const REGIONS=new Set(['ME','EU','NAC','NAW','OCE','BR']);
+  const REGIONS=new Set(['ME','EU','NAC','NAE', 'NAW','OCE','BR']);
   const TEAM={solo:1,duo:2,trio:3,squad:4};
   const members=row=>Array.isArray(row?.players)&&row.players.length?row.players:[row?.player];
   const numeric=value=>Number.isSafeInteger(value)&&value>=0;

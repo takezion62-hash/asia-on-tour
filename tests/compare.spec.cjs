@@ -32,7 +32,8 @@ test('2人を比較して3人目を追加・除外でき、比較リンクに全
  await expect(page.locator('[data-compare-value="pr"]')).toHaveCount(2);
  await expect(page.locator('[data-compare-value="cash"]')).toHaveCount(2);
  await expect(page.locator('[data-compare-value="vrs"]')).toHaveCount(2);
- await expect(page.locator('.compare-region-table tbody tr')).toHaveCount(6);
+ await expect(page.locator('.compare-region-table tbody tr')).toHaveCount(7);
+ await expect(page.locator('.compare-region-table tbody tr').filter({hasText:/\bNAE\b/})).toHaveCount(1);
  await page.locator('#compare-player-input').fill(nameC);
  await page.locator('#compare-add-form button[type="submit"]').click();
  await expect(page.locator('[data-compare-summary]')).toHaveCount(3);

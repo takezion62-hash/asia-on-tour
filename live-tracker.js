@@ -4,7 +4,7 @@
  else root.AOTLiveTracker=api;
 })(typeof window==='object'?window:globalThis,function(){
  'use strict';
- const REGIONS=['OCE','ME','EU','BR','NAC','NAW'];
+ const REGIONS=['OCE','ME','EU','BR','NAC','NAE', 'NAW'];
  const HOUR=3600000;
  const dateJst=ms=>new Date(ms+9*HOUR).toISOString().slice(0,10);
  const stamp=ms=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
