@@ -95,3 +95,45 @@ test('watchdog runs only trusted main code, no data publication or scanner safet
   assert.match(original,/cancel-in-progress: false/);
  }
 });
+
+test('history recovery is limited to one unexecuted scheduled startup failure in the current slot',()=>{
+ const runs=fresh();
+ const failed={...run(history,now-60*min,'completed','startup_failure',80),
+  event:'schedule',run_attempt:1,updated_at:new Date(now-55*min).toISOString()};
+ runs[history]=[failed];
+ assert.deepEqual(choose({runs}),{action:'dispatch',target:history,recoveryRunId:80});
+ for(const variant of [{conclusion:'failure'},{conclusion:'timed_out'},{conclusion:'cancelled'},
+  {conclusion:'skipped'},{event:'workflow_dispatch'},{run_attempt:2},{run_attempt:undefined},
+  {updated_at:new Date(now-10*min).toISOString()}]){
+  assert.equal(choose({runs:{...runs,[history]:[{...failed,...variant}]}}).action,'not-due');
+ }
+ for(const opts of [{liveDue:true},{recovering:true},{cooldown:true},{enabled:{...enabled,[history]:false}}])
+  assert.notEqual(choose({runs,...opts}).recoveryRunId,80);
+ const prior={...run(history,now-65*min,'completed','startup_failure',81),event:'workflow_dispatch'};
+ assert.equal(choose({runs:{...runs,[history]:[failed,prior]}}).action,'not-due');
+ const newer={...run(history,now-5*min,'completed','failure',82),event:'workflow_dispatch'};
+ assert.equal(choose({runs:{...runs,[history]:[failed,newer]}}).action,'not-due');
+});
+test('startup recovery requires an empty job list and rechecks run history before dispatch',async()=>{
+ const runs=fresh();
+ runs[history]=[{...run(history,now-60*min,'completed','startup_failure',80),
+  event:'schedule',run_attempt:1,updated_at:new Date(now-55*min).toISOString()}];
+ const args={token:'fixture-token',repo:'takezion62-hash/asia-on-tour',now,enabled,liveDue:false,cooldown:false};
+ const mock=({jobs=0,race=false,status=200}={})=>{
+  let posts=0,reads=0;
+  return {posts:()=>posts,fetcher:async(url,opts)=>{
+   if(opts.method==='POST'){posts++;return new Response(null,{status:204})}
+   if(url.includes('/runs/80/jobs?'))return status===200?Response.json({total_count:jobs,jobs:jobs?[{id:3}]:[]}):new Response(null,{status});
+   if(url.includes('/actions/runs?'))return Response.json({total_count:0,workflow_runs:[]});
+   const t=TARGETS.find(t=>url.includes('/workflows/'+t.file+'/runs?'));
+   if(!t)throw Error('unexpected endpoint');
+   const entries=t.file===history&&++reads>1&&race?[run(history,now-min)]:runs[t.file];
+   return Response.json({total_count:entries.length,workflow_runs:entries});
+  }};
+ };
+ const good=mock();assert.equal((await inspect({...args,fetcher:good.fetcher})).action,'dispatched');assert.equal(good.posts(),1);
+ for(const opts of [{jobs:1},{race:true}]){
+  const m=mock(opts);assert.equal((await inspect({...args,fetcher:m.fetcher})).action,'startup-recovery-held');assert.equal(m.posts(),0);
+ }
+ const denied=mock({status:403});await assert.rejects(inspect({...args,fetcher:denied.fetcher}),/job check failed/);assert.equal(denied.posts(),0);
+});

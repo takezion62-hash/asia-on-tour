@@ -1,6 +1,7 @@
 'use strict';
 // The watchdog schedules existing workflows only; no provider calls, file
-// writes, publishing, retries of failed jobs or cancellation of queued work.
+// writes, publishing, retries of executed failed jobs or cancellation of queued work.
+// Only a scheduled history startup failure with no jobs may get one fresh dispatch.
 const MIN=60000,HOUR=60*MIN;
 const TARGETS=Object.freeze([
  {file:'live-tracker-sync.yml',name:'AOT LIVE TRACKER bounded refresh',interval:30*MIN},
@@ -16,7 +17,24 @@ function slot(target,now){
  return Math.max(...[day-24*HOUR,day].flatMap(d=>target.hours.map(h=>d+h*HOUR+target.minute*MIN)).filter(t=>t<=now-GRACE));
 }
 function targetOf(r){return TARGETS.find(t=>r.path==='.github/workflows/'+t.file||r.name===t.name);}
-function plan({now,runs,active=[],enabled,liveDue=false,cooldown=false}){
+function startupRecovery(entries,now){
+ const target=TARGETS.find(t=>t.file==='history-sync.yml');
+ const sorted=[...entries].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+ const latest=sorted[0];
+ const scheduledSlot=slot(target,now+GRACE);
+ if(!latest||latest.conclusion!=='startup_failure'||latest.event!=='schedule'||
+    latest.run_attempt!==1||!Number.isSafeInteger(latest.id))return null;
+ const created=Date.parse(latest.created_at),ended=Date.parse(latest.updated_at);
+ // At most one extra attempt in a native slot, only after a cool-off.
+ // Never retry a manual/previous recovery, or compete with the next cron.
+ if(created<scheduledSlot||!Number.isFinite(ended)||ended<created||
+    now-ended<GRACE||now-created>=target.interval||
+    scheduledSlot+target.interval-now<GRACE)return null;
+ if(sorted.some(r=>r.id!==latest.id&&Date.parse(r.created_at)>=scheduledSlot&&
+     (r.event==='workflow_dispatch'||r.conclusion==='startup_failure')))return null;
+ return {action:'dispatch',target:target.file,recoveryRunId:latest.id};
+}
+function plan({now,runs,active=[],enabled,liveDue=false,cooldown=false,recovering=false}){
  if(!Number.isFinite(now)||!runs||!Array.isArray(active)||!enabled)throw Error('Invalid watchdog inputs');
  const busy=[...active,...Object.values(runs).flat()].filter(r=>targetOf(r)&&r.status!=='completed');
  if(busy.length){
@@ -33,7 +51,7 @@ function plan({now,runs,active=[],enabled,liveDue=false,cooldown=false}){
   if(!Array.isArray(entries)||entries.some(r=>r.status!=='completed'||!Number.isFinite(Date.parse(r.created_at))||Date.parse(r.created_at)>now+5*MIN))
    throw Error('Invalid run history for '+t.file);
   const last=Math.max(0,...entries.map(r=>Date.parse(r.created_at)));
-  // A recent failed run counts as an attempt; never loop on a failing slot.
+  // A recent failed run counts as an attempt; do not loop on an executed failure.
   if(t.file==='live-tracker-sync.yml'){
    if(liveDue&&now-last>=t.interval)candidates.push({file:t.file,delay:Infinity});
   }else{
@@ -43,9 +61,14 @@ function plan({now,runs,active=[],enabled,liveDue=false,cooldown=false}){
   }
  }
  candidates.sort((a,b)=>b.delay-a.delay||TARGETS.findIndex(t=>t.file===a.file)-TARGETS.findIndex(t=>t.file===b.file));
- return candidates.length?{action:'dispatch',target:candidates[0].file}:{action:'not-due',target:null};
+ if(candidates.length)return {action:'dispatch',target:candidates[0].file};
+ if(!liveDue&&!recovering&&enabled['history-sync.yml']===true){
+  const recovery=startupRecovery(runs['history-sync.yml'],now);
+  if(recovery)return recovery;
+ }
+ return {action:'not-due',target:null};
 }
-async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,cooldown}){
+async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,cooldown,recovering=false}){
  if(repo!=='takezion62-hash/asia-on-tour'||!token)throw Error('Watchdog requires trusted repository and Actions token');
  const base='https://api.github.com/repos/'+repo+'/actions/';
  const headers={authorization:'Bearer '+token,accept:'application/vnd.github+json','x-github-api-version':'2022-11-28','user-agent':'aot-launch-watchdog','cache-control':'no-cache'};
@@ -90,12 +113,29 @@ async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,
   if(j.total_count>0&&!j.workflow_runs.length)throw Error('Missing run history');
   runs[t.file]=j.workflow_runs;
  }
- const result=plan({now,runs,enabled,liveDue,cooldown});
+ const result=plan({now,runs,enabled,liveDue,cooldown,recovering});
  if(result.action!=='dispatch')return result;
  // Recheck immediately before the single allowlisted dispatch to reduce races
  // with a native cron or the completion-triggered LIVE workflow.
  const newer=await busyRuns();
  if(newer.length)return plan({now,runs:{},active:newer,enabled,liveDue,cooldown});
+ if(result.recoveryRunId){
+  // Fail closed unless GitHub proves that no job ever started. No provider
+  // requests, partial publishing or validation failure may be retried here.
+  const jobsResponse=await fetcher(base+'runs/'+result.recoveryRunId+'/jobs?filter=all&per_page=1',{
+   headers,signal:AbortSignal.timeout(12000)});
+  if(!jobsResponse.ok)throw Error('Startup recovery job check failed: HTTP '+jobsResponse.status);
+  const jobs=await jobsResponse.json();
+  if(jobs.total_count!==0||!Array.isArray(jobs.jobs)||jobs.jobs.length!==0||
+     /rel="next"/.test(jobsResponse.headers.get('link')||''))
+   return {action:'startup-recovery-held',target:null};
+  const latest=await get('workflows/'+result.target+'/runs?branch=main&per_page=30');
+  if(latest.total_count>0&&!latest.workflow_runs.length)throw Error('Missing recovery history');
+  const check=plan({now,runs:{...runs,[result.target]:latest.workflow_runs},enabled,liveDue,cooldown,recovering});
+  if(check.recoveryRunId!==result.recoveryRunId)return {action:'startup-recovery-held',target:null};
+  const finalBusy=await busyRuns();
+  if(finalBusy.length)return plan({now,runs:{},active:finalBusy,enabled,liveDue,cooldown});
+ }
  const response=await fetcher(base+'workflows/'+result.target+'/dispatches',{
   method:'POST',headers:{...headers,'content-type':'application/json'},
   body:JSON.stringify({ref:'main'}),signal:AbortSignal.timeout(12000)
@@ -118,7 +158,7 @@ async function main(){
  const liveDue=refreshDue(schedule,catalog,snapshot,now)&&!traffic.recovering&&(cleanup||requests<MAX_DAY);
  const enabled={'live-tracker-sync.yml':enabledConfig(recent),'auto-sync.yml':enabledConfig(recent),
   'history-sync.yml':enabledConfig(historical),'participation-sync.yml':enabledConfig(participation),'calendar-history.yml':true};
- const result=await inspect({token:process.env.GH_TOKEN,repo:process.env.GITHUB_REPOSITORY,now,enabled,liveDue,cooldown:traffic.skip});
+ const result=await inspect({token:process.env.GH_TOKEN,repo:process.env.GITHUB_REPOSITORY,now,enabled,liveDue,cooldown:traffic.skip,recovering:traffic.recovering});
  console.log('AOT_LAUNCH_WATCHDOG '+JSON.stringify(result));
  if(result.action==='busy'&&result.waiting.some(x=>x.ageMinutes>=30))
   console.log('::warning::Provider workflow has waited or run for at least 30 minutes; preserve existing queue, do not duplicate.');
