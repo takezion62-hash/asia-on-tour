@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const view=require('../player-style-view.js');
-const regions=['ME','EU','NAC','NAW','OCE','BR'];
+const regions=['ME','EU','NAC','NAE','NAW','OCE','BR'];
 const report=(name='テスト選手')=>({
  player:name,filters:{season:'S42',team:'solo',mode:'battle-royale',series:'victory-cup',region:'all'},
  recommendedSeason:'S42',
@@ -39,10 +39,12 @@ test('全期間はおすすめシーズン絞り込みを表示するが、結�
  assert.match(html,/data-style-season-pick="S42"/);
  assert.equal(r.filters.season,'all');
 });
-test('比較テーブルは6地域×2選手で統一条件の実測と欠損を表示する',()=>{
+test('比較テーブルは7地域×2選手で統一条件の実測と欠損を表示する',()=>{
  const html=view.comparison([report('A'),report('B')],{team:'solo'});
- assert.equal((html.match(/data-style-compare-region=/g)||[]).length,6);
- assert.equal((html.match(/data-style-matrix-player=/g)||[]).length,12);
+ assert.equal((html.match(/data-style-compare-region=/g)||[]).length,7);
+ assert.equal((html.match(/data-style-matrix-player=/g)||[]).length,14);
+ for(const region of regions)assert.ok(html.includes('data-style-compare-region="'+region+'"'),region);
+ assert.match(html,/data-style-compare-region="NAE"/);
  assert.match(html,/キル集計の試合数/);
  assert.match(html,/VR集計の試合数/);
  assert.match(html,/攻撃効率の地域/);
