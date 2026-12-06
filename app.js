@@ -183,7 +183,7 @@
       return classified;
     }
     // Season identity is explicit metadata, never inferred from dates or S-number arithmetic.
-    const currentSeasonId=siteData.schedule.seasonId;
+    const currentSeasonId=siteData.schedule?.seasonId||'S43';
     const unknownSeason=()=>({id:'unknown',seasonId:'unknown',chapter:null,season:null,label:'未確認'});
     function buildSeasonMetadata(){
       const definitions=new Map(),conflicts=new Set();
