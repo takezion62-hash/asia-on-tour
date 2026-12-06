@@ -5,7 +5,7 @@ const {isDeepStrictEqual}=require('node:util');
 const {POLICIES,policyIds,eventWindow,matchesWindow}=require('./tournament-approval-policy.cjs');
 const E=require('./tournament-rule-engine.cjs');
 const {validateRegistry}=require('./validate-tournament-rules.cjs');
-const REGIONS=['ME','EU','NAC','NAW','OCE','BR','ASIA'];
+const REGIONS=['ME','EU','NAC','NAE', 'NAW','OCE','BR','ASIA'];
 const AXES=['series','mode','subtype','team','platform'];
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const str=x=>typeof x==='string'&&x.trim().length>0;
