@@ -6,11 +6,11 @@ test('LIVE TRACKER deep link, region filter, truthful empty data and navigation'
  const now=Date.now();
  const iso=n=>new Date(now+n).toISOString();
  const sessions=[
-  {eventId:'S43_Test_OCE',name:'OCE Preview Cup',region:'OCE',round:'Event 1',startUtc:iso(3600000),url:'https://www.fortnite.com/competitive/events/S43_Test_OCE/?region=OCE'},
-  {eventId:'S43_Test_EU',name:'EU Preview Cup',region:'EU',round:'Event 1',startUtc:iso(7200000)},
-  {eventId:'S43_Unknown',name:'Started Preview Cup',region:'OCE',startUtc:iso(-60000)}
+  {eventId:'S44_Test_OCE',name:'OCE Preview Cup',region:'OCE',round:'Event 1',startUtc:iso(3600000),url:'https://www.fortnite.com/competitive/events/S44_Test_OCE/?region=OCE'},
+  {eventId:'S44_Test_EU',name:'EU Preview Cup',region:'EU',round:'Event 1',startUtc:iso(7200000)},
+  {eventId:'S44_Unknown',name:'Started Preview Cup',region:'OCE',startUtc:iso(-60000)}
  ];
- await page.route('**/schedule.json',r=>r.fulfill({json:{version:1,seasonId:'S43',sessions,checkedAt:iso(-30000)}}));
+ await page.route('**/schedule.json',r=>r.fulfill({json:{version:1,seasonId:'S44',sessions,checkedAt:iso(-30000)}}));
  await page.route('**/calendar-history/*.json',r=>r.fulfill({json:{version:1,sessions:[]}}));
  await page.goto('/#live');
  await expect(page.locator('#page-live')).toBeVisible();
