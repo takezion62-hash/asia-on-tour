@@ -1,11 +1,11 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-06T01:18:59.787Z",
+  "checkedAt": "2026-12-06T01:42:04.308Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 3,
+  "selectedWindows": 0,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
@@ -28,33 +28,8 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 3,
-  "skippedLeaderboards": [
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
-      "page": 0,
-      "attempt": 5,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU page=0]: totalPages=0",
-      "retryAfter": "2026-12-08T01:18:58.286Z"
-    },
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
-      "page": 0,
-      "attempt": 5,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME page=0]: totalPages=0",
-      "retryAfter": "2026-12-08T01:18:58.922Z"
-    },
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
-      "page": 0,
-      "attempt": 5,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE page=0]: totalPages=0",
-      "retryAfter": "2026-12-08T01:18:59.778Z"
-    }
-  ],
+  "malformedFailures": 0,
+  "skippedLeaderboards": [],
   "reviewOnlyWindows": 117,
   "reviewOnlyCandidates": 0,
   "unmappedEvents": 4,
@@ -70,7 +45,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-06T01:19:04.823Z"
+    "reconciledAt": "2026-12-06T01:42:10.764Z"
   },
   "coverage": {
     "total": 129,
@@ -205,7 +180,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 3,
+  "processedWindows": 0,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -218,8 +193,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 9,
-    "waitedMs": 5091,
+    "requests": 6,
+    "waitedMs": 2005,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -229,7 +204,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-06T01:18:53.165Z",
+    "observedAt": "2026-12-06T01:42:04.178Z",
     "totalEvents": 4,
     "entries": [
       {
@@ -715,8 +690,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "03b8474232df972a72288685",
-      "measuredAt": "2026-12-06T01:18:59.787Z",
+      "runId": "b499d3f776c4465f3618591f",
+      "measuredAt": "2026-12-06T01:42:04.308Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -737,7 +712,7 @@
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 0,
-      "providerRequests": 9,
+      "providerRequests": 6,
       "savedRecheck": null
     },
     "runs": [
@@ -2091,6 +2066,32 @@
         "conflicts": 0,
         "scannedPages": 0,
         "providerRequests": 9,
+        "savedRecheck": null
+      },
+      {
+        "runId": "b499d3f776c4465f3618591f",
+        "measuredAt": "2026-12-06T01:42:04.308Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 6,
         "savedRecheck": null
       }
     ],
