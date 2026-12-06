@@ -19,7 +19,7 @@ const records=readResults(root).rows;
 const source=JSON.stringify(records,null,2)+'\n';
 const tournaments = JSON.parse(read('tournaments.json')).catalog;
 const players = JSON.parse(read('players.json')).candidates;
-const REGIONS = ['ME', 'EU', 'NAC', 'NAW', 'OCE', 'BR'];
+const REGIONS = ['ME', 'EU', 'NAC', 'NAE', 'NAW', 'OCE', 'BR'];
 if (!Array.isArray(records) || !Array.isArray(tournaments) || !Array.isArray(players))
   throw new Error('Unexpected canonical data format');
 const roster = row => Array.isArray(row.players) && row.players.length ? row.players : [row.player];
@@ -83,6 +83,7 @@ for(const [index,row] of records.entries()){
   if(!seasons.has(id)) seasons.set(id,[]);
   seasons.get(id).push({__aotOrder:index,...row});
 }
+if(definitions.has('S44')&&!seasons.has('S44'))seasons.set('S44',[]);
 const identifiers=[...seasons.keys()].filter(id=>id!=='unknown').sort((a,b)=>{
   const x=definitions.get(a),y=definitions.get(b);
   return (y?.chapter||0)-(x?.chapter||0)||(y?.season||0)-(x?.season||0)||a.localeCompare(b);
