@@ -47,3 +47,16 @@ test('full candidate queue preserves verified mixed teammates by evicting weak s
  observe(s,win('S42_Cup','NAW','2026-09-01'),[entry],normalize,accounts,blocked,{now});
  assert.equal(s.candidates.length,500);assert.ok(s.candidates.some(x=>x.epicId===unknown&&x.foreign[0].knownTeammate));
 });
+
+test('discovered names with spaces in the first two code points yield trimmed initials',()=>{
+ for(const [name,expected] of [['Æ IGNITE.SALMON','ÆI'],['A　B','AB'],['猫 まる','猫ま'],['A','A'],['😀 X','😀X']]){
+  const {s,d}=fixture();
+  for(const e of [...s.candidates[0].home,...s.candidates[0].foreign])e.name=name;
+  const p=registrationPlan(s,d,now);
+  assert.equal(p.additions.length,1);
+  assert.equal(p.additions[0].name,name);
+  assert.equal(p.additions[0].initials,expected);
+  assert.equal(p.additions[0].initials,p.additions[0].initials.trim());
+  assert.equal(p.additions[0].epicAccountId,unknown);
+ }
+});

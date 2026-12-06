@@ -180,7 +180,7 @@ function registrationPlan(state,data,now){
   else if(reason==='ready'&&([...c.home,...c.foreign].some(e=>used.names.has(nameKey(e.name)))||namesByCandidate.get(nameKey(decision.name))?.size!==1))reason='name-conflict';
   else if(reason==='ready'&&additions.length>=MAX_NEW)reason='ready-next-run';
   else if(reason==='ready'){
-   const p={name:decision.name,initials:Array.from(decision.name).slice(0,2).join(''),accent:'cyan',
+   const p={name:decision.name,initials:Array.from(decision.name).filter(c=>c.trim()).slice(0,2).join(''),accent:'cyan',
     desc:'海外大会出場とASIA FNCSの継続参加を同一Epic IDで照合（自動発掘・主戦場判定）。',
     epicAccountVerified:true,epicAccountId:c.epicId,autoDiscovery:{version:1,registeredAt:new Date(now).toISOString(),homeRegion:'ASIA',policy:'fncs-continuity-v1',homeEvidence:decision.evidence,foreignEvidence:decision.foreign,ruleSources:decision.ruleSources}};
    additions.push(p);used.ids.add(c.epicId);used.names.add(nameKey(p.name));reason='registered';
