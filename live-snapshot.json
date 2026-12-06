@@ -1,48 +1,70 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-04T03:24:19.610Z",
+  "checkedAt": "2026-12-06T18:20:14.083Z",
   "state": "checked",
   "requestTimes": [
-    1796346326323,
-    1796346327822,
-    1796346329322,
-    1796346330822,
-    1796346332322,
-    1796347251337,
-    1796347252836,
-    1796347254335,
-    1796347255835,
-    1796349496138,
-    1796349497639,
-    1796349499139,
-    1796349500639,
-    1796349502140,
-    1796354659002
+    1796581206235,
+    1796581207735,
+    1796581209236,
+    1796581210737,
+    1796581212237,
+    1796581213738
   ],
   "regionAttempts": {
-    "EU": 1796164706991,
+    "EU": 1796581206235,
     "OCE": 1796114491345,
     "ME": 1796154014724,
     "BR": 1796169611716,
     "NAC": 1796354659002,
     "NAW": 1796177240314
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
+      "windowId": "S44_PerformanceEvaluation_Event1Round1_EU",
+      "region": "EU",
+      "start": 1796576400000,
+      "end": 1796583600000,
+      "series": "performance-evaluation",
+      "eventId": "S44_PerformanceEvaluationTrios",
+      "name": "Fortnite Performance Evaluation",
+      "round": "Event 1 · Round 1",
+      "stage": "予選",
+      "fetchedAt": 1796581214078,
+      "totalPages": 8,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [],
+      "cutoff": {
+        "rank": 33,
+        "ruleId": "ch8s1-performance-evaluation-trios",
+        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-fortnite-infinite-season-1-official-rules?region=NAC",
+        "points": 151,
+        "state": "observed"
+      },
+      "history": [
+        {
+          "at": 1796581214078,
+          "cutoffPoints": 151,
+          "rows": []
+        }
+      ]
+    }
+  ],
   "knownWindows": {
-    "[\"S43_PerformanceEvaluationTrios\",\"NAC\",1796342400000]": [
+    "[\"S44_PerformanceEvaluationTrios\",\"EU\",1796576400000]": [
       {
-        "fullEventId": "epicgames_S43_PerformanceEvaluationTrios_NAC",
-        "windowId": "S43_PerformanceEvaluation_Event4Round1_NAC",
-        "region": "NAC",
-        "start": 1796342400000,
-        "end": 1796351400000,
+        "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
+        "windowId": "S44_PerformanceEvaluation_Event1Round1_EU",
+        "region": "EU",
+        "start": 1796576400000,
+        "end": 1796583600000,
         "series": "performance-evaluation"
       }
     ]
   },
-  "discoveryAttempts": {
-    "[\"S43_PerformanceEvaluationTrios\",\"NAC\",1796353200000]": 1796354659610
-  },
+  "discoveryAttempts": {},
   "handoff": [
     {
       "eventId": "S43_PerformanceEvaluationTrios",
@@ -85,43 +107,11 @@
       "observedPlayers": 4
     }
   ],
-  "partialTeams": [
-    {
-      "id": "fa9fe99f512655f25e42e997",
-      "eventId": "S43_PerformanceEvaluationTrios",
-      "fullEventId": "epicgames_S43_PerformanceEvaluationTrios_NAC",
-      "windowId": "S43_PerformanceEvaluation_Event4Round1_NAC",
-      "region": "NAC",
-      "name": "Fortnite Performance Evaluation",
-      "round": "Event 4 · Round 1",
-      "start": 1796342400000,
-      "end": 1796351400000,
-      "observedAt": 1796349502238,
-      "date": "2026-12-04",
-      "origin": "live",
-      "rank": 267,
-      "points": 97,
-      "teamSize": 3,
-      "players": [
-        "arim",
-        "しいら"
-      ],
-      "teammates": [
-        {
-          "epicId": "42b26b782115458d97b3b5e5e29c26cf",
-          "name": "joker hrxvex"
-        }
-      ],
-      "matches": 5,
-      "kills": 5,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S43_PerformanceEvaluationTrios/?region=NAC&round=S43_PerformanceEvaluation_Event4Round1_NAC"
-    }
-  ],
+  "partialTeams": [],
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 1,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
