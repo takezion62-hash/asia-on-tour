@@ -15,7 +15,7 @@
     }catch{return null}
   };
   const regionLabels=['ME','EU','NAC','NAW','OCE','BR'];
-  const seriesLabel={ 'victory-cup':'Victory Cup','cash-cup':'Cash Cup','skin-cup':'スキン大会','icon-cup':'Icon Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','playstation-cup':'PlayStation Cup','unreal-cup':'Unreal Cup','nvidia-cup':'NVIDIA Cup','test-cup':'Test Cup' };
+  const seriesLabel={ 'victory-cup':'Victory Cup','cash-cup':'Cash Cup','skin-cup':'スキン大会','icon-cup':'Icon Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','playstation-cup':'PlayStation Cup','unreal-cup':'Unreal Cup','nvidia-cup':'NVIDIA Cup','test-cup':'Test Cup','ranked-cup':'Ranked Cup' };
   const modeLabel={solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'};
   const fmtNumber=value=>Number(value).toLocaleString('ja-JP');
   const state={catalog:[],rules:new Map(),sessions:[],search:'',region:'all',status:'registered',visible:12};
@@ -195,6 +195,368 @@
       '<p class="source-rule-warning">※ 現金は各選手の規定額を記録し、圏外は$0。RTX 5080とRust Bucketは現金賞金に換算しません。'+
       '全順位表・本人Epic ID・開催地域・開催回・順位の完全照合が取れた場合のみ自動承認します。'+
       '賞金・賞品の実際の受給資格と支払・配布は別途審査が必要です。</p>';
+  }
+  function s44ReviewMarkup(rule){
+    const fact=(label,value)=>'<div class="source-rule-fact"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';
+    const regions=state.region==='all'?['OCE','ASIA','ME','EU','BR','NAE','NAW']:[state.region];
+    let out=fact('大会概要',rule.note);
+    if(rule.advance){
+      const values=regions.map(r=>Object.hasOwn(rule.advance,r)
+        ?'<span class="source-rule-region">'+esc(r)+' <strong>上位'+fmtNumber(rule.advance[r])+'</strong></span>'
+        :'<span class="source-rule-region is-unknown">'+esc(r)+'：対象外または未確認</span>').join('');
+      out+='<div class="source-rule-fact"><span>公式予選通過条件</span><div class="source-rule-regions">'+values+'</div></div>';
+    }
+    if(Number.isFinite(rule.prizePerVictory))out+=fact('決勝1VR賞金','個人 
+    const rule=state.rules.get(entry.id),present=Boolean(rule);
+    const ids=rule?.eventIds?.length?rule.eventIds:entry.sourceEventIds||[];
+    const url=safeUrl(rule?.source);
+    const eventUrl=ids[0]?safeUrl('https://www.fortnite.com/competitive/events/'+encodeURIComponent(ids[0])+'/'):null;
+    // Catalog evidence is a research lead, never an auto-approval rule.
+    // Link only directly to Epic rule documents, never to untrusted hosts.
+    const researchLinks=present?[]:[...new Set((entry.evidence||[]).map(e=>safeUrl(e.url))
+      .filter(Boolean).filter(u=>{
+        const pathname=new URL(u).pathname;
+        return pathname.startsWith('/competitive/rules-guidelines/rules-library/')||
+          pathname.startsWith('/news/');
+      }))].slice(0,3);
+    const conditions=rule?.series==='playstation-cup'?playstationMarkup(rule):rule?.series==='nvidia-cup'?nvidiaMarkup(rule):rule?.series==='unreal-cup'?unrealMarkup(rule):rule?.series==='cash-cup'?cashMarkup(rule):
+      rule?.cosmeticRanks
+      ?'<div class="source-rule-fact"><span>スキン獲得対象順位</span><div class="source-rule-regions">'+regionRows(rule.cosmeticRanks,'スキン獲得ライン')+'</div></div>'
+      :'<div class="source-rule-fact"><span>予選突破の地域別条件</span><div class="source-rule-regions">'+regionRows(rule?.advance,'予選通過順位')+'</div></div>';
+    const cash=['victory-cup','performance-evaluation'].includes(rule?.series)
+      ?'<div class="source-rule-fact"><span>決勝賞金</span><strong>'+(
+        Number.isFinite(rule.prizePerVictory)
+          ?(['squad','duo'].includes(rule.team)&&Number.isFinite(rule.teamPrizePerVictory)
+            ?'決勝1VRにつき各選手$'+fmtNumber(rule.prizePerVictory)+'（チーム合計$'+fmtNumber(rule.teamPrizePerVictory)+'）'
+            :'決勝1VRにつき'+(rule.series==='performance-evaluation'?'各選手':'')+'$'+fmtNumber(rule.prizePerVictory)+'（規則上）')
+          :'VRごとの賞金単価は未登録（0VRは$0で記録可能）'
+      )+'</strong></div>':'';
+    const evalNote=rule?.series==='performance-evaluation'?
+      '<p class="source-rule-warning">※ S43開催枠の通過対象は上位26。公式規則本文の一般表記は33のため、現行イベントの報酬欄・ユーザー確認に基づき26を採用。決勝はVR100ポイントにつき個人$400、チーム$1,200です。支払・資格審査完了までは未確認。</p>':'';
+    const squadsNote=rule?.id==='ch7s5-squads-victory-cup'?
+      '<p class="source-rule-warning">※ Round 1は地域別通過枠で判定し賞金$0。Round 2はビクロイのみ1VR=100ptで、最大3VR。各選手$50/VR、4名チーム合計$200/VR（3VRなら個人$150・チーム$600）。予選・決勝とも本人IDと順位表を検証し、未確認の賞金は掲載しません。</p>':'';
+    const cosmeticDetail=rule?.cosmeticPrizes?.rankRewards?.length?
+      '<div class="source-rule-fact"><span>上位入賞のゲーム内報酬</span><strong>'+
+      rule.cosmeticPrizes.rankRewards.map(esc).join(' / ')+'</strong></div>'+
+      '<div class="source-rule-fact"><span>参加ポイント報酬</span><strong>'+
+      fmtNumber(rule.cosmeticPrizes.minimumPoints)+'ptで'+esc(rule.cosmeticPrizes.emoticon||rule.cosmeticPrizes.spray)+'</strong></div>'+
+      '<div class="source-rule-fact"><span>開催部門</span><strong>'+
+      esc(rule.team==='solo'?'Mobile / タッチ操作限定・Reload Zero Build / ソロ':entry.mode==='zero-build'?'Zero Build / デュオ':'Battle Royale / デュオ')+
+      (Number.isSafeInteger(rule.sessionMinutes)?' / 約'+fmtNumber(rule.sessionMinutes)+'分':'')+'</strong></div>'+
+      '<p class="source-rule-warning">※ 各部門は別の大会ID・形式・報酬圏。現金賞金は$0。衣装等の実際の配布・受給資格は別途確認が必要です。本人Epic IDと保存済み順位表を照合した場合に限り順位報酬として掲載します。ポイント報酬は順位賞とは別の獲得条件です。</p>':'';
+    const matchCaps=Object.entries(rule?.matchCaps||{}).map(([stage,limit])=>esc(stage)+' 最大'+fmtNumber(limit)+'試合').join(' / ');
+    const details=present?
+      '<div class="source-rule-facts">'+(rule.seasonId==='S44'?s44ReviewMarkup(rule):conditions+cash+evalNote+squadsNote+cosmeticDetail)+
+      '<div class="source-rule-fact"><span>試合数の上限</span><strong>'+esc(matchCaps||'未登録')+'</strong></div></div>'
+      :'<div class="source-rule-facts"><div class="source-rule-fact"><span>現在の調査状況</span>'+
+        '<strong>'+(researchLinks.length?'Epic公式資料の参照先あり · 条件の登録待ち':'公式条件の調査待ち')+'</strong></div>'+
+        '<p class="source-rule-warning">大会の名称・形式は大会カタログに登録済みですが、地域別通過・賞金・スキン獲得条件はルールマスター未登録です。'+
+        '公式資料へのリンクがあっても自動承認は有効化されません。順位だけから報酬を認定しません。</p></div>';
+    return '<article class="source-rule-card" data-rule-id="'+esc(entry.id)+'">'+
+      '<div class="source-rule-title"><div><span class="source-rule-season">'+esc(entry.seasonId||'シーズン不明')+
+      ' · '+esc(seriesLabel[entry.series]||entry.series||'大会')+'</span>'+
+      '<h3>'+esc(entry.name)+'</h3>'+
+      '<p>'+esc(modeLabel[entry.team]||entry.team||'形式未確認')+' / '+esc(entry.mode||'モード未確認')+'</p></div>'+
+      '<span class="source-rule-state '+(present?'is-ready':'is-pending')+'">'+(present?(rule?.autoApproval==='verified-solo-rank'?'公式賞金表・本人ID照合で自動掲載':rule?.autoApproval==='review-only'?'公式規則登録済み・確認専用':rule?.autoApproval==='verified-team-rank'?(rule.series==='unreal-cup'?'公式賞金表で自動掲載・圏外$0':'公式規則登録済み・全順位を自動掲載'):rule?.autoApproval==='verified-performance-vr'?'予選突破・決勝VRを自動掲載':rule?.cashFinalAutoApproval==='verified-duo-round2-rank'?'予選突破・決勝賞金を自動掲載':rule?.autoApproval==='verified-duo-qualifier-only'?'予選突破・参加$0を自動掲載':'公式規則登録済み'):'ルール未登録')+'</span></div>'+
+      details+
+      '<details class="source-rule-identifiers"><summary>大会ID・適用範囲</summary><div>'+ids.map(id=>'<code>'+esc(id)+'</code>').join('')+
+      '<p>公式規則が確認済みでも、本人Epic ID・地域・開催枠・順位表の検証が必要です</p></div></details>'+
+      '<div class="source-rule-links">'+
+      (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Epic公式大会ルール ↗</a>':'')+
+      researchLinks.map((link,index)=>'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">公式ルール資料 '+(index+1)+' ↗</a>').join('')+
+      (eventUrl?'<a href="'+esc(eventUrl)+'" target="_blank" rel="noopener noreferrer">公式大会ページ ↗</a>':'')+
+      '</div></article>';
+  }
+  function render(){
+    const query=state.search.toLocaleLowerCase('ja');
+    const matches=state.catalog.filter(entry=>{
+      const found=state.rules.has(entry.id);
+      if(state.status==='registered'&&!found)return false;
+      if(state.status==='pending'&&found)return false;
+      if(!query)return true;
+      const haystack=[entry.name,entry.id,entry.seasonId,entry.series,...(entry.sourceEventIds||[])].join(' ').toLocaleLowerCase('ja');
+      return haystack.includes(query);
+    });
+    const items=matches.slice(0,state.visible);
+    $('#source-rule-results').innerHTML=items.length?items.map(ruleMarkup).join(''):
+      '<p class="source-rule-empty">条件に合う大会がないょ。検索や絞り込みを変えてみてね。</p>';
+    $('#source-rule-status').textContent='表示 '+fmtNumber(items.length)+' / '+fmtNumber(matches.length)+'大会 · 公式ルール登録済み '+fmtNumber(state.rules.size)+'大会';
+    $('#source-rule-more').hidden=items.length>=matches.length;
+    $('#source-rule-more').textContent='さらに12大会を見る（残り'+fmtNumber(matches.length-items.length)+'件）';
+  }
+  for(const [control,key] of [['#source-rule-search','search'],['#source-rule-region','region'],['#source-rule-filter','status']]){
+    const element=$(control);
+    if(!element)continue;
+    element.addEventListener(key==='search'?'input':'change',()=>{
+      state[key]=element.value;state.visible=12;render();
+    });
+  }
+  $('#source-rule-more').addEventListener('click',()=>{state.visible+=12;render()});
+  async function load(){
+    try{
+      const responses=await Promise.all(['tournament-rules.json','tournaments.json','schedule.json'].map(file=>fetch('./'+file,{cache:'no-store'})));
+      if(responses.some(response=>!response.ok))throw Error('大会ルールデータを読み込めません');
+      const [registry,catalog,schedule]=await Promise.all(responses.map(response=>response.json()));
+      if(registry?.version!==1||!Array.isArray(registry.rules)||!Array.isArray(catalog.catalog)||!Array.isArray(schedule.sessions))throw Error('大会ルールの形式が不正です');
+      state.rules=new Map(registry.rules.map(entry=>[entry.id,entry]));
+      state.sessions=schedule.sessions;
+      state.catalog=catalog.catalog.slice().sort((a,b)=>{
+        const exists=Number(state.rules.has(b.id))-Number(state.rules.has(a.id));
+        return exists||Number(b.seasonId?.replace('S','')||0)-Number(a.seasonId?.replace('S','')||0)||a.name.localeCompare(b.name,'ja');
+      });
+      $('#source-rule-overview').textContent='公式規則登録 '+fmtNumber(state.rules.size)+' / 大会 '+fmtNumber(state.catalog.length);
+      render();
+    }catch(error){
+      $('#source-rule-status').textContent='大会ルールを読み込めませんでした。通信状態を確認して再読み込みしてください。';
+      $('#source-rule-results').textContent='';
+      $('#source-rule-more').hidden=true;
+      root.dataset.state='error';
+      console.error('Source rule master load failed',error);
+    }
+  }
+  document.querySelector('#source-rule-jump')?.addEventListener('click',()=>root.scrollIntoView({behavior:'smooth',block:'start'}));
+  load();
+})();
++fmtNumber(rule.prizePerVictory)+' / チーム 
+    const rule=state.rules.get(entry.id),present=Boolean(rule);
+    const ids=rule?.eventIds?.length?rule.eventIds:entry.sourceEventIds||[];
+    const url=safeUrl(rule?.source);
+    const eventUrl=ids[0]?safeUrl('https://www.fortnite.com/competitive/events/'+encodeURIComponent(ids[0])+'/'):null;
+    // Catalog evidence is a research lead, never an auto-approval rule.
+    // Link only directly to Epic rule documents, never to untrusted hosts.
+    const researchLinks=present?[]:[...new Set((entry.evidence||[]).map(e=>safeUrl(e.url))
+      .filter(Boolean).filter(u=>{
+        const pathname=new URL(u).pathname;
+        return pathname.startsWith('/competitive/rules-guidelines/rules-library/')||
+          pathname.startsWith('/news/');
+      }))].slice(0,3);
+    const conditions=rule?.series==='playstation-cup'?playstationMarkup(rule):rule?.series==='nvidia-cup'?nvidiaMarkup(rule):rule?.series==='unreal-cup'?unrealMarkup(rule):rule?.series==='cash-cup'?cashMarkup(rule):
+      rule?.cosmeticRanks
+      ?'<div class="source-rule-fact"><span>スキン獲得対象順位</span><div class="source-rule-regions">'+regionRows(rule.cosmeticRanks,'スキン獲得ライン')+'</div></div>'
+      :'<div class="source-rule-fact"><span>予選突破の地域別条件</span><div class="source-rule-regions">'+regionRows(rule?.advance,'予選通過順位')+'</div></div>';
+    const cash=['victory-cup','performance-evaluation'].includes(rule?.series)
+      ?'<div class="source-rule-fact"><span>決勝賞金</span><strong>'+(
+        Number.isFinite(rule.prizePerVictory)
+          ?(['squad','duo'].includes(rule.team)&&Number.isFinite(rule.teamPrizePerVictory)
+            ?'決勝1VRにつき各選手$'+fmtNumber(rule.prizePerVictory)+'（チーム合計$'+fmtNumber(rule.teamPrizePerVictory)+'）'
+            :'決勝1VRにつき'+(rule.series==='performance-evaluation'?'各選手':'')+'$'+fmtNumber(rule.prizePerVictory)+'（規則上）')
+          :'VRごとの賞金単価は未登録（0VRは$0で記録可能）'
+      )+'</strong></div>':'';
+    const evalNote=rule?.series==='performance-evaluation'?
+      '<p class="source-rule-warning">※ S43開催枠の通過対象は上位26。公式規則本文の一般表記は33のため、現行イベントの報酬欄・ユーザー確認に基づき26を採用。決勝はVR100ポイントにつき個人$400、チーム$1,200です。支払・資格審査完了までは未確認。</p>':'';
+    const squadsNote=rule?.id==='ch7s5-squads-victory-cup'?
+      '<p class="source-rule-warning">※ Round 1は地域別通過枠で判定し賞金$0。Round 2はビクロイのみ1VR=100ptで、最大3VR。各選手$50/VR、4名チーム合計$200/VR（3VRなら個人$150・チーム$600）。予選・決勝とも本人IDと順位表を検証し、未確認の賞金は掲載しません。</p>':'';
+    const cosmeticDetail=rule?.cosmeticPrizes?.rankRewards?.length?
+      '<div class="source-rule-fact"><span>上位入賞のゲーム内報酬</span><strong>'+
+      rule.cosmeticPrizes.rankRewards.map(esc).join(' / ')+'</strong></div>'+
+      '<div class="source-rule-fact"><span>参加ポイント報酬</span><strong>'+
+      fmtNumber(rule.cosmeticPrizes.minimumPoints)+'ptで'+esc(rule.cosmeticPrizes.emoticon||rule.cosmeticPrizes.spray)+'</strong></div>'+
+      '<div class="source-rule-fact"><span>開催部門</span><strong>'+
+      esc(rule.team==='solo'?'Mobile / タッチ操作限定・Reload Zero Build / ソロ':entry.mode==='zero-build'?'Zero Build / デュオ':'Battle Royale / デュオ')+
+      (Number.isSafeInteger(rule.sessionMinutes)?' / 約'+fmtNumber(rule.sessionMinutes)+'分':'')+'</strong></div>'+
+      '<p class="source-rule-warning">※ 各部門は別の大会ID・形式・報酬圏。現金賞金は$0。衣装等の実際の配布・受給資格は別途確認が必要です。本人Epic IDと保存済み順位表を照合した場合に限り順位報酬として掲載します。ポイント報酬は順位賞とは別の獲得条件です。</p>':'';
+    const matchCaps=Object.entries(rule?.matchCaps||{}).map(([stage,limit])=>esc(stage)+' 最大'+fmtNumber(limit)+'試合').join(' / ');
+    const details=present?
+      '<div class="source-rule-facts">'+conditions+cash+evalNote+squadsNote+cosmeticDetail+
+      '<div class="source-rule-fact"><span>試合数の上限</span><strong>'+esc(matchCaps||'未登録')+'</strong></div></div>'
+      :'<div class="source-rule-facts"><div class="source-rule-fact"><span>現在の調査状況</span>'+
+        '<strong>'+(researchLinks.length?'Epic公式資料の参照先あり · 条件の登録待ち':'公式条件の調査待ち')+'</strong></div>'+
+        '<p class="source-rule-warning">大会の名称・形式は大会カタログに登録済みですが、地域別通過・賞金・スキン獲得条件はルールマスター未登録です。'+
+        '公式資料へのリンクがあっても自動承認は有効化されません。順位だけから報酬を認定しません。</p></div>';
+    return '<article class="source-rule-card" data-rule-id="'+esc(entry.id)+'">'+
+      '<div class="source-rule-title"><div><span class="source-rule-season">'+esc(entry.seasonId||'シーズン不明')+
+      ' · '+esc(seriesLabel[entry.series]||entry.series||'大会')+'</span>'+
+      '<h3>'+esc(entry.name)+'</h3>'+
+      '<p>'+esc(modeLabel[entry.team]||entry.team||'形式未確認')+' / '+esc(entry.mode||'モード未確認')+'</p></div>'+
+      '<span class="source-rule-state '+(present?'is-ready':'is-pending')+'">'+(present?(rule?.autoApproval==='verified-solo-rank'?'公式賞金表・本人ID照合で自動掲載':rule?.autoApproval==='review-only'?'公式規則登録済み・確認専用':rule?.autoApproval==='verified-team-rank'?(rule.series==='unreal-cup'?'公式賞金表で自動掲載・圏外$0':'公式規則登録済み・全順位を自動掲載'):rule?.autoApproval==='verified-performance-vr'?'予選突破・決勝VRを自動掲載':rule?.cashFinalAutoApproval==='verified-duo-round2-rank'?'予選突破・決勝賞金を自動掲載':rule?.autoApproval==='verified-duo-qualifier-only'?'予選突破・参加$0を自動掲載':'公式規則登録済み'):'ルール未登録')+'</span></div>'+
+      details+
+      '<details class="source-rule-identifiers"><summary>大会ID・適用範囲</summary><div>'+ids.map(id=>'<code>'+esc(id)+'</code>').join('')+
+      '<p>公式規則が確認済みでも、本人Epic ID・地域・開催枠・順位表の検証が必要です</p></div></details>'+
+      '<div class="source-rule-links">'+
+      (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Epic公式大会ルール ↗</a>':'')+
+      researchLinks.map((link,index)=>'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">公式ルール資料 '+(index+1)+' ↗</a>').join('')+
+      (eventUrl?'<a href="'+esc(eventUrl)+'" target="_blank" rel="noopener noreferrer">公式大会ページ ↗</a>':'')+
+      '</div></article>';
+  }
+  function render(){
+    const query=state.search.toLocaleLowerCase('ja');
+    const matches=state.catalog.filter(entry=>{
+      const found=state.rules.has(entry.id);
+      if(state.status==='registered'&&!found)return false;
+      if(state.status==='pending'&&found)return false;
+      if(!query)return true;
+      const haystack=[entry.name,entry.id,entry.seasonId,entry.series,...(entry.sourceEventIds||[])].join(' ').toLocaleLowerCase('ja');
+      return haystack.includes(query);
+    });
+    const items=matches.slice(0,state.visible);
+    $('#source-rule-results').innerHTML=items.length?items.map(ruleMarkup).join(''):
+      '<p class="source-rule-empty">条件に合う大会がないょ。検索や絞り込みを変えてみてね。</p>';
+    $('#source-rule-status').textContent='表示 '+fmtNumber(items.length)+' / '+fmtNumber(matches.length)+'大会 · 公式ルール登録済み '+fmtNumber(state.rules.size)+'大会';
+    $('#source-rule-more').hidden=items.length>=matches.length;
+    $('#source-rule-more').textContent='さらに12大会を見る（残り'+fmtNumber(matches.length-items.length)+'件）';
+  }
+  for(const [control,key] of [['#source-rule-search','search'],['#source-rule-region','region'],['#source-rule-filter','status']]){
+    const element=$(control);
+    if(!element)continue;
+    element.addEventListener(key==='search'?'input':'change',()=>{
+      state[key]=element.value;state.visible=12;render();
+    });
+  }
+  $('#source-rule-more').addEventListener('click',()=>{state.visible+=12;render()});
+  async function load(){
+    try{
+      const responses=await Promise.all(['tournament-rules.json','tournaments.json','schedule.json'].map(file=>fetch('./'+file,{cache:'no-store'})));
+      if(responses.some(response=>!response.ok))throw Error('大会ルールデータを読み込めません');
+      const [registry,catalog,schedule]=await Promise.all(responses.map(response=>response.json()));
+      if(registry?.version!==1||!Array.isArray(registry.rules)||!Array.isArray(catalog.catalog)||!Array.isArray(schedule.sessions))throw Error('大会ルールの形式が不正です');
+      state.rules=new Map(registry.rules.map(entry=>[entry.id,entry]));
+      state.sessions=schedule.sessions;
+      state.catalog=catalog.catalog.slice().sort((a,b)=>{
+        const exists=Number(state.rules.has(b.id))-Number(state.rules.has(a.id));
+        return exists||Number(b.seasonId?.replace('S','')||0)-Number(a.seasonId?.replace('S','')||0)||a.name.localeCompare(b.name,'ja');
+      });
+      $('#source-rule-overview').textContent='公式規則登録 '+fmtNumber(state.rules.size)+' / 大会 '+fmtNumber(state.catalog.length);
+      render();
+    }catch(error){
+      $('#source-rule-status').textContent='大会ルールを読み込めませんでした。通信状態を確認して再読み込みしてください。';
+      $('#source-rule-results').textContent='';
+      $('#source-rule-more').hidden=true;
+      root.dataset.state='error';
+      console.error('Source rule master load failed',error);
+    }
+  }
+  document.querySelector('#source-rule-jump')?.addEventListener('click',()=>root.scrollIntoView({behavior:'smooth',block:'start'}));
+  load();
+})();
++fmtNumber(rule.teamPrizePerVictory));
+    if(rule.cashPrizes){
+      const rows=regions.map(r=>{
+        const tiers=rule.cashPrizes.tiers?.[r];
+        if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown">'+esc(r)+'：対象外または未確認</div>';
+        let prev=0;
+        return '<div class="source-rule-cash-region"><h4>'+esc(r)+'</h4>'+tiers.map(t=>{
+          const first=prev+1;prev=t.through;
+          return '<div class="source-rule-cash-tier"><span>'+esc(first===t.through?first+'位':first+'〜'+t.through+'位')+'</span><strong>
+    const rule=state.rules.get(entry.id),present=Boolean(rule);
+    const ids=rule?.eventIds?.length?rule.eventIds:entry.sourceEventIds||[];
+    const url=safeUrl(rule?.source);
+    const eventUrl=ids[0]?safeUrl('https://www.fortnite.com/competitive/events/'+encodeURIComponent(ids[0])+'/'):null;
+    // Catalog evidence is a research lead, never an auto-approval rule.
+    // Link only directly to Epic rule documents, never to untrusted hosts.
+    const researchLinks=present?[]:[...new Set((entry.evidence||[]).map(e=>safeUrl(e.url))
+      .filter(Boolean).filter(u=>{
+        const pathname=new URL(u).pathname;
+        return pathname.startsWith('/competitive/rules-guidelines/rules-library/')||
+          pathname.startsWith('/news/');
+      }))].slice(0,3);
+    const conditions=rule?.series==='playstation-cup'?playstationMarkup(rule):rule?.series==='nvidia-cup'?nvidiaMarkup(rule):rule?.series==='unreal-cup'?unrealMarkup(rule):rule?.series==='cash-cup'?cashMarkup(rule):
+      rule?.cosmeticRanks
+      ?'<div class="source-rule-fact"><span>スキン獲得対象順位</span><div class="source-rule-regions">'+regionRows(rule.cosmeticRanks,'スキン獲得ライン')+'</div></div>'
+      :'<div class="source-rule-fact"><span>予選突破の地域別条件</span><div class="source-rule-regions">'+regionRows(rule?.advance,'予選通過順位')+'</div></div>';
+    const cash=['victory-cup','performance-evaluation'].includes(rule?.series)
+      ?'<div class="source-rule-fact"><span>決勝賞金</span><strong>'+(
+        Number.isFinite(rule.prizePerVictory)
+          ?(['squad','duo'].includes(rule.team)&&Number.isFinite(rule.teamPrizePerVictory)
+            ?'決勝1VRにつき各選手$'+fmtNumber(rule.prizePerVictory)+'（チーム合計$'+fmtNumber(rule.teamPrizePerVictory)+'）'
+            :'決勝1VRにつき'+(rule.series==='performance-evaluation'?'各選手':'')+'$'+fmtNumber(rule.prizePerVictory)+'（規則上）')
+          :'VRごとの賞金単価は未登録（0VRは$0で記録可能）'
+      )+'</strong></div>':'';
+    const evalNote=rule?.series==='performance-evaluation'?
+      '<p class="source-rule-warning">※ S43開催枠の通過対象は上位26。公式規則本文の一般表記は33のため、現行イベントの報酬欄・ユーザー確認に基づき26を採用。決勝はVR100ポイントにつき個人$400、チーム$1,200です。支払・資格審査完了までは未確認。</p>':'';
+    const squadsNote=rule?.id==='ch7s5-squads-victory-cup'?
+      '<p class="source-rule-warning">※ Round 1は地域別通過枠で判定し賞金$0。Round 2はビクロイのみ1VR=100ptで、最大3VR。各選手$50/VR、4名チーム合計$200/VR（3VRなら個人$150・チーム$600）。予選・決勝とも本人IDと順位表を検証し、未確認の賞金は掲載しません。</p>':'';
+    const cosmeticDetail=rule?.cosmeticPrizes?.rankRewards?.length?
+      '<div class="source-rule-fact"><span>上位入賞のゲーム内報酬</span><strong>'+
+      rule.cosmeticPrizes.rankRewards.map(esc).join(' / ')+'</strong></div>'+
+      '<div class="source-rule-fact"><span>参加ポイント報酬</span><strong>'+
+      fmtNumber(rule.cosmeticPrizes.minimumPoints)+'ptで'+esc(rule.cosmeticPrizes.emoticon||rule.cosmeticPrizes.spray)+'</strong></div>'+
+      '<div class="source-rule-fact"><span>開催部門</span><strong>'+
+      esc(rule.team==='solo'?'Mobile / タッチ操作限定・Reload Zero Build / ソロ':entry.mode==='zero-build'?'Zero Build / デュオ':'Battle Royale / デュオ')+
+      (Number.isSafeInteger(rule.sessionMinutes)?' / 約'+fmtNumber(rule.sessionMinutes)+'分':'')+'</strong></div>'+
+      '<p class="source-rule-warning">※ 各部門は別の大会ID・形式・報酬圏。現金賞金は$0。衣装等の実際の配布・受給資格は別途確認が必要です。本人Epic IDと保存済み順位表を照合した場合に限り順位報酬として掲載します。ポイント報酬は順位賞とは別の獲得条件です。</p>':'';
+    const matchCaps=Object.entries(rule?.matchCaps||{}).map(([stage,limit])=>esc(stage)+' 最大'+fmtNumber(limit)+'試合').join(' / ');
+    const details=present?
+      '<div class="source-rule-facts">'+conditions+cash+evalNote+squadsNote+cosmeticDetail+
+      '<div class="source-rule-fact"><span>試合数の上限</span><strong>'+esc(matchCaps||'未登録')+'</strong></div></div>'
+      :'<div class="source-rule-facts"><div class="source-rule-fact"><span>現在の調査状況</span>'+
+        '<strong>'+(researchLinks.length?'Epic公式資料の参照先あり · 条件の登録待ち':'公式条件の調査待ち')+'</strong></div>'+
+        '<p class="source-rule-warning">大会の名称・形式は大会カタログに登録済みですが、地域別通過・賞金・スキン獲得条件はルールマスター未登録です。'+
+        '公式資料へのリンクがあっても自動承認は有効化されません。順位だけから報酬を認定しません。</p></div>';
+    return '<article class="source-rule-card" data-rule-id="'+esc(entry.id)+'">'+
+      '<div class="source-rule-title"><div><span class="source-rule-season">'+esc(entry.seasonId||'シーズン不明')+
+      ' · '+esc(seriesLabel[entry.series]||entry.series||'大会')+'</span>'+
+      '<h3>'+esc(entry.name)+'</h3>'+
+      '<p>'+esc(modeLabel[entry.team]||entry.team||'形式未確認')+' / '+esc(entry.mode||'モード未確認')+'</p></div>'+
+      '<span class="source-rule-state '+(present?'is-ready':'is-pending')+'">'+(present?(rule?.autoApproval==='verified-solo-rank'?'公式賞金表・本人ID照合で自動掲載':rule?.autoApproval==='review-only'?'公式規則登録済み・確認専用':rule?.autoApproval==='verified-team-rank'?(rule.series==='unreal-cup'?'公式賞金表で自動掲載・圏外$0':'公式規則登録済み・全順位を自動掲載'):rule?.autoApproval==='verified-performance-vr'?'予選突破・決勝VRを自動掲載':rule?.cashFinalAutoApproval==='verified-duo-round2-rank'?'予選突破・決勝賞金を自動掲載':rule?.autoApproval==='verified-duo-qualifier-only'?'予選突破・参加$0を自動掲載':'公式規則登録済み'):'ルール未登録')+'</span></div>'+
+      details+
+      '<details class="source-rule-identifiers"><summary>大会ID・適用範囲</summary><div>'+ids.map(id=>'<code>'+esc(id)+'</code>').join('')+
+      '<p>公式規則が確認済みでも、本人Epic ID・地域・開催枠・順位表の検証が必要です</p></div></details>'+
+      '<div class="source-rule-links">'+
+      (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Epic公式大会ルール ↗</a>':'')+
+      researchLinks.map((link,index)=>'<a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">公式ルール資料 '+(index+1)+' ↗</a>').join('')+
+      (eventUrl?'<a href="'+esc(eventUrl)+'" target="_blank" rel="noopener noreferrer">公式大会ページ ↗</a>':'')+
+      '</div></article>';
+  }
+  function render(){
+    const query=state.search.toLocaleLowerCase('ja');
+    const matches=state.catalog.filter(entry=>{
+      const found=state.rules.has(entry.id);
+      if(state.status==='registered'&&!found)return false;
+      if(state.status==='pending'&&found)return false;
+      if(!query)return true;
+      const haystack=[entry.name,entry.id,entry.seasonId,entry.series,...(entry.sourceEventIds||[])].join(' ').toLocaleLowerCase('ja');
+      return haystack.includes(query);
+    });
+    const items=matches.slice(0,state.visible);
+    $('#source-rule-results').innerHTML=items.length?items.map(ruleMarkup).join(''):
+      '<p class="source-rule-empty">条件に合う大会がないょ。検索や絞り込みを変えてみてね。</p>';
+    $('#source-rule-status').textContent='表示 '+fmtNumber(items.length)+' / '+fmtNumber(matches.length)+'大会 · 公式ルール登録済み '+fmtNumber(state.rules.size)+'大会';
+    $('#source-rule-more').hidden=items.length>=matches.length;
+    $('#source-rule-more').textContent='さらに12大会を見る（残り'+fmtNumber(matches.length-items.length)+'件）';
+  }
+  for(const [control,key] of [['#source-rule-search','search'],['#source-rule-region','region'],['#source-rule-filter','status']]){
+    const element=$(control);
+    if(!element)continue;
+    element.addEventListener(key==='search'?'input':'change',()=>{
+      state[key]=element.value;state.visible=12;render();
+    });
+  }
+  $('#source-rule-more').addEventListener('click',()=>{state.visible+=12;render()});
+  async function load(){
+    try{
+      const responses=await Promise.all(['tournament-rules.json','tournaments.json','schedule.json'].map(file=>fetch('./'+file,{cache:'no-store'})));
+      if(responses.some(response=>!response.ok))throw Error('大会ルールデータを読み込めません');
+      const [registry,catalog,schedule]=await Promise.all(responses.map(response=>response.json()));
+      if(registry?.version!==1||!Array.isArray(registry.rules)||!Array.isArray(catalog.catalog)||!Array.isArray(schedule.sessions))throw Error('大会ルールの形式が不正です');
+      state.rules=new Map(registry.rules.map(entry=>[entry.id,entry]));
+      state.sessions=schedule.sessions;
+      state.catalog=catalog.catalog.slice().sort((a,b)=>{
+        const exists=Number(state.rules.has(b.id))-Number(state.rules.has(a.id));
+        return exists||Number(b.seasonId?.replace('S','')||0)-Number(a.seasonId?.replace('S','')||0)||a.name.localeCompare(b.name,'ja');
+      });
+      $('#source-rule-overview').textContent='公式規則登録 '+fmtNumber(state.rules.size)+' / 大会 '+fmtNumber(state.catalog.length);
+      render();
+    }catch(error){
+      $('#source-rule-status').textContent='大会ルールを読み込めませんでした。通信状態を確認して再読み込みしてください。';
+      $('#source-rule-results').textContent='';
+      $('#source-rule-more').hidden=true;
+      root.dataset.state='error';
+      console.error('Source rule master load failed',error);
+    }
+  }
+  document.querySelector('#source-rule-jump')?.addEventListener('click',()=>root.scrollIntoView({behavior:'smooth',block:'start'}));
+  load();
+})();
++fmtNumber(t.perPlayer)+'</strong></div>';
+        }).join('')+'</div>';
+      }).join('');
+      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance?'決勝':'最終順位')+'）</span><div class="source-rule-cash-grid">'+rows+'</div></div>';
+    }
+    if(rule.cosmeticPrizes?.items)out+=fact('公式報酬候補',rule.cosmeticPrizes.items.join(' / '));
+    if(rule.sessionMinutes)out+=fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':''));
+    const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));
+    if(sessions.length)out+='<details class="source-rule-dates"><summary>登録済み開催日程（日本時間）</summary><div>'+sessions.map(s=>'<p><strong>'+esc(s.region)+'</strong> '+esc(s.round)+' · '+esc(s.dateJst)+' '+esc(s.timeJst)+'</p>').join('')+'</div></details>';
+    return out+'<p class="source-rule-warning">※ S44の公式規則は確認専用。各開催枠の最終条件・本人ID・順位表を確認するまで自動承認しません。</p>';
   }
   function ruleMarkup(entry){
     const rule=state.rules.get(entry.id),present=Boolean(rule);
