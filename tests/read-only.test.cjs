@@ -65,6 +65,7 @@ const script = (() => {
       '    function seasonOptions(){',
       '      if(cachedSeasonOptions)return cachedSeasonOptions;',
       '      const registered=new Map(rawAll().map(e=>{const info=recordSeason(e);return [info.id,info]}));',
+      '      if(seasonMetadata.has(currentSeasonId))registered.set(currentSeasonId,seasonMetadata.get(currentSeasonId));',
       "      cachedSeasonOptions=[{id:'all',label:'全期間'},...[...registered.values()].filter(s=>s.id!=='unknown').sort((a,b)=>b.chapter-a.chapter||b.season-a.season||a.id.localeCompare(b.id)),...(registered.has('unknown')?[unknownSeason()]:[])];",
       '      return cachedSeasonOptions;',
       '    }',
@@ -1264,8 +1265,8 @@ test('direct malformed or unknown tournament URLs are recoverable and query text
 
 test('a future season with the same event name keeps a separate tournament identity and unconfirmed classification', () => {
   const current = { ...sampleRecord, id: 'season-s42-fixture' };
-  const future = { ...sampleRecord, id: 'season-s44-fixture', date: '2027-01-01',
-    source: sampleRecord.source.replaceAll('S42', 'S44') };
+  const future = { ...sampleRecord, id: 'season-s99-fixture', date: '2027-01-01',
+    source: sampleRecord.source.replaceAll('S42', 'S99') };
   const source = fixtureScript([current, future]);
   const app = boot(source, { search: '?season=all' });
   app.navigate('results');
@@ -1281,7 +1282,7 @@ test('a future season with the same event name keeps a separate tournament ident
     return tournamentRecordIds(direct);
   });
   assert.deepEqual(histories.map(ids => ids.slice().sort()).sort((a, b) => a[0].localeCompare(b[0])), [[current.id], [future.id]]);
-  assert.ok(catalog.some(card => plain(card.content).includes('S44')), 'Unconfirmed season keeps its known source season identifier');
+  assert.ok(catalog.some(card => plain(card.content).includes('S99')), 'Unconfirmed season keeps its known source season identifier');
 });
 
 test('visible facet counts reflect matching records and exclude only their own axis from the current filters', () => {
@@ -1508,10 +1509,10 @@ test('CSV contains only the selected season and current search/filter results wi
   assert.deepEqual([exported[0].chapter, exported[0].season, exported[0].seasonId], ['7', '3', 'S41']);
 });
 
-test('S43 opens by default while explicit S42 and all-season URLs keep their requested scope', () => {
+test('S44 opens by default while explicit S42 and all-season URLs keep their requested scope', () => {
   const initial = boot(script, { search: '', hash: '#home' });
-  assert.equal(initial.get('season-select').value, 'S43');
-  assert.equal(initial.get('stat-results').textContent, summarize(data, 'S43').records);
+  assert.equal(initial.get('season-select').value, 'S44');
+  assert.equal(initial.get('stat-results').textContent, summarize(data, 'S44').records);
   assert.ok(seasonChoices(initial).some(s => s.id === 'S42' && s.label === 'CH7 S4'));
   const previous = boot(script, { search: '?season=S42', hash: '#home' });
   assert.equal(previous.get('season-select').value, 'S42');
@@ -1526,17 +1527,17 @@ test('missing or conflicting season evidence is unconfirmed and unsupported URL 
   const mixed = new URL(base.source); mixed.searchParams.set('window', 'S41_Other_Round1_ME');
   const fixtures = [base,
     { ...base, id: 's42-in-name-only', source: 'https://example.com/S42_Other' },
-    { ...base, id: 'new-source-unmapped', source: base.source.replaceAll('S42', 'S44') },
+    { ...base, id: 'new-source-unmapped', source: base.source.replaceAll('S42', 'S99') },
     { ...base, id: 'conflicting-season', source: mixed.href }
   ];
   const app = boot(fixtureScript(fixtures), { search: '?season=unknown' });
   app.navigate('results');
   assert.deepEqual(renderedArticles(app).map(e => e.id).sort(), fixtures.slice(1).map(e => e.id).sort());
   assert.ok(renderedArticles(app).every(e => e.content.includes('data-record-season="unknown"')));
-  assert.ok(!seasonChoices(app).some(s => s.id === 'S44'));
+  assert.ok(!seasonChoices(app).some(s => s.id === 'S99'));
   const invalid = boot(script, { search: '?season=S999', hash: '#player=miru' });
-  assert.equal(invalid.get('season-select').value, 'S43');
-  assert.equal(profileField(invalid, 'total'), currency(records.filter(r => seasonFor(r, data) === 'S43' && roster(r).includes('miru')).reduce((sum, r) => sum + personalCash(r), 0)));
+  assert.equal(invalid.get('season-select').value, 'S44');
+  assert.equal(profileField(invalid, 'total'), currency(records.filter(r => seasonFor(r, data) === 'S44' && roster(r).includes('miru')).reduce((sum, r) => sum + personalCash(r), 0)));
   assert.equal(invalid.get('stat-results').textContent, summarize(data, 'S43').records);
   assert.equal(invalid.storageAccesses(), 0);
 });
