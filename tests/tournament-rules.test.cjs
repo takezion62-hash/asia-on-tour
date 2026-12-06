@@ -17,7 +17,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.equal(current.length,8);
  assert.deepEqual(current.map(r=>r.id).sort(),catalog.map(r=>r.id).sort());
  for(const rule of current){
-  assert.equal(rule.autoApproval,'review-only');
+  assert.equal(rule.autoApproval,rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'?'verified-team-rank':'review-only');
   assert.equal(rule.cashFinalAutoApproval,undefined);
   assert.equal(RULES[rule.id],undefined);
   assert.equal(CUT_OFFS[rule.id],undefined);
@@ -626,14 +626,14 @@ test('S39 December Reload Duos reviewed publication: scoped rule, two Epic IDs, 
  ]){const f=fixture();mutate(f);assert.equal(result(f).approved,false);}
 });
 
-test('S44 rules remain review-only and never inherit S43 region or advancement conditions',()=>{
+test('S44 rules pin exact approval modes and never inherit S43 region or advancement conditions',()=>{
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const performance=current.find(r=>r.id==='ch8s1-performance-evaluation-trios');
  assert.deepEqual(performance.advance,{EU:33,NAE:33});
  assert.equal(performance.prizePerVictory,400);
  for(const rule of current){
   const mutated=clone(registry);
-  mutated.rules.find(r=>r.id===rule.id).autoApproval='verified-team-rank';
+  mutated.rules.find(r=>r.id===rule.id).autoApproval=rule.autoApproval==='review-only'?'verified-team-rank':'review-only';
   assert.match(validateRegistry(mutated,tournaments).join('\n'),/S44/);
  }
 });
