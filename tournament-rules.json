@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-06",
   "description": "Epic公式規則で確認した大会ルール。Unreal Cupもチーム順位と確認済みEpic IDを照合し、賞金圏内は地域別チーム/個人賞金を、圏外は$0として自動掲載（本人資格・支払確認とは別）。S36 Console Duos・S43 Reload ZB Duosの公式Round 1上位突破／全参加$0を、本人照合済み結果に限り安全に記録。Round 2賞金は推定しない。S42 Console Zero Build Solo Victory Cupは公式上位通過と決勝VR1回$100を個別登録。 S37 Console DuosおよびS42 Reload Duosの公式Round1上位突破・参加$0を、保存済み順位表と選手2名のEpicアカウントID・開催枠一致に限定して安全な自動承認に追加。Round2賞金は自動推定しない。 NVIDIA GeForce RTX Cupの公式7地域賞金表・参加条件・RTX 5080・8ptコスメ報酬を登録（厳格な本人・順位・開催枠検証で順位賞金を自動承認）。 S43 PlayStation CupのBR・Zero Buildを別大会として追加。Solo/PS4・PS5、各地域Top80予選通過、決勝順位の地域別現金賞金と8ptコスメを別管理。確定したEpic ID・スコア・開催日時・重複に限り安全な自動更新に利用。 S30/S31のSolo BR・ZB決勝は公式Attachment Cで1VR=$100。S30 ZB NAC予選は個別確認済み3開催枠のみ上位5,000を適用。 Scott Pilgrim CupはBR・ZB・Mobileの3独立部門として公式順位報酬を登録。",
   "rules": [
     {
@@ -3497,6 +3497,841 @@
         {
           "text": "Fortnite Trackerの決勝画面でVR100pt、各選手$100、Day形式の開催枠を確認。",
           "url": "https://fortnitetracker.com/events/epicgames_S38_SquadsVictoryCup_NAW?window=S38_SquadsVictoryCup_Round2_Day1_NAW"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-performance-evaluation-trios",
+      "seasonId": "S44",
+      "series": "performance-evaluation",
+      "team": "trio",
+      "eventIds": [
+        "S44_PerformanceEvaluationTrios"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "予選": 8,
+        "Performance決勝": 4
+      },
+      "sessionMinutes": 120,
+      "advance": {
+        "EU": 33,
+        "NAE": 33
+      },
+      "powerRankingTop": 5000,
+      "prizePerVictory": 400,
+      "teamPrizePerVictory": 1200,
+      "note": "EU・NAE限定、全員PR上位5,000。公式本文とS44公開大会概要は上位33組。開催枠固有の通過報酬に変更がないか確認する。決勝はVRのみが賞金対象。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-trios-cash-cup",
+      "seasonId": "S44",
+      "series": "cash-cup",
+      "team": "trio",
+      "eventIds": [
+        "S44_TriosCashCup"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-trios-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "予選": 11,
+        "賞金決勝": 6
+      },
+      "sessionMinutes": 180,
+      "finalSessionMinutes": 160,
+      "advance": {
+        "OCE": 33,
+        "ASIA": 33,
+        "ME": 33,
+        "EU": 33,
+        "BR": 33,
+        "NAE": 33,
+        "NAW": 33
+      },
+      "rankedEligibility": {
+        "mode": "battle-royale",
+        "minimumRank": "Platinum"
+      },
+      "cashPrizes": {
+        "basis": "per-player",
+        "currency": "USD",
+        "tiers": {
+          "OCE": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "ASIA": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "ME": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "EU": [
+            {
+              "through": 1,
+              "perPlayer": 1000
+            },
+            {
+              "through": 2,
+              "perPlayer": 750
+            },
+            {
+              "through": 3,
+              "perPlayer": 500
+            },
+            {
+              "through": 4,
+              "perPlayer": 400
+            },
+            {
+              "through": 5,
+              "perPlayer": 300
+            },
+            {
+              "through": 10,
+              "perPlayer": 200
+            },
+            {
+              "through": 20,
+              "perPlayer": 100
+            }
+          ],
+          "BR": [
+            {
+              "through": 1,
+              "perPlayer": 400
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 5,
+              "perPlayer": 150
+            },
+            {
+              "through": 10,
+              "perPlayer": 100
+            }
+          ],
+          "NAE": [
+            {
+              "through": 1,
+              "perPlayer": 750
+            },
+            {
+              "through": 2,
+              "perPlayer": 500
+            },
+            {
+              "through": 3,
+              "perPlayer": 400
+            },
+            {
+              "through": 4,
+              "perPlayer": 300
+            },
+            {
+              "through": 5,
+              "perPlayer": 200
+            },
+            {
+              "through": 10,
+              "perPlayer": 150
+            },
+            {
+              "through": 15,
+              "perPlayer": 100
+            }
+          ],
+          "NAW": [
+            {
+              "through": 1,
+              "perPlayer": 400
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 5,
+              "perPlayer": 150
+            },
+            {
+              "through": 10,
+              "perPlayer": 100
+            }
+          ]
+        }
+      },
+      "note": "予選現金賞金なし。決勝の最終順位でチーム賞金を3人均等分配。全員BRプラチナ以上（現行または前ランクシーズン）。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-trios-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-reload-duos-cash-cup",
+      "seasonId": "S44",
+      "series": "cash-cup",
+      "team": "duo",
+      "eventIds": [
+        "S44_ReloadDuosCashCup"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-duos-reload-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "単一ラウンド": 12
+      },
+      "sessionMinutes": 150,
+      "rankedEligibility": {
+        "mode": "reload",
+        "minimumRank": "Platinum"
+      },
+      "cashPrizes": {
+        "basis": "per-player",
+        "currency": "USD",
+        "tiers": {
+          "OCE": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "ASIA": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "ME": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "EU": [
+            {
+              "through": 1,
+              "perPlayer": 1000
+            },
+            {
+              "through": 2,
+              "perPlayer": 750
+            },
+            {
+              "through": 3,
+              "perPlayer": 500
+            },
+            {
+              "through": 4,
+              "perPlayer": 400
+            },
+            {
+              "through": 5,
+              "perPlayer": 300
+            },
+            {
+              "through": 10,
+              "perPlayer": 200
+            },
+            {
+              "through": 20,
+              "perPlayer": 100
+            }
+          ],
+          "BR": [
+            {
+              "through": 1,
+              "perPlayer": 400
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 5,
+              "perPlayer": 150
+            },
+            {
+              "through": 10,
+              "perPlayer": 100
+            }
+          ],
+          "NAE": [
+            {
+              "through": 1,
+              "perPlayer": 750
+            },
+            {
+              "through": 2,
+              "perPlayer": 500
+            },
+            {
+              "through": 3,
+              "perPlayer": 400
+            },
+            {
+              "through": 4,
+              "perPlayer": 300
+            },
+            {
+              "through": 5,
+              "perPlayer": 200
+            },
+            {
+              "through": 10,
+              "perPlayer": 150
+            },
+            {
+              "through": 15,
+              "perPlayer": 100
+            }
+          ],
+          "NAW": [
+            {
+              "through": 1,
+              "perPlayer": 400
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 5,
+              "perPlayer": 150
+            },
+            {
+              "through": 10,
+              "perPlayer": 100
+            }
+          ]
+        }
+      },
+      "note": "予選なし・単一ラウンドの最終順位賞金。全員Reloadプラチナ以上（現行または前ランクシーズン）。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-duos-reload-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-reload-zero-build-duos-cash-cup",
+      "seasonId": "S44",
+      "series": "cash-cup",
+      "team": "duo",
+      "eventIds": [
+        "S44_ReloadZBDuosCashCup"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-zero-build-reload-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "予選": 12,
+        "賞金決勝": 6
+      },
+      "sessionMinutes": 150,
+      "finalSessionMinutes": 135,
+      "advance": {
+        "OCE": 20,
+        "ASIA": 20,
+        "ME": 20,
+        "EU": 20,
+        "BR": 20,
+        "NAE": 20,
+        "NAW": 20
+      },
+      "cashPrizes": {
+        "basis": "per-player",
+        "currency": "USD",
+        "tiers": {
+          "OCE": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "ASIA": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "ME": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "EU": [
+            {
+              "through": 1,
+              "perPlayer": 600
+            },
+            {
+              "through": 2,
+              "perPlayer": 450
+            },
+            {
+              "through": 3,
+              "perPlayer": 300
+            },
+            {
+              "through": 4,
+              "perPlayer": 200
+            },
+            {
+              "through": 5,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ],
+          "BR": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ],
+          "NAE": [
+            {
+              "through": 1,
+              "perPlayer": 600
+            },
+            {
+              "through": 2,
+              "perPlayer": 450
+            },
+            {
+              "through": 3,
+              "perPlayer": 300
+            },
+            {
+              "through": 4,
+              "perPlayer": 200
+            },
+            {
+              "through": 5,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ],
+          "NAW": [
+            {
+              "through": 1,
+              "perPlayer": 300
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 5,
+              "perPlayer": 100
+            }
+          ]
+        }
+      },
+      "note": "予選現金賞金なし。2026年12月は全員Reloadプラチナ以上、2027年1月以降は全員PR上位100,000。決勝順位賞金を2人均等分配。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-zero-build-reload-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-arenas-fight-night",
+      "seasonId": "S44",
+      "series": "cash-cup",
+      "team": "solo",
+      "eventIds": [
+        "S44_ArenaFightNight_Dec"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/arenas-fight-night-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "単一ラウンド": 2
+      },
+      "cashPrizes": {
+        "basis": "per-player",
+        "currency": "USD",
+        "tiers": {
+          "BR": [
+            {
+              "through": 1,
+              "perPlayer": 600
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 100
+            }
+          ],
+          "EU": [
+            {
+              "through": 1,
+              "perPlayer": 600
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 100
+            }
+          ],
+          "NAE": [
+            {
+              "through": 1,
+              "perPlayer": 600
+            },
+            {
+              "through": 2,
+              "perPlayer": 300
+            },
+            {
+              "through": 3,
+              "perPlayer": 100
+            }
+          ]
+        }
+      },
+      "note": "招待制3人・1対1の2試合で最終順位確定。Contender戦の敗者3位、勝者がChampionとのTitle戦へ。Title戦の勝者1位・敗者2位。各試合10リブート。賞金はセッション最終順位に対して支給。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/arenas-fight-night-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-solo-ranked-cup-br",
+      "seasonId": "S44",
+      "series": "ranked-cup",
+      "team": "solo",
+      "eventIds": [
+        "S44_RankedCupSolo"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-ranked-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "単一ラウンド": 11
+      },
+      "sessionMinutes": 180,
+      "cosmeticPrizes": {
+        "items": [
+          "Cyberspy Siren",
+          "Pink Hex",
+          "Orange Hex",
+          "Purple Hex",
+          "Hex Carver",
+          "Pink Hex Pickaxe",
+          "Orange Hex Pickaxe",
+          "Purple Hex Pickaxe",
+          "Target Tracker",
+          "Pink Hex Back Bling",
+          "Orange Hex Back Bling",
+          "Purple Hex Back Bling",
+          "Cosmos Infinity ’Brella"
+        ],
+        "thresholdStatus": "window-specific"
+      },
+      "note": "現金賞金なし。報酬対象順位・ランク条件は各開催枠のゲーム内Competeタブで確認。公式Attachment Cの報酬候補は大会枠ごとに異なる。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-ranked-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-solo-ranked-cup-zb",
+      "seasonId": "S44",
+      "series": "ranked-cup",
+      "team": "solo",
+      "eventIds": [
+        "S44_RankedCupSolo_ZB"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-ranked-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "単一ラウンド": 11
+      },
+      "sessionMinutes": 180,
+      "cosmeticPrizes": {
+        "items": [
+          "Cyberspy Siren",
+          "Pink Hex",
+          "Orange Hex",
+          "Purple Hex",
+          "Hex Carver",
+          "Pink Hex Pickaxe",
+          "Orange Hex Pickaxe",
+          "Purple Hex Pickaxe",
+          "Target Tracker",
+          "Pink Hex Back Bling",
+          "Orange Hex Back Bling",
+          "Purple Hex Back Bling",
+          "Cosmos Infinity ’Brella"
+        ],
+        "thresholdStatus": "window-specific"
+      },
+      "note": "現金賞金なし。報酬対象順位・ランク条件は各開催枠のゲーム内Competeタブで確認。公式Attachment Cの報酬候補は大会枠ごとに異なる。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-ranked-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+        }
+      ]
+    },
+    {
+      "id": "ch8s1-duos-reload-ranked-cup-zb",
+      "seasonId": "S44",
+      "series": "ranked-cup",
+      "team": "duo",
+      "eventIds": [
+        "S44_RankedCupReloadDuos_ZB"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-ranked-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+      "matchCaps": {
+        "単一ラウンド": 12
+      },
+      "sessionMinutes": 180,
+      "cosmeticPrizes": {
+        "items": [
+          "Cyberspy Siren",
+          "Pink Hex",
+          "Orange Hex",
+          "Purple Hex",
+          "Hex Carver",
+          "Pink Hex Pickaxe",
+          "Orange Hex Pickaxe",
+          "Purple Hex Pickaxe",
+          "Target Tracker",
+          "Pink Hex Back Bling",
+          "Orange Hex Back Bling",
+          "Purple Hex Back Bling",
+          "Cosmos Infinity ’Brella"
+        ],
+        "thresholdStatus": "window-specific"
+      },
+      "note": "現金賞金なし。報酬対象順位・ランク条件は各開催枠のゲーム内Competeタブで確認。公式Attachment Cの報酬候補は大会枠ごとに異なる。",
+      "evidence": [
+        {
+          "text": "2026-12-05 Epic公式規則 2.2・Attachment C を参照。自動承認は未有効化。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-ranked-cups-fortnite-infinite-season-1-official-rules?region=NAC"
         }
       ]
     }
