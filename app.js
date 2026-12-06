@@ -323,6 +323,7 @@
     // generic one-session events, or unsupported/ambiguous stage names.
     function isQualifyingParticipation(kind,tournamentId,round,source=''){
       if(kind!=='参加確認')return false;
+      if(legacySoloQualifier(tournamentId,source))return true;
       if(touchOnlyDisplayStage(tournamentId,source)?.kind==='予選')return true;
       const series=tournamentCatalog.find(t=>t.id===tournamentId)?.series;
       const label=String(round||'').trim();
@@ -344,11 +345,38 @@
       }
       return false;
     }
+    // Exact 2024 Solo Victory round identity, including attendance-only labels.
+    // Group the same Round 1 without granting qualification or altering cash.
+    function legacySoloQualifier(tournamentId,source){
+      const ids={'ch5s3-solo-victory-cup':'S30_SoloVictoryCashCup','ch5s4-solo-victory-cup':'S31_SoloVictoryCashCup','ch5s5-solo-victory-cup':'S32_SoloVictoryCashCup',
+        'ch5s3-zb-solo-victory':'S30_SoloZBVictoryCashCup','ch5s4-zb-solo-victory':'S31_SoloZBVictoryCashCup','ch5s5-zb-solo-victory':'S32_SoloZBVictoryCashCup'};
+      const base=ids[tournamentId];if(!base)return null;
+      let u;try{u=new URL(String(source||''))}catch{return null}
+      if(u.protocol!=='https:'||u.username||u.password||u.hash)return null;
+      const w=u.searchParams.get('round')||u.searchParams.get('window')||'';
+      if(!w.startsWith(base+'_'))return null;
+      const m=w.slice(base.length+1).match(/^Event([1-9][0-9]*)_?Round1_(ME|EU|NAC|NAW|OCE|BR)$/u);
+      if(!m)return null;
+      const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname==='/competitive/events/'+base+'/'&&u.searchParams.get('region')===m[2];
+      const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname==='/events/epicgames_'+base+'_'+m[2];
+      return epic||tracker?'Event '+Number(m[1])+' · Round 1 / 予選':null;
+    }
+    function soloSeriesDay(tournamentId,source){
+      if(tournamentId!=='ch7s1-solo-series-finals')return null;
+      let u;try{u=new URL(String(source||''))}catch{return null}
+      if(u.protocol!=='https:'||u.username||u.password||u.hash)return null;
+      const m=(u.searchParams.get('round')||u.searchParams.get('window')||'').match(/^S39_SoloSeriesCupFinal_Day([12])_(ME|EU|NAC|NAW|OCE|BR)$/u);
+      if(!m)return null;
+      const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname==='/competitive/events/S39_SoloSeriesCupFinal/'&&u.searchParams.get('region')===m[2];
+      const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname==='/events/epicgames_S39_SoloSeriesCupFinal_'+m[2];
+      return epic||tracker?Number(m[1]):null;
+    }
     // An explicitly named Finals window is a Finals session even when a source
     // uploader saved its participant as attendance-only. Display-only: never
     // turn an unknown individual prize into $0 or a confirmed paid award.
     function isFinalParticipation(kind,tournamentId,round,source=''){
       if(kind!=='参加確認')return false;
+      if(soloSeriesDay(tournamentId,source))return false;
       if(touchOnlyDisplayStage(tournamentId,source)?.kind==='賞金決勝')return true;
       const series=tournamentCatalog.find(t=>t.id===tournamentId)?.series;
       if(!['playstation-cup','victory-cup','cash-cup',
@@ -387,6 +415,10 @@
       const touch=touchOnlyDisplayStage(tournamentId,source);
       if(touch)return touch.round+' / '+touch.kind;
       let label=String(round||'').trim();
+      const legacy=legacySoloQualifier(tournamentId,source);
+      if(legacy&&['参加確認','予選'].includes(kind))return legacy;
+      const seriesDay=soloSeriesDay(tournamentId,source);
+      if(seriesDay&&kind==='参加確認')return 'Day '+seriesDay+' Finals / 参加確認';
       if(tournamentId==='ch7s1-one-million-unreal-cup'&&/^(?:Session\s*1|単一開催枠)\s*\//iu.test(label))
         return 'Session 1 / 賞金決勝';
       if(tournamentCatalog.some(t=>t.id===tournamentId&&(t.series==='skin-cup'||t.additionalSeries?.includes('skin-cup')))
@@ -689,7 +721,13 @@
       if(filters.scope==='results')return [];
       const published=calendarSessions({...filters,scope:'all'});
       const uniqueHistory=new Set();
-      return [...(calendarHistoryCache.get(filters.month)||[]),...siteData.schedule.sessions].filter(e=>{
+      return [...(calendarHistoryCache.get(filters.month)||[]),...siteData.schedule.sessions].map(e=>{
+        if(!e)return e;
+        const soloDay=soloSeriesDay(e.tournamentId,e.url);
+        if(soloDay)return {...e,round:'Day '+soloDay+' Finals',stage:'決勝'};
+        const legacy=legacySoloQualifier(e.tournamentId,e.url);
+        return legacy?{...e,round:legacy.replace(/\s*\/\s*予選$/u,''),stage:'予選'}:e;
+      }).filter(e=>{
         if(!e||!validCalendarDate(e.dateJst)||!e.dateJst.startsWith(filters.month+'-'))return false;
         const historic=typeof e.sourceWindowId==='string'&&e.sourceWindowId.length>0;
         if(!historic&&e.seasonId!==siteData.schedule.seasonId)return false;
@@ -703,6 +741,7 @@
         if(historic&&filters.scope!=='scheduled'&&published.some(p=>p.date===e.dateJst&&p.region===e.region&&p.id===e.tournamentId
           &&(!p.window||p.window===e.sourceWindowId)
           &&(calendarRoundSignature(p.round)===calendarRoundSignature(e.round)
+            ||(e.tournamentId==='ch7s1-solo-series-finals'&&e.round==='Day 2 Finals'&&p.round==='Day 1–2 Finals / 賞金決勝')
             ||(e.round==='ラウンド詳細未確認'
               &&published.filter(q=>q.date===e.dateJst&&q.region===e.region&&q.id===e.tournamentId).length===1
               &&!/(?:Round\s*[12])/iu.test(p.round)))))return false;
@@ -762,6 +801,7 @@
           +(e.rewardType==='cosmetic'?'<span class="calendar-event-tag">コスメ報酬</span>':'')+'</div>'
           +'<h3>'+escape(e.name)+'</h3>'
           +'<p><strong>'+escape(timeLabel)+'</strong> · '+escape(e.round)+'</p>'
+          +(e.tournamentId==='ch7s1-solo-series-finals'&&e.round==='Day 1 Finals'?'<p>2日間の大会・総合順位と賞金はDay 2終了日に1回だけ集計</p>':'')
           +(link?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
           +'<p class="calendar-upcoming-note">'+(historic?(e.evidenceType==='verified-result-date'?'掲載済み戦績の出典から開催日・ラウンドを確認。開始時刻未確認':e.evidenceType==='verified-historical-window'?'個別の開催枠を出典から確認。':'過去の大会開催日をAPIで確認。ASIA選手の出場・戦績・賞金は未確認'):'開催日程のみ確認。出場・結果・賞金獲得は未確認')+'</p></article>';
       }).join('');
@@ -832,6 +872,7 @@
           +'<span class="calendar-event-tag">'+escape(item.round)+'</span></div>'
           +'<h3><a href="'+escape(tournamentHref(item.id,item))+'" data-open-tournament="'+escape(item.id)+'" data-tournament-date="'+escape(item.date)+'" data-tournament-region="'+escape(item.region)+'" data-tournament-round="'+escape(item.round)+'" data-tournament-kind="'+escape(item.kind)+'" data-tournament-window="'+escape(item.window||'')+'">'+escape(item.name)+'</a></h3>'
           +'<p>掲載済み：'+format(item.records.length)+'戦績 / '+format(players.length)+'選手 · 地域・日付・ラウンド単位の集計</p>'
+          +(item.id==='ch7s1-solo-series-finals'&&item.round==='Day 1–2 Finals / 賞金決勝'?'<p>Day 2終了日 · 2日間の総合結果（全12試合・賞金は1回のみ集計）</p>':'')
           +(links?'<div class="calendar-event-players">'+links+(players.length>5?'<span class="calendar-event-tag">ほか'+format(players.length-5)+'名</span>':'')+'</div>':'')
           +'</article>';
       }).join('');

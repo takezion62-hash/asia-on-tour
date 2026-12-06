@@ -342,8 +342,23 @@ test('大会詳細で予選・決勝・賞金獲得を独立表示し、全戦�
   const displayQualifier=row=>{
     if(row.kind==='予選')return true;
     if(row.kind!=='参加確認')return false;
-    const series=data.tournaments.catalog.find(t=>t.id===tournamentKey(row,data))?.series;
+    const category=data.tournaments.catalog.find(t=>t.id===tournamentKey(row,data));
+    const series=category?.series;
     const label=String(row.round||'').trim();
+    // The historical Solo Victory qualifier is identified by its source
+    // window, even if a participation record lacks an explicit Round 1 label.
+    if(category?.subtype==='solo-victory-cup'&&['S30','S31','S32'].includes(category.seasonId)){
+      let url;try{url=new URL(row.source)}catch{}
+      if(url?.protocol==='https:'&&!url.username&&!url.password&&!url.hash){
+        const windowId=url.searchParams.get('round')||url.searchParams.get('window')||'';
+        const m=windowId.match(/^(S(?:30|31|32)_Solo(?:ZB)?VictoryCashCup)_Event[1-9]\d*_?Round1_(ME|EU|NAC|NAW|OCE|BR)$/u);
+        if(m&&category.sourceEventIds.includes(m[1])&&m[2]===row.region){
+          const epic=['www.fortnite.com','fortnite.com'].includes(url.hostname)&&url.pathname==='/competitive/events/'+m[1]+'/'&&url.searchParams.get('region')===m[2];
+          const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(url.hostname)&&url.pathname==='/events/epicgames_'+m[1]+'_'+m[2];
+          if(epic||tracker)return true;
+        }
+      }
+    }
     if(!series)return false;
     if(/^Qualifier(?:\s+\d+)?\s*\/\s*参加確認$/iu.test(label))return true;
     if(['cash-cup','victory-cup','performance-evaluation',
