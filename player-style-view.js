@@ -337,7 +337,7 @@
    const regionMatrix='<div class="style-evidence-scroll style-region-matrix" tabindex="0" aria-label="同条件・地域別の攻撃効率と勝率の比較表">'
      +'<table class="style-matrix"><thead><tr><th scope="col">地域</th>'
      +selected.map(r=>'<th scope="col">'+esc(r.player)+'</th>').join('')+'</tr></thead><tbody>'
-     +['ME','EU','NAC','NAW','OCE','BR'].map(region=>{
+     +['ME','EU','NAC','NAE','NAW','OCE','BR'].map(region=>{
        return '<tr data-style-compare-region="'+region+'"><th scope="row">'+region+'</th>'
         +selected.map(player=>{
           const metric=player.regions.find(x=>x.region===region);
