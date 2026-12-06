@@ -1377,11 +1377,12 @@ test('season choices and aggregate values follow the registered JSON without fix
     if (!rowsBySeason.has(season)) rowsBySeason.set(season, []);
     rowsBySeason.get(season).push(row);
   }
-  const registered = new Set(rowsBySeason.keys());
+  // The scheduled current season is selectable even before any results exist.
+  const registered = new Set([...rowsBySeason.keys(), schedule.seasonId]);
   assert.deepEqual(new Set(seasonChoices(app).map(s => s.id)), new Set(['all', ...registered]));
   for (const period of ['all', ...registered]) {
     chooseSeason(app, period);
-    const selected = period === 'all' ? records : rowsBySeason.get(period);
+    const selected = period === 'all' ? records : (rowsBySeason.get(period) || []);
     const expected = summarize({ ...data, results: selected }, 'all');
     assert.equal(Number(app.get('stat-results').textContent), expected.records);
     assert.equal(Number(app.get('stat-players').textContent), expected.players);
@@ -1397,9 +1398,16 @@ test('registered past seasons and unknown records partition dashboards, director
   const app = boot(source, { search: '?season=S42' });
   app.navigate('results');
   assert.deepEqual(seasonChoices(app), [
-    { id: 'all', label: '全期間' }, { id: 'S42', label: 'CH7 S4' },
+    { id: 'all', label: '全期間' }, { id: 'S44', label: 'CH8 S1' }, { id: 'S42', label: 'CH7 S4' },
     { id: 'S41', label: 'CH7 S3' }, { id: 'unknown', label: '未確認' }
   ]);
+  assert.ok(!seasonChoices(app).some(s => s.id === 'S40'), 'Empty non-current catalog season must stay hidden');
+  chooseSeason(app, 'S44');
+  assert.equal(Number(app.get('stat-results').textContent), 0);
+  assert.equal(Number(app.get('stat-players').textContent), 0);
+  assert.equal(app.get('home-earnings-sum').textContent, '$0');
+  assert.equal(renderedArticles(app).length, 0);
+  chooseSeason(app, 'S42');
   assertRows(app, newest(fixtures.slice(0, 2)));
   assert.equal(app.get('stat-players').textContent, 2);
   assert.equal(app.get('home-earnings-sum').textContent, '$150');
@@ -1538,7 +1546,7 @@ test('missing or conflicting season evidence is unconfirmed and unsupported URL 
   const invalid = boot(script, { search: '?season=S999', hash: '#player=miru' });
   assert.equal(invalid.get('season-select').value, 'S44');
   assert.equal(profileField(invalid, 'total'), currency(records.filter(r => seasonFor(r, data) === 'S44' && roster(r).includes('miru')).reduce((sum, r) => sum + personalCash(r), 0)));
-  assert.equal(invalid.get('stat-results').textContent, summarize(data, 'S43').records);
+  assert.equal(invalid.get('stat-results').textContent, summarize(data, 'S44').records);
   assert.equal(invalid.storageAccesses(), 0);
 });
 
