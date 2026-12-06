@@ -25,7 +25,8 @@ test('プレイスタイル画面のJS/CSSが配信され、プロフィール�
   await expect(section.locator('#profile-style-title')).toContainText('プレイスタイル');
   await expect(section.locator('[data-style-filter="team"]')).toHaveValue('all');
   await expect(section.locator('.style-card')).toHaveCount(4);
-  await expect(section.locator('.style-region')).toHaveCount(6);
+  await expect(section.locator('.style-region')).toHaveCount(7);
+  await expect(section.locator('[data-style-region="NAE"]')).toHaveCount(1);
   await expect(section.locator('.style-quality')).toBeVisible();
   await expect(section.locator('.style-four-axis')).toBeVisible();
   await expect(section.locator('[data-style-axis]')).toHaveCount(4);
@@ -78,7 +79,7 @@ test('シーズン・形式・地域・チームのフィルターを変更し�
     await suggested.first().click();
     await expect(section.locator('[data-style-filter="season"]')).toHaveValue(selected);
   }
-  await expect(section.locator('.style-region')).toHaveCount(6);
+  await expect(section.locator('.style-region')).toHaveCount(7);
   await section.locator('[data-style-growth-jump]').click();
   await expect(page.locator('#profile-growth')).toBeVisible();
   await expect(page).toHaveURL(/#player=/);
@@ -96,7 +97,7 @@ test('選手比較の条件を引き継ぎ、2選手のキル効率と得意地�
   await compareFold.locator('summary').click();
   await expect(compareFold).toHaveAttribute('open','');
   await expect(page.locator('[data-compare-style-player]')).toHaveCount(2);
-  await expect(page.locator('[data-style-compare-region]')).toHaveCount(6);
+  await expect(page.locator('[data-style-compare-region]')).toHaveCount(7);
   await expect(page.locator('.style-region-matrix')).toBeVisible();
   await expect(page.locator('.style-four-axis-matrix')).toBeVisible();
   await expect(page.locator('[data-style-compare-axis]')).toHaveCount(4);
