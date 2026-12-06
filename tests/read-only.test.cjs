@@ -1225,7 +1225,7 @@ test('search tag chips combine with active filters, toggle their selection and r
   assert.equal(app.get('tournament-series').value, 'victory-cup');
   assert.equal(app.get('tournament-mode').value, 'reload');
   assert.equal(app.get('tournament-team').value, 'duo');
-  assert.equal(app.get('tournament-count').textContent, `${duoTournamentCount}大会 · ${duoRows.length}戦績`);
+  assert.equal(app.get('tournament-count').textContent, `${duoTournamentCount.toLocaleString('ja-JP')}大会 · ${duoRows.length.toLocaleString('ja-JP')}戦績`);
   const card = tournamentCards(app)[0];
   app.window.scrollY = 570;
   app.tournament(card.id);
@@ -1233,12 +1233,12 @@ test('search tag chips combine with active filters, toggle their selection and r
   assert.equal(tournamentRecordIds(app).length, duoRows.filter(row => tournamentKey(row, data) === card.id).length);
   app.tournamentBack();
   assert.deepEqual(activePage(app), ['page-tournaments']);
-  assert.equal(app.get('tournament-count').textContent, `${duoTournamentCount}大会 · ${duoRows.length}戦績`);
+  assert.equal(app.get('tournament-count').textContent, `${duoTournamentCount.toLocaleString('ja-JP')}大会 · ${duoRows.length.toLocaleString('ja-JP')}戦績`);
   assert.equal(app.get('tournament-team').value, 'duo');
   assert.equal(app.window.scrollY, 570);
   clickDuo();
   assert.equal(app.get('tournament-team').value, 'all');
-  assert.equal(app.get('tournament-count').textContent, `${tournamentCards(app).length}大会 · ${records.filter(e => { const t = tournamentFor(e, data); return t?.series === 'victory-cup' && t.mode === 'reload'; }).length}戦績`);
+  assert.equal(app.get('tournament-count').textContent, `${tournamentCards(app).length.toLocaleString('ja-JP')}大会 · ${records.filter(e => { const t = tournamentFor(e, data); return t?.series === 'victory-cup' && t.mode === 'reload'; }).length.toLocaleString('ja-JP')}戦績`);
 });
 
 test('direct malformed or unknown tournament URLs are recoverable and query text is escaped', () => {
