@@ -237,3 +237,23 @@ test('Scott Pilgrimの公式3部門は順位とポイント報酬を分けて表
   await expect(card).toContainText('Scott Pilgrim Outfit');
  }
 });
+
+
+test('S44 rules display all eight registered cards and keep NAE and legacy rules separate',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/?season=all#about');
+ await expect(page.locator('#source-rule-overview')).toContainText('公式規則登録 '+officialRuleCount);
+ await page.locator('#source-rule-search').fill('S44');
+ const cards=page.locator('#source-rule-results .source-rule-card');
+ await expect(cards).toHaveCount(8);
+ const perf=cards.filter({has:page.locator('h3',{hasText:'Fortnite Performance Evaluation'})});
+ await expect(perf).toHaveCount(1);
+ await page.locator('#source-rule-region').selectOption('NAE');
+ await expect(perf).toContainText('上位33');
+ await expect(perf).toContainText('個人 USD 400');
+ await expect(perf).toContainText('確認専用');
+ await page.locator('#source-rule-region').selectOption('NAC');
+ await expect(perf).toContainText('NAC：対象外または未確認');
+ await expect(perf).not.toContainText('S43開催枠');
+ expect(errors).toEqual([]);
+});
