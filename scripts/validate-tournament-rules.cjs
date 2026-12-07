@@ -162,6 +162,16 @@ function validateRegistry(doc,tournaments){
     (rule.team!=='solo'||rule.prizePerVictory!==100||rule.matchCaps['予選']!==7||rule.matchCaps['賞金決勝']!==3||
      rule.advance.NAC!==undefined||rule.advance.NAW!==undefined))
     fail(id,'2024 Solo BR/ZB公式決勝1VR=$100・試合上限・旧NA地域対応が不一致');
+   if(id==='ch7s1-solo-victory'&&(
+     rule.seasonId!=='S39'||rule.team!=='solo'||t.mode!=='battle-royale'||
+     JSON.stringify(rule.eventIds)!=='["S39_SoloVictoryCup"]'||
+     JSON.stringify(rule.matchCaps)!=='{"予選":7,"賞金決勝":3}'||
+     Object.keys(rule.advance||{}).sort().join(',')!=='BR,EU,ME,NAC,NAW,OCE'||
+     rule.advance.EU!==4000||rule.advance.NAC!==2000||
+     ['NAW','OCE','ME','BR'].some(r=>rule.advance[r]!==800)||
+     rule.prizePerVictory!==100||rule.finalWinPoints!==100||rule.autoApproval!==undefined||
+     rule.source!=='https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-solo-victory-cups-chapter-7-season-1-official-rules'
+   ))fail(id,'S39 Soloの公式開催枠・通過枠・試合数・VR賞金が不一致');
    if(rule.cosmeticRanks!==undefined)fail(id,'Victory Cupにスキン順位は登録不可');
    if(rule.prizePerVictory!==undefined&&(!positive(rule.prizePerVictory)||rule.prizePerVictory>10000))fail(id,'VR賞金単価が不正');
    const s38Spec={'ch6mini2-duos-victory-cash-cup':{team:'duo',event:'S38_DuosVictoryCup',size:2,major:400,minor:200},'ch6mini2-squads-victory-cash-cup':{team:'squad',event:'S38_SquadsVictoryCup',size:4,major:200,minor:100}}[id];
