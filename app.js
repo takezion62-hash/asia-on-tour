@@ -435,8 +435,9 @@
       }
       return null;
     }
-    function playStationRecordStage(kind,tournamentId,source){
-      if(!['参加確認','予選','決勝','賞金決勝'].includes(kind))return null;
+    function playStationRecordStage(kind,tournamentId,source,round){
+      // Only repair legacy ambiguous labels. Keep explicit advancement and final labels intact.
+      if(kind!=='参加確認'||!/^単一開催枠\s*\/\s*参加確認$/u.test(String(round||'')))return null;
       return playStationDisplayStage(tournamentId,source);
     }
     function playStationCalendarStage(e){
@@ -445,7 +446,7 @@
       return ps&&ps.region===e.region?{...e,round:ps.round,stage:ps.kind==='予選'?'予選':'決勝'}:e;
     }
     function canonicalTournamentRound(round,kind,tournamentId,date,region,source=''){
-      const ps=playStationRecordStage(kind,tournamentId,source);
+      const ps=playStationRecordStage(kind,tournamentId,source,round);
       if(ps)return ps.round+' / '+ps.kind;
       const touch=touchOnlyDisplayStage(tournamentId,source);
       if(touch)return touch.round+' / '+touch.kind;
@@ -498,7 +499,7 @@
       return label;
     }
     function canonicalTournamentKind(kind,tournamentId,round,source=''){
-      const ps=playStationRecordStage(kind,tournamentId,source);
+      const ps=playStationRecordStage(kind,tournamentId,source,round);
       if(ps)return ps.kind;
       const touch=touchOnlyDisplayStage(tournamentId,source);
       if(touch)return touch.kind;
@@ -518,8 +519,8 @@
     }
     // Only correct the stage display for this exact tournament; other archive
     // cards retain their original labels and all original award semantics.
-    const touchDisplayRound=e=>{const t=playStationRecordStage(e.kind,e.tournamentId,e.source)||touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
-    const touchDisplayKind=e=>playStationRecordStage(e.kind,e.tournamentId,e.source)?.kind||touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
+    const touchDisplayRound=e=>{const t=playStationRecordStage(e.kind,e.tournamentId,e.source,e.round)||touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
+    const touchDisplayKind=e=>playStationRecordStage(e.kind,e.tournamentId,e.source,e.round)?.kind||touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
     // Calendar-only result scope; other tournament links remain full archive.
     function tournamentSessionScope(value,tournamentId=''){
       if(!value||!validCalendarDate(value.date)||!regions.includes(value.region)
