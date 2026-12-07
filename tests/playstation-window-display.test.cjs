@@ -15,6 +15,14 @@ test('numbered qualifiers and concatenated Finals have distinct labels',()=>{
  assert.equal(stage('unrelated',f),null);
  assert.equal(stage(id,f.replace('www.fortnite.com','example.com')),null);
 });
+test('explicit qualifying and final records retain their original detail labels',()=>{
+ const id='ch6s1-playstation-cup',q=src('S33_PlaystationCup','S33_PlaystationCupQualifier1_NAW'),f=src('S33_PlaystationCup','S33_PlaystationCupFinal_NAW');
+ assert.equal(kind('予選',id,'Qualifier 1 / 予選突破',q),'予選');
+ const source=app.slice(begin,end);
+ const fn=vm.runInNewContext('(function(){'+source+';return {playStationRecordStage}})()',{tournamentCatalog:catalog,URL}).playStationRecordStage;
+ assert.equal(fn('予選',id,q,'Qualifier 1 / 予選突破'),null);
+ assert.equal(fn('賞金決勝',id,f,'Session 1 · Round 2 / 賞金決勝'),null);
+});
 test('Reload Round 2 is a qualifier, not a Final; genuine one-window ZB stays untouched',()=>{
  const id='S38_PlayStationCupReload';
  assert.equal(stage(id,src(id,id+'_Round2_NAW')).kind,'予選');
