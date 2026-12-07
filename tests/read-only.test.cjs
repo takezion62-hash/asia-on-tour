@@ -19,6 +19,19 @@ function expectedDisplayStage(record){
       return {kind:q?'予選':'賞金決勝',round:q?'Round '+n+' / 予選':(n===1?'Final':'Final '+n)+' / 賞金決勝'};
     }
   }
+  // Exact historical imports known to omit PlayStation qualifier/final labels.
+  const bases={'ch5s3-playstation-cup-zb':'S30_PlaystationCupZBJune','ch5s3-playstation-cup-br':'S30_PlaystationCupJune','ch6s1-playstation-cup':'S33_PlaystationCup','ch6s2-playstation-cup':'S34_PlaystationCup'};
+  const base=bases[record.tournamentId];
+  if(base&&record.kind==='参加確認'&&record.round==='単一開催枠 / 参加確認'){
+    const u=new URL(record.source),wid=u.searchParams.get('round')||u.searchParams.get('window')||'';
+    if(wid.startsWith(base)&&wid.endsWith('_'+record.region)&&u.protocol==='https:'&&
+      ((u.hostname==='www.fortnite.com'&&u.pathname==='/competitive/events/'+base+'/'&&u.searchParams.get('region')===record.region)||
+       (u.hostname==='fortnitetracker.com'&&u.pathname==='/events/epicgames_'+base+'_'+record.region))){
+      const label=wid.slice(base.length,-record.region.length-1).replace(/^_/,'');
+      if(label==='Final')return {kind:'賞金決勝',round:'Final / 賞金決勝'};
+      if(/^Qualifier[12]?$/u.test(label))return {kind:'予選',round:label.replace(/([12])$/u,' $1')+' / 予選'};
+    }
+  }
   return {round:record.round,kind:record.kind};
 }
 const updates = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'updates.json'), 'utf8'));
