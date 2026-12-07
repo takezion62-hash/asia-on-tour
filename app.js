@@ -411,7 +411,42 @@
       const q=m[1].startsWith('Round'),n=Number(m[1].slice(5)||1);
       return {round:q?'Round '+n:n===1?'Final':'Final '+n,kind:q?'予選':'賞金決勝'};
     }
+    // Stage labels from exact PlayStation event/window IDs only. Raw records,
+    // qualification eligibility, prize values and approval hashes stay unchanged.
+    function playStationDisplayStage(tournamentId,source){
+      let u;try{u=new URL(String(source||''))}catch{return null}
+      if(u.protocol!=='https:'||u.username||u.password||u.hash)return null;
+      const w=u.searchParams.get('round')||u.searchParams.get('window')||'';
+      const ids={"S30_PlaystationCupZBJune":"ch5s3-playstation-cup-zb","S30_PlaystationCupJune":"ch5s3-playstation-cup-br","S31_PlaystationSypherPKCup":"ch5s4-playstation-sypherpk-cup","S33_PlaystationCup":"ch6s1-playstation-cup","S34_PlaystationCup":"ch6s2-playstation-cup","S36_PlayStationCup":"ch6s3-playstation-cup","S37_PlayStationCup":"ch6s4-playstation-cup","S38_PlayStationCupReload":"S38_PlayStationCupReload","S39_PlayStationCup":"S39_PlayStationCup","S39_PlayStationCupZB":"S39_PlayStationCupZB","S40_PlayStationCupMrSavage_Qualifier":"S40_PlayStationCupMrSavage_Qualifier","S40_PlayStationCupMrSavage_Final":"S40_PlayStationCupMrSavage_Final","S40_PlayStationCupMrSavageZB":"S40_PlayStationCupMrSavageZB","S40_PlayStationCupClix":"ch7s2-playstation-clix-cup-br","S40_PlayStationCupClixZB":"S40_PlayStationCupClixZB","S41_PSCupDaysOfPlay":"ch7s3-days-of-play-playstation-cup-br","S41_PSCupDaysOfPlay_ZB":"ch7s3-days-of-play-playstation-cup-zb","S41_PSTypicalGamer":"ch7s3-playstation-typical-gamer-icon-cup-battle-royale","S41_PSTypicalGamer_ZB":"S41_PSTypicalGamer_ZB","S42_PSNickEh30":"ch7s4-playstation-nickeh30-icon-cup","S42_PSNickEh30_ZB":"S42_PSNickEh30_ZB","S43_PlayStationCup":"ch7s5-playstation-cup-battle-royale","S43_PlayStationCup_ZB":"ch7s5-playstation-cup-zero-build"};
+      for(const [event,id] of Object.entries(ids)){
+        const cat=tournamentCatalog.find(t=>t.id===tournamentId);
+        if(id!==tournamentId&&!cat?.sourceEventIds?.includes(event))continue;
+        if(!w.startsWith(event))continue;
+        const m=w.slice(event.length).match(/^_?(Qualifier[12]?|Final|Round[12])?_(ME|EU|NAC|NAW|NAE|OCE|BR|ASIA)$/u);
+        if(!m)continue;
+        const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname.replace(/\/$/u,'')==='/competitive/events/'+event&&u.searchParams.get('region')===m[2];
+        const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname.replace(/\/$/u,'')==='/events/epicgames_'+event+'_'+m[2];
+        if(!epic&&!tracker)continue;
+        const token=m[1]||(event.endsWith('_Qualifier')?'Qualifier':event.endsWith('_Final')?'Final':'');
+        if(token==='Final')return {round:'Final',kind:'賞金決勝',region:m[2]};
+        if(/^Qualifier[12]?$/u.test(token))return {round:token.replace(/([12])$/u,' $1'),kind:'予選',region:m[2]};
+        // 2025 Reload Cup has two qualification stages, then a separate Final.
+        if(event==='S38_PlayStationCupReload'&&/^Round[12]$/u.test(token))return {round:token.replace(/([12])$/u,' $1'),kind:'予選',region:m[2]};
+      }
+      return null;
+    }
+    function playStationRecordStage(kind,tournamentId,source){
+      if(!['参加確認','予選','決勝','賞金決勝'].includes(kind))return null;
+      return playStationDisplayStage(tournamentId,source);
+    }
+    function playStationCalendarStage(e){
+      if(!e)return e;
+      const ps=playStationDisplayStage(e.tournamentId,e.url);
+      return ps&&ps.region===e.region?{...e,round:ps.round,stage:ps.kind==='予選'?'予選':'決勝'}:e;
+    }
     function canonicalTournamentRound(round,kind,tournamentId,date,region,source=''){
+      const ps=playStationRecordStage(kind,tournamentId,source);
+      if(ps)return ps.round+' / '+ps.kind;
       const touch=touchOnlyDisplayStage(tournamentId,source);
       if(touch)return touch.round+' / '+touch.kind;
       let label=String(round||'').trim();
@@ -463,6 +498,8 @@
       return label;
     }
     function canonicalTournamentKind(kind,tournamentId,round,source=''){
+      const ps=playStationRecordStage(kind,tournamentId,source);
+      if(ps)return ps.kind;
       const touch=touchOnlyDisplayStage(tournamentId,source);
       if(touch)return touch.kind;
       if(isQualifyingParticipation(kind,tournamentId,round,source))return '予選';
@@ -481,8 +518,8 @@
     }
     // Only correct the stage display for this exact tournament; other archive
     // cards retain their original labels and all original award semantics.
-    const touchDisplayRound=e=>{const t=touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
-    const touchDisplayKind=e=>touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
+    const touchDisplayRound=e=>{const t=playStationRecordStage(e.kind,e.tournamentId,e.source)||touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
+    const touchDisplayKind=e=>playStationRecordStage(e.kind,e.tournamentId,e.source)?.kind||touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
     // Calendar-only result scope; other tournament links remain full archive.
     function tournamentSessionScope(value,tournamentId=''){
       if(!value||!validCalendarDate(value.date)||!regions.includes(value.region)
@@ -723,6 +760,7 @@
       const uniqueHistory=new Set();
       return [...(calendarHistoryCache.get(filters.month)||[]),...siteData.schedule.sessions].map(e=>{
         if(!e)return e;
+        e=playStationCalendarStage(e);
         const soloDay=soloSeriesDay(e.tournamentId,e.url);
         if(soloDay)return {...e,round:'Day '+soloDay+' Finals',stage:'決勝'};
         const legacy=legacySoloQualifier(e.tournamentId,e.url);
@@ -736,7 +774,7 @@
         if((filters.region!=='all'&&e.region!==filters.region)
           ||(filters.series!=='all'&&e.series!==filters.series)
           ||(filters.mode!=='all'&&e.mode!==filters.mode)
-          ||(filters.stage!=='all'&&(touchOnlyDisplayStage(e.tournamentId,e.url)?.kind||e.stage)!==filters.stage))return false;
+          ||(filters.stage!=='all'&&(playStationDisplayStage(e.tournamentId,e.url)?.kind||touchOnlyDisplayStage(e.tournamentId,e.url)?.kind||e.stage)!==filters.stage&&!(filters.stage==='決勝'&&e.stage==='決勝')))return false;
         // Do not show a redundant schedule card when this exact round has published AOT results.
         if(historic&&filters.scope!=='scheduled'&&published.some(p=>p.date===e.dateJst&&p.region===e.region&&p.id===e.tournamentId
           &&(!p.window||p.window===e.sourceWindowId)
