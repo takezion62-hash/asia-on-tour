@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-06T22:06:31.530Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-07T08:18:48.742Z",
+  "state": "checked",
   "requestTimes": [
     1796581206235,
     1796581207735,
@@ -11,17 +11,140 @@
     1796581213738,
     1796589757028,
     1796589758530,
-    1796593714604
+    1796593714604,
+    1796631521023,
+    1796631522524,
+    1796631524025,
+    1796631525526,
+    1796631527027,
+    1796631528528
   ],
   "regionAttempts": {
     "EU": 1796593714604,
-    "OCE": 1796114491345,
+    "OCE": 1796631521022,
     "ME": 1796154014724,
     "BR": 1796169611716,
     "NAC": 1796354659002,
     "NAW": 1796177240314
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+      "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "start": 1796626800000,
+      "end": 1796637600000,
+      "series": "cash-cup",
+      "eventId": "S44_TriosCashCup",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1",
+      "stage": "予選",
+      "fetchedAt": 1796631528737,
+      "totalPages": 19,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [
+        {
+          "players": [
+            "pöur up da 6"
+          ],
+          "teamSize": 3,
+          "rank": 252,
+          "points": 109,
+          "matches": 4,
+          "kills": 11,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 5,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 4,
+              "vr": 0
+            },
+            {
+              "index": 4,
+              "kills": 2,
+              "vr": 0
+            }
+          ]
+        },
+        {
+          "players": [
+            "Shirochan on PS4",
+            "かに1128."
+          ],
+          "teamSize": 3,
+          "rank": 303,
+          "points": 102,
+          "matches": 4,
+          "kills": 0,
+          "vrs": 0,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 4,
+              "kills": 0,
+              "vr": 0
+            }
+          ]
+        }
+      ],
+      "cutoff": {
+        "rank": 33,
+        "ruleId": "ch8s1-trios-cash-cup",
+        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-trios-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC",
+        "points": 156,
+        "state": "observed"
+      },
+      "history": [
+        {
+          "at": 1796631528737,
+          "cutoffPoints": 156,
+          "rows": [
+            {
+              "players": [
+                "pöur up da 6"
+              ],
+              "rank": 252,
+              "points": 109
+            },
+            {
+              "players": [
+                "Shirochan on PS4",
+                "かに1128."
+              ],
+              "rank": 303,
+              "points": 102
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "knownWindows": {
     "[\"S44_PerformanceEvaluationTrios\",\"EU\",1796576400000]": [
       {
@@ -42,10 +165,30 @@
         "end": 1796594400000,
         "series": "performance-evaluation"
       }
+    ],
+    "[\"S44_TriosCashCup\",\"OCE\",1796626800000]": [
+      {
+        "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+        "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+        "region": "OCE",
+        "start": 1796626800000,
+        "end": 1796637600000,
+        "series": "cash-cup"
+      }
     ]
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+      "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "start": 1796626800000,
+      "end": 1796637600000,
+      "observedAt": 1796631528737,
+      "observedPlayers": 3
+    },
     {
       "eventId": "S43_PerformanceEvaluationTrios",
       "fullEventId": "epicgames_S43_PerformanceEvaluationTrios_NAC",
@@ -87,11 +230,77 @@
       "observedPlayers": 4
     }
   ],
-  "partialTeams": [],
+  "partialTeams": [
+    {
+      "id": "2699c1394cff0c05256c0ddf",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+      "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1",
+      "start": 1796626800000,
+      "end": 1796637600000,
+      "observedAt": 1796631528737,
+      "date": "2026-12-07",
+      "origin": "live",
+      "rank": 303,
+      "points": 102,
+      "teamSize": 3,
+      "players": [
+        "Shirochan on PS4",
+        "かに1128."
+      ],
+      "teammates": [
+        {
+          "epicId": "e67fcdda94464ee6a66a5d65fad8a43f",
+          "name": "やみーもんYamimon."
+        }
+      ],
+      "matches": 4,
+      "kills": 0,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=OCE&round=S44_TriosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "2ebbc4c80a1b59283f8744f3",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+      "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1",
+      "start": 1796626800000,
+      "end": 1796637600000,
+      "observedAt": 1796631528737,
+      "date": "2026-12-07",
+      "origin": "live",
+      "rank": 252,
+      "points": 109,
+      "teamSize": 3,
+      "players": [
+        "pöur up da 6"
+      ],
+      "teammates": [
+        {
+          "epicId": "57a49934091c4db98bec78a4dfe64ba6",
+          "name": "agent peterbotㅤㅤ"
+        },
+        {
+          "epicId": "fe7f274e650346f68984c1ca43a49789",
+          "name": "Vi2 Cr1nge Ψ"
+        }
+      ],
+      "matches": 4,
+      "kills": 11,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=OCE&round=S44_TriosCashCup_Event1Round1_OCE"
+    }
+  ],
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
