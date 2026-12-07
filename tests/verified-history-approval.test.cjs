@@ -284,3 +284,46 @@ test('historical solo top320 qualification crosses official boundary and recheck
  assert.equal(re(input).approved.length,1);assert.equal(re({...input,config:{}}).approved.length,0);
  assert.equal(re({...input,checkpoints:{[f.key]:{...cp,complete:true}}}).approved.length,1);
 });
+
+test('S39 Solo March normal windows: verified identity, mature exact rows, 7/3 caps and $100/VR only',()=>{
+ const crypto=require('node:crypto');
+ const epic='0123456789abcdef0123456789abcdef',eventId='S39_SoloVictoryCup',tournamentId='ch7s1-solo-victory';
+ const now=Date.parse('2026-03-17T12:00:00Z');
+ const fixture=(round=1,region='NAW',rank=800)=>{
+  const kind=round===1?'予選':'賞金決勝',windowId=eventId+'_Round'+round+'_Day2_'+region;
+  const win={eventId,windowId,tournamentId,region,seasonId:'S39',series:'victory-cup',dateJst:region==='OCE'?'2026-03-15':'2026-03-16',
+   kind,round:'Day 2 · Round '+round+' / '+kind,end:Date.parse('2026-03-16T05:00:00Z')};
+  const id='auto-s39-'+crypto.createHash('sha256').update(JSON.stringify([eventId+'/'+windowId,[epic]])).digest('hex').slice(0,12);
+  const row={id,event:'Solo Victory Cup',player:'A',region,date:win.dateJst,seasonId:'S39',tournamentId,kind,round:win.round,
+   rank,points:round===1?200:100,kills:7,vrs:1,matches:round===1?7:3,prize:round===1?0:null,verified:true,source:source(win)};
+  const cp={complete:true,rankingOrderValid:true,pages:10,nextPage:10,totalPages:10,lastSeenRank:5000,lastSuccessAt:'2026-03-17T00:00:00Z',proposals:[row]};
+  const db={players:{candidates:[{name:'A'}]},tournaments:{catalog:[{id:tournamentId,seasonId:'S39',series:'victory-cup',team:'solo',name:row.event,sourceEventIds:[eventId]}]},results:[],verifiedAccounts:[{confirmed:true,player:'A',epicAccountId:epic}]};
+  return {row,win,cp,db};
+ };
+ const run=(x,row=x.row,win=x.win,cp={...x.cp,proposals:[row]},db=x.db)=>decide(row,win,cp,db,now);
+ for(const [region,cutoff] of [['EU',4000],['NAC',2000],['NAW',800],['OCE',800],['ME',800],['BR',800]]){
+  const x=fixture(1,region,cutoff);
+  const result=run(x);assert.equal(result.approved,true,result.reason);assert.equal(result.record.prize,0);assert.match(result.record.round,/予選突破/);
+  assert.equal(run(x,{...x.row,rank:cutoff+1}).approved,false);
+ }
+ const x=fixture();
+ assert.equal(run(x,{...x.row,matches:8}).approved,false);
+ assert.equal(run(x,x.row,x.win,x.cp,{...x.db,verifiedAccounts:[]}).approved,false);
+ assert.equal(run(x,x.row,x.win,{...x.cp,lastSuccessAt:'2026-03-16T06:00:00Z'}).approved,false);
+ assert.equal(run(x,{...x.row,kills:99},x.win,x.cp).approved,false);
+ assert.equal(run(x,x.row,x.win,x.cp,{...x.db,results:[{...x.row,round:'Day 2 · Round 1 / 予選突破'}]}).approved,false);
+ const partial={...x.cp,complete:false,totalPages:20,lastSeenRank:801};
+ assert.equal(run(x,x.row,x.win,partial).approved,true);
+ assert.equal(run(x,x.row,x.win,{...partial,lastSeenRank:800}).approved,false);
+ const f=fixture(2,'NAW',9);
+ assert.equal(run(f).record.prize,100);
+ assert.equal(run(f,{...f.row,vrs:2,points:200}).record.prize,200);
+ assert.equal(run(f,{...f.row,vrs:0,points:0}).record.prize,0);
+ assert.equal(run(f,{...f.row,vrs:2}).approved,false);
+ assert.equal(run(f,{...f.row,matches:4}).approved,false);
+ assert.equal(run(f,{...f.row,prize:0}).approved,false);
+ assert.equal(run(f,f.row,f.win,{...f.cp,complete:false,totalPages:20}).approved,false);
+ const a=fixture(1,'ASIA',1);assert.equal(run(a).approved,false);
+ const m=fixture(1,'ME',1);const mw={...m.win,windowId:eventId+'_Round1_Day1_Mg_ME',dateJst:'2026-03-14',round:'Day 1 · Round 1 / 予選'};
+ const mr={...m.row,date:mw.dateJst,round:mw.round,source:source(mw)};assert.equal(run(m,mr,mw).approved,false);
+});

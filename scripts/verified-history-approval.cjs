@@ -116,6 +116,23 @@ function decide(row,win,checkpoint,data,now=Date.now()){
   if(source.protocol!=='https:'||source.hostname!=='www.fortnite.com'||source.pathname!==path||source.searchParams.get('region')!==win.region||source.searchParams.get('round')!==win.windowId)return decline('出典・ラウンドURL不一致');
  }catch{return decline('出典URLを確認できません')}
  if(data.results.some(x=>x.id===row.id||identity(x)===identity(row)))return decline('既存の戦績');
+ // S39 normal Day 1/2 windows only; never reinterpret the ME makeup window.
+ if(rule.id==='ch7s1-solo-victory'){
+  const stage=win.windowId.match(/^S39_SoloVictoryCup_Round([12])_Day([12])_(EU|NAC|NAW|OCE|ME|BR)$/);
+  const round=stage?.[1],day=stage?.[2],kind=round==='1'?'予選':'賞金決勝';
+  const date=day==='1'?(win.region==='OCE'?'2026-03-08':'2026-03-09'):(win.region==='OCE'?'2026-03-15':'2026-03-16');
+  if(!stage||stage[3]!==win.region||win.dateJst!==date||win.kind!==kind||
+     win.round!=='Day '+day+' · Round '+round+' / '+kind)
+   return decline('S39 Solo通常開催枠・日付・ラウンド不一致');
+  const {matureFullLeaderboard,candidateObserved}=require('./verified-partial-page.cjs');
+  const full=matureFullLeaderboard(row,win,checkpoint,now)&&candidateObserved(row,checkpoint,{unique:true});
+  if(!require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],'solo')||
+     !(full||(kind==='予選'&&qualifierPrefix)))
+   return decline('S39 Solo本人Epic ID・成熟済み順位表を再確認');
+  if(row.rank>qualifierCutoff)return decline('S39 Solo地域別通過枠外');
+  if(kind==='賞金決勝'&&row.points!==row.vrs*rule.finalWinPoints)
+   return decline('S39 Solo決勝VR・ポイント不一致');
+ }
  const rec={...row};
  if(row.kind==='予選'){
   if(qualifierCutoff===undefined||row.prize!==0)
