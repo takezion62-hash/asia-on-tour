@@ -1,5 +1,5 @@
 'use strict';
-// Locked 19 S40 ME final rows, from mature contiguous saved provider pages.
+// Locked 19 S40 NAW final rows, from mature contiguous saved provider pages.
 // Only these exact UUIDs/rows; no new global automatic award policy.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ROOT=path.resolve(__dirname,'..');
