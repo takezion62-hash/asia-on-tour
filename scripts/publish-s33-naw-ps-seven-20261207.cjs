@@ -254,7 +254,7 @@ function proofValid(p){
 function project(p){
  const {reviewReason,reviewOnly,...r}=p.row,g=group(p);
  const prize=r.rank<=40?500:0;
- return {...r,kind:'賞金決勝',round:'Final / 賞金決勝',prize,note:'保存済みの成熟した全順位表・本人Epic ID・公式NAW決勝順位別賞金を照合。規則上の賞金
+ return {...r,kind:'賞金決勝',round:'Final / 賞金決勝',prize,note:'保存済みの成熟した全順位表・本人Epic ID・公式NAW決勝順位別賞金を照合。規則上の賞金USD '+prize+'（受領済みかは未確認）。規則: '+g.rule+' Tracker: '+g.tracker};
 }
 function approval(p,r){
  return {id:r.id,recordId:r.id,decision:'published',policy:POLICY,approvedAt:AT,
@@ -317,79 +317,6 @@ function apply(dry){
   db.statuses.history.manuallyPublished=(db.statuses.history.manuallyPublished||0)+added.length;
   db.statuses.history.lastReviewedBatchAt=AT;db.ledger.reviewedAt=AT;reviewed.reviewedAt=AT;
   if(added.length)upsertPublicationLog(db.updates,{id:POLICY,date:'2026-12-07',title:'S33 NAW PlayStation Cup決勝7件',description:'公式順位賞金・保存済み全順位表・本人Epic IDを照合。',recordIds:added.map(r=>r.id)});
-  const errors=[...validateData({results:db.results,players:db.players,tournaments:db.tournaments}).errors,...require('./validate-approvals.cjs').audit(db.results,db.ledger,db.players),...require('./validate-updates.cjs').validateUpdateLog(db.results,db.updates)];
-  must(!errors.length,JSON.stringify(errors.slice(0,10)));
-  if(!dry){writeReviewDb(ROOT,db);fs.writeFileSync(path.join(ROOT,'history-sync-reviewed.json'),JSON.stringify(reviewed,null,2)+'\n')}
- }
- const out={dry,added:added.length,present:present.length,held,prize:delta/100,remaining:db.reviews.history.proposals.length};
- console.log('S33_NAW_PS_SEVEN '+JSON.stringify(out));return out;
-}
-module.exports={validRow,apply};
-if(require.main===module){must(process.argv.length===3&&['--dry-run','--apply'].includes(process.argv[2]),'usage');apply(process.argv[2]==='--dry-run')}
-+prize+'（受領済みかは未確認）。規則: '+g.rule+' Tracker: '+g.tracker};
-}
-function approval(p,r){
- return {id:r.id,recordId:r.id,decision:'published',policy:POLICY,approvedAt:AT,
- approvedBy:'ChatGPT / owner-authorized historical evidence review',source:r.source,rule:group(p).rule,
- originalHash:hash(p),recordHash:hash(r),evidence:'Exact original Epic UUID and mature contiguous saved ranking; official Round 2 $100 per VR; zero VR and points. No claim of full leaderboard.'};
-}
-function validRow(r,e){
- const p=PROOF.find(x=>x.row.id===r?.id);
- return !!p&&proofValid(p)&&e?.id===r.id&&e.recordId===r.id&&e.decision==='published'&&e.policy===POLICY&&
- e.source===r.source&&e.rule===group(p).rule&&e.originalHash===hash(p)&&e.recordHash===hash(r)&&JSON.stringify(r)===JSON.stringify(project(p));
-}
-function apply(dry){
- must(PROOF.length===36&&new Set(PROOF.map(p=>p.row.id)).size===36&&PROOF.every(proofValid)&&PROOF.reduce((n,p)=>n+p.row.vrs,0)===0,'locked proof');
- const db=loadReviewDb(ROOT),reviewed=read('history-sync-reviewed.json');
- const accounts=linkedAccounts({results:db.results,players:db.players}).accounts;
- const cash=rs=>rs.reduce((n,r)=>n+Math.round((r.prize||0)*100),0);
- const personal=rs=>rs.reduce((n,r)=>n+personalCents(r)*roster(r).length,0);
- const before=db.results.length,oldCash=cash(db.results),oldPersonal=personal(db.results);
- const added=[],present=[],held=[],remove=new Set();
- for(const p of PROOF){
-  const s=p.row,g=group(p),KEY=g.key,RULE=g.rule,old=db.results.filter(r=>r.id===s.id);
-  const catalog=db.tournaments.catalog.find(t=>t.id===g.tour);
-  must(catalog?.team==='solo'&&catalog.seasonId===g.season&&catalog.sourceEventIds.includes(g.event),'catalog mismatch');
-  const slots=read('calendar-history/'+g.date.slice(0,7)+'.json').sessions.filter(x=>x.id===KEY&&x.sourceWindowId===g.w&&x.eventId===g.event&&x.region===g.region&&x.tournamentId===g.tour&&x.seasonId===g.season&&x.dateJst===g.date&&x.stage==='決勝'&&x.round===g.round&&x.url===g.source);
-  must(slots.length===1&&Date.parse(slots[0].endUtc)-Date.parse(slots[0].startUtc)===3600000,'calendar mismatch');
-  const slot=slots[0],win={...slot,key:KEY,windowId:g.w,end:Date.parse(slot.endUtc),kind:'賞金決勝',round:s.round};
-  must(old.length<=1,'duplicate result '+s.id);
-  const pending=db.reviews.history.proposals.filter(x=>x.id===s.id);
-  if(old.length){
-   const entries=db.ledger.entries.filter(e=>e.recordId===s.id);
-   if(entries.length!==1||!validRow(old[0],entries[0])){held.push({id:s.id,reason:'already published by another policy; do not overwrite'});continue}
-   if(pending.length){must(pending.length===1&&sameScannedCandidate(pending[0],s),'stale pending changed');remove.add(s.id)}
-   present.push(s.id);continue;
-  }
-  if(pending.length!==1||!sameScannedCandidate(pending[0],s)){held.push({id:s.id,reason:'pending evidence missing or changed'});continue}
-  must(!db.ledger.entries.some(e=>e.recordId===s.id||e.id===s.id)&&!reviewed.entries.some(e=>e.id===s.id),'orphan approval '+s.id);
-  const cp=db.scans.history.windows[KEY];
-  if(!cp||!['partial','full','cutoff-complete'].includes(leaderboardCoverage(s,win,cp).kind)||
-     leaderboardCoverage(s,win,cp).kind==='cutoff-complete'||!candidateObserved(s,cp,{unique:true})||
-     !identityProof(s,win,accounts,'solo')||accounts.filter(a=>a.player===s.player&&a.confirmed===true&&a.epicAccountId===p.account).length!==1){
-   held.push({id:s.id,reason:'original mature rank or exact Epic ID unavailable'});continue;
-  }
-  validateOriginal(s,cp,slot,catalog,db.players);
-  const other=Object.entries(db.scans.history.windows).some(([key,c])=>key!==KEY&&c.proposals?.some(x=>x.id===s.id));
-  const conflictingAuto=Object.entries(db.scans.auto.windows||{}).some(([key,c])=>c.proposals?.some(x=>x.id===s.id&&(key!==KEY||!sameScannedCandidate(x,s))));
-  if(other||conflictingAuto||db.reviews.auto.proposals.some(x=>x.id===s.id)||db.results.some(x=>collision(x,s,db.players.confirmedAliases||{}))){
-   held.push({id:s.id,reason:'possible duplicate/collision'});continue;
-  }
-  const r=project(p),e=approval(p,r);must(validRow(r,e),'invalid projection');
-  db.results.push(r);db.ledger.entries.push(e);reviewed.entries.push({id:s.id,decision:'published',recordId:s.id,policy:POLICY,source:s.source,rule:RULE,reviewedAt:AT});
-  added.push(r);remove.add(s.id);
- }
- const delta=added.reduce((n,r)=>n+r.prize*100,0);
- must(added.length+present.length+held.length===36&&db.results.length===before+added.length&&delta===0&&cash(db.results)===oldCash+delta&&personal(db.results)===oldPersonal+delta,'unexpected count or cash delta');
- if(remove.size){
-  db.reviews.history.proposals=db.reviews.history.proposals.filter(x=>!remove.has(x.id));
-  db.reviews.history.manualReviewedAt=AT;
-  db.statuses.history.found=db.reviews.history.proposals.length;
-  db.statuses.history.manualReviewCandidates=db.reviews.history.proposals.length;
-  db.statuses.history.reviewOnlyCandidates=db.reviews.history.proposals.filter(x=>x.reviewOnly===true).length;
-  db.statuses.history.manuallyPublished=(db.statuses.history.manuallyPublished||0)+added.length;
-  db.statuses.history.lastReviewedBatchAt=AT;db.ledger.reviewedAt=AT;reviewed.reviewedAt=AT;
-  if(added.length)upsertPublicationLog(db.updates,{id:POLICY,date:'2026-12-07',title:'S40/S41 ME・OCE 4開催枠の決勝戦績追加',description:'公式1VR=$100・保存済み連続順位表・本人Epic IDを照合。',recordIds:added.map(r=>r.id)});
   const errors=[...validateData({results:db.results,players:db.players,tournaments:db.tournaments}).errors,...require('./validate-approvals.cjs').audit(db.results,db.ledger,db.players),...require('./validate-updates.cjs').validateUpdateLog(db.results,db.updates)];
   must(!errors.length,JSON.stringify(errors.slice(0,10)));
   if(!dry){writeReviewDb(ROOT,db);fs.writeFileSync(path.join(ROOT,'history-sync-reviewed.json'),JSON.stringify(reviewed,null,2)+'\n')}
