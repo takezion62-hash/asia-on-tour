@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T21:57:00.953Z",
+  "checkedAt": "2026-12-07T23:24:54.156Z",
   "state": "checked",
   "requestTimes": [
     1796631521023,
@@ -33,13 +33,18 @@
     1796680616224,
     1796680617724,
     1796680619225,
-    1796680620725
+    1796680620725,
+    1796685887006,
+    1796685888506,
+    1796685890007,
+    1796685891508,
+    1796685893009
   ],
   "regionAttempts": {
     "EU": 1796593714604,
     "OCE": 1796636898107,
     "ME": 1796660125133,
-    "BR": 1796680613224,
+    "BR": 1796685887006,
     "NAC": 1796354659002,
     "NAW": 1796177240314
   },
@@ -55,8 +60,8 @@
       "name": "Trios Cash Cup Battle Royale",
       "round": "Event 1 · Round 1",
       "stage": "予選",
-      "fetchedAt": 1796680620948,
-      "totalPages": 62,
+      "fetchedAt": 1796685894151,
+      "totalPages": 68,
       "entriesScanned": 500,
       "pagesScanned": 5,
       "partial": true,
@@ -65,7 +70,7 @@
         "rank": 33,
         "ruleId": "ch8s1-trios-cash-cup",
         "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-trios-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC",
-        "points": 133,
+        "points": 267,
         "state": "observed"
       },
       "history": [
@@ -73,21 +78,16 @@
           "at": 1796680620948,
           "cutoffPoints": 133,
           "rows": []
+        },
+        {
+          "at": 1796685894151,
+          "cutoffPoints": 267,
+          "rows": []
         }
       ]
     }
   ],
   "knownWindows": {
-    "[\"S44_PerformanceEvaluationTrios\",\"EU\",1796587200000]": [
-      {
-        "fullEventId": "epicgames_S44_PerformanceEvaluationTrios_EU",
-        "windowId": "S44_PerformanceEvaluation_Event1Round2_EU",
-        "region": "EU",
-        "start": 1796587200000,
-        "end": 1796594400000,
-        "series": "performance-evaluation"
-      }
-    ],
     "[\"S44_TriosCashCup\",\"OCE\",1796626800000]": [
       {
         "fullEventId": "epicgames_S44_TriosCashCup_OCE",
@@ -475,7 +475,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 6,
+  "requestsThisRun": 5,
   "maxRun": 12,
   "maxRolling24h": 48
 }
