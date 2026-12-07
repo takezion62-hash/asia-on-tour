@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-07T10:31:42.200Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-07T15:06:08.840Z",
+  "state": "provider-error",
   "requestTimes": [
     1796581206235,
     1796581207735,
@@ -27,12 +27,16 @@
     1796636899609,
     1796636901110,
     1796636902611,
-    1796636904111
+    1796636904111,
+    1796655964210,
+    1796655965710,
+    1796655967211,
+    1796655968712
   ],
   "regionAttempts": {
     "EU": 1796593714604,
     "OCE": 1796636898107,
-    "ME": 1796154014724,
+    "ME": 1796655964210,
     "BR": 1796169611716,
     "NAC": 1796354659002,
     "NAW": 1796177240314
@@ -66,6 +70,16 @@
         "region": "OCE",
         "start": 1796626800000,
         "end": 1796637600000,
+        "series": "cash-cup"
+      }
+    ],
+    "[\"S44_TriosCashCup\",\"ME\",1796655600000]": [
+      {
+        "fullEventId": "epicgames_S44_TriosCashCup_ME",
+        "windowId": "S44_TriosCashCup_Event1Round1_ME",
+        "region": "ME",
+        "start": 1796655600000,
+        "end": 1796666400000,
         "series": "cash-cup"
       }
     ]
@@ -193,7 +207,8 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 4,
   "maxRun": 12,
-  "maxRolling24h": 48
+  "maxRolling24h": 48,
+  "error": "Invalid leaderboard identity or schema"
 }
