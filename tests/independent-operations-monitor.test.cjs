@@ -45,3 +45,12 @@ test('alerts track changes, not repeated incidents',()=>{
  assert.deepEqual(changes(a,[]),{added:[],resolved:a});
  assert.deepEqual(previousState('<!-- AOT-STATE {"incidents":["ai:operations:unfinished"],"liveDue":true} -->'),{incidents:a,liveDue:true});
 });
+
+test('annotated JST ledger timestamps remain valid',()=>{
+ const start='2026-12-04 21:47 JST（実行開始時刻）';
+ const end='2026-12-04 21:49 JST台（概算）';
+ assert.equal(jst(start),Date.parse('2026-12-04T12:47:00Z'));
+ assert.equal(jst(end),Date.parse('2026-12-04T12:49:00Z'));
+ assert.equal(heartbeat([row('quality','PARTIAL',start,end)],now).find(r=>r.role==='quality').code,'partial');
+ assert.ok(Number.isNaN(jst('2026-12-04 21:49 JST garbage')));
+});
