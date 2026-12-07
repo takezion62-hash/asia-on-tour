@@ -1,11 +1,11 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-07T08:19:00.938Z",
+  "checkedAt": "2026-12-07T12:15:53.296Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 2,
+  "selectedWindows": 1,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
@@ -14,11 +14,11 @@
   "found": 2,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 2,
+  "scannedPages": 0,
   "completedWindows": 121,
   "identityConflicts": 3,
   "alreadyRegistered": 149,
-  "autoApprovedTotal": 4298,
+  "autoApprovedTotal": 4367,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 2,
   "autoApprovedCosmeticThisRun": 0,
@@ -28,8 +28,17 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 0,
-  "skippedLeaderboards": [],
+  "malformedFailures": 1,
+  "skippedLeaderboards": [
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+      "page": 0,
+      "attempt": 5,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW page=0]: totalPages=0",
+      "retryAfter": "2026-12-09T12:15:53.149Z"
+    }
+  ],
   "reviewOnlyWindows": 115,
   "reviewOnlyCandidates": 0,
   "unmappedEvents": 0,
@@ -40,7 +49,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-07T08:19:07.048Z"
+    "reconciledAt": "2026-12-07T12:16:01.967Z"
   },
   "coverage": {
     "total": 127,
@@ -99,17 +108,6 @@
     "outsideScopeCheckpoints": 128,
     "samples": [
       {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
-        "date": "2026-12-02",
-        "region": "NAW",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-07T12:15:18.969Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
-      {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
         "date": "2026-12-02",
         "region": "EU",
@@ -163,6 +161,17 @@
         "totalPages": null,
         "retryAfter": "2026-12-08T18:20:57.917Z",
         "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+        "date": "2026-12-02",
+        "region": "NAW",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-09T12:15:53.149Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
       }
     ]
   },
@@ -180,7 +189,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 2,
+  "processedWindows": 1,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -193,8 +202,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 9,
-    "waitedMs": 6858,
+    "requests": 8,
+    "waitedMs": 4616,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -204,7 +213,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-07T08:18:58.600Z",
+    "observedAt": "2026-12-07T12:15:52.029Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -213,8 +222,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "04c94636a70e6d5c251c660d",
-      "measuredAt": "2026-12-07T08:19:00.938Z",
+      "runId": "bb7a6e5906985cbcef491230",
+      "measuredAt": "2026-12-07T12:15:53.296Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -234,8 +243,8 @@
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 2,
-      "providerRequests": 9,
+      "scannedPages": 0,
+      "providerRequests": 8,
       "savedRecheck": null
     },
     "runs": [
@@ -1928,6 +1937,32 @@
         "scannedPages": 2,
         "providerRequests": 9,
         "savedRecheck": null
+      },
+      {
+        "runId": "bb7a6e5906985cbcef491230",
+        "measuredAt": "2026-12-07T12:15:53.296Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 8,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -1951,19 +1986,19 @@
       "last30Runs": {
         "runs": 30,
         "pendingAtStart": 60,
-        "newCandidates": 3,
-        "observedCandidates": 63,
+        "newCandidates": 0,
+        "observedCandidates": 60,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 60,
         "oldOtherRemoved": 0,
-        "published": 3,
-        "newPublished": 3,
+        "published": 0,
+        "newPublished": 0,
         "newPendingAfter": 0,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 4.76,
-        "newCandidatePublicationRate": 100
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null
       }
     }
   },
