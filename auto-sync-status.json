@@ -1,21 +1,21 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-07T03:07:47.060Z",
+  "checkedAt": "2026-12-07T08:19:00.938Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 0,
+  "selectedWindows": 2,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 811,
-  "trackedWindows": 125,
+  "trackedWindows": 127,
   "found": 2,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 0,
-  "completedWindows": 119,
+  "scannedPages": 2,
+  "completedWindows": 121,
   "identityConflicts": 3,
   "alreadyRegistered": 149,
   "autoApprovedTotal": 4298,
@@ -30,7 +30,7 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 113,
+  "reviewOnlyWindows": 115,
   "reviewOnlyCandidates": 0,
   "unmappedEvents": 0,
   "unmappedEventIds": [],
@@ -40,18 +40,18 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 2,
-    "reconciledAt": "2026-12-07T03:07:54.886Z"
+    "reconciledAt": "2026-12-07T08:19:07.048Z"
   },
   "coverage": {
-    "total": 125,
-    "completed": 119,
+    "total": 127,
+    "completed": 121,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 6,
     "retryDue": 0,
     "remaining": 6,
     "retryCount": 6,
-    "completionPercent": 95.2,
+    "completionPercent": 95.3,
     "byRegion": {
       "EU": {
         "total": 26,
@@ -82,12 +82,17 @@
         "total": 19,
         "completed": 18,
         "pending": 1
+      },
+      "NAE": {
+        "total": 2,
+        "completed": 2,
+        "pending": 0
       }
     },
     "byYear": {
       "2026": {
-        "total": 125,
-        "completed": 119,
+        "total": 127,
+        "completed": 121,
         "pending": 6
       }
     },
@@ -175,7 +180,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 0,
+  "processedWindows": 2,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -188,8 +193,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 7,
-    "waitedMs": 3912,
+    "requests": 9,
+    "waitedMs": 6858,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -199,7 +204,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-07T03:07:46.854Z",
+    "observedAt": "2026-12-07T08:18:58.600Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -208,8 +213,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "78fc7668b89302af4f658c87",
-      "measuredAt": "2026-12-07T03:07:47.060Z",
+      "runId": "04c94636a70e6d5c251c660d",
+      "measuredAt": "2026-12-07T08:19:00.938Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
       "newCandidates": 0,
@@ -229,8 +234,8 @@
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 0,
-      "providerRequests": 7,
+      "scannedPages": 2,
+      "providerRequests": 9,
       "savedRecheck": null
     },
     "runs": [
@@ -1896,6 +1901,32 @@
         "conflicts": 0,
         "scannedPages": 0,
         "providerRequests": 7,
+        "savedRecheck": null
+      },
+      {
+        "runId": "04c94636a70e6d5c251c660d",
+        "measuredAt": "2026-12-07T08:19:00.938Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 0,
+        "observedCandidates": 2,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 2,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 2,
+        "providerRequests": 9,
         "savedRecheck": null
       }
     ],
