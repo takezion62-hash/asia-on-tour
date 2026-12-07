@@ -11,7 +11,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
  assert.deepEqual(validateRegistry(registry,tournaments),[]);
- assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,49);
+ assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,50);
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
  assert.equal(current.length,8);
@@ -22,7 +22,14 @@ test('shared official tournament rules include review-only Solo Series Finals an
   assert.equal(RULES[rule.id],undefined);
   assert.equal(CUT_OFFS[rule.id],undefined);
  }
- assert.equal(Object.keys(RULES).length,20);
+ assert.equal(Object.keys(RULES).length,21);
+ const s39=RULES['ch7s1-solo-victory'];
+ assert.ok(s39,'S39 Solo Victory Cup must be registered');
+ assert.deepEqual(s39.eventIds,['S39_SoloVictoryCup']);
+ assert.deepEqual(s39.matchCaps,{'予選':7,'賞金決勝':3});
+ assert.deepEqual(s39.advance,{EU:4000,NAC:2000,NAW:800,OCE:800,ME:800,BR:800});
+ assert.equal(s39.prizePerVictory,100);
+ assert.equal(s39.finalWinPoints,100);
  assert.equal(Object.keys(CUT_OFFS).length,18);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
  assert.ok(mobile,'S42 EU Mobile Mini Venture rule remains registered');
