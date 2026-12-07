@@ -77,6 +77,7 @@ on:
       - scripts/publish-owner-eight-20261206.cjs
       - scripts/publish-owner-ten-20261206.cjs
       - scripts/publish-s30-nac-eight-20261207.cjs
+      - scripts/publish-s40-me-final-seven-20261207.cjs
       - scripts/restore-s26-me-calendar-20261206.cjs
       - data/manual-approvals/20261123-s43-trios-event3-ten.json
       - scripts/apply-verified-tracker-finals.cjs
@@ -401,6 +402,8 @@ jobs:
             node scripts/publish-owner-ten-20261206.cjs --apply
             node scripts/publish-s30-nac-eight-20261207.cjs --dry-run
             node scripts/publish-s30-nac-eight-20261207.cjs --apply
+            node scripts/publish-s40-me-final-seven-20261207.cjs --dry-run
+            node scripts/publish-s40-me-final-seven-20261207.cjs --apply
             node scripts/restore-s26-me-calendar-20261206.cjs --dry-run
             node scripts/restore-s26-me-calendar-20261206.cjs
             node scripts/validate-data.cjs
