@@ -17,7 +17,7 @@ function field(body,key) {
  return (String(body).match(new RegExp('^\\s*-\\s*'+key+'\\s*[:：]\\s*([^\\r\\n]*)','m'))||[])[1]?.trim()||'';
 }
 function jst(s) {
- const m = String(s).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?\s*JST$/);
+ const m = String(s).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?\s*JST(?:台)?(?:\s*[（(][^（）()\r\n]*[）)])?$/);
  return m ? Date.parse(m[1]+'T'+m[2]+':'+(m[3]||'00')+'+09:00') : NaN;
 }
 function expected(first,period,cutoff) {
