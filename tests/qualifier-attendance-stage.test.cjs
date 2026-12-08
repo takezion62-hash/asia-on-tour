@@ -13,8 +13,8 @@ assert.ok(begin>=0&&end>begin,'app qualifier classifier boundary changed');
 // Evaluate the actual client-side functions with known catalog data rather
 // than testing an independently copied guess of the implementation.
 const logic=vm.runInNewContext('(function(){'+app.slice(begin,end)+
-  ';return {isQualifyingParticipation,canonicalTournamentRound,canonicalTournamentKind}})()',{
-  tournamentCatalog:data.tournaments.catalog,
+  ';return {isQualifyingParticipation,canonicalTournamentRound,canonicalTournamentKind,qualifierParticipationDisplay,touchDisplayKind,touchDisplayRound}})()',{
+  URL,tournamentCatalog:data.tournaments.catalog,
   all:()=>records,
   classifyTournamentRecord:r=>({id:tournamentKey(r,data)})
 });
@@ -106,4 +106,28 @@ test('all display-normalized attendees have an explicit stage or a trusted PlayS
  }
  assert.ok(eligible>=100,'wide historical source coverage is expected');
  assert.ok(kept>0,'unverified / nonqualifying attendance must remain visible');
+});
+
+test('published and archived qualifier appearances use qualifier display without promoting proof or prizes',()=>{
+ const original=matching({date:'2025-01-18',region:'NAW',event:'Solo Cash Cup',round:'Event 4 · Round 1'});
+ const before=JSON.stringify(original);
+ const q=logic.qualifierParticipationDisplay(original);
+ assert.equal(q.kind,'予選');
+ assert.equal(q.label,'予選（参加確認）');
+ assert.match(q.round,/\/ 予選$/u);
+ assert.equal(logic.touchDisplayKind(original),'予選');
+ assert.equal(logic.touchDisplayRound(original),q.round);
+ assert.equal(JSON.stringify(original),before);
+ const outside={...original,participationOnly:true,stage:'予選',status:'通過圏外',qualification:'outside-cutoff',prize:null};
+ assert.equal(logic.qualifierParticipationDisplay(outside).label,'予選（通過圏外）');
+ assert.equal(outside.kind,'参加確認');
+ assert.equal(outside.prize,null);
+ const final=matching({date:'2025-02-03',region:'NAW',event:'Solo Cash Cup',round:'Event 6 · Round 2'});
+ assert.equal(logic.qualifierParticipationDisplay(final),null);
+ assert.equal(logic.touchDisplayKind(final),'参加確認');
+ const standalone=matching({date:'2025-12-22',region:'NAW',event:'NVIDIA GeForce RTX Cup',round:'単一開催枠'});
+ assert.equal(logic.qualifierParticipationDisplay(standalone),null);
+ const confirmed={...original,kind:'予選',round:'Event 4 · Round 1 / 予選突破'};
+ assert.equal(logic.qualifierParticipationDisplay(confirmed),null);
+ assert.equal(logic.touchDisplayRound(confirmed),confirmed.round);
 });
