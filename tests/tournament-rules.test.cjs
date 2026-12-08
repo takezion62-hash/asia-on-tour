@@ -14,13 +14,13 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,50);
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
- assert.equal(current.length,8);
+ assert.equal(current.length,11);
  assert.deepEqual(current.map(r=>r.id).sort(),catalog.map(r=>r.id).sort());
  for(const rule of current){
-  assert.equal(rule.autoApproval,rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'?'verified-team-rank':'review-only');
+  assert.equal(rule.autoApproval,rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':(rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'||rule.series==='skin-cup')?'verified-team-rank':'review-only');
   assert.equal(rule.cashFinalAutoApproval,undefined);
   assert.equal(RULES[rule.id],undefined);
-  assert.equal(CUT_OFFS[rule.id],undefined);
+  if(rule.series==='skin-cup')assert.ok(CUT_OFFS[rule.id]);else assert.equal(CUT_OFFS[rule.id],undefined);
  }
  assert.equal(Object.keys(RULES).length,21);
  const s39=RULES['ch7s1-solo-victory'];
@@ -30,7 +30,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.deepEqual(s39.advance,{EU:4000,NAC:2000,NAW:800,OCE:800,ME:800,BR:800});
  assert.equal(s39.prizePerVictory,100);
  assert.equal(s39.finalWinPoints,100);
- assert.equal(Object.keys(CUT_OFFS).length,18);
+ assert.equal(Object.keys(CUT_OFFS).length,21);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
  assert.ok(mobile,'S42 EU Mobile Mini Venture rule remains registered');
  assert.deepEqual(mobile.eventIds,['S42_MobileVictoryCup_ReloadminiV']);
