@@ -48,5 +48,5 @@ function eventWindow(rule,win,{kind='参加確認',format='event-round',rounds=[
  return {event:Number(m[1]),round:Number(m[2])};
 }
 function requiresCheckpointEpicIds(series){return ['unreal-cup','nvidia-cup','playstation-cup'].includes(series)}
-function retainsCandidateEpicIds(series,team){return team==='duo'||['cash-cup','performance-evaluation'].includes(series)||requiresCheckpointEpicIds(series)}
+function retainsCandidateEpicIds(series,team){return team==='duo'||(series==='skin-cup'&&team==='trio')||['cash-cup','performance-evaluation'].includes(series)||requiresCheckpointEpicIds(series)}
 module.exports={POLICIES,policyIds,selectRules,matchesWindow,eventWindow,requiresCheckpointEpicIds,retainsCandidateEpicIds};
