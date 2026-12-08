@@ -71,10 +71,10 @@ test('real adapters deny unknown candidates without checkpoints',()=>{
  assert.deepEqual(result.approved,[]);
  assert.equal(result.verifiedParticipationIds.size,0);
 });
-test('Epic ID retention matches former series and team conditions',()=>{
+test('Epic ID retention preserves legacy conditions and verifies cosmetic trios',()=>{
  for(const r of rules){
   assert.equal(P.requiresCheckpointEpicIds(r.series),['unreal-cup','nvidia-cup','playstation-cup'].includes(r.series));
-  assert.equal(P.retainsCandidateEpicIds(r.series,r.team),['cash-cup','performance-evaluation','unreal-cup','nvidia-cup','playstation-cup'].includes(r.series)||r.team==='duo');
+  assert.equal(P.retainsCandidateEpicIds(r.series,r.team),['cash-cup','performance-evaluation','unreal-cup','nvidia-cup','playstation-cup'].includes(r.series)||r.team==='duo'||(r.series==='skin-cup'&&r.team==='trio'));
  }
 });
 
