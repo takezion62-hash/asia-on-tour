@@ -23,7 +23,7 @@
     return months.get(month);
   };
   const members=r=>Array.isArray(r.players)&&r.players.length?r.players:[r.player];
-  const heading=r=>r.qualification==='outside-cutoff'?'通過圏外':'出場確認';
+  const heading=r=>r.stage==='予選'?(r.qualification==='outside-cutoff'?'予選（通過圏外）':'予選（参加確認）'):r.qualification==='outside-cutoff'?'通過圏外':'出場確認';
   const rowHtml=r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.region)+'</td><td>#'+fmt(r.rank)+'</td>'
     +'<td>'+esc(members(r).join(' / '))+'</td><td><strong>'+esc(r.event)+'</strong><small>'+esc(r.round)+'</small>'
     +(typeof AotTrackerSummary!=='undefined'?'<details class="participation-tracker-details"><summary>基本スタッツ</summary>'+AotTrackerSummary.render(r)+'</details>':'')+'</td>'

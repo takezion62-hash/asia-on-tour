@@ -75,7 +75,12 @@ test('AOT PR credits lower-ranked verified participation once, without breakthro
  await page.locator('#search-results').fill(names[0]);
  const rowInResults=page.locator('#result-table [data-result-id="participation-0123456789abcdefabcd"]');
  await expect(rowInResults).toHaveCount(1);
- await expect(rowInResults).toContainText('参加確認（通過圏外）');
+ await expect(rowInResults).toContainText('予選（通過圏外）');
+ await page.locator('#stage-filter').selectOption('予選');
+ await expect(rowInResults).toHaveCount(1);
+ await page.locator('#stage-filter').selectOption('参加確認');
+ await expect(rowInResults).toHaveCount(0);
+ await page.locator('#stage-filter').selectOption('予選');
  await page.locator('#prize-only').check();
  await expect(rowInResults).toHaveCount(0);
 });

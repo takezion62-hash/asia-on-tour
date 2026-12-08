@@ -13,8 +13,8 @@ assert.ok(begin>=0&&end>begin,'app qualifier classifier boundary changed');
 // Evaluate the actual client-side functions with known catalog data rather
 // than testing an independently copied guess of the implementation.
 const logic=vm.runInNewContext('(function(){'+app.slice(begin,end)+
-  ';return {isQualifyingParticipation,canonicalTournamentRound,canonicalTournamentKind}})()',{
-  tournamentCatalog:data.tournaments.catalog,
+  ';return {isQualifyingParticipation,canonicalTournamentRound,canonicalTournamentKind,qualifierParticipationDisplay,touchDisplayKind,touchDisplayRound}})()',{
+  URL,tournamentCatalog:data.tournaments.catalog,
   all:()=>records,
   classifyTournamentRecord:r=>({id:tournamentKey(r,data)})
 });
@@ -86,6 +86,16 @@ test('known console Round 1 sessions merge participant and qualifier labels with
  assert.equal(keys.size,1,'one displayed Round 1 leaderboard, never two separate cards');
  assert.ok(group.every(x=>x.verified===true||x.kind==='参加確認'),'keep original proof status');
 });
+const legacyEvents={'ch5s3-solo-victory-cup':'S30_SoloVictoryCashCup','ch5s4-solo-victory-cup':'S31_SoloVictoryCashCup','ch5s5-solo-victory-cup':'S32_SoloVictoryCashCup','ch5s3-zb-solo-victory':'S30_SoloZBVictoryCashCup','ch5s4-zb-solo-victory':'S31_SoloZBVictoryCashCup','ch5s5-zb-solo-victory':'S32_SoloZBVictoryCashCup'};
+function trustedQualifierWindow(row,event,pattern){
+ let u;try{u=new URL(row.source)}catch{return false}
+ if(u.protocol!=='https:'||u.username||u.password||u.hash)return false;
+ const w=u.searchParams.get('round')||u.searchParams.get('window')||'';
+ if(!w.startsWith(event+'_')||!w.endsWith('_'+row.region))return false;
+ if(!pattern.test(w.slice(event.length+1,-row.region.length-1)))return false;
+ return (['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname==='/competitive/events/'+event+'/'&&u.searchParams.get('region')===row.region)
+   ||(['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname==='/events/epicgames_'+event+'_'+row.region);
+}
 test('all display-normalized attendees have an explicit stage or a trusted PlayStation Qualifier window',()=>{
  let eligible=0,kept=0;
  for(const row of records.filter(x=>x.kind==='参加確認')){
@@ -99,11 +109,37 @@ test('all display-normalized attendees have an explicit stage or a trusted PlayS
        &&/^(?:(?:Event|Day|Week)\s*\d+\s*·\s*)?Round\s*1\s*\/\s*参加確認$/iu.test(String(row.round||'').trim()))
      ||(series==='playstation-cup'
        &&/^単一開催枠\s*\/\s*参加確認$/u.test(String(row.round||'').trim())
-       &&/Qualifier\d*(?:[_-]|$)/iu.test(String(row.source||''))),
+       &&/Qualifier\d*(?:[_-]|$)/iu.test(String(row.source||'')))
+     ||(id==='ch7s1-touch-only-test-cup'&&trustedQualifierWindow(row,'S39_MobileTestCup',/^Round[1-4]$/u))
+     ||(Object.hasOwn(legacyEvents,id)&&trustedQualifierWindow(row,legacyEvents[id],/^Event[1-9][0-9]*_?Round1$/u)),
      'unproven qualifier promotion '+row.id);
   }else kept++;
   assert.equal(JSON.stringify(row),before,'display must never mutate source records');
  }
  assert.ok(eligible>=100,'wide historical source coverage is expected');
  assert.ok(kept>0,'unverified / nonqualifying attendance must remain visible');
+});
+
+test('published and archived qualifier appearances use qualifier display without promoting proof or prizes',()=>{
+ const original=matching({date:'2025-01-18',region:'NAW',event:'Solo Cash Cup',round:'Event 4 · Round 1'});
+ const before=JSON.stringify(original);
+ const q=logic.qualifierParticipationDisplay(original);
+ assert.equal(q.kind,'予選');
+ assert.equal(q.label,'予選（参加確認）');
+ assert.match(q.round,/\/ 予選$/u);
+ assert.equal(logic.touchDisplayKind(original),'予選');
+ assert.equal(logic.touchDisplayRound(original),q.round);
+ assert.equal(JSON.stringify(original),before);
+ const outside={...original,participationOnly:true,stage:'予選',status:'通過圏外',qualification:'outside-cutoff',prize:null};
+ assert.equal(logic.qualifierParticipationDisplay(outside).label,'予選（通過圏外）');
+ assert.equal(outside.kind,'参加確認');
+ assert.equal(outside.prize,null);
+ const final=matching({date:'2025-02-03',region:'NAW',event:'Solo Cash Cup',round:'Event 6 · Round 2'});
+ assert.equal(logic.qualifierParticipationDisplay(final),null);
+ assert.equal(logic.touchDisplayKind(final),'参加確認');
+ const standalone=matching({date:'2025-12-22',region:'NAW',event:'NVIDIA GeForce RTX Cup',round:'単一開催枠'});
+ assert.equal(logic.qualifierParticipationDisplay(standalone),null);
+ const confirmed={...original,kind:'予選',round:'Event 4 · Round 1 / 予選突破'};
+ assert.equal(logic.qualifierParticipationDisplay(confirmed),null);
+ assert.equal(logic.touchDisplayRound(confirmed),confirmed.round);
 });

@@ -479,10 +479,25 @@
       }
       return kind;
     }
-    // Only correct the stage display for this exact tournament; other archive
-    // cards retain their original labels and all original award semantics.
-    const touchDisplayRound=e=>{const t=touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
-    const touchDisplayKind=e=>touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
+    // Presentation only: a confirmed appearance in a qualifying session is
+    // not confirmation of advancement. Never mutate the source row or PR inputs.
+    const qualifierDisplayCache=new WeakMap();
+    function qualifierParticipationDisplay(e){
+      if(e.kind!=='参加確認'&&!e.participationOnly)return null;
+      if(qualifierDisplayCache.has(e))return qualifierDisplayCache.get(e);
+      const id=classifyTournamentRecord(e).id;
+      const proven=e.participationOnly&&e.stage==='予選'
+        ||isQualifyingParticipation(e.kind,id,e.round,e.source);
+      const result=proven?{
+        kind:'予選',
+        round:canonicalTournamentRound(e.round,e.kind,id,e.date,e.region,e.source)
+          .replace(/\/\s*参加確認$/u,'/ 予選'),
+        label:e.status==='通過圏外'||e.qualification==='outside-cutoff'?'予選（通過圏外）':'予選（参加確認）'
+      }:null;
+      qualifierDisplayCache.set(e,result);return result;
+    }
+    const touchDisplayRound=e=>{const q=qualifierParticipationDisplay(e);if(q)return q.round;const t=touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
+    const touchDisplayKind=e=>qualifierParticipationDisplay(e)?.kind||touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
     // Calendar-only result scope; other tournament links remain full archive.
     function tournamentSessionScope(value,tournamentId=''){
       if(!value||!validCalendarDate(value.date)||!regions.includes(value.region)
@@ -1608,7 +1623,7 @@
       const partners=names(e).filter(n=>n!==name),skin=['コスメ大会','スキン大会'].includes(e.kind);
       const prize=row.cash>0?`$${format(row.cash)}`:e.prize===0?'$0':'未確認';
       const prizeNote=row.cash>0?'確認済み個人分':skin?'スキン報酬・現金加算なし':e.kind==='予選'?'予選・現金加算なし':e.prize===0?'現金賞金なし':'個人現金賞金は未確認';
-      return `<li class="journey-entry${row.cash>0?' is-prize-win':''}${skin?' is-cosmetic':''}" data-region="${escape(e.region)}" data-journey-record="${escape(e.id)}"><div class="journey-date">${date?`<time datetime="${escape(date)}">${escape(friendlyDate(date))}</time>`:'日付未確認'}${regionPill(regions.includes(e.region)?e.region:'未確認')}${seasonStamp(e)}</div><article class="journey-card"><div class="journey-record-top"><span class="journey-stage">${escape(touchDisplayKind(e)||'区分未確認')}</span>${skin?'<span class="journey-cosmetic">スキン大会 · 現金とは別</span>':''}<span class="journey-verification">${escape(verificationLabel(e))}</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(e.event||'大会名未確認')} <span aria-hidden="true">↗</span></a></h3><p class="journey-round">${escape(touchDisplayRound(e)||'ラウンド未確認')}</p>${tournamentTags(e)}${row.reasons.length?`<ul class="journey-milestones" aria-label="掲載記録のハイライト">${row.reasons.map(reason=>`<li>${escape(reason)}</li>`).join('')}</ul>`:''}<dl class="journey-metrics"><div><dt>順位</dt><dd data-journey-metric="rank">${journeyMetric(e.rank,true)}</dd></div><div><dt>PTS</dt><dd data-journey-metric="points">${journeyMetric(e.points)}</dd></div><div><dt>KILLS</dt><dd data-journey-metric="kills">${journeyMetric(e.kills)}</dd></div><div><dt>VR</dt><dd data-journey-metric="vrs">${journeyMetric(e.vrs)}</dd></div><div class="journey-cash"><dt>個人賞金 / USD</dt><dd data-journey-metric="prize">${prize}</dd><small>${prizeNote}${partners.length&&typeof e.prize==='number'?` · チーム合計 $${format(e.prize)}${e.verified?'':'（未確認）'}`:''}</small></div></dl>${partners.length?`<p class="journey-partners">相方：${partners.map(n=>`<a href="${escape(profileHref(n))}" data-open-profile="${escape(n)}">${escape(n)}</a>`).join(' / ')}</p>`:''}<div class="journey-record-links">${source?`<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">大会の出典を見る ↗</a>`:'出典URL未確認'}<a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">大会別の戦績 →</a></div></article></li>`;
+      return `<li class="journey-entry${row.cash>0?' is-prize-win':''}${skin?' is-cosmetic':''}" data-region="${escape(e.region)}" data-journey-record="${escape(e.id)}"><div class="journey-date">${date?`<time datetime="${escape(date)}">${escape(friendlyDate(date))}</time>`:'日付未確認'}${regionPill(regions.includes(e.region)?e.region:'未確認')}${seasonStamp(e)}</div><article class="journey-card"><div class="journey-record-top"><span class="journey-stage">${escape(displayStage(e)||'区分未確認')}</span>${skin?'<span class="journey-cosmetic">スキン大会 · 現金とは別</span>':''}<span class="journey-verification">${escape(verificationLabel(e))}</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(e.event||'大会名未確認')} <span aria-hidden="true">↗</span></a></h3><p class="journey-round">${escape(touchDisplayRound(e)||'ラウンド未確認')}</p>${tournamentTags(e)}${row.reasons.length?`<ul class="journey-milestones" aria-label="掲載記録のハイライト">${row.reasons.map(reason=>`<li>${escape(reason)}</li>`).join('')}</ul>`:''}<dl class="journey-metrics"><div><dt>順位</dt><dd data-journey-metric="rank">${journeyMetric(e.rank,true)}</dd></div><div><dt>PTS</dt><dd data-journey-metric="points">${journeyMetric(e.points)}</dd></div><div><dt>KILLS</dt><dd data-journey-metric="kills">${journeyMetric(e.kills)}</dd></div><div><dt>VR</dt><dd data-journey-metric="vrs">${journeyMetric(e.vrs)}</dd></div><div class="journey-cash"><dt>個人賞金 / USD</dt><dd data-journey-metric="prize">${prize}</dd><small>${prizeNote}${partners.length&&typeof e.prize==='number'?` · チーム合計 $${format(e.prize)}${e.verified?'':'（未確認）'}`:''}</small></div></dl>${partners.length?`<p class="journey-partners">相方：${partners.map(n=>`<a href="${escape(profileHref(n))}" data-open-profile="${escape(n)}">${escape(n)}</a>`).join(' / ')}</p>`:''}<div class="journey-record-links">${source?`<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">大会の出典を見る ↗</a>`:'出典URL未確認'}<a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">大会別の戦績 →</a></div></article></li>`;
     }
     function journeyRows(info){return buildJourney(info.events,rawAll().filter(e=>names(e).includes(info.name)))}
     function journeySection(info){
@@ -2173,7 +2188,7 @@
       const result=extra.length?published.concat(extra):published;
       displayRowsCache.set(published,result);return result;
     }
-    const displayStage=e=>e.participationOnly?(e.status==='通過圏外'?'参加確認（通過圏外）':'参加確認'):touchDisplayKind(e)||'未分類';
+    const displayStage=e=>qualifierParticipationDisplay(e)?.label||(e.participationOnly?(e.status==='通過圏外'?'参加確認（通過圏外）':'参加確認'):touchDisplayKind(e)||'未分類');
     function mergeForPR(published,participation=participationPRRows,filterSeason=selectedSeason){
       if(!participation.length||typeof window.AotParticipationPR?.merge!=='function')return {records:published,creditedRows:0,creditedPlayers:0};
       const source=participation.filter(row=>filterSeason==='all'||row.seasonId===filterSeason);
@@ -2211,7 +2226,7 @@
     }
 
     const hasClaimedPrize=e=>typeof e.prize==='number'&&e.prize>0&&!e.verified;
-    const stageLabel=e=>isPrizeWin(e)?'🏆 賞金獲得':hasClaimedPrize(e)?'賞金未確認':e.kind==='賞金決勝'?(e.prize===0?'決勝・賞金なし':'決勝・賞金未確認'):(touchDisplayKind(e)||'未分類');
+    const stageLabel=e=>isPrizeWin(e)?'🏆 賞金獲得':hasClaimedPrize(e)?'賞金未確認':e.kind==='賞金決勝'?(e.prize===0?'決勝・賞金なし':'決勝・賞金未確認'):(displayStage(e)||'未分類');
     const winBadge=(e,compact=false)=>`<span class="win-badge${compact?' compact':''}${!isPrizeWin(e)?' pending':''}">${isPrizeWin(e)?'🏆 賞金獲得':'△ 賞金未確認'} <b>$${format(e.prize)}</b>${e.prizePerPlayer?' <small>（各$'+format(e.prizePerPlayer)+'）</small>':''}</span>`;
     const prizeCell=e=>isPrizeWin(e)?`<span class="prize-value">$${format(e.prize)}${e.prizePerPlayer?`<small>チーム合計 / 各$${format(e.prizePerPlayer)}</small>`:''}</span>`:hasClaimedPrize(e)?`<span class="win-badge pending">未検証 $${format(e.prize)}</span>`:e.prize===0?'<span class="prize-zero">$0 · 賞金なし</span>':'<span class="prize-zero">—</span>';
 
@@ -2411,7 +2426,7 @@
     const archiveSearchCache=new WeakMap();
     function archiveSearchText(e){
       if(archiveSearchCache.has(e))return archiveSearchCache.get(e);
-      const text=[e.player,...names(e),e.playerRaw,e.event,e.region,e.round,e.note,e.date,e.rank==null?'':String(e.rank)]
+      const text=[e.player,...names(e),e.playerRaw,e.event,e.region,e.round,touchDisplayRound(e),displayStage(e),e.note,e.date,e.rank==null?'':String(e.rank)]
         .map(x=>String(x||'').toLowerCase()).join('\u001f');
       archiveSearchCache.set(e,text);
       return text;
@@ -2427,7 +2442,7 @@
       const order=$('#sort-results').value;
       const signature=JSON.stringify([selectedSeason,selectedPlayer,s,r,prize,stage,order]);
       if(!archiveFilterCache||archiveFilterCache.signature!==signature){
-        visible=displayRows().filter(e=>(!selectedPlayer||names(e).includes(selectedPlayer))&&(r==='all'||e.region===r)&&(stage==='all'||touchDisplayKind(e)===stage||(stage==='予選'&&e.participationOnly&&e.stage==='予選'))&&(!prize||isPrizeWin(e))&&(!s||archiveSearchText(e).includes(s)));
+        visible=displayRows().filter(e=>(!selectedPlayer||names(e).includes(selectedPlayer))&&(r==='all'||e.region===r)&&(stage==='all'||touchDisplayKind(e)===stage)&&(!prize||isPrizeWin(e))&&(!s||archiveSearchText(e).includes(s)));
         const registrationDates=order==='registered'
           ?new Map(registeredRows().map(item=>[item.record.id,item.registeredAt]))
           :null;
@@ -2507,7 +2522,7 @@
         if(!/^\d{4}-\d{2}$/.test(month))return;
         await changeSeason('all');
         selectedPlayer=null;archivePage=1;
-        $('#search-results').value=month;$('#region-filter').value='all';$('#stage-filter').value='参加確認';$('#prize-only').checked=false;
+        $('#search-results').value=month;$('#region-filter').value='all';$('#stage-filter').value='all';$('#prize-only').checked=false;
         navigate('results');return;
       }
       const remove=e.target.closest('[data-compare-remove]');
