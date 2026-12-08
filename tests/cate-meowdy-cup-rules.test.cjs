@@ -80,3 +80,16 @@ test('Cate Meowdy validator rejects changes to ranks, point rewards, team format
   }
  }
 });
+
+test('NAE Cate Meowdy outside reward ranks can be archived as participation, never awarded a skin',()=>{
+ const {toParticipation}=require('../scripts/participation-archive.cjs');
+ for(const v of variants){
+  const {row,win}=fixture(v);
+  const outside={...row,rank:row.rank+1};
+  const result=toParticipation(outside,win,null);
+  assert.ok(result);assert.equal(result.status,'出場確認');
+  assert.equal(result.prize,null);assert.equal(result.qualification,'unverified');
+  assert.equal(toParticipation({...outside,seasonId:'S43'},win,null),null);
+  assert.equal(toParticipation(outside,{...win,windowId:win.eventId+'_NAC'},null),null);
+ }
+});
