@@ -644,3 +644,18 @@ test('S44 rules pin exact approval modes and never inherit S43 region or advance
   assert.match(validateRegistry(mutated,tournaments).join('\n'),/S44/);
  }
 });
+
+test('source-verified tournament platforms preserve explicit device restrictions',()=>{
+ const catalog=new Map(tournaments.catalog.map(t=>[t.id,t]));
+ const ids=["ch7s4-arenas-cash-cup","ch7s5-trios-cash-cup","ch7s5-reload-zero-build-duos-cash-cup","ch7s5-performance-evaluation-trios","ch7s1-solo-series-finals","ch7s5-zero-build-squads-test-cup","ch8s1-performance-evaluation-trios","ch8s1-trios-cash-cup","ch8s1-reload-duos-cash-cup","ch8s1-reload-zero-build-duos-cash-cup","ch8s1-arenas-fight-night","ch8s1-solo-ranked-cup-br","ch8s1-solo-ranked-cup-zb","ch8s1-duos-reload-ranked-cup-zb"];
+ for(const id of ids){
+  const t=catalog.get(id);
+  assert.ok(t,id);
+  assert.equal(t.platform,'cross-platform',id);
+  assert.ok(!t.unknownFields.includes('platform'),id);
+  assert.ok(t.evidence.some(e=>e.url?.includes('fortnite.com/competitive/rules-guidelines/rules-library/')&&e.text.includes('クロスプラットフォーム')),id);
+ }
+ const restricted={"ch7s4-console-zero-build-solo-victory-cup":"console","ch7s4-playstation-nickeh30-icon-cup":"playstation","ch7s3-playstation-typical-gamer-icon-cup-battle-royale":"playstation","ch5s4-playstation-sypherpk-cup":"playstation","ch7s3-days-of-play-playstation-cup-br":"playstation","ch7s2-playstation-clix-cup-br":"playstation","ch6s3-console-duos-victory":"console","ch6s4-console-duos-victory":"console","ch7s1-console-duos-victory-zb":"console","ch7s2-console-zb-solo-victory":"console","ch7s2-console-zb-trios-cash":"console","ch7s3-console-zb-solo-victory":"console","ch7s3-console-zb-duos-cash":"console","ch7s5-overwatch-widowmaker-mobile-cup":"mobile","ch7s5-one-piece-zoro-mobile-cup":"mobile","ch7s5-one-piece-buggy-mobile-cup":"mobile","ch6s2-console-duos-victory":"console","ch6s3-playstation-cup":"playstation","ch4s3-playstation-cup-zero-build":"playstation","ch3s3-playstation-cup-july":"playstation","ch3s4-playstation-cup-november":"playstation","ch3s4-playstation-cup-september":"playstation","ch6s2-playstation-cup":"playstation","ch4s4-zero-build-console-champions-cup":"console","ch5s4-reload-duos-cash-cup-console":"console","ch5s3-playstation-cup-br":"playstation","ch5s3-playstation-cup-zb":"playstation","ch6s1-playstation-cup":"playstation","ch6s4-playstation-cup":"playstation","ch7s3-days-of-play-playstation-cup-zb":"playstation","ch7s4-mobile-reload-mini-venture-victory-cup":"mobile","ch7s1-mobile-series-january-qualifier":"mobile","ch7s1-mobile-series-february-qualifier":"mobile","ch7s3-mobile-series-heats":"mobile","ch7s3-mobile-reload-mini-venture-victory-cup":"mobile","ch7s3-mobile-battle-royale-victory-cup":"mobile","ch7s2-mobile-series-monthly-qualifier":"mobile","ch7s3-mobile-series-monthly-qualifier":"mobile","ch7s3-mobile-reload-elite-stronghold-victory-cup":"mobile","ch6s5-blitz-mobile-cup":"mobile","ch7s3-mobile-zero-build-victory-cup":"mobile","ch7s3-mobile-zero-build-reload-elite-stronghold-victory-cup":"mobile","ch7s5-playstation-cup-battle-royale":"playstation","ch7s5-playstation-cup-zero-build":"playstation","ch7s5-scott-pilgrim-mobile-cup":"mobile","ch7s1-mobile-series-monthly-qualifier":"mobile","ch7s1-touch-only-test-cup":"mobile","ch7s5-mobile-test-cup":"mobile","ch7s5-touch-only-mobile-test-cup":"mobile"};
+ for(const [id,platform] of Object.entries(restricted))assert.equal(catalog.get(id)?.platform,platform,id);
+ assert.ok(catalog.get('ch7s4-arenas-cash-cup').unknownFields.includes('mode'));
+});
