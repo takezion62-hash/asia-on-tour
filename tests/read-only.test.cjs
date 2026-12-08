@@ -8,15 +8,44 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const { loadData, summarize, seasonFor, tournamentFor, tournamentKey } = require('../scripts/data-checks.cjs');
 const data = loadData(path.join(__dirname, '..')).data;
 const records = data.results;
-// Independent expected labels for this specific weekly tournament. A source
-// stage is not an award or proof of qualification; all other rows stay exact.
+// Independently derive expected presentation from archived source windows,
+// catalog series and explicit round labels. This never changes source records.
+const catalogById=new Map(data.tournaments.catalog.map(t=>[t.id,t]));
+const legacyQualifierEvents={'ch5s3-solo-victory-cup':'S30_SoloVictoryCashCup','ch5s4-solo-victory-cup':'S31_SoloVictoryCashCup','ch5s5-solo-victory-cup':'S32_SoloVictoryCashCup','ch5s3-zb-solo-victory':'S30_SoloZBVictoryCashCup','ch5s4-zb-solo-victory':'S31_SoloZBVictoryCashCup','ch5s5-zb-solo-victory':'S32_SoloZBVictoryCashCup'};
+function sourceStage(record,event){
+  let u;try{u=new URL(record.source)}catch{return ''}
+  if(u.protocol!=='https:'||u.username||u.password||u.hash)return '';
+  const w=u.searchParams.get('round')||u.searchParams.get('window')||'';
+  if(!w.startsWith(event+'_')||!w.endsWith('_'+record.region))return '';
+  const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname==='/competitive/events/'+event+'/'&&u.searchParams.get('region')===record.region;
+  const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname==='/events/epicgames_'+event+'_'+record.region;
+  return epic||tracker?w.slice(event.length+1,-record.region.length-1):'';
+}
 function expectedDisplayStage(record){
-  if(record.tournamentId==='ch7s1-touch-only-test-cup'){
-    const u=new URL(record.source),wid=u.searchParams.get('round')||u.searchParams.get('window')||'';
-    const m=wid.match(/^S39_MobileTestCup_(Round[1-4]|Final[2-4]?)_(EU|NAC)$/);
-    if(m&&m[2]===record.region){
-      const q=m[1].startsWith('Round'),n=Number(m[1].slice(5)||1);
+  const id=tournamentKey(record,data),series=catalogById.get(id)?.series;
+  if(id==='ch7s1-touch-only-test-cup'&&['EU','NAC'].includes(record.region)){
+    const stage=sourceStage(record,'S39_MobileTestCup');
+    if(/^(Round[1-4]|Final[2-4]?)$/.test(stage)){
+      const q=stage.startsWith('Round'),n=Number(stage.slice(5)||1);
       return {kind:q?'予選':'賞金決勝',round:q?'Round '+n+' / 予選':(n===1?'Final':'Final '+n)+' / 賞金決勝'};
+    }
+  }
+  if(record.kind==='参加確認'){
+    if(Object.hasOwn(legacyQualifierEvents,id)){
+      const stage=sourceStage(record,legacyQualifierEvents[id]);
+      const m=stage.match(/^Event([1-9][0-9]*)_?Round1$/);
+      if(m)return {kind:'予選',round:'Event '+Number(m[1])+' · Round 1 / 予選'};
+    }
+    const round=String(record.round||'').trim();
+    if(series&&(/^Qualifier(?:\s+\d+)?\s*\/\s*参加確認$/iu.test(round)
+       ||(['cash-cup','victory-cup','performance-evaluation','playstation-cup','console-champions-cup'].includes(series)
+          &&/^(?:(?:Event|Day|Week)\s*\d+\s*·\s*)?Round\s*1\s*\/\s*参加確認$/iu.test(round))))
+      return {kind:'予選',round:round.replace(/\/\s*参加確認$/u,'/ 予選')};
+    if(series==='playstation-cup'&&/^単一開催枠\s*\/\s*参加確認$/u.test(round)
+       &&/^https:\/\/(?:www\.)?(?:fortnite\.com|fortnitetracker\.com)\//iu.test(String(record.source||''))){
+      const wid=String(record.source).match(/[?&](?:round|window)=([^&#]+)/iu)?.[1]||'';
+      const m=wid.match(/Qualifier(\d*)(?:[_-]|$)/iu);
+      if(m)return {kind:'予選',round:'Qualifier'+(m[1]?' '+m[1]:'')+' / 予選'};
     }
   }
   return {round:record.round,kind:record.kind};
@@ -551,7 +580,7 @@ test('result search, region and stage filters compose and empty results give bro
   app.set('search-results', 'solo');
   app.set('region-filter', 'NAW');
   app.set('stage-filter', '予選');
-  const expected = records.filter(record => record.region === 'NAW' && record.kind === '予選' && /solo/i.test(record.event));
+  const expected = records.filter(record => record.region === 'NAW' && expectedDisplayStage(record).kind === '予選' && /solo/i.test(record.event));
   assert.ok(expected.length > 0);
   assertRows(app, newest(expected));
   app.set('search-results', 'no-player-will-match-this-9718');
