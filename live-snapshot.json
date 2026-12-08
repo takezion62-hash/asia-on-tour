@@ -1,12 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T10:35:05.660Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-08T15:40:24.149Z",
+  "state": "checked",
   "requestTimes": [
-    1796655964210,
-    1796655965710,
-    1796655967211,
-    1796655968712,
     1796660125133,
     1796660126633,
     1796660128134,
@@ -44,17 +40,121 @@
     1796720909179,
     1796720910680,
     1796720912181,
-    1796720913682
+    1796720913682,
+    1796744415613,
+    1796744417113,
+    1796744418614,
+    1796744420114,
+    1796744421614,
+    1796744423115
   ],
   "regionAttempts": {
     "EU": 1796593714604,
     "OCE": 1796720907679,
-    "ME": 1796660125133,
+    "ME": 1796744415613,
     "BR": 1796685887006,
     "NAC": 1796354659002,
     "NAW": 1796701142985
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_ME",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "start": 1796742000000,
+      "end": 1796751000000,
+      "series": "cash-cup",
+      "eventId": "S44_ReloadDuosCashCup",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796744424145,
+      "totalPages": 96,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [
+        {
+          "players": [
+            "huggyfv",
+            "まぁ"
+          ],
+          "teamSize": 2,
+          "rank": 92,
+          "points": 135,
+          "matches": 3,
+          "kills": 25,
+          "vrs": 0,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 12,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 2,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 11,
+              "vr": 0
+            }
+          ]
+        },
+        {
+          "players": [
+            "fuwa",
+            "ぷりなの"
+          ],
+          "teamSize": 2,
+          "rank": 464,
+          "points": 103,
+          "matches": 2,
+          "kills": 19,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 15,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 4,
+              "vr": 0
+            }
+          ]
+        }
+      ],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796744424145,
+          "cutoffPoints": null,
+          "rows": [
+            {
+              "players": [
+                "huggyfv",
+                "まぁ"
+              ],
+              "rank": 92,
+              "points": 135
+            },
+            {
+              "players": [
+                "fuwa",
+                "ぷりなの"
+              ],
+              "rank": 464,
+              "points": 103
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "knownWindows": {
     "[\"S44_TriosCashCup\",\"ME\",1796655600000]": [
       {
@@ -105,10 +205,30 @@
         "end": 1796722200000,
         "series": "cash-cup"
       }
+    ],
+    "[\"S44_ReloadDuosCashCup\",\"ME\",1796742000000]": [
+      {
+        "fullEventId": "epicgames_S44_ReloadDuosCashCup_ME",
+        "windowId": "S44_ReloadDuosCashCup_Event1Round1_ME",
+        "region": "ME",
+        "start": 1796742000000,
+        "end": 1796751000000,
+        "series": "cash-cup"
+      }
     ]
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_ME",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "start": 1796742000000,
+      "end": 1796751000000,
+      "observedAt": 1796744424145,
+      "observedPlayers": 4
+    },
     {
       "eventId": "S44_ReloadDuosCashCup",
       "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
@@ -741,7 +861,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
