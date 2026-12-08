@@ -1,5 +1,6 @@
 'use strict';
-// Locked 137 S40/S41 final rows, from mature contiguous saved provider pages.
+// Locked 136 S40/S41 final rows, from mature contiguous saved provider pages.
+// Deferred auto-s40-a30c603afba7 (とまと / NAW 2026-03-30): original rank or exact Epic ID unavailable. Leave the pending candidate and its evidence untouched.
 // Only these exact UUIDs/rows; no new global automatic award policy.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ROOT=path.resolve(__dirname,'..');
@@ -50,7 +51,7 @@ const SPECS=[
     "season": "S40",
     "tour": "ch7s2-solo-victory",
     "cap": 800,
-    "n": 47,
+    "n": 46,
     "key": "epicgames_S40_SoloVictoryCup_NAW/S40_SoloVictoryCup_Round2_Day2_NAW",
     "source": "https://www.fortnite.com/competitive/events/S40_SoloVictoryCup/?region=NAW&round=S40_SoloVictoryCup_Round2_Day2_NAW",
     "rule": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cups-chapter-7-season-2-official-rules",
@@ -1685,32 +1686,6 @@ const PROOF=[
       "event": "Solo Victory Cup",
       "round": "Day 2 · Round 2 / 賞金決勝",
       "rank": 540,
-      "points": 0,
-      "kills": 1,
-      "vrs": 0,
-      "prize": null,
-      "kind": "賞金決勝",
-      "matches": 3,
-      "seasonId": "S40",
-      "chapter": 7,
-      "season": 2,
-      "tournamentId": "ch7s2-solo-victory",
-      "source": "https://www.fortnite.com/competitive/events/S40_SoloVictoryCup/?region=NAW&round=S40_SoloVictoryCup_Round2_Day2_NAW",
-      "verified": true,
-      "note": "大会APIウィンドウと本人確認済みEpic IDによる登録。現金賞金の確定情報なし。"
-    }
-  },
-  {
-    "account": "6e8019afc2594664b5e17273c365d316",
-    "row": {
-      "id": "auto-s40-a30c603afba7",
-      "date": "2026-03-30",
-      "region": "NAW",
-      "player": "とまと",
-      "playerRaw": "helixntkdgc",
-      "event": "Solo Victory Cup",
-      "round": "Day 2 · Round 2 / 賞金決勝",
-      "rank": 552,
       "points": 0,
       "kills": 1,
       "vrs": 0,
@@ -3678,7 +3653,7 @@ function validRow(r,e){
  e.source===r.source&&e.rule===group(p).rule&&e.originalHash===hash(p)&&e.recordHash===hash(r)&&JSON.stringify(r)===JSON.stringify(project(p));
 }
 function apply(dry){
- must(PROOF.length===137&&new Set(PROOF.map(p=>p.row.id)).size===137&&PROOF.every(proofValid)&&PROOF.reduce((n,p)=>n+p.row.vrs,0)===4,'locked proof');
+ must(PROOF.length===136&&new Set(PROOF.map(p=>p.row.id)).size===136&&PROOF.every(proofValid)&&PROOF.reduce((n,p)=>n+p.row.vrs,0)===4,'locked proof');
  const db=loadReviewDb(ROOT),reviewed=read('history-sync-reviewed.json');
  const accounts=linkedAccounts({results:db.results,players:db.players}).accounts;
  const cash=rs=>rs.reduce((n,r)=>n+Math.round((r.prize||0)*100),0);
@@ -3718,7 +3693,7 @@ function apply(dry){
   added.push(r);remove.add(s.id);
  }
  const delta=added.reduce((n,r)=>n+r.prize*100,0);
- must(added.length+present.length+held.length===137&&db.results.length===before+added.length&&delta<=40000&&cash(db.results)===oldCash+delta&&personal(db.results)===oldPersonal+delta,'unexpected count or cash delta');
+ must(added.length+present.length+held.length===136&&db.results.length===before+added.length&&delta<=40000&&cash(db.results)===oldCash+delta&&personal(db.results)===oldPersonal+delta,'unexpected count or cash delta');
  if(remove.size){
   db.reviews.history.proposals=db.reviews.history.proposals.filter(x=>!remove.has(x.id));
   db.reviews.history.manualReviewedAt=AT;
