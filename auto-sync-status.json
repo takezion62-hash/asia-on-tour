@@ -1,26 +1,26 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-07T12:15:53.296Z",
+  "checkedAt": "2026-12-08T03:47:12.052Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 1,
+  "selectedWindows": 6,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 811,
-  "trackedWindows": 127,
-  "found": 2,
+  "linkedPlayers": 814,
+  "trackedWindows": 130,
+  "found": 7,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 0,
+  "scannedPages": 30,
   "completedWindows": 121,
   "identityConflicts": 3,
   "alreadyRegistered": 149,
-  "autoApprovedTotal": 4367,
+  "autoApprovedTotal": 4371,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 2,
+  "manualReviewCandidates": 7,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
@@ -28,44 +28,64 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 1,
+  "malformedFailures": 3,
   "skippedLeaderboards": [
     {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
       "page": 0,
-      "attempt": 5,
+      "attempt": 6,
       "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW page=0]: totalPages=0",
-      "retryAfter": "2026-12-09T12:15:53.149Z"
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU page=0]: totalPages=0",
+      "retryAfter": "2026-12-10T03:46:32.158Z"
+    },
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
+      "page": 0,
+      "attempt": 6,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME page=0]: totalPages=0",
+      "retryAfter": "2026-12-10T03:46:33.165Z"
+    },
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
+      "page": 0,
+      "attempt": 6,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE page=0]: totalPages=0",
+      "retryAfter": "2026-12-10T03:46:34.388Z"
     }
   ],
-  "reviewOnlyWindows": 115,
-  "reviewOnlyCandidates": 0,
-  "unmappedEvents": 0,
-  "unmappedEventIds": [],
-  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち2件。既存の戦績・賞金は保持。",
+  "reviewOnlyWindows": 118,
+  "reviewOnlyCandidates": 5,
+  "unmappedEvents": 3,
+  "unmappedEventIds": [
+    "S44_ChampionCateMeowdyFNCSCup",
+    "S44_ChampionCateMeowdyFNCSCup_Mobile",
+    "S44_ChampionCateMeowdyFNCSCup_ZB"
+  ],
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち7件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 2,
-    "reconciledAt": "2026-12-07T12:16:01.967Z"
+    "keptPending": 7,
+    "reconciledAt": "2026-12-08T03:47:17.414Z"
   },
   "coverage": {
-    "total": 127,
+    "total": 130,
     "completed": 121,
     "notStarted": 0,
-    "partial": 0,
+    "partial": 3,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 6,
+    "remaining": 9,
     "retryCount": 6,
-    "completionPercent": 95.3,
+    "completionPercent": 93.1,
     "byRegion": {
       "EU": {
-        "total": 26,
+        "total": 27,
         "completed": 25,
-        "pending": 1
+        "pending": 2
       },
       "NAC": {
         "total": 23,
@@ -73,14 +93,14 @@
         "pending": 1
       },
       "OCE": {
-        "total": 19,
+        "total": 20,
         "completed": 18,
-        "pending": 1
+        "pending": 2
       },
       "ME": {
-        "total": 19,
+        "total": 20,
         "completed": 18,
-        "pending": 1
+        "pending": 2
       },
       "BR": {
         "total": 19,
@@ -100,46 +120,13 @@
     },
     "byYear": {
       "2026": {
-        "total": 127,
+        "total": 130,
         "completed": 121,
-        "pending": 6
+        "pending": 9
       }
     },
     "outsideScopeCheckpoints": 128,
     "samples": [
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
-        "date": "2026-12-02",
-        "region": "EU",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-08T01:18:58.286Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
-        "date": "2026-12-01",
-        "region": "ME",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-08T01:18:58.922Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
-        "date": "2026-12-01",
-        "region": "OCE",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-08T01:18:59.778Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
         "date": "2026-12-02",
@@ -172,6 +159,72 @@
         "totalPages": null,
         "retryAfter": "2026-12-09T12:15:53.149Z",
         "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
+        "date": "2026-12-02",
+        "region": "EU",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-10T03:46:32.158Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
+        "date": "2026-12-01",
+        "region": "ME",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-10T03:46:33.165Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
+        "date": "2026-12-01",
+        "region": "OCE",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-10T03:46:34.388Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S44_TriosCashCup_OCE/S44_TriosCashCup_Event1Round1_OCE",
+        "date": "2026-12-07",
+        "region": "OCE",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 10,
+        "totalPages": 20,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_TriosCashCup_EU/S44_TriosCashCup_Event1Round1_EU",
+        "date": "2026-12-08",
+        "region": "EU",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 10,
+        "totalPages": 100,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_TriosCashCup_ME/S44_TriosCashCup_Event1Round1_ME",
+        "date": "2026-12-08",
+        "region": "ME",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 10,
+        "totalPages": 54,
+        "retryAfter": null,
+        "errorCode": null
       }
     ]
   },
@@ -189,7 +242,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 1,
+  "processedWindows": 6,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -202,8 +255,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 8,
-    "waitedMs": 4616,
+    "requests": 40,
+    "waitedMs": 15153,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -213,38 +266,291 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-07T12:15:52.029Z",
-    "totalEvents": 0,
-    "entries": [],
+    "observedAt": "2026-12-08T03:46:30.979Z",
+    "totalEvents": 3,
+    "entries": [
+      {
+        "eventId": "S44_ChampionCateMeowdyFNCSCup",
+        "seasonId": "S44",
+        "titles": [
+          "Champion Cate Meowdy FNCS Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-12",
+        "lastDateJst": "2026-12-13",
+        "windowCount": 5,
+        "observationCount": 5,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_ME",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_ME",
+            "region": "ME",
+            "startUtc": "2026-12-12T15:00:00.000Z",
+            "endUtc": "2026-12-12T18:00:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_EU",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_EU",
+            "region": "EU",
+            "startUtc": "2026-12-12T18:00:00.000Z",
+            "endUtc": "2026-12-12T21:00:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_NAW",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-13T02:00:00.000Z",
+            "endUtc": "2026-12-13T05:00:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_OCE",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-12T07:00:00.000Z",
+            "endUtc": "2026-12-12T10:00:00.000Z",
+            "dateJst": "2026-12-12"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_BR",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_BR",
+            "region": "BR",
+            "startUtc": "2026-12-12T21:00:00.000Z",
+            "endUtc": "2026-12-13T00:00:00.000Z",
+            "dateJst": "2026-12-13"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChampionCateMeowdyFNCSCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_ChampionCateMeowdyFNCSCup_Mobile",
+        "seasonId": "S44",
+        "titles": [
+          "Champion Cate Meowdy FNCS Mobile Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-12",
+        "lastDateJst": "2026-12-13",
+        "windowCount": 5,
+        "observationCount": 5,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_Mobile_ME",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_Mobile_ME",
+            "region": "ME",
+            "startUtc": "2026-12-12T14:00:00.000Z",
+            "endUtc": "2026-12-12T15:15:00.000Z",
+            "dateJst": "2026-12-12"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_Mobile_EU",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_Mobile_EU",
+            "region": "EU",
+            "startUtc": "2026-12-12T17:00:00.000Z",
+            "endUtc": "2026-12-12T18:15:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_Mobile_NAW",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_Mobile_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-13T01:00:00.000Z",
+            "endUtc": "2026-12-13T02:15:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_Mobile_OCE",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_Mobile_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-12T06:00:00.000Z",
+            "endUtc": "2026-12-12T07:15:00.000Z",
+            "dateJst": "2026-12-12"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_Mobile_BR",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_Mobile_BR",
+            "region": "BR",
+            "startUtc": "2026-12-12T20:00:00.000Z",
+            "endUtc": "2026-12-12T21:15:00.000Z",
+            "dateJst": "2026-12-13"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChampionCateMeowdyFNCSCup_Mobile/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_ChampionCateMeowdyFNCSCup_ZB",
+        "seasonId": "S44",
+        "titles": [
+          "Champion Cate Meowdy FNCS Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-12",
+        "lastDateJst": "2026-12-13",
+        "windowCount": 5,
+        "observationCount": 5,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_ZB_ME",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_ZB_ME",
+            "region": "ME",
+            "startUtc": "2026-12-12T15:00:00.000Z",
+            "endUtc": "2026-12-12T18:00:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_ZB_EU",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_ZB_EU",
+            "region": "EU",
+            "startUtc": "2026-12-12T18:00:00.000Z",
+            "endUtc": "2026-12-12T21:00:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_ZB_NAW",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_ZB_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-13T02:00:00.000Z",
+            "endUtc": "2026-12-13T05:00:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_ZB_OCE",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_ZB_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-12T07:00:00.000Z",
+            "endUtc": "2026-12-12T10:00:00.000Z",
+            "dateJst": "2026-12-12"
+          },
+          {
+            "fullEventId": "epicgames_S44_ChampionCateMeowdyFNCSCup_ZB_BR",
+            "windowId": "S44_ChampionCateMeowdyFNCSCup_ZB_BR",
+            "region": "BR",
+            "startUtc": "2026-12-12T21:00:00.000Z",
+            "endUtc": "2026-12-13T00:00:00.000Z",
+            "dateJst": "2026-12-13"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChampionCateMeowdyFNCSCup_ZB/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      }
+    ],
     "automaticPublicationAuthorized": false
   },
   "automationMetrics": {
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "bb7a6e5906985cbcef491230",
-      "measuredAt": "2026-12-07T12:15:53.296Z",
+      "runId": "aedc18dcf9ccd1e61b969a29",
+      "measuredAt": "2026-12-08T03:47:12.052Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
-      "newCandidates": 0,
-      "observedCandidates": 2,
+      "newCandidates": 5,
+      "observedCandidates": 7,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 2,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 0,
+      "newPendingAfter": 5,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
-      "newCandidatePublicationRate": null,
-      "pendingAtEnd": 2,
+      "newCandidatePublicationRate": 0,
+      "pendingAtEnd": 7,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 0,
-      "providerRequests": 8,
+      "scannedPages": 30,
+      "providerRequests": 40,
       "savedRecheck": null
     },
     "runs": [
@@ -1963,46 +2269,552 @@
         "scannedPages": 0,
         "providerRequests": 8,
         "savedRecheck": null
+      },
+      {
+        "runId": "aedc18dcf9ccd1e61b969a29",
+        "measuredAt": "2026-12-08T03:47:12.052Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 5,
+        "observedCandidates": 7,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 5,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 7,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 40,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
         "pendingAtStart": 14,
-        "newCandidates": 0,
-        "observedCandidates": 14,
+        "newCandidates": 5,
+        "observedCandidates": 19,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 14,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 0,
+        "newPendingAfter": 5,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null
+        "newCandidatePublicationRate": 0
       },
       "last30Runs": {
         "runs": 30,
         "pendingAtStart": 60,
-        "newCandidates": 0,
-        "observedCandidates": 60,
+        "newCandidates": 5,
+        "observedCandidates": 65,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 60,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 0,
+        "newPendingAfter": 5,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null
+        "newCandidatePublicationRate": 0
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "c0c893e9ffe50ea21962493f",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+      "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796626800000,
+      "end": 1796637600000,
+      "observedAt": 1796701632033,
+      "date": "2026-12-07",
+      "origin": "finished",
+      "rank": 986,
+      "points": 140,
+      "teamSize": 3,
+      "players": [
+        "spark peterbot"
+      ],
+      "teammates": [
+        {
+          "epicId": "2a46dcd505f24749adc296e20679a3cd",
+          "name": "ptt Riyotafnbr"
+        },
+        {
+          "epicId": "a1c12c876bca4a3485d42bd3ffb82a37",
+          "name": "ReLit ばたこ"
+        }
+      ],
+      "matches": 2,
+      "kills": 21,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=OCE&round=S44_TriosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "2699c1394cff0c05256c0ddf",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_OCE",
+      "windowId": "S44_TriosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796626800000,
+      "end": 1796637600000,
+      "observedAt": 1796701624738,
+      "date": "2026-12-07",
+      "origin": "finished",
+      "rank": 312,
+      "points": 255,
+      "teamSize": 3,
+      "players": [
+        "Shirochan on PS4",
+        "かに1128."
+      ],
+      "teammates": [
+        {
+          "epicId": "e67fcdda94464ee6a66a5d65fad8a43f",
+          "name": "やみーもんYamimon."
+        }
+      ],
+      "matches": 11,
+      "kills": 6,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=OCE&round=S44_TriosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "09e3e06ed3e3f148a0b96b69",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701606938,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 864,
+      "points": 231,
+      "teamSize": 3,
+      "players": [
+        "Lark",
+        "mell"
+      ],
+      "teammates": [
+        {
+          "epicId": "fe7e0ddf6ba842399976f343ae4cc697",
+          "name": "AMORIS Ragna 狂剣王"
+        }
+      ],
+      "matches": 10,
+      "kills": 43,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "1d593a1b3e9a08a65edcb687",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701605500,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 790,
+      "points": 237,
+      "teamSize": 3,
+      "players": [
+        "chacha",
+        "huggyfv"
+      ],
+      "teammates": [
+        {
+          "epicId": "d942f0b5c33d4443a7023fed3837e24c",
+          "name": "ptt Lxgereylixx"
+        }
+      ],
+      "matches": 8,
+      "kills": 53,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "3aca684b60fb9dd14cde3ff5",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701605500,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 781,
+      "points": 238,
+      "teamSize": 3,
+      "players": [
+        "Botに負けたフロッパー"
+      ],
+      "teammates": [
+        {
+          "epicId": "51fd46ab598f46afa5d4b26e2691d646",
+          "name": "just1nfever"
+        },
+        {
+          "epicId": "c19d5448054f4b4cb92b125413bcc7be",
+          "name": "ふろぼとだよ"
+        }
+      ],
+      "matches": 11,
+      "kills": 50,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "4aea9d49e0726e99ee3cbc08",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701605500,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 757,
+      "points": 241,
+      "teamSize": 3,
+      "players": [
+        "けーじぇー"
+      ],
+      "teammates": [
+        {
+          "epicId": "59774d3e179c4e3bbc9c58be2425123c",
+          "name": "ねおきはらぺこえいむ"
+        },
+        {
+          "epicId": "87ff9d17a9f64ec881d43dbe9879ceb7",
+          "name": "STX Tizy"
+        }
+      ],
+      "matches": 11,
+      "kills": 51,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "0e382a730619d0d02340451d",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701604147,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 661,
+      "points": 249,
+      "teamSize": 3,
+      "players": [
+        "Forger 氷",
+        "NBL ぐんさん PULISIC"
+      ],
+      "teammates": [
+        {
+          "epicId": "f1a747e0091d446a834fb72f5396c5af",
+          "name": "bevvys morgan"
+        }
+      ],
+      "matches": 11,
+      "kills": 39,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "58dc2d06666ae722f166dc06",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701604147,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 621,
+      "points": 253,
+      "teamSize": 3,
+      "players": [
+        "falcon manzuǃ",
+        "躯中の細胞に火を熾すように"
+      ],
+      "teammates": [
+        {
+          "epicId": "b5b8f88674ff44e4b1dca20c8b5510fe",
+          "name": "AUR m9nzy"
+        }
+      ],
+      "matches": 10,
+      "kills": 36,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "cfe970b6a0c052c04649309d",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701602974,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 577,
+      "points": 257,
+      "teamSize": 3,
+      "players": [
+        "IPF STANDRY"
+      ],
+      "teammates": [
+        {
+          "epicId": "251695c93d6545ae8e36fef3fdda20c0",
+          "name": "NSS Xakera"
+        },
+        {
+          "epicId": "917816c47f6e4d21b9b60e73918ccf08",
+          "name": "LGD Cafe"
+        }
+      ],
+      "matches": 11,
+      "kills": 39,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "096e8403fb01322825890311",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701599051,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 235,
+      "points": 299,
+      "teamSize": 3,
+      "players": [
+        "Faze benjyfishyε",
+        "カクカクゆっくり視点"
+      ],
+      "teammates": [
+        {
+          "epicId": "ccd75e24c6704a69aad43313338bcdc4",
+          "name": "ななめ._."
+        }
+      ],
+      "matches": 9,
+      "kills": 19,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "15358ab67b242bbd780b2de2",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701596987,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 121,
+      "points": 326,
+      "teamSize": 3,
+      "players": [
+        "りんたろう",
+        "逆襲のクイヤ."
+      ],
+      "teammates": [
+        {
+          "epicId": "9d62445d73a848959482fd382ef58721",
+          "name": "UC.popocx 원희"
+        }
+      ],
+      "matches": 10,
+      "kills": 43,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "1ca31e54d943d40918f68cb8",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701596987,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 149,
+      "points": 315,
+      "teamSize": 3,
+      "players": [
+        "Kahcy",
+        "Mikan"
+      ],
+      "teammates": [
+        {
+          "epicId": "9c10375b5fa94fd4a90a4dde2beea2c1",
+          "name": "A_α 金沢十亜"
+        }
+      ],
+      "matches": 11,
+      "kills": 63,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "3e63078b0634eae134d58908",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701596987,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 194,
+      "points": 307,
+      "teamSize": 3,
+      "players": [
+        "Jack",
+        "resれすまるっくす"
+      ],
+      "teammates": [
+        {
+          "epicId": "9ee62192191b4dc4b9442b795d3d3c68",
+          "name": "LUCKぽよじろうではありません"
+        }
+      ],
+      "matches": 10,
+      "kills": 31,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "b86717da4fd02fd387563c32",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701596987,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 163,
+      "points": 313,
+      "teamSize": 3,
+      "players": [
+        "はむたろう",
+        "毒りんごジャム"
+      ],
+      "teammates": [
+        {
+          "epicId": "2d51da0c104840b8b988a5d7eeb15707",
+          "name": "やわらちゃんねる"
+        }
+      ],
+      "matches": 10,
+      "kills": 6,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "e01c65851fa2e7e4c75dfc20",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_ME",
+      "windowId": "S44_TriosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796655600000,
+      "end": 1796666400000,
+      "observedAt": 1796701596987,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 159,
+      "points": 314,
+      "teamSize": 3,
+      "players": [
+        "りーくらむ"
+      ],
+      "teammates": [
+        {
+          "epicId": "44e8ef8086a54b73ae0eb48c8599c9c6",
+          "name": "ryouryou ℜ"
+        },
+        {
+          "epicId": "8cc7ed426e6e455287d352a866fcf02b",
+          "name": "しふǃǃ"
+        }
+      ],
+      "matches": 10,
+      "kills": 50,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event1Round1_ME"
+    },
     {
       "id": "bd28fb9a33d8b70affb43b80",
       "eventId": "S43_PerformanceEvaluationTriosAll",
