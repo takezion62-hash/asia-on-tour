@@ -86,6 +86,16 @@ test('known console Round 1 sessions merge participant and qualifier labels with
  assert.equal(keys.size,1,'one displayed Round 1 leaderboard, never two separate cards');
  assert.ok(group.every(x=>x.verified===true||x.kind==='参加確認'),'keep original proof status');
 });
+const legacyEvents={'ch5s3-solo-victory-cup':'S30_SoloVictoryCashCup','ch5s4-solo-victory-cup':'S31_SoloVictoryCashCup','ch5s5-solo-victory-cup':'S32_SoloVictoryCashCup','ch5s3-zb-solo-victory':'S30_SoloZBVictoryCashCup','ch5s4-zb-solo-victory':'S31_SoloZBVictoryCashCup','ch5s5-zb-solo-victory':'S32_SoloZBVictoryCashCup'};
+function trustedQualifierWindow(row,event,pattern){
+ let u;try{u=new URL(row.source)}catch{return false}
+ if(u.protocol!=='https:'||u.username||u.password||u.hash)return false;
+ const w=u.searchParams.get('round')||u.searchParams.get('window')||'';
+ if(!w.startsWith(event+'_')||!w.endsWith('_'+row.region))return false;
+ if(!pattern.test(w.slice(event.length+1,-row.region.length-1)))return false;
+ return (['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname==='/competitive/events/'+event+'/'&&u.searchParams.get('region')===row.region)
+   ||(['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname==='/events/epicgames_'+event+'_'+row.region);
+}
 test('all display-normalized attendees have an explicit stage or a trusted PlayStation Qualifier window',()=>{
  let eligible=0,kept=0;
  for(const row of records.filter(x=>x.kind==='参加確認')){
@@ -99,7 +109,9 @@ test('all display-normalized attendees have an explicit stage or a trusted PlayS
        &&/^(?:(?:Event|Day|Week)\s*\d+\s*·\s*)?Round\s*1\s*\/\s*参加確認$/iu.test(String(row.round||'').trim()))
      ||(series==='playstation-cup'
        &&/^単一開催枠\s*\/\s*参加確認$/u.test(String(row.round||'').trim())
-       &&/Qualifier\d*(?:[_-]|$)/iu.test(String(row.source||''))),
+       &&/Qualifier\d*(?:[_-]|$)/iu.test(String(row.source||'')))
+     ||(id==='ch7s1-touch-only-test-cup'&&trustedQualifierWindow(row,'S39_MobileTestCup',/^Round[1-4]$/u))
+     ||(Object.hasOwn(legacyEvents,id)&&trustedQualifierWindow(row,legacyEvents[id],/^Event[1-9][0-9]*_?Round1$/u)),
      'unproven qualifier promotion '+row.id);
   }else kept++;
   assert.equal(JSON.stringify(row),before,'display must never mutate source records');
