@@ -27,6 +27,23 @@ function validateRegistry(doc,tournaments){
   if(!url||url.protocol!=='https:'||!URL_HOSTS.has(url.hostname)||url.username||url.password||url.hash)fail(id,'Epic公式規則URLが不正');
   if(!object(rule.matchCaps)||!Object.keys(rule.matchCaps).length||
      Object.entries(rule.matchCaps).some(([name,value])=>!['予選','賞金決勝','スキン大会','単一ラウンド','Performance決勝'].includes(name)||!positive(value)||value>40))fail(id,'公式試合数上限が不正');
+  // Exact S44 Cate Meowdy departments; never inherit old NAC cutoffs.
+  if(id.startsWith('ch8s1-champion-cate-meowdy-fncs-')){
+   const suffix=id.slice('ch8s1-champion-cate-meowdy-fncs-'.length);
+   const mobile=suffix==='mobile-cup',zb=suffix==='cup-zero-build';
+   const event='S44_ChampionCateMeowdyFNCSCup'+(mobile?'_Mobile':zb?'_ZB':'');
+   const ranks={OCE:30,ASIA:30,ME:30,EU:mobile?200:350,BR:mobile?30:60,NAE:mobile?150:240,NAW:mobile?30:60};
+   const rewards={rankRewards:['Champion Cate Meowdy Outfit','Champion’s Lure Pickaxe','Bulwark’s Barrier Back Bling'],spray:'Competitor Cate Spray',minimumPoints:mobile?5:8,backBling:'FNCS Warden Back Bling',backBlingMinimumPoints:mobile?20:40};
+   if(!['cup-battle-royale','cup-zero-build','mobile-cup'].includes(suffix)||rule.seasonId!=='S44'||rule.chapter!==8||rule.season!==1||
+    rule.series!=='skin-cup'||rule.team!==(mobile?'solo':'trio')||t.mode!==(mobile?'reload-zero-build':zb?'zero-build':'battle-royale')||t.platform!==(mobile?'mobile':'cross-platform')||
+    JSON.stringify(rule.eventIds)!==JSON.stringify([event])||JSON.stringify(t.sourceEventIds)!==JSON.stringify([event])||
+    JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:11})||rule.sessionMinutes!==(mobile?75:180)||
+    JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify(rewards)||
+    rule.autoApproval!=='verified-team-rank'||!rule.source.includes('champion-cate-meowdy-fncs-cup-fortnite-infinite-season-1-official-rules')||
+    ['advance','cashPrizes','prizePerVictory','teamPrizePerVictory','cashFinalAutoApproval'].some(k=>rule[k]!==undefined))
+     fail(id,'S44 Cate Meowdy公式部門・順位・ポイント報酬・試合上限が不一致');
+   continue;
+  }
   // S44 exact approval modes and independent regional rules.
   if(rule.seasonId==='S44'){
    const specs={
