@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T03:11:04.689Z",
+  "checkedAt": "2026-12-08T03:39:11.059Z",
   "state": "checked",
   "requestTimes": [
     1796631521023,
@@ -44,7 +44,12 @@
     1796699459980,
     1796699461481,
     1796699462982,
-    1796699464483
+    1796699464483,
+    1796701142986,
+    1796701144486,
+    1796701145988,
+    1796701149345,
+    1796701150846
   ],
   "regionAttempts": {
     "EU": 1796593714604,
@@ -52,7 +57,7 @@
     "ME": 1796660125133,
     "BR": 1796685887006,
     "NAC": 1796354659002,
-    "NAW": 1796699456978
+    "NAW": 1796701142985
   },
   "windows": [
     {
@@ -578,6 +583,32 @@
               "points": 95
             }
           ]
+        }
+      ]
+    },
+    {
+      "fullEventId": "epicgames_S44_RankedCupSolo_NAW",
+      "windowId": "S44_RankedCupSolo_Event1_NAW",
+      "region": "NAW",
+      "start": 1796695200000,
+      "end": 1796706000000,
+      "series": "ranked-cup",
+      "eventId": "S44_RankedCupSolo",
+      "name": "Solo Ranked Cup Battle Royale",
+      "round": "Event 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796701151056,
+      "totalPages": 100,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796701151056,
+          "cutoffPoints": null,
+          "rows": []
         }
       ]
     }
@@ -1198,7 +1229,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 6,
+  "requestsThisRun": 5,
   "maxRun": 12,
   "maxRolling24h": 48
 }
