@@ -111,28 +111,43 @@ test('プロフィール・地域グラフ・別名義・同名別人・共有UR
   }
 });
 
-test('大会タグ検索・大会URLをデータから照合する', async ({ page }) => {
-  test.setTimeout(180_000); // Full catalog facets and deep-link reload can exceed 135s on shared CI runners.
-  await page.getByRole('button', { name: '大会を探す', exact: true }).click();
+// Split the growing catalog's expensive facet checks from actual link
+// navigation. Every observed mode and the original deep-link record set
+// are still independently checked on both PC and mobile.
+const tournamentModeCases=[...new Set(unifiedRows.map(r=>tournamentFor(r,data)?.mode||'unknown'))];
+const tournamentIds=[...new Set(unifiedRows.map(r=>tournamentKey(r,data)))];
+async function openTournamentCatalogForTest(page){
+  await page.getByRole('button',{name:'大会を探す',exact:true}).click();
   await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧',{timeout:20000});
-  const ids = [...new Set(unifiedRows.map(r => tournamentKey(r, data)))];
-  await expect(page.locator('#tournament-count')).toHaveText(ids.length.toLocaleString('ja-JP') + '大会 · ' + unifiedRows.length.toLocaleString('ja-JP') + '戦績');
-  for (const mode of [...new Set(unifiedRows.map(r => tournamentFor(r, data)?.mode || 'unknown'))]) {
-    await page.locator('#tournament-mode').selectOption(mode);
-    const matching = unifiedRows.filter(r => (tournamentFor(r, data)?.mode || 'unknown') === mode);
-    await expect(page.locator('#tournament-count')).toHaveText(new Set(matching.map(r => tournamentKey(r, data))).size.toLocaleString('ja-JP') + '大会 · ' + matching.length.toLocaleString('ja-JP') + '戦績');
-  }
-  await page.locator('#tournament-mode').selectOption('all');
-  const id = ids[0];
-  await page.locator(`[data-open-tournament="${id}"]`).click();
+  await expect(page.locator('#tournament-count')).toHaveText(tournamentIds.length.toLocaleString('ja-JP')+'大会 · '+unifiedRows.length.toLocaleString('ja-JP')+'戦績');
+}
+for(let start=0;start<tournamentModeCases.length;start+=3){
+  const group=tournamentModeCases.slice(start,start+3);
+  test('大会タグ検索をデータから照合する ('+group.join(', ')+')',async({page})=>{
+    test.setTimeout(180_000);
+    await openTournamentCatalogForTest(page);
+    for(const mode of group){
+      await page.locator('#tournament-mode').selectOption(mode);
+      const matching=unifiedRows.filter(r=>(tournamentFor(r,data)?.mode||'unknown')===mode);
+      await expect(page.locator('#tournament-count')).toHaveText(new Set(matching.map(r=>tournamentKey(r,data))).size.toLocaleString('ja-JP')+'大会 · '+matching.length.toLocaleString('ja-JP')+'戦績');
+    }
+    await page.locator('#tournament-mode').selectOption('all');
+    await expect(page.locator('#tournament-count')).toHaveText(tournamentIds.length.toLocaleString('ja-JP')+'大会 · '+unifiedRows.length.toLocaleString('ja-JP')+'戦績');
+  });
+}
+test('大会URLをデータから照合する（実リンク・再読み込み）',async({page})=>{
+  test.setTimeout(180_000);
+  await openTournamentCatalogForTest(page);
+  const id=tournamentIds[0];
+  const link=page.locator('[data-open-tournament="'+id+'"]');
+  await expect(link).toHaveAttribute('href','#tournament='+encodeURIComponent(id));
+  await link.click();
   await page.reload();
-  const expectedIds = unifiedRows.filter(r => tournamentKey(r, data) === id).map(r => r.id).sort();
-  // Deep-linked tournament results load asynchronously after reload; never
-  // interpret the loading placeholder as an empty tournament record set.
+  const expectedIds=unifiedRows.filter(r=>tournamentKey(r,data)===id).map(r=>r.id).sort();
   await expect(page.locator('#page-tournament')).toBeVisible();
-  const rendered = page.locator('#page-tournament [data-tournament-record]');
-  await expect(rendered).toHaveCount(expectedIds.length, { timeout: 20_000 });
-  expect((await rendered.evaluateAll(es => es.map(e => e.dataset.tournamentRecord))).sort()).toEqual(expectedIds);
+  const rendered=page.locator('#page-tournament [data-tournament-record]');
+  await expect(rendered).toHaveCount(expectedIds.length,{timeout:20_000});
+  expect((await rendered.evaluateAll(es=>es.map(e=>e.dataset.tournamentRecord))).sort()).toEqual(expectedIds);
 });
 
 // Check every season (including unknown and all) exactly once, but split
