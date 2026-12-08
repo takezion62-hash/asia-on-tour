@@ -208,7 +208,8 @@ jobs:
     if: needs.classify.outputs.mode == 'full'
     name: PC・スマホ画面テスト (shard ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Allow slower full-suite shards and retries to complete without weakening the gate.
+    timeout-minutes: 25
     strategy:
       # Four independent runners; every Playwright test executes exactly once
       # across the four shards, including both PC and mobile projects.
