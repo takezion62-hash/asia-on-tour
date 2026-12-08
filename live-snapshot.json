@@ -1,14 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T05:26:30.829Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-08T08:41:40.309Z",
+  "state": "checked",
   "requestTimes": [
-    1796631521023,
-    1796631522524,
-    1796631524025,
-    1796631525526,
-    1796631527027,
-    1796631528528,
     1796634364916,
     1796634366416,
     1796634367917,
@@ -49,17 +43,50 @@
     1796701144486,
     1796701145988,
     1796701149345,
-    1796701150846
+    1796701150846,
+    1796719292573,
+    1796719294073,
+    1796719295574,
+    1796719297075,
+    1796719298576,
+    1796719300077
   ],
   "regionAttempts": {
     "EU": 1796593714604,
-    "OCE": 1796636898107,
+    "OCE": 1796719292573,
     "ME": 1796660125133,
     "BR": 1796685887006,
     "NAC": 1796354659002,
     "NAW": 1796701142985
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "series": "cash-cup",
+      "eventId": "S44_ReloadDuosCashCup",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796719300305,
+      "totalPages": 39,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796719300305,
+          "cutoffPoints": null,
+          "rows": []
+        }
+      ]
+    }
+  ],
   "knownWindows": {
     "[\"S44_TriosCashCup\",\"OCE\",1796626800000]": [
       {
@@ -109,6 +136,16 @@
         "start": 1796695200000,
         "end": 1796706000000,
         "series": "ranked-cup"
+      }
+    ],
+    "[\"S44_ReloadDuosCashCup\",\"OCE\",1796713200000]": [
+      {
+        "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+        "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+        "region": "OCE",
+        "start": 1796713200000,
+        "end": 1796722200000,
+        "series": "cash-cup"
       }
     ]
   },
@@ -676,7 +713,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
