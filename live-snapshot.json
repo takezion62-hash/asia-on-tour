@@ -1,13 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T08:41:40.309Z",
+  "checkedAt": "2026-12-08T09:08:34.030Z",
   "state": "checked",
   "requestTimes": [
-    1796634364916,
-    1796634366416,
-    1796634367917,
-    1796634369418,
-    1796634370919,
     1796636898108,
     1796636899609,
     1796636901110,
@@ -49,11 +44,16 @@
     1796719295574,
     1796719297075,
     1796719298576,
-    1796719300077
+    1796719300077,
+    1796720907679,
+    1796720909179,
+    1796720910680,
+    1796720912181,
+    1796720913682
   ],
   "regionAttempts": {
     "EU": 1796593714604,
-    "OCE": 1796719292573,
+    "OCE": 1796720907679,
     "ME": 1796660125133,
     "BR": 1796685887006,
     "NAC": 1796354659002,
@@ -71,18 +71,217 @@
       "name": "Duos Reload Cash Cup",
       "round": "Event 1 · Round 1",
       "stage": "単一ラウンド",
-      "fetchedAt": 1796719300305,
-      "totalPages": 39,
+      "fetchedAt": 1796720914024,
+      "totalPages": 41,
       "entriesScanned": 500,
       "pagesScanned": 5,
       "partial": true,
-      "rows": [],
+      "rows": [
+        {
+          "players": [
+            "市原愛弓No.1"
+          ],
+          "teamSize": 2,
+          "rank": 213,
+          "points": 330,
+          "matches": 11,
+          "kills": 84,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 3,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 7,
+              "vr": 0
+            },
+            {
+              "index": 4,
+              "kills": 7,
+              "vr": 0
+            },
+            {
+              "index": 5,
+              "kills": 1,
+              "vr": 0
+            },
+            {
+              "index": 6,
+              "kills": 28,
+              "vr": 0
+            },
+            {
+              "index": 7,
+              "kills": 1,
+              "vr": 0
+            },
+            {
+              "index": 8,
+              "kills": 3,
+              "vr": 0
+            },
+            {
+              "index": 9,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 10,
+              "kills": 10,
+              "vr": 0
+            },
+            {
+              "index": 11,
+              "kills": 24,
+              "vr": 1
+            }
+          ]
+        },
+        {
+          "players": [
+            "るいぼっと"
+          ],
+          "teamSize": 2,
+          "rank": 223,
+          "points": 329,
+          "matches": 8,
+          "kills": 73,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 4,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 5,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 22,
+              "vr": 0
+            },
+            {
+              "index": 4,
+              "kills": 16,
+              "vr": 0
+            },
+            {
+              "index": 5,
+              "kills": 14,
+              "vr": 1
+            },
+            {
+              "index": 6,
+              "kills": 3,
+              "vr": 0
+            },
+            {
+              "index": 7,
+              "kills": 2,
+              "vr": 0
+            },
+            {
+              "index": 8,
+              "kills": 7,
+              "vr": 0
+            }
+          ]
+        },
+        {
+          "players": [
+            "funny たけえもん",
+            "ten"
+          ],
+          "teamSize": 2,
+          "rank": 462,
+          "points": 309,
+          "matches": 7,
+          "kills": 70,
+          "vrs": 2,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 3,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 2,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 22,
+              "vr": 1
+            },
+            {
+              "index": 4,
+              "kills": 12,
+              "vr": 1
+            },
+            {
+              "index": 5,
+              "kills": 2,
+              "vr": 0
+            },
+            {
+              "index": 6,
+              "kills": 19,
+              "vr": 0
+            },
+            {
+              "index": 7,
+              "kills": 10,
+              "vr": 0
+            }
+          ]
+        }
+      ],
       "cutoff": null,
       "history": [
         {
           "at": 1796719300305,
           "cutoffPoints": null,
           "rows": []
+        },
+        {
+          "at": 1796720914024,
+          "cutoffPoints": null,
+          "rows": [
+            {
+              "players": [
+                "市原愛弓No.1"
+              ],
+              "rank": 213,
+              "points": 330
+            },
+            {
+              "players": [
+                "るいぼっと"
+              ],
+              "rank": 223,
+              "points": 329
+            },
+            {
+              "players": [
+                "funny たけえもん",
+                "ten"
+              ],
+              "rank": 462,
+              "points": 309
+            }
+          ]
         }
       ]
     }
@@ -151,6 +350,16 @@
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796720914024,
+      "observedPlayers": 4
+    },
     {
       "eventId": "S44_TriosCashCup",
       "fullEventId": "epicgames_S44_TriosCashCup_NAW",
@@ -223,6 +432,66 @@
     }
   ],
   "partialTeams": [
+    {
+      "id": "065886ab4de65e6df7e39905",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796720914024,
+      "date": "2026-12-08",
+      "origin": "live",
+      "rank": 223,
+      "points": 329,
+      "teamSize": 2,
+      "players": [
+        "るいぼっと"
+      ],
+      "teammates": [
+        {
+          "epicId": "c7576758201a4d9093306b925e20a90a",
+          "name": "Ascend ぴのすけとおばけ"
+        }
+      ],
+      "matches": 8,
+      "kills": 73,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "9c5a327e512cbef9aae2399d",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796720914024,
+      "date": "2026-12-08",
+      "origin": "live",
+      "rank": 213,
+      "points": 330,
+      "teamSize": 2,
+      "players": [
+        "市原愛弓No.1"
+      ],
+      "teammates": [
+        {
+          "epicId": "f1a747e0091d446a834fb72f5396c5af",
+          "name": "bevvys morgan"
+        }
+      ],
+      "matches": 11,
+      "kills": 84,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
     {
       "id": "0791f097a42b2948fa1cad79",
       "eventId": "S44_TriosCashCup",
@@ -713,7 +982,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 6,
+  "requestsThisRun": 5,
   "maxRun": 12,
   "maxRolling24h": 48
 }
