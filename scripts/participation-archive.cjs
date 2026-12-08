@@ -26,7 +26,7 @@ function publishedEquivalent(p,published){
  });
 }
 function toParticipation(p,win,cutoff=null){
- if(!p||p.verified!==true||!validDate(p.date)||!REGIONS.has(p.region)||p.date!==win.dateJst||p.region!==win.region||p.tournamentId!==win.tournamentId)return null;
+ if(!p||p.verified!==true||!validDate(p.date)||!(REGIONS.has(p.region)||(p.region==='NAE'&&p.seasonId==='S44'&&win.seasonId==='S44'&&win.series==='skin-cup'&&['S44_ChampionCateMeowdyFNCSCup','S44_ChampionCateMeowdyFNCSCup_ZB','S44_ChampionCateMeowdyFNCSCup_Mobile'].includes(win.eventId)&&win.windowId===win.eventId+'_NAE'&&p.tournamentId?.startsWith('ch8s1-champion-cate-meowdy-fncs-')))||p.date!==win.dateJst||p.region!==win.region||p.tournamentId!==win.tournamentId)return null;
  if(!Number.isSafeInteger(p.rank)||p.rank<1||!Number.isSafeInteger(p.points)||p.points<0||!Number.isSafeInteger(p.kills)||p.kills<0||!Number.isSafeInteger(p.vrs)||p.vrs<0||!Number.isSafeInteger(p.matches)||p.matches<1||p.vrs>p.matches)return null;
  const lineup=members(p);
  if(lineup.length<1||lineup.length>4||lineup.some(n=>typeof n!=='string'||!n.trim())||new Set(lineup).size!==lineup.length)return null;
