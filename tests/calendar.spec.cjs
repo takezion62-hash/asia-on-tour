@@ -567,8 +567,7 @@ test('official event art previews deduplicate regions, preserve day details and 
   const sessions=[fixture('ME','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('EU','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('ME','S44_UnknownFixture','Unknown fixture')];
   await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,seasonId:'S44',seasonLabel:'CH8 S1',checkedAt:date,timezone:'Asia/Tokyo',sessions})}));
   await page.route('**/calendar-history/2026-12.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,month:'2026-12',sessions:[]})}));
-  // Explicit opt-in fixture only. Production stays disabled pending review.
-  await page.route('**/calendar-art-policy.js*',route=>route.fulfill({status:200,contentType:'application/javascript',body:'window.AOTCalendarArtPolicy={enabled:true,blockedEventIds:[]};'}));
+  // Exercise the real enabled production policy, not an opt-in fixture.
   await page.route('https://cdn2.unrealengine.com/**',route=>route.abort());
   await page.goto('/?season=all#calendar?month=2026-12&date='+date+'&scope=scheduled');
   const day=page.locator('[data-calendar-day="'+date+'"]');
@@ -588,8 +587,9 @@ test('official event art previews deduplicate regions, preserve day details and 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
 });
 
-test('official artwork is fail-closed by default and the required disclaimer remains visible',async({page})=>{
+test('official artwork global takedown prevents requests and the required disclaimer remains visible',async({page})=>{
   let imageRequests=0;
+  await page.route('**/calendar-art-policy.js*',route=>route.fulfill({status:200,contentType:'application/javascript',body:'window.AOTCalendarArtPolicy={enabled:false,blockedEventIds:[]};'}));
   await page.route('https://cdn2.unrealengine.com/**',route=>{imageRequests++;return route.abort()});
   await page.goto('/?season=all#calendar?month=2026-12&date=2026-12-07&scope=scheduled');
   await expect(page.locator('.calendar-art-legal')).toContainText('公式大会画像は利用条件の確認が完了するまで表示を停止しています');
