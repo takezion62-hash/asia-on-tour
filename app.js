@@ -2556,7 +2556,7 @@
       $('#result-count').textContent=format(visible.length)+'件';
       renderArchivePagination();
       if(!visible.length){
-        $('#result-table').innerHTML='<div class="empty"><div class="emoji">🔎</div><b>条件に合う戦績がまだないよ</b><p>検索条件や絞り込みを変えてみてね</p></div>';
+        $('#result-table').innerHTML='<div class="empty"><div class="emoji">🔎</div><b>条件に一致する戦績がありません</b><p>検索条件や絞り込みを変更してください。</p></div>';
         return;
       }
       const shown=visible.slice((archivePage-1)*ARCHIVE_PAGE_SIZE,archivePage*ARCHIVE_PAGE_SIZE);
