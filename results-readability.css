@@ -24,7 +24,7 @@
 .participation-table th:nth-child(6),.participation-table th:nth-child(7),.participation-table th:nth-child(8),.participation-table th:nth-child(9){text-align:right}
 @media(min-width:1180px){
  .archive-head,.archive-overview{grid-template-columns:82px minmax(115px,1.25fr) 48px minmax(125px,1.4fr) 66px 48px 34px minmax(92px,.7fr);gap:10px}
- .archive-overview [data-field="rank"]{font-size:clamp(18px,1.55vw,23px)}
+ .archive-overview [data-field="rank"]:not(.unknown){font-size:clamp(18px,1.55vw,23px)}
 }
 @media(max-width:1179px){
  .archive-overview .archive-stat{padding:9px 6px;background:#141c30;border:1px solid #37435d;border-radius:8px;text-align:center}
