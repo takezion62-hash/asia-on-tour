@@ -762,7 +762,10 @@
               &&!/(?:Round\s*[12])/iu.test(p.round)))))return false;
         // Two API event aliases may resolve to the exact same official
         // start/end, tournament, region and stage. Display only one calendar card.
-        const key=JSON.stringify([e.dateJst,e.region,e.tournamentId,e.startUtc,e.endUtc,e.round,e.stage,e.mode]);
+        // Schedules without a catalog tournamentId still have distinct official event IDs.
+        // Never collapse unrelated events just because their region and start time match.
+        const tournamentIdentity=e.tournamentId||e.eventId||e.id;
+        const key=JSON.stringify([e.dateJst,e.region,tournamentIdentity,e.startUtc,e.endUtc,e.round,e.stage,e.mode]);
         if(uniqueHistory.has(key))return false;
         uniqueHistory.add(key);
         return true;
