@@ -209,10 +209,10 @@
 .style-axis-card strong{color:#f6f6ff;font-size:clamp(17px,2.2vw,22px);line-height:1.2;overflow-wrap:anywhere}
 .style-axis-card p{margin:0;color:#c1cfdf;line-height:1.6;font-size:12px;overflow-wrap:anywhere}
 .style-axis-card>small{margin-top:auto;padding-top:7px;border-top:1px solid #394b62;color:#a9bcd1;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
-.style-axis-method{border-top:1px solid #42516a;margin-top:15px;padding-top:12px;color:#bacce0}
-.style-axis-method summary{font-weight:800;color:#c4eaf6;cursor:pointer;font-size:12px}
-.style-axis-method summary:focus-visible{outline:2px solid #9de8f7;outline-offset:4px}
-.style-axis-method p{font-size:11px;line-height:1.8;margin:10px 0 0}
+.style-axis-method,.style-overall-method{border-top:1px solid #42516a;margin-top:15px;padding-top:12px;color:#bacce0}
+.style-axis-method summary,.style-overall-method summary{font-weight:800;color:#c4eaf6;cursor:pointer;font-size:12px}
+.style-axis-method summary:focus-visible,.style-overall-method summary:focus-visible{outline:2px solid #9de8f7;outline-offset:4px}
+.style-axis-method p,.style-overall-method p{font-size:11px;line-height:1.8;margin:10px 0 0}
 @media(max-width:640px){.style-four-axis{padding:13px}.style-four-axis-grid{grid-template-columns:1fr}.style-axis-card{padding:12px}}
 
 /* Peer view: horizontally scrollable, source-labelled axes with separate confidence. */
