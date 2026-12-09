@@ -84,6 +84,7 @@ on:
       - scripts/publish-s40-s41-five-finals-20261208.cjs
       - scripts/publish-s40-s41-two-finals-20261208.cjs
       - scripts/publish-s40-naw-day3-day4-finals-20261209.cjs
+      - scripts/publish-s41-console-zb-four-finals-20261209.cjs
       - scripts/publish-s33-naw-ps-seven-20261207.cjs
       - scripts/restore-s26-me-calendar-20261206.cjs
       - data/manual-approvals/20261123-s43-trios-event3-ten.json
@@ -422,8 +423,10 @@ jobs:
             node scripts/publish-s40-s41-five-finals-20261208.cjs --apply
             node scripts/publish-s40-s41-two-finals-20261208.cjs --dry-run
             node scripts/publish-s40-naw-day3-day4-finals-20261209.cjs --dry-run
+            node scripts/publish-s41-console-zb-four-finals-20261209.cjs --dry-run
             node scripts/publish-s40-s41-two-finals-20261208.cjs --apply
             node scripts/publish-s40-naw-day3-day4-finals-20261209.cjs --apply
+            node scripts/publish-s41-console-zb-four-finals-20261209.cjs --apply
             node scripts/publish-s33-naw-ps-seven-20261207.cjs --apply
             node scripts/restore-s26-me-calendar-20261206.cjs --dry-run
             node scripts/restore-s26-me-calendar-20261206.cjs
