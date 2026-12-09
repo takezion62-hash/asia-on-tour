@@ -782,19 +782,27 @@
   "S44_TriosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-02-800x800-800x800-baa0f8fb2457.jpg",
   "S44_ReloadDuosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-03-800x800-800x800-7faafb03fe9e.jpg",
   "S44_ReloadZBDuosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-01-800x800-800x800-e6de82228dc1.jpg",
-  "S44_PerformanceEvaluationTrios": "https://cdn2.unrealengine.com/fnce-33-30-tileview-performance-cup-01-800x800-800x800-3e3bf91766c6.jpg",
-  "S44_ChampionCateMeowdyFNCSCup": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
-  "S44_ChampionCateMeowdyFNCSCup_ZB": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
-  "S44_ChampionCateMeowdyFNCSCup_Mobile": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg"
+  "S44_PerformanceEvaluationTrios": "https://cdn2.unrealengine.com/fnce-33-30-tileview-performance-cup-01-800x800-800x800-3e3bf91766c6.jpg"
 });
     function calendarArtId(item){
       if(item.eventId)return item.eventId;
       const ids=[...new Set((item.records||[]).map(r=>tournamentSource(r).eventId).filter(Boolean))];
       return ids.length===1?ids[0]:null;
     }
+    // Fail closed unless the owner explicitly enables the policy after confirming
+    // non-commercial operation and reviewing Epic's terms and image rights.
+    // Skin / character collaboration event IDs are not in the approved map.
+    function calendarArtAllowed(id){
+      const policy=window.AOTCalendarArtPolicy;
+      return policy?.enabled===true&&Array.isArray(policy.blockedEventIds)&&
+        !policy.blockedEventIds.includes(id)&&Object.hasOwn(calendarOfficialArt,id);
+    }
     function calendarArtMarkup(id,detail=false){
-      if(!Object.hasOwn(calendarOfficialArt,id))return '';
-      return '<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
+      if(!calendarArtAllowed(id))return '';
+      const img='<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
+      if(!detail)return img;
+      const source='https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/';
+      return img+'<p class="calendar-art-credit">画像出典：Epic Games / <a href="'+escape(source)+'" target="_blank" rel="noopener noreferrer">公式大会ページ</a></p>';
     }
     function calendarPreviews(items){
       const groups=new Map();
@@ -881,7 +889,8 @@
       root.querySelector('.calendar-detail-head p').textContent+=' · 開催履歴'+format(entries.filter(e=>!!e.sourceWindowId).length)+'枠 · 予定'+format(entries.filter(e=>!e.sourceWindowId).length)+'枠';
       root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、過去の大会開催履歴と今シーズンの開催予定も確認できるよ。';
       root.querySelector('.calendar-note').textContent='※ 開催履歴はOsirion大会APIの終了済みウィンドウと出典確認済みの過去大会戦績（時刻未確認の場合あり）、開催予定は今季の日程（'+siteData.schedule.checkedAt+'時点）から取得。公式大会ID・開始日時を根拠とし、FNCS Division 1以外のFNCS予選は対象外。開催履歴・予定は戦績や獲得賞金・AOT PR・称号に加算しません。';
-      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カードは最大3大会のプレビュー。画像はEpic Games公式大会アート（非公式ファンサイト）。未確認画像は文字表示。';
+      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カードは最大3大会のプレビュー。画像はEpic Games公式大会アート（非公式ファンサイト）。利用条件・権利を確認できない画像は文字表示。';
+      root.querySelector('.calendar-legend').insertAdjacentHTML('afterend','<aside class="calendar-art-legal" aria-label="大会画像の出典と権利">'+(window.AOTCalendarArtPolicy?.enabled===true?'':'<p>公式大会画像は利用条件の確認が完了するまで表示を停止しています。</p>')+"<p class=\"aot-legal-disclaimer\">使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。</p><p>大会画像出典：Epic Games / <a href=\"https://www.fortnite.com/competitive/\" target=\"_blank\" rel=\"noopener noreferrer\">Fortnite公式競技ページ</a> · <a href=\"https://legal.epicgames.com/epicgames/fan-art-policy?lang=ja\" target=\"_blank\" rel=\"noopener noreferrer\">ファンコンテンツに関するポリシー</a> · <a href=\"https://github.com/takezion62-hash/asia-on-tour/issues/new\" target=\"_blank\" rel=\"noopener noreferrer\">権利に関する連絡（公開Issue）</a></p>"+'</aside>');
     }
     function renderCalendar(){
       const filters=sanitizeCalendarFilters(calendarBrowse);
