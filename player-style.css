@@ -222,3 +222,26 @@
 .style-four-axis-matrix td strong{color:#f1f5ff;display:block;overflow-wrap:anywhere}
 .style-four-axis-matrix td small{display:block;margin-top:5px;font-size:11px;line-height:1.55;color:#afc6d8;overflow-wrap:anywhere}
 .style-four-axis-matrix>p{padding:8px 12px;font-size:11px;line-height:1.55;color:#b8c8dc}
+
+/* All-time five-axis radar, kept independent from the detailed comparison filters. */
+.style-overall{margin:0 0 16px;padding:clamp(12px,3vw,23px);border:1px solid #53658d;border-radius:15px;background:linear-gradient(145deg,#172c50,#101a30);min-width:0}
+.style-overall header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.style-overall h3{font-size:clamp(19px,3vw,26px);margin:4px 0;color:#f4f7ff}
+.style-overall header p{margin:0;font-size:12px;color:#c4d3ee;line-height:1.6}
+.style-overall-score{display:flex;align-items:baseline;gap:6px;color:#f9d66a;white-space:nowrap}
+.style-overall-score strong{font-size:clamp(26px,5vw,46px);font-variant-numeric:tabular-nums;line-height:1}
+.style-overall-score small,.style-overall-score span{font-size:12px;color:#c4d3ee}
+.style-overall-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:12px;margin-top:12px}
+.style-overall-grid svg{width:100%;height:auto;display:block;max-width:460px;margin:auto;overflow:visible}
+.style-radar-grid{fill:none;stroke:#627aa2;stroke-width:1;opacity:.75}
+.style-radar-shape{fill:#f7cf5140;stroke:#ffdb5b;stroke-width:2.8;stroke-linejoin:round}
+.style-radar-edge{stroke:#ffdb5b;stroke-width:2.8}
+.style-radar-dot{fill:#ffdb5b;stroke:#172c50;stroke-width:1.3}
+.style-radar-label{fill:#eff5ff;font-size:14px;font-weight:750}
+.style-radar-value{fill:#ffdb5b;font-size:19px;font-weight:900}
+.style-overall-axes{display:grid;gap:6px;margin:0 0 10px}
+.style-overall-axes>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;background:#0e192b;border:1px solid #34496d;border-radius:8px;padding:7px 10px}
+.style-overall-axes dt{font-size:13px;font-weight:800;color:#edf4ff}
+.style-overall-axes dd{margin:0;font-size:18px;font-weight:900;color:#ffdb5b;font-variant-numeric:tabular-nums}
+.style-overall-axes small{grid-column:1/-1;font-size:10px;color:#b6c8e3}
+@media(max-width:640px){.style-overall-grid{grid-template-columns:minmax(0,1fr)}.style-overall-grid svg{max-width:340px}.style-overall-axes{grid-template-columns:repeat(2,minmax(0,1fr))}}
