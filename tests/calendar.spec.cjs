@@ -560,3 +560,25 @@ test('Solo Series Finals calendar has Day1 and Day2 dates, cumulative cash only 
  await expect(cumulative).toContainText('賞金は1回のみ集計');
  await expect(page.locator('[data-scheduled-id="epicgames_S39_SoloSeriesCupFinal_NAW/S39_SoloSeriesCupFinal_Day2_NAW"]')).toHaveCount(0);
 });
+
+test('official event art previews deduplicate regions, preserve day details and fall back safely',async({page})=>{
+  const date='2026-12-07';
+  const fixture=(region,eventId,name)=>({id:eventId+'-'+region,seasonId:'S44',eventId,name,region,series:'ranked-cup',mode:'battle-royale',round:'Event 1 · Round 1',stage:'単一ラウンド',startUtc:date+'T09:00:00Z',dateJst:date,timeJst:'18:00',url:'https://www.fortnite.com/competitive/events/'+eventId+'/?region='+region});
+  const sessions=[fixture('ME','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('EU','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('ME','S44_UnknownFixture','Unknown fixture')];
+  await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,seasonId:'S44',seasonLabel:'CH8 S1',checkedAt:date,timezone:'Asia/Tokyo',sessions})}));
+  await page.route('**/calendar-history/2026-12.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,month:'2026-12',sessions:[]})}));
+  await page.route('https://cdn2.unrealengine.com/**',route=>route.abort());
+  await page.goto('/?season=all#calendar?month=2026-12&date='+date+'&scope=scheduled');
+  const day=page.locator('[data-calendar-day="'+date+'"]');
+  const preview=day.locator('[data-calendar-preview-event="S44_RankedCupSolo"]');
+  await expect(preview).toHaveCount(1);
+  await expect(preview.locator('img')).toHaveAttribute('src',/^https:\/\/cdn2\.unrealengine\.com\//);
+  await expect(preview.locator('img')).toHaveAttribute('loading','lazy');
+  await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"] img')).toHaveCount(0);
+  await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"]')).toContainText('Unknown fixture');
+  await day.click();
+  await expect(page.locator('.calendar-upcoming-event')).toHaveCount(3);
+  await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Solo Ranked Cup Battle Royale'})).toHaveCount(2);
+  await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Unknown fixture'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+});
