@@ -747,7 +747,8 @@
         const historic=typeof e.sourceWindowId==='string'&&e.sourceWindowId.length>0;
         if(!historic&&e.seasonId!==siteData.schedule.seasonId)return false;
         if(!historic&&(calendarHistoryCache.get(filters.month)||[]).some(p=>p.eventId===e.eventId&&p.region===e.region&&p.startUtc===e.startUtc))return false;
-        if(!regions.includes(e.region)||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)))return false;
+        const cateCosmeticCup=e.series==='skin-cup'&&['S44_ChampionCateMeowdyFNCSCup','S44_ChampionCateMeowdyFNCSCup_ZB','S44_ChampionCateMeowdyFNCSCup_Mobile'].includes(e.eventId);
+        if(!regions.includes(e.region)||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
         if((filters.region!=='all'&&e.region!==filters.region)
           ||(filters.series!=='all'&&e.series!==filters.series)
           ||(filters.mode!=='all'&&e.mode!==filters.mode)
@@ -778,6 +779,10 @@
     // https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ASIA
     // https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ASIA
     const calendarOfficialArt=Object.freeze({
+  // Shared official poster verified at https://www.fortnite.com/competitive/watch?region=ASIA
+  "S44_ChampionCateMeowdyFNCSCup": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
+  "S44_ChampionCateMeowdyFNCSCup_ZB": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
+  "S44_ChampionCateMeowdyFNCSCup_Mobile": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
   "S44_RankedCupSolo": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-03-800x800-800x800-80182e6bd7c7.jpg",
   "S44_RankedCupSolo_ZB": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-03-800x800-800x800-80182e6bd7c7.jpg",
   "S44_RankedCupReloadDuos": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-01-800x800-800x800-b9eb4b356288.jpg",
@@ -794,7 +799,7 @@
     }
     // Fail closed unless the owner explicitly enables the policy after confirming
     // non-commercial operation and reviewing Epic's terms and image rights.
-    // Skin / character collaboration event IDs are not in the approved map.
+    // Unreviewed third-party collaboration art stays outside the approved map.
     function calendarArtAllowed(id){
       const policy=window.AOTCalendarArtPolicy;
       return policy?.enabled===true&&Array.isArray(policy.blockedEventIds)&&
