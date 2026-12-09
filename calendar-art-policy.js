@@ -1,13 +1,14 @@
 /* ASIA ON TOUR — official art rights gate.
- * Default OFF: owner must confirm non-commercial operation and review
- * Epic Fan Content Policy (including third-party rights) before enabling.
+ * Owner confirmed personal non-commercial operation on 2026-12-09.
+ * Limited use under Epic Fan Content Policy; no individual license claimed.
+ * Keep third-party or otherwise uncertain artwork excluded.
  * Policy: https://legal.epicgames.com/epicgames/fan-art-policy?lang=ja
  * Emergency takedown: set enabled=false, or add exact event IDs below.
  * If a shared asset is disputed, block every event ID using that asset.
  * Unknown/unreviewed IDs never load even when enabled.
  */
 window.AOTCalendarArtPolicy=Object.freeze({
-  enabled:false,
+  enabled:true,
   blockedEventIds:Object.freeze([
     'S44_ChampionCateMeowdyFNCSCup',
     'S44_ChampionCateMeowdyFNCSCup_ZB',
