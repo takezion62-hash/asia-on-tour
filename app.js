@@ -779,6 +779,10 @@
     // https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ASIA
     // https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ASIA
     const calendarOfficialArt=Object.freeze({
+  // Official Icon Series poster. Rights gate blocks third-party likeness until reviewed.
+  "S44_HotRanchCup": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  "S44_HotRanchCup_ZB": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  "S44_HotRanchCup_Mobile": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
   // Shared official poster verified at https://www.fortnite.com/competitive/watch?region=ASIA
   "S44_ChampionCateMeowdyFNCSCup": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
   "S44_ChampionCateMeowdyFNCSCup_ZB": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
