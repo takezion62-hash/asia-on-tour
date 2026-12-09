@@ -544,6 +544,106 @@
       available:ownAll.rows.length,overlapping,conflicts:selection.conflicts,
       quality:adequacy(chosen.rows),coverage:quality(stats,overlapping,selection.conflicts)};
   }
-  return Object.freeze({VERSION:3,REGIONS,TEAMS,FILTER_DEFAULTS,STYLES,dedupe,windowKey,select,forPlayer,
+  // All-time profile: compare observed results within compatible groups before
+  // combining them. This is a site-relative profile, not an official skill rating.
+  // No assumption of field size, individual team kills, or unknown cash payouts.
+  function allTimeProfiles(records,helpers={}){
+    const rows=dedupe(records).rows.filter(r=>REGIONS.includes(r.region));
+    const byPlayer=new Map(),meta=new Map(),slots=new Map();
+    const known=x=>typeof x==='string'&&x.length>0&&x!=='unknown';
+    const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+    const blend=parts=>{const p=parts.filter(([v])=>Number.isFinite(v));return p.length?p.reduce((s,[v,w])=>s+v*w,0)/p.reduce((s,[v,w])=>s+w,0):null};
+    const shrink=(v,n)=>v==null?null:(v*n+50*8)/(n+8);
+    const rounded=x=>x==null?null:Math.max(0,Math.min(100,Math.round(x)));
+    const group=(map,key,value)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(value)};
+    for(const r of rows){
+      const c=helpers.classify?.(r)||{},season=helpers.seasonOf?.(r)||r.seasonId;
+      const people=[...new Set(roster(r).filter(known))].filter(n=>!r.prEligiblePlayers||r.prEligiblePlayers.includes(n));
+      const slot=JSON.stringify([season,r.date,r.region,r.tournamentId||c.id||r.event,windowKey(r)]);
+      meta.set(r,{c,season,slot});
+      for(const n of people)group(slots,JSON.stringify([n,slot]),{n,r});
+    }
+    for(const pair of slots.values())if(pair.length===1)group(byPlayer,pair[0].n,pair[0].r);
+    const eligible=[...new Set([...byPlayer.values()].flat())],rankGroups=new Map(),killGroups=new Map(),vrGroups=new Map();
+    const kpm=new Map(),vr=new Map(),rankScores=new Map(),killScores=new Map(),vrScores=new Map();
+    for(const r of eligible){
+      const {c,slot}=meta.get(r);
+      // Actual rank compared only to other documented teams in this exact window.
+      // This is NOT a top-X-percent-of-all-entrants estimate.
+      if(good(r.rank)&&r.rank>0)group(rankGroups,slot,{r,v:-r.rank});
+      if(!TEAMS.includes(c.team)||!known(c.mode)||!known(c.series)||!known(r.kind)||!good(r.matches)||!r.matches)continue;
+      // Compare team kills only to other teams of the same size, mode, series and stage.
+      // Pool across seasons and regions; never divide team kills into invented personal kills.
+      const key=JSON.stringify([c.team,c.mode,c.series,r.kind]);
+      if(good(r.kills)){kpm.set(r,r.kills/r.matches);group(killGroups,key,{r,v:kpm.get(r)})}
+      if(good(r.vrs)&&r.vrs<=r.matches){vr.set(r,r.vrs/r.matches);group(vrGroups,key,{r,v:vr.get(r)})}
+    }
+    function scoreGroups(groups,out,minimum,distinctRank=false){
+      for(const original of groups.values()){
+        // Exact-window rank has one observation per documented placement.
+        const list=distinctRank?original.filter((x,i,a)=>a.findIndex(y=>y.v===x.v)===i):original;
+        if(list.length<minimum)continue;
+        const ordered=list.map(x=>x.v).sort((a,b)=>a-b),scores=new Map();
+        for(let i=0;i<ordered.length;){let j=i+1;while(j<ordered.length&&ordered[j]===ordered[i])j++;
+          scores.set(ordered[i],100*(i+(j-i-1)/2)/(ordered.length-1));i=j}
+        for(const x of original)out.set(x.r,scores.get(x.v));
+      }
+    }
+    scoreGroups(rankGroups,rankScores,3,true);
+    scoreGroups(killGroups,killScores,5);
+    scoreGroups(vrGroups,vrScores,5);
+    const stats=new Map(),cashKinds=new Set(['賞金決勝','決勝','Performance決勝','Practice決勝','賞金獲得']);
+    for(const [name,own] of byPlayer){
+      const ranks=own.filter(r=>rankScores.has(r)).map(r=>rankScores.get(r));
+      const kills=own.filter(r=>killScores.has(r)).map(r=>killScores.get(r));
+      const wins=own.filter(r=>vrScores.has(r)).map(r=>vrScores.get(r));
+      let cash=0,cashKnown=0,matchCount=0,matchRecords=0;
+      const seasons=new Set(),regions=new Set(),teams=new Set(),modes=new Set(),series=new Set();
+      for(const r of own){
+        const {c,season}=meta.get(r);
+        if(known(season))seasons.add(season);regions.add(r.region);
+        if(TEAMS.includes(c.team))teams.add(c.team);if(known(c.mode))modes.add(c.mode);if(known(c.series))series.add(c.series);
+        if(good(r.matches)&&r.matches>0){matchCount+=r.matches;matchRecords++}
+        const amount=helpers.individualPrize?.(r);
+        if(Number.isFinite(amount)&&amount>0){cash+=amount;cashKnown++}
+        else if(r.prize===0&&cashKinds.has(r.kind))cashKnown++;
+      }
+      const mean=avg(ranks),sorted=ranks.slice().sort((a,b)=>a-b);
+      const low=ranks.length>=3?sorted[Math.floor((sorted.length-1)*.25)]:null;
+      // The lower-quartile rank score rewards avoiding poor results rather than
+      // rewarding a consistently low finish just because its variance is small.
+      const stability=low==null?null:shrink(blend([[mean,.4],[low,.6]]),ranks.length);
+      stats.set(name,{records:own.length,matches:matchCount,matchRecords,cash:cashKnown?cash:null,cashKnown,
+        seasons:seasons.size,regions:regions.size,teams:teams.size,modes:modes.size,series:series.size,
+        rankRecords:ranks.length,killRecords:kills.length,vrRecords:wins.length,
+        rankScore:shrink(mean,ranks.length),killScore:shrink(avg(kills),kills.length),
+        vrScore:shrink(avg(wins),wins.length),stability});
+    }
+    const distributions=new Map();
+    for(const key of ['cash','records','matches','seasons','regions','teams','modes','series']){
+      const values=[...stats.values()].filter(x=>key!=='matches'||x.matchRecords>0).map(x=>x[key]).filter(Number.isFinite).sort((a,b)=>a-b);
+      const scores=new Map();
+      for(let i=0;i<values.length;){let j=i+1;while(j<values.length&&values[j]===values[i])j++;
+        scores.set(values[i],values.length===1?50:100*(i+(j-i-1)/2)/(values.length-1));i=j}
+      distributions.set(key,scores);
+    }
+    const out=new Map();
+    for(const [name,x] of stats){
+      const p=key=>distributions.get(key).get(x[key])??null;
+      const scores={
+        achievement:rounded(blend([[p('cash'),.35],[x.rankScore,.35],[x.vrScore,.30]])),
+        combat:rounded(x.killScore),
+        stability:rounded(x.stability),
+        experience:rounded(blend([[p('records'),.4],[x.matchRecords?p('matches'):null,.3],[p('seasons'),.15],[p('regions'),.15]])),
+        adaptability:rounded(blend([[x.teams?p('teams'):null,.25],[x.modes?p('modes'):null,.25],[p('regions'),.25],[x.series?p('series'):null,.25]]))
+      };
+      const vals=Object.values(scores);
+      out.set(name,{...x,scores,overall:vals.every(Number.isFinite)?rounded(avg(vals)):null,
+        population:stats.size,confidence:x.records>=10&&Math.min(x.rankRecords,x.killRecords,x.vrRecords)>=5?'充実':x.records>=3?'参考':'少数記録'});
+    }
+    return out;
+  }
+
+  return Object.freeze({VERSION:3,allTimeProfiles,REGIONS,TEAMS,FILTER_DEFAULTS,STYLES,dedupe,windowKey,select,forPlayer,
     summarize,slotsCount,adequacy,evidenceLevel,fourAxisComparison,observedTendency,progressiveInsights,regionHighlights,recommendedScope,regionAffinity,regionalLeaders,quality,momentum,evidence,percentile,cohort,scouting,analyze});
 });

@@ -1901,6 +1901,15 @@
     const styleState={season:'all',team:'all',mode:'all',series:'all',region:'all'};
     let styleCompareTeam='solo',styleRowsCache=null;
     const styleAnalysisCache=new Map();
+    const overallProfileCache=new WeakMap();
+    function overallProfile(name){
+      const rows=rawAll();
+      if(!fullResults||!AsiaPlayerStyle.allTimeProfiles)return null;
+      if(!overallProfileCache.has(rows))overallProfileCache.set(rows,AsiaPlayerStyle.allTimeProfiles(rows,{
+        classify:classifyTournamentRecord,seasonOf:r=>recordSeason(r).id,individualPrize
+      }));
+      return overallProfileCache.get(rows).get(name)||null;
+    }
     function styleInputRecords(){
       if(!styleRowsCache)styleRowsCache=mergeForPR(rawAll(),participationPRRows,'all').records;
       return styleRowsCache;
@@ -1921,6 +1930,7 @@
       if(!anchor||!window.AsiaPlayerStyle||!window.AsiaPlayerStyleView)return;
       const report=styleReport(name,styleState);
       const html=AsiaPlayerStyleView.profile(report,{
+        overall:overallProfile(name),
         modes:styleChoices('mode'),series:styleChoices('series'),
         seasons:seasonOptions().filter(item=>item.id!=='unknown'&&item.id!=='all')
           .map(item=>({id:item.id,label:item.label}))
