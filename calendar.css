@@ -130,3 +130,15 @@
 .calendar-upcoming-event.is-history p strong{color:#b6e7ee}
 .calendar-upcoming-event .calendar-event-tag.is-history{border-color:#6ca7b6;background:#244b60;color:#d0f8ff}
 @media(max-width:640px){.calendar-month-jump{width:100%;justify-content:space-between}.calendar-month-jump select{width:calc(100% - 67px);max-width:none}}
+
+/* Official competition art: bounded previews, never change session counts. */
+.calendar-previews{display:grid;gap:4px;width:100%;min-width:0}
+.calendar-preview{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #52678c;border-radius:6px;background:#223554;color:#e9f1ff}
+.calendar-official-art{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#26334e}
+.calendar-official-art[hidden]{display:none!important}
+.calendar-preview-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:10px;line-height:1.35;font-weight:800;padding:3px 4px;overflow-wrap:anywhere}
+.calendar-preview-time,.calendar-preview-more{font-size:9px;color:#cbd9ee;padding:0 4px 3px}
+.calendar-official-art.is-detail{width:min(100%,260px);aspect-ratio:1/1;border-radius:8px;margin:0 0 10px;object-fit:contain;object-position:center}
+@media(max-width:640px){.calendar-previews{gap:3px}.calendar-preview-name{font-size:8px;padding:2px;-webkit-line-clamp:1}.calendar-preview-time{display:none}.calendar-preview-more{font-size:8px;padding:0 1px}.calendar-preview{border-radius:4px}}
+
+.calendar-art-legal{margin:12px 0 0;padding:10px 12px;border-top:1px solid #42516a;color:#bac9df;font-size:11px;line-height:1.7;overflow-wrap:anywhere}.calendar-art-legal p{margin:5px 0}.calendar-art-legal a,.calendar-art-credit a,.footer a{color:#a1ebf2;text-decoration:underline;text-underline-offset:3px}.calendar-art-credit{margin:0 0 8px!important}.footer .aot-legal-disclaimer{color:#aebbd6;font-size:11px;line-height:1.8;margin:8px auto;max-width:850px}
