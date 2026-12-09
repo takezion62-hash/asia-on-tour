@@ -57,6 +57,27 @@
      +'<text x="27" y="227" text-anchor="middle" fill="#d6e6fb" font-size="12">遠征地域数</text>'
      +'</svg><p class="style-note">3軸は同じ選択条件の選手と比較した相対位置。遠征地域数は実力ではなく、記録のある地域の幅を示すょ</p></div>';
  }
+
+ function overallRadar(profile){
+   const axes=[['achievement','実績','賞金・順位・VR'],['combat','戦闘力','同形式のK/試合'],['stability','安定性','順位の下振れ回避'],['experience','経験','開催枠・試合・期間'],['adaptability','対応力','形式・地域・シリーズの幅']];
+   if(!profile)return '<section class="style-overall"><h3>全期間・全大会 総合プロフィール</h3><p class="style-note">確認済みの海外戦績がまだありません。</p></section>';
+   const point=(i,n)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [180+98*n/100*Math.cos(a),147+98*n/100*Math.sin(a)]};
+   const coords=(i,n)=>point(i,n).map(v=>v.toFixed(1)).join(',');
+   const ring=n=>axes.map((_,i)=>coords(i,n)).join(' ');
+   const scores=axes.map(([k])=>profile.scores[k]);
+   const valid=n=>Number.isFinite(n);
+   const all=scores.every(valid);
+   const marks=axes.map((_,i)=>'<line x1="180" y1="147" x2="'+point(i,100)[0].toFixed(1)+'" y2="'+point(i,100)[1].toFixed(1)+'" class="style-radar-grid"/>').join('');
+   const lines=all?'<polygon points="'+scores.map((n,i)=>coords(i,n)).join(' ')+'" class="style-radar-shape"/>':
+     scores.map((n,i)=>valid(n)&&valid(scores[(i+1)%5])?'<line x1="'+point(i,n)[0].toFixed(1)+'" y1="'+point(i,n)[1].toFixed(1)+'" x2="'+point((i+1)%5,scores[(i+1)%5])[0].toFixed(1)+'" y2="'+point((i+1)%5,scores[(i+1)%5])[1].toFixed(1)+'" class="style-radar-edge"/>':'').join('');
+   const dots=scores.map((n,i)=>valid(n)?'<circle cx="'+point(i,n)[0].toFixed(1)+'" cy="'+point(i,n)[1].toFixed(1)+'" r="4" class="style-radar-dot"/>':'').join('');
+   const labels=[[180,20],[312,91],[273,262],[87,262],[48,91]];
+   const text=axes.map((a,i)=>'<text x="'+labels[i][0]+'" y="'+labels[i][1]+'" class="style-radar-label" text-anchor="middle">'+a[1]+'</text><text x="'+labels[i][0]+'" y="'+(labels[i][1]+22)+'" class="style-radar-value" text-anchor="middle">'+(valid(scores[i])?count(scores[i]):'—')+'</text>').join('');
+   const details=axes.map(([k,label,desc])=>'<div><dt>'+esc(label)+'</dt><dd>'+count(profile.scores[k])+'</dd><small>'+esc(desc)+'</small></div>').join('');
+   return '<section class="style-overall" aria-label="全期間の5軸総合プロフィール"><header><div><span class="style-kicker">ALL-TIME / ALL FORMATS</span><h3>5軸の総合プロフィール</h3><p>全シーズン・全大会形式 · '+count(profile.records)+'開催枠 · '+count(profile.population)+'選手内の参考評価</p></div><div class="style-overall-score"><small>総合</small><strong>'+count(profile.overall)+'</strong><span>/ 100</span></div></header>'
+     +'<div class="style-overall-grid"><svg viewBox="0 0 360 294" role="img" aria-label="'+esc(axes.map((a,i)=>a[1]+' '+(valid(scores[i])?scores[i]:'未判定')).join('、'))+'">'+[25,50,75,100].map(n=>'<polygon points="'+ring(n)+'" class="style-radar-grid"/>').join('')+marks+lines+dots+text+'</svg><div><dl class="style-overall-axes">'+details+'</dl><p class="style-note">データ量：'+esc(profile.confidence)+' · 順位 '+count(profile.rankRecords)+'枠 / キル '+count(profile.killRecords)+'枠 / VR '+count(profile.vrRecords)+'枠</p></div></div>'
+     +'<details class="style-axis-method"><summary>点数の計算方法・集計対象</summary><p>公開済みの確認済み海外戦績を全期間で集計し、同一ID・重複疑いを除外。実績は確認済み個人賞金の相対値、同一開催枠の掲載順位、同形式のVR率。戦闘力は同人数・ゲーム形式・シリーズ・ラウンドのK/試合を比較した値（チーム戦はチーム合計）。各形式の相対値を統合するため、生のチームキルを個人キルとは混ぜない。順位は掲載選手・チーム内の相対位置で、全参加者の順位率ではない。安定性は平均と下位25%の順位相対値、経験と対応力は掲載開催枠・試合数・活動範囲の相対値。成績指標の少数記録は50へ縮小し、比較不足・未入力は未判定（—）。総合は5軸が揃った場合の平均。賞金未確認は0に置き換えない。未掲載の大会・Ping・実際の個人対面力は評価できない。</p><p>下の詳細分析フィルターやサイトの選択シーズンを変更しても、このグラフは全期間のまま。対応力は活動範囲の記録であり、実際の全形式での強さを保証しない。</p></details></section>';
+ }
  function profile(report,opts={}){
    const f=report.filters,q=report.stats;
    const optsMap=opts||{};
@@ -272,6 +293,7 @@
      +(proof||'<tr><td colspan="7">表示できる掲載戦績はないょ</td></tr>')+'</tbody></table></div>'
      +'<p class="style-note">ここには最新15件を表示。元戦績・資格確認・対象大会は他のページでも確認できるょ</p></details>';
    return '<section class="profile-style" id="profile-style" aria-labelledby="profile-style-title">'
+     +overallRadar(opts.overall)
      +'<details class="style-fold" id="profile-style-fold">'
      +'<summary class="style-fold-summary"><span class="style-fold-intro"><span class="style-kicker">PLAYER STYLE / REGION PERFORMANCE</span>'
      +'<span class="style-fold-title" id="profile-style-title">🎯 プレイスタイル<span>分析</span></span>'
@@ -281,7 +303,7 @@
      +insightHtml+filterMarkup+(f.season==='all'&&report.recommendedSeason?'<div class="style-season-help"><span>🌱 シーズンをそろえると地域別の得意傾向をより正確に比較できるょ</span><button type="button" data-style-season-pick="'+esc(report.recommendedSeason)+'">記録が充実した '+esc(report.recommendedSeason)+' に絞る ↗</button></div>':'')+summary+qualityHtml+axesHtml+scoutHtml+style+affinity+specialtyHtml+observed+adapt
      +regionFacts+'<h3 class="style-region-title">🌍 地域別パフォーマンス</h3>'+regionStats
      +'<p class="style-region-note">少ない記録でも地域別のK/試合・VR率を実測として表示するよ。得意地域と断定する場合だけ、同条件の2地域以上で各3開催枠・15試合と十分な差を要求。大会難易度やPingの違いは補正していないよ</p>'
-     +'<div class="style-extra">'+percentiles+radar(report.style)+'</div>'
+     +'<div class="style-extra">'+percentiles+'</div>'
      +trendHtml+graphs+momentumHtml+evidenceHtml
      +'<p class="style-footnote">出典確認済みの掲載結果と本人確認済み出場アーカイブの重複排除分のみを対象にしているょ。試合数不明はK/試合・VR率に加えず、チームのキルやVRを個人の数字として扱わない。大会未掲載・詳細未確認・同一IDの矛盾は集計しない。<button type="button" data-style-growth-jump class="style-jump">既存の成長グラフを見る ↗</button> ／ <a href="./verification.html">データ検証センター</a></p></div></details></section>';
  }
@@ -363,5 +385,5 @@
      +'<h3 class="style-region-title">🌍 同条件の地域別実測比較</h3>'+regionMatrix
      +'<p class="style-footnote">試合数がわからない記録は率に含めません。チーム戦はチームキル・チームVR。得意地域候補は厳密に同じ条件で比較可能な地域が複数ある場合にのみ表示します。</p></div></details></section>';
  }
- return Object.freeze({profile,comparison,radar});
+ return Object.freeze({profile,comparison,radar,overallRadar});
 });
