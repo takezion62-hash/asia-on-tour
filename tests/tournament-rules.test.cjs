@@ -7,6 +7,7 @@ const tournaments=JSON.parse(fs.readFileSync(path.join(base,'tournaments.json'),
 const {validateRegistry}=require('../scripts/validate-tournament-rules.cjs');
 const {RULES}=require('../scripts/verified-history-approval.cjs');
 const {CUT_OFFS}=require('../scripts/cosmetic-rank-rules.cjs');
+const postMaloneIds=new Set(["ch8s1-post-malone-icon-cup-reload","ch8s1-post-malone-icon-cup-zero-build-reload","ch8s1-post-malone-icon-mobile-cup"]);
 const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
@@ -14,13 +15,13 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,50);
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
- assert.equal(current.length,11);
+ assert.equal(current.length,14);
  assert.deepEqual(current.map(r=>r.id).sort(),catalog.map(r=>r.id).sort());
  for(const rule of current){
-  assert.equal(rule.autoApproval,rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':(rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'||rule.series==='skin-cup')?'verified-team-rank':'review-only');
+  assert.equal(rule.autoApproval,postMaloneIds.has(rule.id)?'review-only':rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':(rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'||rule.series==='skin-cup')?'verified-team-rank':'review-only');
   assert.equal(rule.cashFinalAutoApproval,undefined);
   assert.equal(RULES[rule.id],undefined);
-  if(rule.series==='skin-cup')assert.ok(CUT_OFFS[rule.id]);else assert.equal(CUT_OFFS[rule.id],undefined);
+  if(rule.series==='skin-cup'&&!postMaloneIds.has(rule.id))assert.ok(CUT_OFFS[rule.id]);else assert.equal(CUT_OFFS[rule.id],undefined);
  }
  assert.equal(Object.keys(RULES).length,21);
  const s39=RULES['ch7s1-solo-victory'];
@@ -53,7 +54,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
    assert.equal(CUT_OFFS[rule.id],undefined);
    assert.ok(['verified-team-rank','review-only','verified-duo-qualifier-only'].includes(rule.autoApproval));
   }
-  if(rule.series==='skin-cup'){
+  if(rule.series==='skin-cup'&&!postMaloneIds.has(rule.id)){
    assert.equal(CUT_OFFS[rule.id].source,rule.source);
    assert.equal(CUT_OFFS[rule.id].maxMatches,rule.matchCaps['スキン大会']);
    assert.deepEqual(CUT_OFFS[rule.id].ranks,rule.cosmeticRanks);
@@ -641,7 +642,7 @@ test('S44 rules pin exact approval modes and never inherit S43 region or advance
  for(const rule of current){
   const mutated=clone(registry);
   mutated.rules.find(r=>r.id===rule.id).autoApproval=rule.autoApproval==='review-only'?'verified-team-rank':'review-only';
-  assert.match(validateRegistry(mutated,tournaments).join('\n'),/S44/);
+  assert.match(validateRegistry(mutated,tournaments).join('\n'),postMaloneIds.has(rule.id)?/Post Malone公式ルール不一致/:/S44/);
  }
 });
 

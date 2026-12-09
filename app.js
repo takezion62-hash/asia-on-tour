@@ -779,6 +779,10 @@
     // https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ASIA
     // https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ASIA
     const calendarOfficialArt=Object.freeze({
+  // Official Icon Series poster. Rights gate blocks third-party likeness until reviewed.
+  "S44_HotRanchCup": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  "S44_HotRanchCup_ZB": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  "S44_HotRanchCup_Mobile": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
   // Shared official poster verified at https://www.fortnite.com/competitive/watch?region=ASIA
   "S44_ChampionCateMeowdyFNCSCup": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
   "S44_ChampionCateMeowdyFNCSCup_ZB": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
@@ -806,7 +810,12 @@
         !policy.blockedEventIds.includes(id)&&Object.hasOwn(calendarOfficialArt,id);
     }
     function calendarArtMarkup(id,detail=false){
-      if(!calendarArtAllowed(id))return '';
+      if(!calendarArtAllowed(id)){
+        // Link to the official page rather than embedding third-party likeness artwork.
+        if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile'].includes(id))
+          return '<p class="calendar-art-credit">公式ポスター：<a href="https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
+        return '';
+      }
       const img='<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
       if(!detail)return img;
       const source='https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/';

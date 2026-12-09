@@ -226,13 +226,14 @@
         :'<span class="source-rule-region is-unknown">'+esc(r)+'：対象外または未確認</span>').join('');
       out+='<div class="source-rule-fact"><span>スキン獲得対象順位</span><div class="source-rule-regions">'+values+'</div></div>';
       out+=fact('上位入賞のゲーム内報酬',rule.cosmeticPrizes.rankRewards.join(' / '));
-      out+=fact('ポイント報酬（スキンとは別）',rule.cosmeticPrizes.backBlingMinimumPoints+'pt：'+rule.cosmeticPrizes.backBling+' / '+rule.cosmeticPrizes.minimumPoints+'pt：'+rule.cosmeticPrizes.spray);
-      out+=fact('開催部門',rule.team==='solo'?'Mobile / タッチ限定・Reload Zero Build / ソロ':'トリオ');
+      out+=fact('ポイント報酬（スキンとは別）',(rule.cosmeticPrizes.backBling?rule.cosmeticPrizes.backBlingMinimumPoints+'pt：'+rule.cosmeticPrizes.backBling+' / ':'')+rule.cosmeticPrizes.minimumPoints+'pt：'+rule.cosmeticPrizes.spray);
+      out+=fact('開催部門',rule.team==='solo'?(rule.id.startsWith('ch8s1-post-malone-')?'Mobile / タッチ限定・Reload / ソロ':'Mobile / タッチ限定・Reload Zero Build / ソロ'):rule.team==='duo'?'デュオ':'トリオ');
       out+=fact('現金賞金','USD 0');
     }
     if(rule.sessionMinutes)out+=fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':''));
     const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));
     if(sessions.length)out+='<details class="source-rule-dates"><summary>登録済み開催日程（日本時間）</summary><div>'+sessions.map(s=>'<p><strong>'+esc(s.region)+'</strong> '+esc(s.round)+' · '+esc(s.dateJst)+' '+esc(s.timeJst)+'</p>').join('')+'</div></details>';
+    if(rule.cosmeticRanks&&rule.autoApproval==='review-only')return out+'<p class="source-rule-warning">※ 公式規則登録済み。新大会の自動承認は保留し、本人Epic ID・順位表・報酬条件を手動で確認します。</p>';
     if(rule.cosmeticRanks)return out+'<p class="source-rule-warning">※ 終了4時間以降の連続した順位表・報酬順位境界・全員の本人Epic IDを照合した場合のみ自動掲載。実際の配布・資格は未確認。</p>';
     return out+'<p class="source-rule-warning">'+(rule.autoApproval==='review-only'?'※ S44の公式規則は確認専用。各開催枠の最終条件・本人ID・順位表を確認するまで自動承認しません。':'※ S44は終了4時間後の確定順位表・公式開催日時・全員のEpic IDを照合した場合のみ自動掲載します。受給資格・実際の支払いは未確認。')+'</p>';
   }

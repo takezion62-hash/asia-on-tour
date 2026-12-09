@@ -9,5 +9,9 @@
  */
 window.AOTCalendarArtPolicy=Object.freeze({
   enabled:true,
-  blockedEventIds:Object.freeze([])
+  blockedEventIds:Object.freeze([
+    "S44_HotRanchCup",
+    "S44_HotRanchCup_ZB",
+    "S44_HotRanchCup_Mobile"
+  ])
 });
