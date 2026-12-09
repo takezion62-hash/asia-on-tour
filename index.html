@@ -890,6 +890,29 @@
       .result-details summary{font-size:12px}
       .result-detail-grid dd{font-size:12px}
     }
+
+    /* Dashboard hierarchy: presentation only, preserve original data hooks. */
+    #page-home .hero{min-height:255px;padding-block:32px}
+    #page-home .home-group-heading{margin:30px 0 13px;padding-top:16px;border-top:1px solid #353b55}
+    #page-home #home-overview-heading{margin-top:19px;padding-top:0;border-top:0}
+    #page-home .home-group-heading h2{margin:2px 0 3px;font-size:clamp(21px,2.3vw,29px);line-height:1.3;letter-spacing:.02em}
+    #page-home .home-group-kicker{margin:0;color:var(--cyan);font-weight:850;font-size:10px;letter-spacing:.13em}
+    #page-home .home-group-description,#page-home .home-panel-context{margin:4px 0 0;color:#aab6d1;font-size:12px;line-height:1.65}
+    #page-home .stats{margin:12px 0 25px}
+    #page-home .dashboard-cols{margin-bottom:25px;align-items:start}
+    #page-home .home-showcase,#page-home .home-records{margin:15px 0 22px}
+    #page-home .home-showcase-head h2{font-size:clamp(22px,2.5vw,32px)}
+    #page-home .home-showcase-note{color:#aab6d1;font-size:11px}
+    #page-home .registration-section .section-head{margin-top:12px}
+    @media(max-width:640px){
+      #page-home .hero{min-height:0;padding:23px 20px}
+      #page-home .hero h1{font-size:clamp(48px,15vw,67px);margin:17px 0 12px}
+      #page-home .hero small{margin-top:12px}
+      #page-home .home-group-heading{margin-top:23px;padding-top:13px}
+      #page-home .home-group-description,#page-home .home-panel-context{font-size:11px}
+      #page-home .home-showcase-head{gap:9px;margin-bottom:12px}
+      #page-home .stats{margin-top:10px}
+    }
   </style>
   <link rel="stylesheet" href="./aot-pr.css">
   <link rel="stylesheet" href="./calendar.css?v=official-art-rights-20261209">
@@ -933,23 +956,27 @@
       <section class="section active" id="page-home">
         <div class="hero"><div class="hero-copy"><div class="mini-label"><span class="live-dot"></span> <span id="home-season-label">CH7 S5 · OVERSEAS ARCHIVE</span></div><h1>ASIA <span class="tour">ON<br>TOUR.</span></h1><p>日本・ASIA勢は、世界でどこまで戦えるのか<br><span id="home-season-description">CH7 S5の海外サーバー挑戦を記録する</span></p><small>FROM ASIA. ACROSS EVERY REGION.</small></div><div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="planet"></div><span class="spot a"></span><span class="spot b"></span><span class="spot c"></span></div></div>
         <button type="button" class="quick-find-home" data-page="search">⌕ 大会・選手・日付・地域をまとめて検索 <small>気になる選手や大会をすぐ見つける →</small></button>
+        <header class="home-group-heading" id="home-overview-heading"><p class="home-group-kicker">SEASON OVERVIEW</p><h2>遠征の概要</h2><p class="home-group-description">上部で選択した集計期間の掲載データ</p></header>
         <div class="stats"><div class="stat"><div class="name">掲載中の遠征結果</div><div class="value"><span id="stat-results">34</span><span class="suffix">件</span></div><div class="sub">出典確認分と一部詳細未確認分</div></div><div class="stat"><div class="name">戦績掲載プレイヤー</div><div class="value"><span id="stat-players">21</span><span class="suffix">名</span></div><div class="sub">確認済みの結果がある選手</div></div><div class="stat"><div class="name">記録のある遠征先</div><div class="value"><span id="stat-regions">3</span><span class="suffix">地域</span></div><div class="sub">対象の海外地域は全6地域</div></div><div class="stat"><div class="name">大会・予選のトップ10</div><div class="value"><span id="stat-top10">3</span><span class="suffix">件</span></div><div class="sub">掲載データ内の集計（デュオは1戦績）</div></div></div>
+        <header class="home-group-heading" id="home-recent-heading"><p class="home-group-kicker">RECENT COMPETITION</p><h2>最近の遠征</h2><p class="home-group-description">大会開催日を基準に、直近の戦績と遠征地域を確認</p></header>
+        <div class="dashboard-cols"><div class="panel"><div class="panel-header"><div><h2>最近の大会結果 <span>OVERSEAS RESULTS</span></h2><p class="home-panel-context">大会開催日が新しい順 · 掲載済みの最新3戦績</p></div><button type="button" data-page="results" class="text-link">すべて見る ↗</button></div><div class="result-list" id="latest-results"></div></div><div class="panel"><div class="panel-header"><div><h2>遠征先 <span>REGIONS</span></h2><p class="home-panel-context">地域別の掲載戦績数</p></div></div><div id="region-breakdown"></div><div class="footnote">※サイト内に登録済みの戦績のみを集計しています</div></div></div>
+        <header class="home-group-heading" id="home-performance-heading"><p class="home-group-kicker">PERFORMANCE</p><h2>選手と競技成績</h2><p class="home-group-description">個人賞金・独自PR・海外VR・注目の記録</p></header>
         <section class="home-showcase" aria-labelledby="home-showcase-heading">
           <div class="home-showcase-head"><div><p class="home-showcase-kicker">PLAYER FOCUS / ASIA OVERSEAS</p><h2 id="home-showcase-heading">注目の<span>プレイヤー</span></h2><p>この集計期間の確認済み個人賞金・AOT独自PR・確認済み海外VRからピックアップ</p></div><button type="button" class="text-link" data-page="players">ランキングで比較 ↗</button></div>
           <div class="home-showcase-grid" id="home-showcase-players" aria-live="polite"></div>
           <p class="home-showcase-note">※ サイト掲載分のみ。AOT PRは独自集計で公式順位ではありません。VRにはチーム戦の獲得分を含みます。同じ選手が複数部門に登場する場合があります。</p>
-        </section>
-        <div class="dashboard-cols"><div class="panel"><div class="panel-header"><h2>最新の <span>OVERSEAS RESULTS</span></h2><button type="button" data-page="results" class="text-link">すべて見る ↗</button></div><div class="result-list" id="latest-results"></div></div><div class="panel"><div class="panel-header"><h2>遠征先 <span>REGIONS</span></h2></div><div id="region-breakdown"></div><div class="footnote">※サイト内に登録済みの戦績のみを集計しています</div></div></div>
-        <section class="registration-section" aria-labelledby="home-registration-title">
-          <div class="section-head"><div><h2 class="section-title" id="home-registration-title">新着 <span>REGISTRATIONS</span></h2><p>サイトに新しく登録された戦績 · 大会開催日とは別です</p></div><button type="button" data-page="updates" class="text-link">更新履歴をすべて見る ↗</button></div>
-          <div class="update-overview"><div class="registration-panel"><p class="registration-help">GitHubの差分で登録日を確認できた戦績のみ表示。過去の登録日は推測しません。</p><div class="registration-results" id="home-new-registrations"></div></div>
-          <aside class="update-preview-panel" aria-label="最近のサイト更新"><h3>最近の更新</h3><div id="home-update-preview"></div><button type="button" data-page="updates" class="text-link">すべての更新を見る →</button></aside></div>
         </section>
         <section class="earnings-feature" aria-labelledby="home-earnings-title"><div class="earnings-head"><div><h2 id="home-earnings-title">🏆 今シーズンの外鯖獲得賞金 <span style="color:#e8c383">TOP 5</span></h2><p>各選手の取り分を集計した確認済み賞金 · USD</p></div><div class="earnings-total"><small>掲載データの選手合計</small><span id="home-earnings-sum">$0</span></div></div><div class="earnings-grid" id="home-earnings-leaders"></div><p class="earnings-explainer">※ サイトに登録済み・出典確認済みの記録だけを集計 · デュオはチーム賞金ではなく各選手の額を加算 · <button class="text-link" type="button" data-page="players">全選手を見る ↗</button></p></section>
         <section class="home-records" aria-labelledby="home-records-heading">
           <div class="home-showcase-head"><div><p class="home-showcase-kicker">PERFORMANCE MOMENTS / VERIFIED RESULTS</p><h2 id="home-records-heading">注目の<span>記録</span></h2><p>単一戦績の個人賞金・賞金決勝TOP3・スキン報酬獲得から注目の記録を掲載</p></div><button type="button" class="text-link" data-page="results">遠征結果を探す ↗</button></div>
           <div class="home-records-grid" id="home-showcase-records" aria-live="polite"></div>
           <p class="home-showcase-note">※ 確認できた戦績だけを表示。スキン報酬を現金賞金に換算したり、予選・試合単位のVRを総合優勝として扱ったりしません。</p>
+        </section>
+        <header class="home-group-heading" id="home-archive-heading"><p class="home-group-kicker">ARCHIVE UPDATES</p><h2>アーカイブの更新</h2><p class="home-group-description">大会開催日とは別に、サイトへ追加された戦績と更新内容を確認</p></header>
+        <section class="registration-section" aria-labelledby="home-registration-title">
+          <div class="section-head"><div><h2 class="section-title" id="home-registration-title">新着 <span>REGISTRATIONS</span></h2><p>サイトに新しく登録された戦績 · 大会開催日とは別です</p></div><button type="button" data-page="updates" class="text-link">更新履歴をすべて見る ↗</button></div>
+          <div class="update-overview"><div class="registration-panel"><p class="registration-help">GitHubの差分で登録日を確認できた戦績のみ表示。過去の登録日は推測しません。</p><div class="registration-results" id="home-new-registrations"></div></div>
+          <aside class="update-preview-panel" aria-label="最近のサイト更新"><h3>最近の更新</h3><div id="home-update-preview"></div><button type="button" data-page="updates" class="text-link">すべての更新を見る →</button></aside></div>
         </section>
       </section>
       <section class="section" id="page-search" aria-label="大会と選手のまとめて検索">
