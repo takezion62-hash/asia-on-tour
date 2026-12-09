@@ -585,7 +585,7 @@ test('result search, region and stage filters compose and empty results give bro
   assertRows(app, newest(expected));
   app.set('search-results', 'no-player-will-match-this-9718');
   assertRows(app, []);
-  assert.match(app.get('result-table').innerHTML, /検索条件や絞り込みを変えて/);
+  assert.match(app.get('result-table').innerHTML, /検索条件や絞り込みを変更してください/);
   assert.doesNotMatch(app.get('result-table').innerHTML, /登録して|追加して/);
 });
 
