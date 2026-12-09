@@ -567,6 +567,8 @@ test('official event art previews deduplicate regions, preserve day details and 
   const sessions=[fixture('ME','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('EU','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('ME','S44_UnknownFixture','Unknown fixture')];
   await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,seasonId:'S44',seasonLabel:'CH8 S1',checkedAt:date,timezone:'Asia/Tokyo',sessions})}));
   await page.route('**/calendar-history/2026-12.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,month:'2026-12',sessions:[]})}));
+  // Explicit opt-in fixture only. Production stays disabled pending review.
+  await page.route('**/calendar-art-policy.js*',route=>route.fulfill({status:200,contentType:'application/javascript',body:'window.AOTCalendarArtPolicy={enabled:true,blockedEventIds:[]};'}));
   await page.route('https://cdn2.unrealengine.com/**',route=>route.abort());
   await page.goto('/?season=all#calendar?month=2026-12&date='+date+'&scope=scheduled');
   const day=page.locator('[data-calendar-day="'+date+'"]');
@@ -574,11 +576,26 @@ test('official event art previews deduplicate regions, preserve day details and 
   await expect(preview).toHaveCount(1);
   await expect(preview.locator('img')).toHaveAttribute('src',/^https:\/\/cdn2\.unrealengine\.com\//);
   await expect(preview.locator('img')).toHaveAttribute('loading','lazy');
+  await expect(preview.locator('img')).toHaveCSS('object-fit','contain');
   await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"] img')).toHaveCount(0);
   await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"]')).toContainText('Unknown fixture');
   await day.click();
   await expect(page.locator('.calendar-upcoming-event')).toHaveCount(3);
   await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Solo Ranked Cup Battle Royale'})).toHaveCount(2);
   await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Unknown fixture'})).toBeVisible();
+  await expect(page.locator('.calendar-art-credit')).toHaveCount(2);
+  await expect(page.locator('.calendar-art-credit a').first()).toHaveAttribute('href','https://www.fortnite.com/competitive/events/S44_RankedCupSolo/');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+});
+
+test('official artwork is fail-closed by default and the required disclaimer remains visible',async({page})=>{
+  let imageRequests=0;
+  await page.route('https://cdn2.unrealengine.com/**',route=>{imageRequests++;return route.abort()});
+  await page.goto('/?season=all#calendar?month=2026-12&date=2026-12-07&scope=scheduled');
+  await expect(page.locator('.calendar-art-legal')).toContainText('公式大会画像は利用条件の確認が完了するまで表示を停止しています');
+  await expect(page.locator('.calendar-art-legal .aot-legal-disclaimer')).toHaveText("使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。");
+  await expect(page.locator('footer.footer .aot-legal-disclaimer')).toHaveText("使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。");
+  await expect(page.locator('.calendar-art-legal a[href*="fan-art-policy"]')).toBeVisible();
+  await expect(page.locator('.calendar-official-art')).toHaveCount(0);
+  expect(imageRequests).toBe(0);
 });
