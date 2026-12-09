@@ -1,19 +1,8 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-08T20:57:26.911Z",
-  "state": "shared-cooldown-or-recovery",
+  "checkedAt": "2026-12-09T02:06:31.211Z",
+  "state": "checked",
   "requestTimes": [
-    1796680613224,
-    1796680614723,
-    1796680616224,
-    1796680617724,
-    1796680619225,
-    1796680620725,
-    1796685887006,
-    1796685888506,
-    1796685890007,
-    1796685891508,
-    1796685893009,
     1796699456979,
     1796699458479,
     1796699459980,
@@ -50,7 +39,13 @@
     1796749820996,
     1796749822496,
     1796749823997,
-    1796749825499
+    1796749825499,
+    1796781982804,
+    1796781984305,
+    1796781985806,
+    1796781987307,
+    1796781988807,
+    1796781990307
   ],
   "regionAttempts": {
     "EU": 1796593714604,
@@ -58,20 +53,37 @@
     "ME": 1796749820996,
     "BR": 1796685887006,
     "NAC": 1796354659002,
-    "NAW": 1796701142985
+    "NAW": 1796781982804
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
+      "region": "NAW",
+      "start": 1796781600000,
+      "end": 1796790600000,
+      "series": "cash-cup",
+      "eventId": "S44_ReloadDuosCashCup",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796781991205,
+      "totalPages": 20,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796781991205,
+          "cutoffPoints": null,
+          "rows": []
+        }
+      ]
+    }
+  ],
   "knownWindows": {
-    "[\"S44_TriosCashCup\",\"BR\",1796677200000]": [
-      {
-        "fullEventId": "epicgames_S44_TriosCashCup_BR",
-        "windowId": "S44_TriosCashCup_Event1Round1_BR",
-        "region": "BR",
-        "start": 1796677200000,
-        "end": 1796688000000,
-        "series": "cash-cup"
-      }
-    ],
     "[\"S44_TriosCashCup\",\"NAW\",1796695200000]": [
       {
         "fullEventId": "epicgames_S44_TriosCashCup_NAW",
@@ -109,6 +121,16 @@
         "region": "ME",
         "start": 1796742000000,
         "end": 1796751000000,
+        "series": "cash-cup"
+      }
+    ],
+    "[\"S44_ReloadDuosCashCup\",\"NAW\",1796781600000]": [
+      {
+        "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+        "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
+        "region": "NAW",
+        "start": 1796781600000,
+        "end": 1796790600000,
         "series": "cash-cup"
       }
     ]
@@ -817,7 +839,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
