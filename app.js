@@ -810,7 +810,12 @@
         !policy.blockedEventIds.includes(id)&&Object.hasOwn(calendarOfficialArt,id);
     }
     function calendarArtMarkup(id,detail=false){
-      if(!calendarArtAllowed(id))return '';
+      if(!calendarArtAllowed(id)){
+        // Link to the official page rather than embedding third-party likeness artwork.
+        if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile'].includes(id))
+          return '<p class="calendar-art-credit">公式ポスター：<a href="https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
+        return '';
+      }
       const img='<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
       if(!detail)return img;
       const source='https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/';
