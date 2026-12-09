@@ -44,6 +44,14 @@ function validateRegistry(doc,tournaments){
      fail(id,'S44 Cate Meowdy公式部門・順位・ポイント報酬・試合上限が不一致');
    continue;
   }
+  // Post Malone: verified official rule; publication remains manual until the new event is tested.
+  if(id.startsWith('ch8s1-post-malone-icon-')){
+   const spec={'ch8s1-post-malone-icon-cup-reload':['S44_HotRanchCup','reload','duo','cross-platform'],'ch8s1-post-malone-icon-cup-zero-build-reload':['S44_HotRanchCup_ZB','reload-zero-build','duo','cross-platform'],'ch8s1-post-malone-icon-mobile-cup':['S44_HotRanchCup_Mobile','reload','solo','mobile']}[id];
+   const mobile=spec?.[2]==='solo';
+   const ranks={OCE:mobile?30:50,ASIA:mobile?30:50,ME:mobile?30:50,EU:mobile?200:500,BR:mobile?30:100,NAE:mobile?150:350,NAW:mobile?30:100};
+   if(!spec||rule.seasonId!=='S44'||rule.series!=='skin-cup'||rule.team!==spec[2]||t.mode!==spec[1]||t.platform!==spec[3]||JSON.stringify(rule.eventIds)!==JSON.stringify([spec[0]])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:12})||rule.sessionMinutes!==(mobile?75:150)||JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify({rankRewards:['Post Malone Outfit'],spray:'Post Eagle Spray',minimumPoints:mobile?5:8})||rule.autoApproval!=='review-only'||!rule.source.includes('post-malone-icon-cup-fortnite-infinite-season-1-official-rules')||['advance','cashPrizes','prizePerVictory','teamPrizePerVictory'].some(k=>rule[k]!==undefined))fail(id,'Post Malone公式ルール不一致');
+   continue;
+  }
   // S44 exact approval modes and independent regional rules.
   if(rule.seasonId==='S44'){
    const specs={
