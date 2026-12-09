@@ -71,6 +71,9 @@
 /* Phase 4 — player directory and profile readability; no data changes. */
 #page-players .players{align-items:stretch}
 #page-players a.player{display:flex;flex-direction:column;min-width:0;gap:0}
+/* Draw the existing rings within the card, so decoration cannot widen its scroll area. */
+#page-players a.player::after{inset:0;width:auto;height:auto;border:0;border-radius:inherit;box-shadow:none;pointer-events:none;background:radial-gradient(circle at calc(100% - 30px) 26px,transparent 69px,#d2b0ff26 70px 71px,#bba4e80a 72px 97px,#bba4e806 98px 122px,transparent 123px)}
+#page-players .player-achievement-preview{max-width:100%;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
 #page-players .player-top>div:last-child{flex:1;min-width:0}
 #page-players .player-top .avatar{flex:0 0 48px}
 #page-players .player-name{font-size:17px;line-height:1.45}
