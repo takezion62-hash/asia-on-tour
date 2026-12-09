@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-09T11:26:17.829Z",
+  "checkedAt": "2026-12-09T15:00:21.862Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -11,16 +11,16 @@
   "provider": "osirion",
   "linkedPlayers": 826,
   "trackedWindows": 139,
-  "found": 17,
+  "found": 24,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 30,
-  "completedWindows": 123,
+  "completedWindows": 124,
   "identityConflicts": 3,
-  "alreadyRegistered": 185,
-  "autoApprovedTotal": 4381,
+  "alreadyRegistered": 186,
+  "autoApprovedTotal": 4382,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 17,
+  "manualReviewCandidates": 24,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
@@ -28,30 +28,43 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 0,
-  "skippedLeaderboards": [],
+  "malformedFailures": 1,
+  "skippedLeaderboards": [
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+      "page": 0,
+      "attempt": 6,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW page=0]: totalPages=0",
+      "retryAfter": "2026-12-11T14:59:21.719Z"
+    }
+  ],
   "reviewOnlyWindows": 127,
-  "reviewOnlyCandidates": 15,
-  "unmappedEvents": 0,
-  "unmappedEventIds": [],
-  "message": "公式Epic ID・順位・開催枠を検証し1件を掲載。残り17件。未確認賞金を推定しない。",
+  "reviewOnlyCandidates": 22,
+  "unmappedEvents": 3,
+  "unmappedEventIds": [
+    "S44_HotRanchCup",
+    "S44_HotRanchCup_Mobile",
+    "S44_HotRanchCup_ZB"
+  ],
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち24件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 18,
-    "reconciledAt": "2026-12-09T11:26:27.122Z"
+    "keptPending": 24,
+    "reconciledAt": "2026-12-09T15:00:27.293Z"
   },
   "coverage": {
     "total": 139,
-    "completed": 123,
+    "completed": 124,
     "notStarted": 0,
-    "partial": 10,
+    "partial": 9,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 16,
+    "remaining": 15,
     "retryCount": 6,
-    "completionPercent": 88.5,
+    "completionPercent": 89.2,
     "byRegion": {
       "EU": {
         "total": 28,
@@ -80,8 +93,8 @@
       },
       "NAW": {
         "total": 21,
-        "completed": 18,
-        "pending": 3
+        "completed": 19,
+        "pending": 2
       },
       "NAE": {
         "total": 4,
@@ -92,23 +105,12 @@
     "byYear": {
       "2026": {
         "total": 139,
-        "completed": 123,
-        "pending": 16
+        "completed": 124,
+        "pending": 15
       }
     },
     "outsideScopeCheckpoints": 128,
     "samples": [
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
-        "date": "2026-12-02",
-        "region": "NAW",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-09T12:15:53.149Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
         "date": "2026-12-02",
@@ -165,12 +167,23 @@
         "errorCode": "OSIRION_INVALID_LEADERBOARD"
       },
       {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+        "date": "2026-12-02",
+        "region": "NAW",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-11T14:59:21.719Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
         "window": "epicgames_S44_ReloadDuosCashCup_OCE/S44_ReloadDuosCashCup_Event1Round1_OCE",
         "date": "2026-12-08",
         "region": "OCE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 17,
+        "nextPage": 27,
         "totalPages": 41,
         "retryAfter": null,
         "errorCode": null
@@ -181,7 +194,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 8,
+        "nextPage": 9,
         "totalPages": 68,
         "retryAfter": null,
         "errorCode": null
@@ -192,7 +205,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 25,
+        "nextPage": 27,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -203,19 +216,8 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 8,
+        "nextPage": 9,
         "totalPages": 100,
-        "retryAfter": null,
-        "errorCode": null
-      },
-      {
-        "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event1Round1_NAW",
-        "date": "2026-12-08",
-        "region": "NAW",
-        "series": "cash-cup",
-        "status": "partial",
-        "nextPage": 51,
-        "totalPages": 54,
         "retryAfter": null,
         "errorCode": null
       },
@@ -225,7 +227,18 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 3,
+        "nextPage": 4,
+        "totalPages": 100,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_ReloadDuosCashCup_EU/S44_ReloadDuosCashCup_Event1Round1_EU",
+        "date": "2026-12-09",
+        "region": "EU",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 4,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -259,8 +272,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 37,
-    "waitedMs": 13400,
+    "requests": 38,
+    "waitedMs": 16764,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -270,38 +283,264 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-09T11:25:13.305Z",
-    "totalEvents": 0,
-    "entries": [],
+    "observedAt": "2026-12-09T14:59:20.484Z",
+    "totalEvents": 3,
+    "entries": [
+      {
+        "eventId": "S44_HotRanchCup",
+        "seasonId": "S44",
+        "titles": [
+          "Post Malone Icon Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE"
+        ],
+        "firstDateJst": "2026-12-10",
+        "lastDateJst": "2026-12-11",
+        "windowCount": 4,
+        "observationCount": 4,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_ME",
+            "windowId": "S44_HotRanchCup_ME",
+            "region": "ME",
+            "startUtc": "2026-12-10T15:00:00.000Z",
+            "endUtc": "2026-12-10T17:30:00.000Z",
+            "dateJst": "2026-12-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_EU",
+            "windowId": "S44_HotRanchCup_EU",
+            "region": "EU",
+            "startUtc": "2026-12-10T18:00:00.000Z",
+            "endUtc": "2026-12-10T20:30:00.000Z",
+            "dateJst": "2026-12-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_NAW",
+            "windowId": "S44_HotRanchCup_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-10T02:00:00.000Z",
+            "endUtc": "2026-12-10T04:30:00.000Z",
+            "dateJst": "2026-12-10"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_OCE",
+            "windowId": "S44_HotRanchCup_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-10T07:00:00.000Z",
+            "endUtc": "2026-12-10T09:30:00.000Z",
+            "dateJst": "2026-12-10"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_HotRanchCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_HotRanchCup_Mobile",
+        "seasonId": "S44",
+        "titles": [
+          "Post Malone Icon Mobile Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE"
+        ],
+        "firstDateJst": "2026-12-10",
+        "lastDateJst": "2026-12-11",
+        "windowCount": 4,
+        "observationCount": 4,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_Mobile_ME",
+            "windowId": "S44_HotRanchCup_Mobile_ME",
+            "region": "ME",
+            "startUtc": "2026-12-10T14:00:00.000Z",
+            "endUtc": "2026-12-10T15:15:00.000Z",
+            "dateJst": "2026-12-10"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_Mobile_EU",
+            "windowId": "S44_HotRanchCup_Mobile_EU",
+            "region": "EU",
+            "startUtc": "2026-12-10T17:00:00.000Z",
+            "endUtc": "2026-12-10T18:15:00.000Z",
+            "dateJst": "2026-12-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_Mobile_NAW",
+            "windowId": "S44_HotRanchCup_Mobile_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-10T01:00:00.000Z",
+            "endUtc": "2026-12-10T02:15:00.000Z",
+            "dateJst": "2026-12-10"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_Mobile_OCE",
+            "windowId": "S44_HotRanchCup_Mobile_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-10T06:00:00.000Z",
+            "endUtc": "2026-12-10T07:15:00.000Z",
+            "dateJst": "2026-12-10"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_Mobile/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_HotRanchCup_ZB",
+        "seasonId": "S44",
+        "titles": [
+          "Post Malone Icon Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE"
+        ],
+        "firstDateJst": "2026-12-10",
+        "lastDateJst": "2026-12-11",
+        "windowCount": 4,
+        "observationCount": 4,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_ZB_ME",
+            "windowId": "S44_HotRanchCup_ZB_ME",
+            "region": "ME",
+            "startUtc": "2026-12-10T15:00:00.000Z",
+            "endUtc": "2026-12-10T17:30:00.000Z",
+            "dateJst": "2026-12-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_ZB_EU",
+            "windowId": "S44_HotRanchCup_ZB_EU",
+            "region": "EU",
+            "startUtc": "2026-12-10T18:00:00.000Z",
+            "endUtc": "2026-12-10T20:30:00.000Z",
+            "dateJst": "2026-12-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+            "windowId": "S44_HotRanchCup_ZB_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-10T02:00:00.000Z",
+            "endUtc": "2026-12-10T04:30:00.000Z",
+            "dateJst": "2026-12-10"
+          },
+          {
+            "fullEventId": "epicgames_S44_HotRanchCup_ZB_OCE",
+            "windowId": "S44_HotRanchCup_ZB_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-10T07:00:00.000Z",
+            "endUtc": "2026-12-10T09:30:00.000Z",
+            "dateJst": "2026-12-10"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      }
+    ],
     "automaticPublicationAuthorized": false
   },
   "automationMetrics": {
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "3fc6d28bbaf020a561fc1cbd",
-      "measuredAt": "2026-12-09T11:26:17.829Z",
+      "runId": "1b06f95d734dd0186a1b2abb",
+      "measuredAt": "2026-12-09T15:00:21.862Z",
       "mode": "provider-scan",
-      "pendingAtStart": 16,
-      "newCandidates": 2,
-      "observedCandidates": 18,
+      "pendingAtStart": 17,
+      "newCandidates": 7,
+      "observedCandidates": 24,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
-      "oldPendingAfter": 16,
+      "oldPendingAfter": 17,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 2,
+      "newPendingAfter": 7,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
       "newCandidatePublicationRate": 0,
-      "pendingAtEnd": 18,
+      "pendingAtEnd": 24,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 30,
-      "providerRequests": 37,
+      "providerRequests": 38,
       "savedRecheck": null
     },
     "runs": [
@@ -2254,21 +2493,47 @@
         "scannedPages": 30,
         "providerRequests": 37,
         "savedRecheck": null
+      },
+      {
+        "runId": "1b06f95d734dd0186a1b2abb",
+        "measuredAt": "2026-12-09T15:00:21.862Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 17,
+        "newCandidates": 7,
+        "observedCandidates": 24,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 17,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 7,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 24,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 38,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 54,
-        "newCandidates": 35,
-        "observedCandidates": 89,
+        "pendingAtStart": 52,
+        "newCandidates": 36,
+        "observedCandidates": 88,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 54,
+        "oldPendingAfter": 52,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 35,
+        "newPendingAfter": 36,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
@@ -2276,16 +2541,16 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 105,
-        "newCandidates": 52,
-        "observedCandidates": 157,
+        "pendingAtStart": 120,
+        "newCandidates": 59,
+        "observedCandidates": 179,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 105,
+        "oldPendingAfter": 120,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 52,
+        "newPendingAfter": 59,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
@@ -2294,6 +2559,366 @@
     }
   },
   "partialTeams": [
+    {
+      "id": "7e2899d5ad7b0dc97a7d275e",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828413237,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 2682,
+      "points": 127,
+      "teamSize": 2,
+      "players": [
+        "ぱな"
+      ],
+      "teammates": [
+        {
+          "epicId": "0bc2144c0c7b46e2a457208902f52d4f",
+          "name": "あいたいよ今すぐ抱きしめたい"
+        }
+      ],
+      "matches": 3,
+      "kills": 33,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "c83e3c127c240e8862d4ebe1",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828406417,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 2514,
+      "points": 148,
+      "teamSize": 2,
+      "players": [
+        "かなはむだお"
+      ],
+      "teammates": [
+        {
+          "epicId": "76de52f5b17b46d5bbe325c2da439068",
+          "name": "破道の526 こじろう"
+        }
+      ],
+      "matches": 5,
+      "kills": 36,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "f0760cc14d664cbbb7097c48",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828406417,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 2556,
+      "points": 144,
+      "teamSize": 2,
+      "players": [
+        "makomo514"
+      ],
+      "teammates": [
+        {
+          "epicId": "de55276838394730a39290d13cefb277",
+          "name": "ESQ Misty"
+        }
+      ],
+      "matches": 6,
+      "kills": 15,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "72c9296f7a375f61c3c72de9",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828404286,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 2363,
+      "points": 169,
+      "teamSize": 2,
+      "players": [
+        "いずみうおw"
+      ],
+      "teammates": [
+        {
+          "epicId": "6f0ad85a881446f5b35d685c37a1bbeb",
+          "name": "インビア ダークネスハムボンウオ"
+        }
+      ],
+      "matches": 6,
+      "kills": 12,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "eee0b72567fc870d609997ed",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828402695,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 2297,
+      "points": 178,
+      "teamSize": 2,
+      "players": [
+        "ぶうぶうクッション"
+      ],
+      "teammates": [
+        {
+          "epicId": "b5a40eb3410741fb8779e837043a405e",
+          "name": "EGK 道化のアル"
+        }
+      ],
+      "matches": 5,
+      "kills": 38,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "b2da4e90eb08ff782f53fa1c",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828401601,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 2184,
+      "points": 194,
+      "teamSize": 2,
+      "players": [
+        "ねむ"
+      ],
+      "teammates": [
+        {
+          "epicId": "cdd28a9e8fc94496b48d32629670d186",
+          "name": "俺の青春にヒロインがいない"
+        }
+      ],
+      "matches": 5,
+      "kills": 39,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "b2678a69bb8b083f1d18513a",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828399094,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 1977,
+      "points": 226,
+      "teamSize": 2,
+      "players": [
+        "ダグトリオ大将fv"
+      ],
+      "teammates": [
+        {
+          "epicId": "a463ebc5129146c2b9e373066cfbe153",
+          "name": "しゅうとはやと."
+        }
+      ],
+      "matches": 5,
+      "kills": 23,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "c34169e205ad2d9f40bccb95",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828397913,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 1845,
+      "points": 244,
+      "teamSize": 2,
+      "players": [
+        "gafu.442"
+      ],
+      "teammates": [
+        {
+          "epicId": "8109175b1ade4408ba21d73bdf2325fd",
+          "name": "RYZ Cael"
+        }
+      ],
+      "matches": 8,
+      "kills": 57,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "d8a29261c6ddfb52d704acd3",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
+      "region": "OCE",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796713200000,
+      "end": 1796722200000,
+      "observedAt": 1796828396709,
+      "date": "2026-12-08",
+      "origin": "finished",
+      "rank": 1741,
+      "points": 258,
+      "teamSize": 2,
+      "players": [
+        "Xero AsianReika7"
+      ],
+      "teammates": [
+        {
+          "epicId": "1670cd81cc8a4e81b88d90e96c75d53f",
+          "name": "Xero merofn"
+        }
+      ],
+      "matches": 9,
+      "kills": 20,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
+    },
+    {
+      "id": "d98fe486b1388546f620b514",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
+      "region": "NAW",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796781600000,
+      "end": 1796790600000,
+      "observedAt": 1796828391977,
+      "date": "2026-12-09",
+      "origin": "finished",
+      "rank": 2910,
+      "points": 324,
+      "teamSize": 2,
+      "players": [
+        "favsie"
+      ],
+      "teammates": [
+        {
+          "epicId": "9d62445d73a848959482fd382ef58721",
+          "name": "UC.popocx 원희"
+        }
+      ],
+      "matches": 10,
+      "kills": 65,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
+    },
+    {
+      "id": "f40e36092bdf3de7b8b323e6",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
+      "region": "NAW",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796781600000,
+      "end": 1796790600000,
+      "observedAt": 1796828391977,
+      "date": "2026-12-09",
+      "origin": "finished",
+      "rank": 2948,
+      "points": 322,
+      "teamSize": 2,
+      "players": [
+        "さかな"
+      ],
+      "teammates": [
+        {
+          "epicId": "f938212b8fec44c78e80ae6df87d9f3e",
+          "name": "Aurora shxrk 67"
+        }
+      ],
+      "matches": 8,
+      "kills": 48,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
+    },
+    {
+      "id": "a0fc0a53501ddd640ef3a7de",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
+      "region": "NAW",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1796781600000,
+      "end": 1796790600000,
+      "observedAt": 1796828388381,
+      "date": "2026-12-09",
+      "origin": "finished",
+      "rank": 2693,
+      "points": 334,
+      "teamSize": 2,
+      "players": [
+        "ごっとこた"
+      ],
+      "teammates": [
+        {
+          "epicId": "e36fae210de24c7ea69c1543560b10d8",
+          "name": "Bluÿache32"
+        }
+      ],
+      "matches": 12,
+      "kills": 39,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
+    },
     {
       "id": "2320f79c8eea498a5defedf2",
       "eventId": "S44_ReloadDuosCashCup",
