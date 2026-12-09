@@ -66,3 +66,61 @@
 .chemistry-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chemistry-metric{min-width:0;display:flex;flex-direction:column;gap:3px}.chemistry-metric span,.chemistry-metric small{font-size:10px;color:#a9b9d5;overflow-wrap:anywhere}.chemistry-metric strong{font-size:14px;color:#f0e7ff;overflow-wrap:anywhere}
 .chemistry-body>button[hidden]{display:none!important}
 @media(max-width:360px){.chemistry-controls{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Phase 4 — player directory and profile readability; no data changes. */
+#page-players .players{align-items:stretch}
+#page-players a.player{display:flex;flex-direction:column;min-width:0;gap:0}
+/* Draw the existing rings within the card, so decoration cannot widen its scroll area. */
+#page-players a.player::after{inset:0;width:auto;height:auto;border:0;border-radius:inherit;box-shadow:none;pointer-events:none;background:radial-gradient(circle at calc(100% - 30px) 26px,transparent 69px,#d2b0ff26 70px 71px,#bba4e80a 72px 97px,#bba4e806 98px 122px,transparent 123px)}
+#page-players .player-achievement-preview{max-width:100%;min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+#page-players .player-top>div:last-child{flex:1;min-width:0}
+#page-players .player-top .avatar{flex:0 0 48px}
+#page-players .player-name{font-size:17px;line-height:1.45}
+#page-players .player-region,#page-players .player-bottom{color:#b5c1d9}
+#page-players .player-blurb{margin:13px 0 10px;line-height:1.75;color:#b8c3db}
+#page-players .season-biography-note{font-size:10px;color:#b2aac7}
+#page-players .player-achievement-preview{align-self:flex-start;margin:0 0 13px}
+#page-players .player-earnings{margin-top:auto;min-width:0;flex-wrap:wrap;gap:6px 10px}
+#page-players .player-earnings>span{flex:1 1 125px;min-width:0;overflow-wrap:anywhere}
+#page-players .player-earnings strong{font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#page-players .player-bottom{flex-wrap:wrap;gap:6px 10px}
+#page-players .player-card-action{margin-left:auto}
+#page-players a.player:focus-visible{outline-offset:3px;border-color:#b49aff}
+#profile-content .profile-toolbar{justify-content:flex-start;gap:9px 12px}
+#profile-content .profile-toolbar button{min-height:44px}
+#profile-content .profile-toolbar a{font-size:12px;padding:7px 0}
+#profile-content .profile-toolbar #profile-share{margin-left:auto}
+#profile-content .profile-total-label,#profile-content .profile-alias-heading{font-size:12px}
+#profile-content .profile-total-value{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#profile-content .profile-total-hint{font-size:12px;color:#c2b7a7}
+#profile-content .profile-lifetime{overflow-wrap:anywhere}
+#profile-content .profile-description,#profile-content .profile-aliases{font-size:13px;color:#b8c4dc}
+#profile-content .profile-stat h2,#profile-content .profile-snapshot-stat h3,#profile-content .profile-quick-label{font-size:12px;color:#bec9df}
+#profile-content .profile-stat-value{overflow-wrap:anywhere;letter-spacing:0}
+#profile-content .profile-stat-context,#profile-content .profile-snapshot-stat p,#profile-content .profile-quick-fact p,#profile-content .profile-section-note,#profile-content .profile-snapshot-note{font-size:11px;color:#aebcd6}
+#profile-content .profile-history-metrics dd{overflow-wrap:anywhere;letter-spacing:0}
+#profile-content .profile-history-metrics dt{font-size:11px;color:#b7c5de;letter-spacing:0}
+#profile-content .profile-history-metrics [data-profile-event="rank"]:not(.profile-metric-unknown){color:#d8c6ff}
+#profile-content .profile-chart-row{grid-template-columns:39px minmax(0,1fr) minmax(58px,max-content)}
+#profile-content .profile-chart-number{white-space:normal;overflow-wrap:anywhere}
+#profile-content .profile-shortcut{min-height:44px}
+@media(max-width:720px){
+ .profile-section-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:4px}
+ .profile-section-tab{flex-direction:column;gap:3px;padding:6px 2px;white-space:normal;min-height:52px;text-align:center;font-size:11px;line-height:1.35}
+ .profile-tab-label{overflow-wrap:anywhere}
+ .profile-tab-icon{font-size:14px;line-height:1}
+ #profile-content .profile-total-value{font-size:clamp(32px,10vw,48px)}
+ #profile-content .profile-toolbar #profile-share{margin-left:0}
+}
+@media(max-width:640px){
+ #profile-content .profile-section-nav{top:71px;z-index:3;scroll-margin-top:71px}
+ #page-players a.player{padding:16px}
+ #profile-content .profile-stat{padding:13px 10px}
+ #profile-content .profile-stat-value{font-size:clamp(24px,7vw,32px)}
+ #profile-content .profile-stat-value.is-empty{font-size:19px}
+ #profile-content .profile-history-metrics{gap:8px}
+ #profile-content .profile-history-metrics>div{padding:9px;background:#141c30;border:1px solid #37435d;border-radius:8px}
+ #profile-content .profile-history-metrics>div:first-child{border-color:#665487;background:#25223b}
+ #profile-content .profile-history-metrics .profile-history-prize{padding:9px}
+}
