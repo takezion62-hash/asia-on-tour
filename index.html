@@ -913,6 +913,39 @@
       #page-home .home-showcase-head{gap:9px;margin-bottom:12px}
       #page-home .stats{margin-top:10px}
     }
+    /* Dashboard polish: preserve existing navigation, data hooks and desktop layout. */
+    .mobile-nav-hint{display:none}
+    #page-home .stat .value{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0}
+    #page-home .stat .suffix{white-space:nowrap}
+    #page-home #home-earnings-title span{white-space:nowrap;display:inline-block}
+    #page-home .home-showcase-head h2 span{white-space:nowrap}
+    #page-home .home-region-note{color:#aab6d1;font-size:11px;line-height:1.65;margin:10px 0 0}
+    #page-home .home-note-details{margin:12px 0 0;color:#aab6d1;font-size:11px;line-height:1.7}
+    #page-home .home-note-details summary{cursor:pointer;width:fit-content;max-width:100%;padding:6px 0;color:#c4cee5;font-weight:750}
+    #page-home .home-note-details summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+    #page-home .home-note-details[open] summary{margin-bottom:4px}
+    #page-home .home-note-details p{margin:0}
+    #page-home .home-earnings-link{margin-top:8px}
+    #page-home .quick-find-home .home-search-copy{min-width:0}
+    @media(max-width:640px){
+      .mobile-nav-hint{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;color:#aab6d1;line-height:1.2;white-space:nowrap;pointer-events:none}
+      .mobile-nav-hint b{font-size:18px;line-height:1;color:var(--cyan)}
+      .sidebar .nav{scroll-padding-inline:4px}
+      .main:has(>#page-home.active) .quick-find-launch{display:none}
+      #page-home .hero-visual{opacity:.25;right:-270px}
+      #page-home .planet::after{display:none}
+      #page-home .stats{gap:10px}
+      #page-home .stat{padding:14px 12px;min-width:0}
+      #page-home .stat .value{font-size:clamp(23px,7.4vw,35px);line-height:1.25}
+      #page-home .stat .suffix{font-size:clamp(10px,2.9vw,13px);margin-left:3px}
+      #page-home .home-showcase-head>div{flex:1 0 100%;min-width:0}
+      #page-home .home-showcase-head h2{white-space:nowrap;font-size:clamp(20px,6vw,26px)}
+      #page-home .home-showcase-head .text-link{margin-left:auto}
+      #page-home .earnings-head h2{font-size:clamp(16px,4.6vw,19px);line-height:1.45}
+      #page-home .quick-find-home{min-height:48px;text-align:left;white-space:normal}
+      #page-home .quick-find-home small{white-space:normal}
+      #page-home .home-note-details summary{min-height:36px;display:list-item;align-content:center}
+    }
   </style>
   <link rel="stylesheet" href="./aot-pr.css">
   <link rel="stylesheet" href="./calendar.css?v=official-art-rights-20261209">
@@ -928,6 +961,7 @@
   <link rel="stylesheet" href="./discovery-ui.css?v=1">
   <link rel="stylesheet" href="./live-tracker.css?v=9-partial">
   <link rel="stylesheet" href="./results-readability.css?v=2-archive-mobile-20261210">
+  <link rel="stylesheet" href="./ranking-chart-readability.css?v=1">
 </head>
 <body>
   <div class="layout">
@@ -950,28 +984,29 @@
         <a class="audit-nav" href="./verification.html" aria-label="データ検証センター"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m8 12 2.7 2.7L16.8 9"/></svg><span>データ検証センター<small>VERIFY</small></span></a>
         <button type="button" data-page="about" aria-label="参照ソース"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.3"/></svg><span>参照ソース</span></button>
       </nav>
+      <span class="mobile-nav-hint" aria-hidden="true"><b>↔</b>横へ</span>
       <div class="side-bottom"><div class="disclaimer">UNOFFICIAL FAN PROJECT<br>Epic Gamesとは無関係の非公式サイトです</div></div>
     </aside>
     <main class="main" id="top">
       <div class="topbar"><div class="eyebrow">FORTNITE / COMPETITIVE / ASIA OVERSEAS</div><div class="top-actions"><button type="button" class="quick-find-launch" data-page="search" aria-label="大会と選手を検索">⌕ まとめて検索</button><div class="season-control"><label for="season-select">集計期間</label><select id="season-select" aria-label="シーズンを選択"><option value="all">全期間</option><option value="S44" selected>CH8 S1</option><option value="S43">CH7 S5</option><option value="S42">CH7 S4</option></select></div><span class="season-scope" id="season-scope" aria-live="polite">集計対象：CH8 S1</span></div></div>
       <section class="section active" id="page-home">
         <div class="hero"><div class="hero-copy"><div class="mini-label"><span class="live-dot"></span> <span id="home-season-label">CH7 S5 · OVERSEAS ARCHIVE</span></div><h1>ASIA <span class="tour">ON<br>TOUR.</span></h1><p>日本・ASIA勢は、世界でどこまで戦えるのか<br><span id="home-season-description">CH7 S5の海外サーバー挑戦を記録する</span></p><small>FROM ASIA. ACROSS EVERY REGION.</small></div><div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="planet"></div><span class="spot a"></span><span class="spot b"></span><span class="spot c"></span></div></div>
-        <button type="button" class="quick-find-home" data-page="search">⌕ 大会・選手・日付・地域をまとめて検索 <small>気になる選手や大会をすぐ見つける →</small></button>
+        <button type="button" class="quick-find-home" data-page="search" aria-label="大会・選手・日付・地域をまとめて検索">⌕ 選手名・大会名から検索 <small>日付・地域でも探せます →</small></button>
         <header class="home-group-heading" id="home-overview-heading"><p class="home-group-kicker">SEASON OVERVIEW</p><h2>遠征の概要</h2><p class="home-group-description">上部で選択した集計期間の掲載データ</p></header>
-        <div class="stats"><div class="stat"><div class="name">掲載中の遠征結果</div><div class="value"><span id="stat-results">34</span><span class="suffix">件</span></div><div class="sub">出典確認分と一部詳細未確認分</div></div><div class="stat"><div class="name">戦績掲載プレイヤー</div><div class="value"><span id="stat-players">21</span><span class="suffix">名</span></div><div class="sub">確認済みの結果がある選手</div></div><div class="stat"><div class="name">記録のある遠征先</div><div class="value"><span id="stat-regions">3</span><span class="suffix">地域</span></div><div class="sub">対象の海外地域は全6地域</div></div><div class="stat"><div class="name">大会・予選のトップ10</div><div class="value"><span id="stat-top10">3</span><span class="suffix">件</span></div><div class="sub">掲載データ内の集計（デュオは1戦績）</div></div></div>
+        <div class="stats"><div class="stat"><div class="name">掲載中の遠征結果</div><div class="value"><span id="stat-results">34</span><span class="suffix">件</span></div><div class="sub">出典確認分と一部詳細未確認分</div></div><div class="stat"><div class="name">戦績掲載プレイヤー</div><div class="value"><span id="stat-players">21</span><span class="suffix">名</span></div><div class="sub">確認済みの結果がある選手</div></div><div class="stat"><div class="name">記録のある遠征先</div><div class="value"><span id="stat-regions">3</span><span class="suffix">地域</span></div><div class="sub">選択期間内で記録のある地域</div></div><div class="stat"><div class="name">大会・予選のトップ10</div><div class="value"><span id="stat-top10">3</span><span class="suffix">件</span></div><div class="sub">掲載データ内の集計（デュオは1戦績）</div></div></div>
         <header class="home-group-heading" id="home-recent-heading"><p class="home-group-kicker">RECENT COMPETITION</p><h2>最近の遠征</h2><p class="home-group-description">大会開催日を基準に、直近の戦績と遠征地域を確認</p></header>
-        <div class="dashboard-cols"><div class="panel"><div class="panel-header"><div><h2>最近の大会結果 <span>OVERSEAS RESULTS</span></h2><p class="home-panel-context">大会開催日が新しい順 · 掲載済みの最新3戦績</p></div><button type="button" data-page="results" class="text-link">すべて見る ↗</button></div><div class="result-list" id="latest-results"></div></div><div class="panel"><div class="panel-header"><div><h2>遠征先 <span>REGIONS</span></h2><p class="home-panel-context">地域別の掲載戦績数</p></div></div><div id="region-breakdown"></div><div class="footnote">※サイト内に登録済みの戦績のみを集計しています</div></div></div>
+        <div class="dashboard-cols"><div class="panel"><div class="panel-header"><div><h2>最近の大会結果 <span>OVERSEAS RESULTS</span></h2><p class="home-panel-context">大会開催日が新しい順 · 掲載済みの最新3戦績</p></div><button type="button" data-page="results" class="text-link">すべて見る ↗</button></div><div class="result-list" id="latest-results"></div></div><div class="panel"><div class="panel-header"><div><h2>遠征先 <span>REGIONS</span></h2><p class="home-panel-context">地域別の掲載戦績数</p></div></div><div id="region-breakdown"></div><div class="footnote">※サイト内に登録済みの戦績のみを集計しています</div><p class="home-region-note">現行の海外競技地域は6地域（NAEを含む）。旧地域NACも含め、歴代7地域を表示しています。</p></div></div>
         <header class="home-group-heading" id="home-performance-heading"><p class="home-group-kicker">PERFORMANCE</p><h2>選手と競技成績</h2><p class="home-group-description">個人賞金・独自PR・海外VR・注目の記録</p></header>
         <section class="home-showcase" aria-labelledby="home-showcase-heading">
           <div class="home-showcase-head"><div><p class="home-showcase-kicker">PLAYER FOCUS / ASIA OVERSEAS</p><h2 id="home-showcase-heading">注目の<span>プレイヤー</span></h2><p>この集計期間の確認済み個人賞金・AOT独自PR・確認済み海外VRからピックアップ</p></div><button type="button" class="text-link" data-page="players">ランキングで比較 ↗</button></div>
           <div class="home-showcase-grid" id="home-showcase-players" aria-live="polite"></div>
-          <p class="home-showcase-note">※ サイト掲載分のみ。AOT PRは独自集計で公式順位ではありません。VRにはチーム戦の獲得分を含みます。同じ選手が複数部門に登場する場合があります。</p>
+          <details class="home-note-details"><summary>集計ルール（掲載分・独自PR）</summary><p class="home-showcase-note">※ サイト掲載分のみ。AOT PRは独自集計で公式順位ではありません。VRにはチーム戦の獲得分を含みます。同じ選手が複数部門に登場する場合があります。</p></details>
         </section>
-        <section class="earnings-feature" aria-labelledby="home-earnings-title"><div class="earnings-head"><div><h2 id="home-earnings-title">🏆 今シーズンの外鯖獲得賞金 <span style="color:#e8c383">TOP 5</span></h2><p>各選手の取り分を集計した確認済み賞金 · USD</p></div><div class="earnings-total"><small>掲載データの選手合計</small><span id="home-earnings-sum">$0</span></div></div><div class="earnings-grid" id="home-earnings-leaders"></div><p class="earnings-explainer">※ サイトに登録済み・出典確認済みの記録だけを集計 · デュオはチーム賞金ではなく各選手の額を加算 · <button class="text-link" type="button" data-page="players">全選手を見る ↗</button></p></section>
+        <section class="earnings-feature" aria-labelledby="home-earnings-title"><div class="earnings-head"><div><h2 id="home-earnings-title">🏆 今シーズンの外鯖獲得賞金 <span style="color:#e8c383">TOP 5</span></h2><p>各選手の取り分を集計した確認済み賞金 · USD</p></div><div class="earnings-total"><small>掲載データの選手合計</small><span id="home-earnings-sum">$0</span></div></div><div class="earnings-grid" id="home-earnings-leaders"></div><details class="home-note-details"><summary>賞金の集計ルール（確認済み個人賞金）</summary><p class="earnings-explainer">※ サイトに登録済み・出典確認済みの記録だけを集計 · デュオはチーム賞金ではなく各選手の額を加算</p></details><div class="home-earnings-link"><button class="text-link" type="button" data-page="players">全選手を見る ↗</button></div></section>
         <section class="home-records" aria-labelledby="home-records-heading">
           <div class="home-showcase-head"><div><p class="home-showcase-kicker">PERFORMANCE MOMENTS / VERIFIED RESULTS</p><h2 id="home-records-heading">注目の<span>記録</span></h2><p>単一戦績の個人賞金・賞金決勝TOP3・スキン報酬獲得から注目の記録を掲載</p></div><button type="button" class="text-link" data-page="results">遠征結果を探す ↗</button></div>
           <div class="home-records-grid" id="home-showcase-records" aria-live="polite"></div>
-          <p class="home-showcase-note">※ 確認できた戦績だけを表示。スキン報酬を現金賞金に換算したり、予選・試合単位のVRを総合優勝として扱ったりしません。</p>
+          <details class="home-note-details"><summary>記録の掲載ルール（確認済み戦績）</summary><p class="home-showcase-note">※ 確認できた戦績だけを表示。スキン報酬を現金賞金に換算したり、予選・試合単位のVRを総合優勝として扱ったりしません。</p></details>
         </section>
         <header class="home-group-heading" id="home-archive-heading"><p class="home-group-kicker">ARCHIVE UPDATES</p><h2>アーカイブの更新</h2><p class="home-group-description">大会開催日とは別に、サイトへ追加された戦績と更新内容を確認</p></header>
         <section class="registration-section" aria-labelledby="home-registration-title">
