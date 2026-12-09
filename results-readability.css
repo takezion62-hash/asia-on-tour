@@ -1,0 +1,51 @@
+/* Phase 3: readable result metrics and session standings.
+   No changes to ranking, reward, verification or data logic. */
+.archive-head{font-size:11px;letter-spacing:.02em;color:#b5c1d9}
+.archive-overview .archive-stat>strong,.tournament-result-metrics dd{font-variant-numeric:tabular-nums;letter-spacing:0;overflow-wrap:anywhere}
+.archive-overview [data-field="rank"]:not(.unknown),.tournament-result-metrics [data-tournament-metric="rank"]:not(.unknown){color:#d8c6ff;font-weight:900}
+.archive-overview [data-field="rank"].unknown,.tournament-result-metrics [data-tournament-metric="rank"].unknown{color:#b4bfd5}
+.archive-overview .prize-value,.tournament-result-prize .prize-value{white-space:normal;overflow-wrap:anywhere}
+.archive-event small,.tournament-result-stage,.tournament-result-round{color:#b0bdd5}
+.archive-player a:focus-visible,.tournament-result-player a:focus-visible{outline-offset:2px;border-radius:3px}
+.archive-player a:hover,.tournament-result-player a:hover{text-decoration:underline;text-underline-offset:3px}
+.tournament-session-heading{border-bottom-color:#48546f}
+.tournament-session-records{gap:10px}
+.tournament-result-metrics{gap:8px 10px}
+.tournament-result-metrics>div{padding:8px 10px;background:#141c30;border:1px solid #37435d;border-radius:9px}
+.tournament-result-metrics dt{font-size:11px;letter-spacing:0;color:#bac6dd;line-height:1.4}
+.tournament-result-prize small{color:#b6c1d6}
+.tournament-result-prize .prize-value small{color:#dfc68d}
+.tournament-result-metrics>div:first-child{border-color:#665487;background:#25223b}
+.participation-table th,.participation-table td,#page-live .live-results-table th,#page-live .live-results-table td{font-variant-numeric:tabular-nums}
+.participation-table tbody tr:nth-child(even){background:#ffffff05}
+.participation-table tbody tr:hover{background:#ffffff0b}
+.participation-table td:nth-child(3){color:#d8c6ff;font-weight:850}
+.participation-table td:nth-child(6),.participation-table td:nth-child(7),.participation-table td:nth-child(8),.participation-table td:nth-child(9){text-align:right}
+.participation-table th:nth-child(6),.participation-table th:nth-child(7),.participation-table th:nth-child(8),.participation-table th:nth-child(9){text-align:right}
+@media(min-width:1180px){
+ .archive-head,.archive-overview{grid-template-columns:82px minmax(115px,1.25fr) 48px minmax(125px,1.4fr) 66px 48px 34px minmax(92px,.7fr);gap:10px}
+ .archive-overview [data-field="rank"]{font-size:clamp(18px,1.55vw,23px)}
+}
+@media(max-width:1179px){
+ .archive-overview .archive-stat{padding:9px 6px;background:#141c30;border:1px solid #37435d;border-radius:8px;text-align:center}
+ .archive-overview .archive-stat:has([data-field="rank"]){border-color:#665487;background:#25223b}
+ .archive-overview .archive-stat .field-label{font-size:10px;color:#bac6dd;letter-spacing:0}
+ .archive-overview .archive-stat>strong{font-size:23px}
+ .archive-overview .archive-stat>strong.unknown{font-size:13px}
+}
+@media(max-width:640px){
+ .archive-pagination-btn{min-height:44px}
+ .tournament-result-metrics{gap:8px}
+ .tournament-result-metrics>div{padding:9px 10px}
+ .tournament-result-metrics dd{font-size:23px}
+ .tournament-result-metrics .unknown{font-size:14px}
+ .tournament-result-prize{padding-top:9px}
+ .result-details summary{min-height:44px}
+}
+@media(max-width:420px){
+ .archive-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+ .archive-overview .archive-date{grid-column:1;grid-row:1}
+ .archive-overview .archive-region{grid-column:2;grid-row:1}
+ .archive-overview .archive-player,.archive-overview .archive-event{grid-column:1/-1}
+ .archive-overview .archive-stat{min-width:0}
+}
