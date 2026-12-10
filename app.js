@@ -2832,7 +2832,7 @@
     window.AOTQuickFind?.bind({rows:()=>displayRows(),players:()=>playerRegistry(),aliases:()=>confirmedAliases,seasonLabel:()=>seasonScope(),tournament:classifyTournamentRecord,profileHref:profileHref,tournamentHref:id=>tournamentHref(id),onFavoritesChanged:()=>{playerListCache=null;if(currentView.page==='players')renderPlayers()}});
     // Browser-only rendering stays outside the pure model's testable prefix.
     const latestLoggedUpdate=updateEntries.map(e=>e.date).filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
-    const footerUpdate=document.getElementById('footer-update-date');
+    const footerUpdate=$('#footer-update-date');
     if(footerUpdate)footerUpdate.textContent=latestLoggedUpdate?latestLoggedUpdate.replaceAll('-','.'):'未確認';
      selectedSeason=seasonFromUrl();
      refresh();
