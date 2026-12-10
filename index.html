@@ -1010,7 +1010,7 @@
   <link rel="stylesheet" href="./participation.css?v=participation-batch-20261110-r1">
   <link rel="stylesheet" href="./source-rules.css?v=3">
   <link rel="stylesheet" href="./discovery-ui.css?v=1">
-  <link rel="stylesheet" href="./live-tracker.css?v=9-partial">
+  <link rel="stylesheet" href="./live-tracker.css?v=compact-20261210">
   <link rel="stylesheet" href="./results-readability.css?v=2-archive-mobile-20261210">
   <link rel="stylesheet" href="./ranking-chart-readability.css?v=1">
 </head>
@@ -1125,7 +1125,7 @@
 </section><header class="player-directory-head"><h2 id="player-directory-title" tabindex="-1">選手カード一覧</h2><p>紹介文の続きは各選手の詳細プロフィールで確認できます。</p></header><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-players" type="search" placeholder="プレイヤー名を検索" aria-label="プレイヤー名検索"></div><select id="player-sort" aria-label="プレイヤーの並び順"><option value="prize">獲得賞金順</option><option value="name">選手名順</option><option value="events">戦績件数順</option><option value="favorite">★ お気に入り優先</option></select><label class="favorite-only-toggle"><input id="favorites-only" type="checkbox"> ★ お気に入りのみ</label></div><div class="players" id="all-players"></div><div class="player-list-controls"><p id="player-list-status" class="player-list-status" role="status" aria-live="polite"></p><button id="player-more" class="btn sm ghost" type="button" hidden>さらに60名表示</button></div></section>
       <section class="section" id="page-live" aria-labelledby="live-title">
         <div class="live-hero"><p class="live-kicker">ASIA ON TOUR / LIVE TRACKER · PREVIEW</p><h1 class="big-title" id="live-title">LIVE TRACKER</h1><p class="live-copy">海外大会を地域別に追跡する観戦ページ。上部の集計シーズンに関係なく、現在の大会予定を日本時間で表示します。</p><p class="live-notice">試験運用：順位表は先頭最大5ページ・15分ごとの試験取得。開催時間内のみ（取得上限・遅延あり）。未取得の成績・賞金・参加人数を0件とは扱いません。</p></div>
-        <div class="live-stats"><div class="live-stat"><span>予定上は開催中</span><strong id="live-active-count">—</strong></div><div class="live-stat"><span>今後48時間の予定</span><strong id="live-upcoming-count">—</strong></div><div class="live-stat"><span>取得済みASIA勢・暫定賞金</span><strong id="live-prize-total">未取得</strong></div></div>
+        <div class="live-stats"><div class="live-stat"><span>予定上は開催中</span><strong id="live-active-count">—</strong></div><div class="live-stat"><span>今後48時間の予定</span><strong id="live-upcoming-count">—</strong></div><div class="live-stat"><span title="取得済みのASIA選手分のみ集計">ASIA勢 暫定賞金</span><strong id="live-prize-total">未取得</strong></div></div>
         <div class="live-controls"><label for="live-region-filter">地域<select id="live-region-filter"><option value="all">全海外地域</option><option>OCE</option><option>ME</option><option>EU</option><option>BR</option><option>NAC</option><option>NAE</option><option>NAW</option></select></label><span class="live-source" id="live-clock"></span></div>
         <p class="live-source" id="live-schedule-source"></p>
         <div class="panel live-panel" id="live-watch-panel"><h2>お気に入り・LIVE通知 <span>WATCHLIST</span></h2>
@@ -1268,7 +1268,7 @@
   <script src="./profile-layout.js?v=profile-tabs-v1-20261112" defer></script>
   <script src="./discovery.js?v=s44-nae-20261206" defer></script>
   <script src="./discovery-ui.js?v=1" defer></script>
-  <script src="./live-tracker.js?v=s44-nae-20261206" defer></script>
+  <script src="./live-tracker.js?v=compact-20261210" defer></script>
   <script src="./team-chemistry.js?v=1" defer></script>
   <script src="./calendar-art-policy.js?v=4-post-malone-20261210" defer></script>
   <script src="./app.js?v=player-directory-polish-20261210" defer></script>
