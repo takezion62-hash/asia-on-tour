@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-10T08:54:32.920Z",
+  "checkedAt": "2026-12-10T09:09:53.537Z",
   "state": "checked",
   "requestTimes": [
     1796871829580,
@@ -25,11 +25,16 @@
     1796892867224,
     1796892868724,
     1796892871158,
-    1796892872658
+    1796892872658,
+    1796893787256,
+    1796893788757,
+    1796893790258,
+    1796893791757,
+    1796893793257
   ],
   "regionAttempts": {
     "EU": 1796593714604,
-    "OCE": 1796892863872,
+    "OCE": 1796893787256,
     "ME": 1796749820996,
     "BR": 1796685887006,
     "NAC": 1796354659002,
@@ -1213,6 +1218,96 @@
           ]
         }
       ]
+    },
+    {
+      "fullEventId": "epicgames_S44_HotRanchCup_OCE",
+      "windowId": "S44_HotRanchCup_OCE",
+      "region": "OCE",
+      "start": 1796886000000,
+      "end": 1796895000000,
+      "series": "skin-cup",
+      "eventId": "S44_HotRanchCup",
+      "name": "Post Malone Icon Cup Battle Royale",
+      "round": "Session 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796893793534,
+      "totalPages": 74,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [
+        {
+          "players": [
+            "Ralim",
+            "しゃか"
+          ],
+          "teamSize": 2,
+          "rank": 134,
+          "points": 367,
+          "matches": 8,
+          "kills": 32,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 0,
+              "vr": 0
+            },
+            {
+              "index": 2,
+              "kills": 6,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 7,
+              "vr": 0
+            },
+            {
+              "index": 4,
+              "kills": 5,
+              "vr": 0
+            },
+            {
+              "index": 5,
+              "kills": 8,
+              "vr": 1
+            },
+            {
+              "index": 6,
+              "kills": 4,
+              "vr": 0
+            },
+            {
+              "index": 7,
+              "kills": 1,
+              "vr": 0
+            },
+            {
+              "index": 8,
+              "kills": 1,
+              "vr": 0
+            }
+          ]
+        }
+      ],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796893793534,
+          "cutoffPoints": null,
+          "rows": [
+            {
+              "players": [
+                "Ralim",
+                "しゃか"
+              ],
+              "rank": 134,
+              "points": 367
+            }
+          ]
+        }
+      ]
     }
   ],
   "knownWindows": {
@@ -1269,6 +1364,16 @@
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S44_HotRanchCup",
+      "fullEventId": "epicgames_S44_HotRanchCup_OCE",
+      "windowId": "S44_HotRanchCup_OCE",
+      "region": "OCE",
+      "start": 1796886000000,
+      "end": 1796895000000,
+      "observedAt": 1796893793534,
+      "observedPlayers": 2
+    },
     {
       "eventId": "S44_HotRanchCup_ZB",
       "fullEventId": "epicgames_S44_HotRanchCup_ZB_OCE",
@@ -2831,7 +2936,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 6,
+  "requestsThisRun": 5,
   "maxRun": 12,
   "maxRolling24h": 48
 }
