@@ -107,3 +107,36 @@
 .compare-quality-player dl>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px;border-top:1px solid #2b3b51;padding-top:7px}
 .compare-quality-player dt{font-size:10px;color:#afbed3}
 .compare-quality-player dd{font-size:11px;color:#eaf7ff;font-weight:750;margin:0;font-variant-numeric:tabular-nums}
+
+/* Comparison: keep row context visible while the player columns scroll.
+   Separate borders avoid collapsed-border painting artifacts on sticky cells. */
+.main:has(>#page-compare.active) .season-control,
+.main:has(>#page-compare.active) .season-scope{display:none}
+#page-compare .compare-table-scroll,
+#page-compare .style-evidence-scroll:is(.style-four-axis-matrix,.style-region-matrix){isolation:isolate;min-width:0;overscroll-behavior-x:contain}
+#page-compare :is(.compare-table,.compare-region-table,.style-matrix){border-collapse:separate;border-spacing:0}
+#page-compare :is(.compare-table,.compare-region-table,.style-matrix) tr>:first-child{
+ position:sticky;left:0;z-index:2;background:#172438;
+ box-shadow:1px 0 0 #465873,5px 0 8px -6px #080e1d;
+ overflow-wrap:normal;word-break:normal;
+}
+#page-compare :is(.compare-table,.compare-region-table,.style-matrix) thead tr>:first-child{background:#263951;z-index:3}
+#page-compare :is(.compare-table,.compare-region-table,.style-matrix) tbody tr:nth-child(even)>:first-child{background:#1d2b40}
+#page-compare .style-matrix{table-layout:fixed}
+#page-compare .style-four-axis-matrix table{min-width:560px}
+#page-compare .style-four-axis-matrix thead th:first-child{width:150px;min-width:150px}
+#page-compare .style-region-matrix thead th:first-child{width:82px;min-width:82px}
+#page-compare .style-region-matrix tr>:first-child,#page-compare .compare-region-table tr>:first-child{white-space:nowrap}
+#page-compare .compare-table-scroll:focus-visible,#page-compare .style-evidence-scroll:focus-visible{outline:2px solid #9ee5fa;outline-offset:2px}
+@media(max-width:640px){
+ #page-compare .compare-table thead th:first-child{width:120px;min-width:120px}
+ #page-compare .compare-region-table thead th:first-child{width:65px;min-width:65px}
+ #page-compare .style-four-axis-matrix thead th:first-child{width:132px;min-width:132px}
+ #page-compare .style-region-matrix thead th:first-child{width:65px;min-width:65px}
+ #page-compare :is(.compare-table,.compare-region-table,.style-matrix) tr>:first-child{padding-inline:9px}
+ #page-compare .compare-filter select{font-size:16px;min-height:44px}
+ /* The fade sits outside the scrollport and never captures taps. */
+ .sidebar .nav{padding-inline-end:34px;scroll-padding-inline-end:34px}
+ .sidebar .mobile-nav-hint{background:#0b0e1d;z-index:1}
+ .sidebar .mobile-nav-hint::before{width:32px;background:linear-gradient(90deg,transparent,#0b0e1dbb 55%,#0b0e1d 90%)}
+}
