@@ -2243,7 +2243,7 @@
         ].map(([label,value,note])=>'<div class="ranking-quality-item"><small>'+escape(label)+'</small><strong>'+escape(value)+'</strong><span>'+escape(note)+'</span></div>').join('')
         +'</div><p class="ranking-quality-caveat">ここでの割合は、選択条件に一致する<strong>掲載済み戦績の入力充実度</strong>です。未発見・未掲載の大会を含む全大会の網羅率、選手の実力、賞金の支払い完了率ではありません。賞金額は公式規則・掲載結果に基づき確認した個人分のみを集計します。</p>';
       $('#player-earnings-sum').textContent='$'+format(report.totalPrize);
-      $('#ranking-count').textContent=`${format(report.rows.length)}名中 ${format(shown.length)}名を表示 · 対象 ${format(report.recordCount)}戦績${report.unranked.length?' · VR未確認のみ '+format(report.unranked.length)+'名は順位なし':''}`;
+      $('#ranking-count').textContent=`順位対象${format(report.rows.length)}名中 ${format(shown.length)}名を表示 · 集計対象の掲載戦績 ${format(report.recordCount)}件${report.unranked.length?' · VR未確認のみ '+format(report.unranked.length)+'名は順位なし':''}`;
       $('#player-earnings-leaders').innerHTML=shown.length?shown.map(player=>rankingRow(player,metric)).join(''):report.unranked.length?'<div class="empty" role="listitem"><b>VRを確認できる掲載記録はありません</b><p>未確認の選手は下の一覧に、順位なしで表示しています。</p></div>':'<div class="empty" role="listitem"><b>この条件に一致する掲載実績はありません</b><p>機種部門・地域・大会形式・集計期間を変更して確認できます。</p></div>';
       $('#ranking-unknown').hidden=!report.unranked.length;
       $('#ranking-unknown').innerHTML=report.unranked.length?`<summary>VR未確認のみの選手 ${format(report.unranked.length)}名（順位なし）</summary><p>確認できるVR値がないため、0VRとは表示していません。</p><ul>${unknown.map(player=>`<li><a href="${escape(profileHref(player.name))}" data-open-profile="${escape(player.name)}" data-ranking-unknown-player="${escape(player.name)}">${escape(player.name)}</a> · VR未確認 ${format(player.unknownRecords)}件</li>`).join('')}</ul>${unknown.length<report.unranked.length?'<p>さらに表示ボタンで続きを表示できます。</p>':''}`:'';
@@ -2299,7 +2299,7 @@
       if(!target)return;
       const report=prReport(aotPrRegion);
       document.querySelectorAll('[data-aot-pr-region]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.aotPrRegion===aotPrRegion)));
-      $('#aot-pr-status').textContent=`${seasonScope()} · ${aotPrRegion==='all'?'全地域':aotPrRegion} · ${format(report.playerCount)}名 / ${format(report.recordCount)}戦績（出場アーカイブ ${format(report.archivedParticipationIncluded||0)}件 / 承認掲載の参加確認 ${format(report.publishedParticipationIncluded||0)}件） · 上位50名を表示`;
+      $('#aot-pr-status').textContent=`${seasonScope()} · ${aotPrRegion==='all'?'全地域':aotPrRegion} · PR集計対象 ${format(report.playerCount)}名 / ${format(report.recordCount)}戦績（出場アーカイブ ${format(report.archivedParticipationIncluded||0)}件 / 承認掲載の参加確認 ${format(report.publishedParticipationIncluded||0)}件） · 上位50名を表示`;
       target.innerHTML=report.ranked.length?report.ranked.slice(0,50).map(player=>`<li class="aot-pr-item" data-top="${player.rank<=3}"><span class="aot-pr-rank">#${format(player.rank)}</span><div><a class="aot-pr-name" href="${escape(profileHref(player.name))}" data-open-profile="${escape(player.name)}">${escape(player.name)}</a><span class="aot-pr-facts">参加 ${format(player.appearances)}枠 · 順位 ${prNumber(player.placement)} · キル ${prNumber(player.eliminations)} · 出場記録から ${prNumber(player.participationScore||0)} · 予選突破 ${prNumber(player.qualificationBonus)} · 賞金ボーナス ${prNumber(player.bonus)}</span></div><span class="aot-pr-score">${prNumber(player.score)}<small>AOT PR</small></span></li>`).join(''):'<li class="aot-pr-item">この条件で加点できる確認済み戦績はありません</li>';
     }
     function renderProfileAotPR(name){
@@ -2445,7 +2445,7 @@
       }).join(''):'<div class="empty">この期間に掲載できる確認済みの賞金・総合TOP3・スキン報酬記録はまだありません。</div>';
     }
     function renderHome(){const a=all(),summary=manifest.scopes[selectedSeason];$('#stat-results').textContent=summary?.count??a.length;$('#stat-players').textContent=summary?.players??new Set(a.flatMap(names)).size;$('#stat-regions').textContent=summary?.regions??new Set(a.map(e=>e.region)).size;$('#stat-top10').textContent=summary?.top10??a.filter(e=>e.rank<=10).length;const latest=a.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,3);$('#latest-results').innerHTML=latest.length?latest.map(resultCard).join(''):'<div class="empty">まだ戦績が登録されていないよ</div>';$('#region-breakdown').innerHTML=regions.map(r=>{const n=summary?.regionCounts?.[r]??a.filter(e=>e.region===r).length;const percent=(summary?.count??a.length)?(n/(summary?.count??a.length)*100):0;return `<div class="region-entry"><div class="reg-left"><div class="flag" data-region="${escape(r)}">${escape(r)}</div><div class="reg-details"><strong>${{ME:'中東',EU:'ヨーロッパ',NAC:'北米中部',NAE:'北米東部',NAW:'北米西部',OCE:'オセアニア',BR:'ブラジル'}[r]}</strong><small>${n?'登録あり':'未登録'}</small><div class="reg-bar"><span style="width:${percent}%"></span></div></div></div><span class="reg-count">${n}</span></div>`}).join('');renderHomeShowcase();renderHomeRecords()}
-    function renderPlayerCard(p){const events=seasonPlayerIndex().byName.get(p.name)||[];const sum=playerPrizeTotal(p.name);const evolution=manifest.previews?.[p.name]||(fullResults?achievementsForPlayer(p.name).evolution:{earnedStages:0,totalStages:0});const featured=evolution.featured;return `<a class="player" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}"><div class="player-top"><div class="avatar">${escape(p.initials)}</div><div><div class="player-name">${escape(p.name)}</div><div class="player-region">🌏 遠征関連選手 · ${events.length?'戦績掲載中':'海外結果を調査中'}</div></div></div><div class="player-blurb"><span class="season-biography-note">${candidateNames.has(p.name)?'紹介文：CH7 S4時点':'掲載選手'}</span>${escape(p.desc)}</div><div class="player-achievement-preview" data-player-achievement="${escape(featured?.id||'none')}" data-evolution-tier="${escape(featured?.current?.tier||'locked')}"><span aria-hidden="true">${escape(featured?.icon||'🏅')}</span> ${escape(featured?.current?.title||'実績に挑戦中')} <small>· ${format(evolution.earnedStages)}/${format(evolution.totalStages)}</small></div><div class="player-earnings${sum?'':' zero'}"><span>🏆 ${escape(seasonLabel())}の確認済み賞金<br><small>掲載済み・確認済みの個人累計</small></span><strong>${events.length?'$'+format(sum):'未登録'}</strong></div><div class="player-bottom"><span>掲載された海外戦績 <strong>${events.length}</strong> 件</span><span class="player-card-action">プロフィールを見る →</span></div></a>`}
+    function renderPlayerCard(p){const events=seasonPlayerIndex().byName.get(p.name)||[];const sum=playerPrizeTotal(p.name);const evolution=manifest.previews?.[p.name]||(fullResults?achievementsForPlayer(p.name).evolution:{earnedStages:0,totalStages:0});const featured=evolution.featured;return `<a class="player" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}"><div class="player-top"><div class="avatar">${escape(p.initials)}</div><div><div class="player-name">${escape(p.name)}</div><div class="player-region">🌏 遠征関連選手 · ${events.length?'戦績掲載中':'海外結果を調査中'}</div></div></div><div class="player-blurb"><span class="season-biography-note">${candidateNames.has(p.name)?'紹介文：CH7 S4時点':'掲載選手'}</span><span class="player-bio-preview">${escape(p.desc)}</span></div><div class="player-achievement-preview" data-player-achievement="${escape(featured?.id||'none')}" data-evolution-tier="${escape(featured?.current?.tier||'locked')}"><span aria-hidden="true">${escape(featured?.icon||'🏅')}</span> ${escape(featured?.current?.title||'実績に挑戦中')} <small>· ${format(evolution.earnedStages)}/${format(evolution.totalStages)}</small></div><div class="player-earnings${sum?'':' zero'}"><span>🏆 ${escape(seasonLabel())}の確認済み賞金<br><small>掲載済み・確認済みの個人累計</small></span><strong>${events.length?'$'+format(sum):'未登録'}</strong></div><div class="player-bottom"><span>掲載された海外戦績 <strong>${events.length}</strong> 件</span><span class="player-card-action">プロフィールを見る →</span></div></a>`}
     let visible=[]; let selectedPlayer=null;
     const ARCHIVE_PAGE_SIZE=50;
     let archivePage=1;
@@ -2568,7 +2568,8 @@
     let playerVisibleCount=PLAYER_BATCH_SIZE,playerListCache=null;
     function updatePlayerListControls(total){
       const visibleCount=Math.min(playerVisibleCount,total);
-      $('#player-list-status').textContent='全'+format(total)+'名中 '+format(visibleCount)+'名を表示';
+      const scope=$('#favorites-only').checked?'お気に入り・検索条件に一致する選手（全期間の登録選手から抽出）':selectedSeason==='all'?'追跡対象を含む登録選手':selectedSeason===currentSeasonId?'当季の掲載選手・追跡対象':'選択期間に掲載戦績がある選手';
+      $('#player-list-status').textContent=scope+' · 全'+format(total)+'名中 '+format(visibleCount)+'名を表示';
       const more=$('#player-more');
       more.hidden=visibleCount>=total;
       if(!more.hidden)more.textContent='さらに'+format(Math.min(PLAYER_BATCH_SIZE,total-visibleCount))+'名表示';
@@ -2588,7 +2589,7 @@
         playerVisibleCount=PLAYER_BATCH_SIZE;
       }
       const shown=playerListCache.rows;
-      $('#all-players').innerHTML=shown.length?shown.slice(0,playerVisibleCount).map(renderPlayerCard).join(''):'<div class="empty">一致する選手はまだいないよ</div>';
+      $('#all-players').innerHTML=shown.length?shown.slice(0,playerVisibleCount).map(renderPlayerCard).join(''):'<div class="empty">一致する選手はありません</div>';
        window.AOTQuickFind?.decoratePlayers();
       updatePlayerListControls(shown.length);
     }
@@ -2746,6 +2747,8 @@
       }
       const profile=e.target.closest('[data-open-profile]');
       if(profile){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;e.preventDefault();openProfile(profile.dataset.openProfile);return}
+      const sectionJump=e.target.closest('[data-player-section-jump]');
+      if(sectionJump){const id=sectionJump.dataset.playerSectionJump;if(currentView.page==='players'&&['aot-pr-title','ranking-title','player-directory-title'].includes(id)){const target=document.getElementById(id);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'auto'});}}return}
       const nav=e.target.closest('[data-page]');
       if(nav){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;e.preventDefault();navigate(nav.dataset.page);return}
       const p=e.target.closest('[data-player]');if(p){selectedPlayer=p.dataset.player;archivePage=1;$('#search-results').value=p.dataset.player;$('#region-filter').value='all';$('#stage-filter').value='all';$('#prize-only').checked=false;navigate('results')}
