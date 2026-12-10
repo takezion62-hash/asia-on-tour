@@ -58,3 +58,19 @@
  .growth-period-button{min-width:76px}
 }
 @media(prefers-reduced-motion:reduce){.growth-control-group button{transition:none}}
+
+/* Fixed Y scale beside the independently scrollable plot (desktop and mobile). */
+.growth-chart-unit{font-size:12px;font-weight:800;color:#c1def3;margin:0 0 7px 2px}
+.growth-chart-unit span{font-size:11px;color:#9db5cc}
+.growth-chart-frame{display:flex;align-items:flex-start;min-width:0;overflow:hidden;background:linear-gradient(180deg,#131c31,#101b2f);border:1px solid #40536f;border-radius:12px}
+.growth-y-axis{display:block;flex:0 0 76px;border-right:1px solid #40536f;box-sizing:content-box}
+.growth-chart-frame .growth-chart-scroll{flex:1 1 auto;min-width:0;border:0;border-radius:0;background:none}
+.growth-axis-value,.growth-axis-label{fill:#bdd0e5;font-size:12px;font-variant-numeric:tabular-nums}
+.growth-hit{fill:transparent;cursor:pointer}
+.growth-period-button[aria-pressed="true"]{border-color:#a9e8f4;background:#244b67;box-shadow:inset 0 0 0 1px #a9e8f4}
+.growth-selected-mark{color:#a9e8f4;font-weight:900}
+.growth-data-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 12px;box-sizing:border-box;border:1px solid #40536f;border-radius:9px;background:#192a40;list-style:none;font-size:12px}
+.growth-data-details summary::-webkit-details-marker{display:none}
+.growth-disclosure{width:8px;height:8px;flex:0 0 8px;border:solid #b5e6ff;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 0}
+.growth-data-details[open] .growth-disclosure{transform:rotate(225deg);margin:4px 3px 0 0}
+@media(max-width:700px){.growth-period-button{min-height:44px}.growth-chart-unit{font-size:11px}.growth-axis-value,.growth-axis-label{font-size:11px}}

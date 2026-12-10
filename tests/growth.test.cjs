@@ -90,3 +90,23 @@ test('no verified results yields clear empty chart data and no false zero-value 
  assert.equal(r.recordCount,0);
  assert.deepEqual(growth.series(r,'cash'),[]);
 });
+
+test('growth axis uses readable unique ticks and contains the maximum for every metric',()=>{
+ for(const metric of growth.METRICS)for(const values of [[0],[1],[0,2],[0,.01],[0,5951.2],[0,123456.78]]){
+  const scale=growth.axisScale(values,metric.id);
+  assert.equal(scale.ticks[0],0);
+  assert.ok(scale.max>=Math.max(...values),metric.id+' '+values);
+  assert.ok(scale.ticks.length>=2&&scale.ticks.length<=6);
+  assert.equal(new Set(scale.ticks).size,scale.ticks.length);
+  if(!metric.decimals)assert.ok(scale.ticks.every(Number.isInteger));
+ }
+ assert.deepEqual(growth.axisScale([5951.2],'pr').ticks,[0,2000,4000,6000]);
+});
+test('growth axis labels preserve both endpoints for small and long histories',()=>{
+ for(const count of [1,2,3,8,9,10,54,121]){
+  const labels=growth.axisLabelIndices(count);
+  assert.equal(labels[0],0);assert.equal(labels.at(-1),count-1);
+  assert.ok(labels.length<=9);assert.equal(new Set(labels).size,labels.length);
+ }
+ assert.deepEqual(growth.axisLabelIndices(0),[]);
+});

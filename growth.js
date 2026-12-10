@@ -112,5 +112,24 @@
     const mode=view==='period'?'period':'cumulative';
     return report.points.map(point=>({...point,value:point[mode][field]}));
   }
-  return Object.freeze({VERSION:1,METRICS,validDate,uniqueVerified,periods,series});
+  // Presentation only: choose readable zero-based ticks without changing any series value.
+  function axisScale(values,metric='pr'){
+    const decimals=METRICS.find(m=>m.id===metric)?.decimals??1;
+    const peak=(Array.isArray(values)?values:[]).reduce((max,v)=>Number.isFinite(v)&&v>max?v:max,0);
+    const floor=10**(-decimals),target=Math.max(floor,(peak||1)/4);
+    const magnitude=10**Math.floor(Math.log10(target));
+    const step=Math.max(floor,Math.ceil((([1,2,2.5,5,10].find(n=>n*magnitude>=target)||10)*magnitude)/floor-1e-9)*floor);
+    const count=Math.max(1,Math.ceil((peak||1)/step-1e-9));
+    const ticks=Array.from({length:count+1},(_,i)=>Number((i*step).toFixed(decimals)));
+    return {max:ticks.at(-1),ticks};
+  }
+  function axisLabelIndices(count){
+    if(count<=0)return [];
+    const step=Math.max(1,Math.ceil((count-1)/7));
+    const labels=[0];
+    for(let i=step;i<count-1;i+=step)if(count-1-i>=step/2)labels.push(i);
+    if(count>1)labels.push(count-1);
+    return labels;
+  }
+  return Object.freeze({VERSION:1,METRICS,validDate,uniqueVerified,periods,series,axisScale,axisLabelIndices});
 });
