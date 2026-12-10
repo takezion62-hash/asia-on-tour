@@ -8,15 +8,27 @@ test('LIVE TRACKER deep link, region filter, truthful empty data and navigation'
  const sessions=[
   {eventId:'S44_Test_OCE',name:'OCE Preview Cup',region:'OCE',round:'Event 1',startUtc:iso(3600000),url:'https://www.fortnite.com/competitive/events/S44_Test_OCE/?region=OCE'},
   {eventId:'S44_Test_EU',name:'EU Preview Cup',region:'EU',round:'Event 1',startUtc:iso(7200000)},
-  {eventId:'S44_Unknown',name:'Started Preview Cup',region:'OCE',startUtc:iso(-60000)}
+  {eventId:'S44_Unknown',name:'Started Preview Cup',region:'OCE',startUtc:iso(-60000)},
+  {eventId:'S44_Older',name:'Older Preview Cup',region:'OCE',startUtc:iso(-5*3600000)}
  ];
  await page.route('**/schedule.json',r=>r.fulfill({json:{version:1,seasonId:'S44',sessions,checkedAt:iso(-30000)}}));
+ await page.route('**/live-snapshot.json',r=>r.fulfill({json:{version:1,state:'no-scheduled-window',checkedAt:iso(-30000),windows:[]}}));
  await page.route('**/calendar-history/*.json',r=>r.fulfill({json:{version:1,sessions:[]}}));
  await page.goto('/#live');
  await expect(page.locator('#page-live')).toBeVisible();
  await expect(page.locator('#live-upcoming-list')).toContainText('OCE Preview Cup');
  await expect(page.locator('#live-upcoming-count')).toHaveText('2');
  await expect(page.locator('#live-current-list')).toContainText('終了時刻不明');
+ const recent=page.locator('#live-current-list .live-event').filter({hasText:'Started Preview Cup'});
+ const older=page.locator('#live-current-list .live-event').filter({hasText:'Older Preview Cup'});
+ await expect(recent.locator('.live-state')).toHaveText('● 進行中の可能性');
+ await expect(older.locator('.live-state')).toHaveText('終了時刻不明');
+ await expect(page.locator('#live-snapshot-status')).toContainText('予定上の対象なし');
+ await expect(page.locator('#live-prize-total')).toHaveText('未取得');
+ await expect(page.locator('#live-leader-list .live-analysis-box')).toHaveCount(0);
+ await expect(page.locator('#live-leader-list .live-empty')).toHaveCount(1);
+ await expect(page.locator('#live-leader-list .live-empty')).toContainText('参加者や賞金が0という意味ではありません');
+ await expect(page.locator('.live-compact-panel').filter({has:page.locator('#live-snapshot-list')})).toBeVisible();
  await expect(page.locator('#live-current-list')).toContainText('未取得');
  await expect(page.locator('#live-active-count')).toHaveText('0');
  await page.locator('#live-region-filter').selectOption('EU');
@@ -79,6 +91,8 @@ test('live prizes and team kill leaders reflect region and exclude stale results
  await expect(page.locator('#live-prize-total')).toHaveText('$1,700');
  const leaders=page.locator('#live-leader-list');
  await expect(leaders).toContainText('ソロ・個人K');
+ await expect(leaders.locator('.live-analysis-box')).toHaveCount(5);
+ await expect(page.locator('.live-compact-panel').filter({has:page.locator('#live-leader-list')})).toHaveCount(0);
  await expect(leaders).toContainText('ASIA Solo · 30 K');
  await expect(leaders).toContainText('ASIA A / ASIA B · 15 K');
  await expect(leaders).not.toContainText('ASIA Old');
