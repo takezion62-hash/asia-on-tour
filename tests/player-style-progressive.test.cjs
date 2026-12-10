@@ -60,7 +60,9 @@ test('全形式では形式混在のK/試合をタグ化・グラフ化しない
   assert.equal(mixed.stats.kills,100);
   assert.ok(mixed.insights.tags.every(t=>t.key!=='kill-rate'));
   const html=view.profile(mixed,{modes:[{id:'battle-royale',label:'BR'}],series:[{id:'cash-cup',label:'CC'}]});
-  assert.match(html,/形式混在のため効率比較なし/);
+  assert.match(html,/効率比較なし（形式混在）/);
+  assert.match(html,/<details class="style-pending"/);
+  assert.ok(html.indexOf('style-region-facts')<html.indexOf('<details class="style-pending"'));
   assert.match(html,/記録されたキル合計/);
   assert.doesNotMatch(html,/class="style-trend-plot"/);
   const duoOnly=analyze(rows,{team:'duo'});
@@ -156,5 +158,7 @@ test('1地域の実測値は見せるが得意地域と判定しない',()=>{
   assert.match(html,/キルを記録した地域/);
   assert.match(html,/VRを記録した地域/);
   assert.match(html,/地域間の優劣は未比較/);
-  assert.match(html,/得意地域は比較準備中/);
+  assert.match(html,/得意地域の判定保留/);
+  assert.ok(html.indexOf('得意地域の判定保留')>html.indexOf('<details class="style-pending"'));
+  assert.ok(html.indexOf('キルを記録した地域')<html.indexOf('<details class="style-pending"'));
 });
