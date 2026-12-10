@@ -946,6 +946,33 @@
       #page-home .quick-find-home small{white-space:normal}
       #page-home .home-note-details summary{min-height:36px;display:list-item;align-content:center}
     }
+    /* Dashboard finishing touches: intrinsic rank column and clear mobile scroll affordance. */
+    #page-home .home-showcase-head h2 span{margin-left:0}
+    @media(max-width:640px){
+      #page-home .registration-item .result-card,
+      #page-updates .registration-item .result-card{
+        grid-template-columns:max-content minmax(0,1fr);
+        column-gap:14px;
+      }
+      .registration-item .result-card>.rank{justify-self:start}
+      .registration-item .result-card .rank.rank-four-digit{font-size:28px}
+      .registration-item .result-card .rank.rank-five-digit{font-size:23px}
+      #page-home .home-showcase-head h2{display:inline-block;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;letter-spacing:0}
+      #page-home .home-showcase-head h2 span{display:inline;white-space:nowrap}
+      .sidebar .nav{padding-inline-end:20px;scroll-padding-inline-end:20px}
+      .sidebar .mobile-nav-hint{position:relative}
+      .sidebar .mobile-nav-hint::before{
+        content:'';position:absolute;inset-block:-8px;right:100%;width:24px;
+        background:linear-gradient(to right,transparent,#0b0e1d);
+        pointer-events:none;
+      }
+    }
+    @media(max-width:360px){
+      #page-home .registration-item .result-card,#page-updates .registration-item .result-card{column-gap:12px}
+      .registration-item .result-card .rank.rank-four-digit{font-size:25px}
+      .registration-item .result-card .rank.rank-five-digit{font-size:21px}
+      #page-home .home-showcase-head h2{font-size:20px}
+    }
     /* Player directory: local navigation, compact biographies and clear count scope. */
     #page-players .player-section-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
     #page-players .player-section-nav button{min-height:44px;border:1px solid #4c5876;border-radius:9px;background:#20263b;color:#e4defa;padding:8px 12px;font-size:12px;font-weight:800;text-align:center}
