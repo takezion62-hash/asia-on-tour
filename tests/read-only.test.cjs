@@ -30,6 +30,24 @@ function expectedDisplayStage(record){
       return {kind:q?'予選':'賞金決勝',round:q?'Round '+n+' / 予選':(n===1?'Final':'Final '+n)+' / 賞金決勝'};
     }
   }
+  // Independently check legacy PlayStation stage using exact event and regional window.
+  if(record.kind==='参加確認'&&/^単一開催枠\s*\/\s*参加確認$/u.test(String(record.round||''))){
+    const events={"S30_PlaystationCupZBJune":"ch5s3-playstation-cup-zb","S30_PlaystationCupJune":"ch5s3-playstation-cup-br","S31_PlaystationSypherPKCup":"ch5s4-playstation-sypherpk-cup","S33_PlaystationCup":"ch6s1-playstation-cup","S34_PlaystationCup":"ch6s2-playstation-cup","S36_PlayStationCup":"ch6s3-playstation-cup","S37_PlayStationCup":"ch6s4-playstation-cup","S38_PlayStationCupReload":"S38_PlayStationCupReload","S39_PlayStationCup":"S39_PlayStationCup","S39_PlayStationCupZB":"S39_PlayStationCupZB","S40_PlayStationCupMrSavage_Qualifier":"S40_PlayStationCupMrSavage_Qualifier","S40_PlayStationCupMrSavage_Final":"S40_PlayStationCupMrSavage_Final","S40_PlayStationCupMrSavageZB":"S40_PlayStationCupMrSavageZB","S40_PlayStationCupClix":"ch7s2-playstation-clix-cup-br","S40_PlayStationCupClixZB":"S40_PlayStationCupClixZB","S41_PSCupDaysOfPlay":"ch7s3-days-of-play-playstation-cup-br","S41_PSCupDaysOfPlay_ZB":"ch7s3-days-of-play-playstation-cup-zb","S41_PSTypicalGamer":"ch7s3-playstation-typical-gamer-icon-cup-battle-royale","S41_PSTypicalGamer_ZB":"S41_PSTypicalGamer_ZB","S42_PSNickEh30":"ch7s4-playstation-nickeh30-icon-cup","S42_PSNickEh30_ZB":"S42_PSNickEh30_ZB","S43_PlayStationCup":"ch7s5-playstation-cup-battle-royale","S43_PlayStationCup_ZB":"ch7s5-playstation-cup-zero-build"};
+    let u;try{u=new URL(record.source)}catch{}
+    if(u&&u.protocol==='https:'&&!u.username&&!u.password&&!u.hash){
+      const wid=u.searchParams.get('round')||u.searchParams.get('window')||'';
+      for(const [event,tid] of Object.entries(events)){
+        if(tid!==id&&!catalogById.get(id)?.sourceEventIds?.includes(event))continue;
+        if(!wid.startsWith(event)||!wid.endsWith('_'+record.region))continue;
+        const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname.replace(/\/$/u,'')==='/competitive/events/'+event&&u.searchParams.get('region')===record.region;
+        const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname.replace(/\/$/u,'')==='/events/epicgames_'+event+'_'+record.region;
+        if(!epic&&!tracker)continue;
+        const label=wid.slice(event.length,-record.region.length-1).replace(/^_/u,'')||(event.endsWith('_Qualifier')?'Qualifier':event.endsWith('_Final')?'Final':'');
+        if(label==='Final')return {kind:'賞金決勝',round:'Final / 賞金決勝'};
+        if(/^Qualifier[12]?$/u.test(label)||event==='S38_PlayStationCupReload'&&/^Round[12]$/u.test(label))return {kind:'予選',round:label.replace(/([12])$/u,' $1')+' / 予選'};
+      }
+    }
+  }
   if(record.kind==='参加確認'){
     if(Object.hasOwn(legacyQualifierEvents,id)){
       const stage=sourceStage(record,legacyQualifierEvents[id]);
