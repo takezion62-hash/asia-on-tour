@@ -20,7 +20,7 @@
  };
  const trendGraph=(rows,metric,label,color)=>{
    const points=rows.map(r=>({month:r.month,value:r[metric]})).filter(p=>p.value!=null&&Number.isFinite(p.value));
-   if(points.length<2)return '<div class="style-box style-trend-plot"><h3>'+esc(label)+'</h3><p class="style-note">グラフ表示には実測月が2か月以上必要だょ</p></div>';
+   if(points.length<2)return '<div class="style-box style-trend-plot"><h3>'+esc(label)+'</h3><p class="style-note">グラフ表示には実測月が2か月以上必要です。</p></div>';
    const stamp=p=>Number(p.month.slice(0,4))*12+Number(p.month.slice(5,7));
    const months=points.map(stamp),min=Math.min(...months),span=Math.max(1,Math.max(...months)-min);
    const max=Math.max(0.001,...points.map(p=>p.value));
@@ -36,7 +36,7 @@
      +'<path d="M18 145H312" stroke="#5e728d" stroke-width="1"/>'
      +'<polyline points="'+poly+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
      +dots+'<text x="18" y="172" fill="#bbcade" font-size="12">'+first+'</text><text x="312" y="172" text-anchor="end" fill="#bbcade" font-size="12">'+last+'</text>'
-     +'</svg><p class="style-note">実測値だけを描画。月の間隔は実際の経過月数を反映するょ</p></div>';
+     +'</svg><p class="style-note">実測値だけを描画。月の間隔は実際の経過月数を反映します。</p></div>';
  };
  function radar(style){
    if(style.attack==null||style.victory==null||style.breadth==null)return '';
@@ -55,7 +55,7 @@
      +'<text x="155" y="20" text-anchor="middle" fill="#d6e6fb" font-size="12">攻撃効率</text>'
      +'<text x="280" y="227" text-anchor="middle" fill="#d6e6fb" font-size="12">VR効率</text>'
      +'<text x="27" y="227" text-anchor="middle" fill="#d6e6fb" font-size="12">遠征地域数</text>'
-     +'</svg><p class="style-note">3軸は同じ選択条件の選手と比較した相対位置。遠征地域数は実力ではなく、記録のある地域の幅を示すょ</p></div>';
+     +'</svg><p class="style-note">3軸は同じ選択条件の選手と比較した相対位置。遠征地域数は実力ではなく、記録のある地域の幅を示します。</p></div>';
  }
 
  function overallRadar(profile){
@@ -93,7 +93,7 @@
    const card=(label,value,hint)=>'<div class="style-card"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><em>'+esc(hint)+'</em></div>';
    const mixedTeam=f.team==='all';
    const summary='<div class="style-cards">'+(mixedTeam?[
-     card('記録されたキル合計',count(q.kills),'ソロ個人＋チーム戦のキルが混在。効率比較には使わない'),
+     card('記録されたキル合計',count(q.kills),'ソロ個人＋チーム戦のキルが混在。効率比較には使用しません。'),
      card('記録されたVR合計',count(q.vrs),'チーム戦はチームのVRを含む'),
      card('分析対象の開催枠',count(report.quality.windows),count(q.records)+'件の掲載済み戦績'),
      card('確認できた試合数',count(q.matchTotal),count(q.unknownMatchRecords)+'件は試合数不明')
@@ -115,8 +115,8 @@
      +' data-style-scope-team="'+esc(scope.team)+'"'
      +' data-style-scope-mode="'+esc(scope.mode)+'"'
      +' data-style-scope-series="'+esc(scope.series)+'">'
-     +'記録が最も多い形式（'+esc(scope.season)+'・'+esc(({solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'})[scope.team]||scope.team)
-     +'）で詳しく見る</button>':'';
+     +'<span class="style-preset-kicker">おすすめの分析条件</span><span>記録が最も多い形式（'+esc(scope.season)+'・'+esc(({solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'})[scope.team]||scope.team)
+     +'）で詳しく見る <span aria-hidden="true">↗</span></span><small>ゲーム形式・大会シリーズも合わせて絞り込みます。</small></button>':'';
    const insightHtml='<section class="style-overview" aria-label="少量データ対応の基本分析">'
      +'<div class="style-overview-top"><div><small>EVIDENCE-BASED SCOUT · v2.0</small>'
      +'<h3>現在の分析：'+esc(insight.label)+'</h3></div>'
@@ -124,8 +124,8 @@
      +'<div class="style-level-steps" aria-label="分析段階 '+level+'/3">'
      +[1,2,3].map(n=>'<span'+(level>=n?' class="is-active"':'')+'></span>').join('')
      +'</div><p class="style-overview-description">'+esc(insight.detail||'')+'</p>'
-     +'<div class="style-traits">'+(traits||'<span class="style-trait is-muted">対象の戦績が増えると実績タグが表示されるょ</span>')+'</div>'
-     +(mixedTeam?'<p class="style-overview-warning">全チーム形式の実績をまとめて表示中。ソロの個人キルとチーム戦のキルを混ぜて効率比較しないょ</p>':'')
+     +'<div class="style-traits">'+(traits||'<span class="style-trait is-muted">対象の戦績が増えると実績タグが表示されます。</span>')+'</div>'
+     +(mixedTeam?'<p class="style-overview-warning">全チーム形式の実績をまとめて表示中。ソロの個人キルとチーム戦のキルを混ぜて効率比較しません。</p>':'')
      +scopeButton+'</section>';
    const regionSummary=report.regionHighlights||{};
    const snapshot=(label,region,detail)=>'<article class="style-region-fact"><small>'+esc(label)+'</small>'
@@ -138,14 +138,14 @@
        regionSummary.cash?count(regionSummary.cash.records)+'件の賞金付き戦績':'賞金付き戦績なし、または最多地域が同数')
      +snapshot('記録されたVRが最多の地域',regionSummary.victory?.region,
        regionSummary.victory?count(regionSummary.victory.vrs)+'VR（チーム戦はチームVR）':'VRなし、または最多地域が同数')
-     +'</div><p class="style-region-facts-note">これは確認済み記録の多さであって「最も得意な地域」ではないょ。大会難易度やPingの差は補正していないよ</p>'
+     +'</div><p class="style-region-facts-note">これは確認済み記録の多さであって「最も得意な地域」ではありません。大会難易度やPingの差は補正していません。</p>'
      +'</section>';
    const cov=report.coverage||{};
    const percentage=val=>val==null?'—':num(val*100,0)+'%';
    const qualityHtml='<div class="style-quality" aria-label="データの充実度">'
      +'<div><strong>入力の充実度</strong><span>キル入力 '+percentage(cov.killCoverage)+' · VR入力 '+percentage(cov.vrCoverage)+'</span></div>'
      +'<div class="style-quality-bar" aria-hidden="true"><i style="width:'+Math.round((cov.killCoverage||0)*100)+'%"></i></div>'
-     +'<p>掲載戦績'+count(q.records)+'件のうち試合数不明'+count(cov.missingMatches||0)+'件、キル効率の対象外'+count(cov.missingKillRecords||0)+'件、VR率の対象外'+count(cov.missingVrRecords||0)+'件。未知数値を0には置き換えないょ</p>'
+     +'<p>掲載戦績'+count(q.records)+'件のうち試合数不明'+count(cov.missingMatches||0)+'件、キル効率の対象外'+count(cov.missingKillRecords||0)+'件、VR率の対象外'+count(cov.missingVrRecords||0)+'件。未知数値を0には置き換えません。</p>'
      +(cov.overlappingIds?.length?'<p class="style-quality-warning">同じ開催枠の重複疑い '+count(cov.overlappingIds.length)+'件を除外中</p>':'')
      +(cov.conflictingIds?.length?'<p class="style-quality-warning">対象データセット内のID衝突 '+count(cov.conflictingIds.length)+'件を除外中（この選手に限らない）</p>':'')
      +'</div>';
@@ -156,7 +156,7 @@
    const scoutDelta=(n,percentage=false)=>n==null?'—':(n>0?'+':'')+num(n*(percentage?100:1),2)+(percentage?'pt':'');
    const scoutHtml='<details class="style-scouting" aria-label="スカウティングレポート">'
      +'<summary>🧭 スカウティングレポート <small>根拠・データ量・評価保留を確認</small></summary>'
-     +'<div class="style-scout-body"><p class="style-note">実測データから見た海外大会での傾向。総合実力スコアや戦術ロールの推定ではないょ</p>'
+     +'<div class="style-scout-body"><p class="style-note">実測データから見た海外大会での傾向。総合実力スコアや戦術ロールの推定ではありません。</p>'
      +'<div class="style-scout-grid">'
      +scoutCard('攻撃効率',mixedTeam?'形式を選択':scout.attack?.value==null?'—':num(scout.attack.value,2)+' K/試合',
        (scout.attack?.level||'データ不足')+' · '+count(scout.attack?.matches||0)+'試合を確認')
@@ -172,8 +172,8 @@
        :esc(scout.momentum?.reason||'実測データ不足'))
      +'</p><p class="style-scout-context">現在の記録からわかる特徴：'
      +esc(report.observedTendency?.label||scout.relative?.label||'確認済み戦績なし')+(scout.relative?.peers?'（比較可能 '+count(scout.relative.peers)+'名）':'')
-     +'</p><p class="style-note">比較する場合は同一シーズン・ゲーム形式・シリーズ・チーム編成にそろえてね。'
-     +esc(scout.limitations||'データ不足の項目は未判定')+'根拠の大会は下の「計算に使った戦績・出典」で確認できるょ</p></div></details>';
+     +'</p><p class="style-note">比較する場合は同一シーズン・ゲーム形式・シリーズ・チーム編成にそろえてください。'
+     +esc(scout.limitations||'データ不足の項目は未判定')+'根拠の大会は下の「計算に使った戦績・出典」で確認できます。</p></div></details>';
    // Every number here has a recorded denominator and an explicit sample grade.
    // These are observations, never a fabricated individual performance rating.
    const axes=report.axes||{},ra=axes.regional||{},fa=axes.format||{};
@@ -206,23 +206,29 @@
    const growthValue=growth.ready?'K/試合 '+delta4(growth.deltaKpm,2,''):'変化は未判定';
    const growthDetail=growth.ready?'VR率 '+delta4(growth.deltaVrPp,2)
      +' · '+count(growth.windowsCompared)+'開催枠 · '+growth.reason:(growth.reason||'実測記録が不足');
+   // Keep all evidence and denominators; only change which panels are initially visible.
+   const axisCards=[
+     {ready:!!ra.leader&&ra.score!=null,html:card4('region','🌍 得意地域',regionValue,regionDetail,ra.confidence)},
+     {ready:!!fa.leader,html:card4('format','🎮 ソロ・デュオ適性',fmtValue,fmtDetail,fmtGrade)},
+     {ready:finals.vrRate!=null,html:card4('final','🏆 決勝での強さ',finalValue,finalDetail,finals.confidence)},
+     {ready:!!growth.ready,html:card4('growth','📈 成長傾向',growthValue,growthDetail,growth.confidence)}
+   ];
+   const compact=mixedTeam||f.mode==='all'||f.series==='all'||f.season==='all'||!!report.observedTendency?.mixed;
+   const visibleAxes=compact?axisCards.filter(x=>x.ready):axisCards;
+   const pendingAxes=compact?axisCards.filter(x=>!x.ready):[];
    const axesHtml='<section class="style-four-axis" aria-label="得意地域・ソロデュオ・決勝・成長の数値比較">'
      +'<div class="style-four-axis-title"><div><small>FOUR-AXIS EVIDENCE</small>'
-     +'<h3>📊 4軸の数値比較</h3></div><p>根拠が少ない項目は判定しない</p></div>'
-     +'<div class="style-four-axis-grid">'
-     +card4('region','🌍 得意地域',regionValue,regionDetail,ra.confidence)
-     +card4('format','🎮 ソロ・デュオ適性',fmtValue,fmtDetail,fmtGrade)
-     +card4('final','🏆 決勝での強さ',finalValue,finalDetail,finals.confidence)
-     +card4('growth','📈 成長傾向',growthValue,growthDetail,growth.confidence)
-     +'</div><details class="style-axis-method"><summary>信頼度・比較条件の説明</summary>'
+     +'<h3>📊 4軸の数値比較</h3></div><p>根拠が少ない項目は判定しません。</p></div>'
+     +(visibleAxes.length?'<div class="style-four-axis-grid">'+visibleAxes.map(x=>x.html).join('')+'</div>':'<p class="style-note">現在の条件では4軸の比較を保留しています。確認済みの実績は上に表示しています。</p>')
+     +'<details class="style-axis-method"><summary>信頼度・比較条件の説明</summary>'
      +'<p>信頼度 高：5開催枠・30試合以上、入力80%以上。中：3開催枠・15試合以上、入力75%以上。それ未満は低。'
-     +'信頼度はデータの充実度であり、選手の実力スコアや統計的な信頼区間ではないよ</p>'
-     +'<p>地域点数は本人の同条件の地域間相対値。ソロ個人キルとデュオのチームキルは直接比較せず、VR率だけを並べるよ。'
-     +'決勝は決勝セッションのみ、成長は新旧3〜5開催枠ずつの同条件の差を比較するよ</p>'
-     +'<p>'+esc(axes.caveat||'出典確認済みの掲載戦績のみを使うよ')+'</p>'
+     +'信頼度はデータの充実度であり、選手の実力スコアや統計的な信頼区間ではありません。</p>'
+     +'<p>地域点数は本人の同条件の地域間相対値。ソロ個人キルとデュオのチームキルは直接比較せず、VR率だけを並べます。'
+     +'決勝は決勝セッションのみ、成長は新旧3〜5開催枠ずつの同条件の差を比較します。</p>'
+     +'<p>'+esc(axes.caveat||'出典確認済みの掲載戦績のみを使用します。')+'</p>'
      +'</details></section>';
    const eligible=report.affinity;
-   const best=eligible.region?'🏅 集計上の得意地域候補：'+eligible.region:'🌍 得意地域は比較準備中';
+   const best=eligible.region?'🏅 集計上の得意地域候補：'+eligible.region:'🌍 得意地域の判定保留';
    const fact=report.observedTendency;
    const observedStat=(label,value,detail)=>'<div class="style-observed-stat"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><span>'+esc(detail)+'</span></div>';
    const observedPanel=fact&&fact.records?'<section class="style-observed" aria-label="少ない戦績からわかる特徴">'
@@ -233,20 +239,20 @@
      +observedStat('大会記録',count(fact.records)+'件',count(fact.windows)+'開催枠 · '+count(fact.regionCount)+'地域')
      +observedStat('記録されたキル',q.killRecords?count(fact.kills)+' K':'—',q.killRecords?count(fact.killMatches)+'試合から集計':'キル未入力')
      +observedStat('記録されたVR',q.vrRecords?count(fact.vrs)+' VR':'—',q.vrRecords?count(fact.vrMatches)+'試合から集計':'VR未入力')
-     +(fact.mixed?observedStat('K/試合・VR率','形式別に確認','異なるチーム形式や大会シリーズを平均しない')
+     +(fact.mixed?observedStat('K/試合・VR率','形式別に確認','異なるチーム形式や大会シリーズを平均しません。')
        :observedStat(fact.unit==='チーム'?'チームK/試合':'K/試合',
         fact.kpm==null?'—':num(fact.kpm,2),count(fact.killMatches)+'試合の実測')
        +observedStat('VR率',fact.vrRate==null?'—':pct(fact.vrRate),count(fact.vrMatches)+'試合の実測'))
-     +'</div><p class="style-observed-warning">これは公開済み戦績の事実をまとめた参考プロファイル。強さ・IGLなどの役割・他選手との優劣は判定していないよ</p></section>':'';
+     +'</div><p class="style-observed-warning">これは公開済み戦績の事実をまとめた参考プロファイル。強さ・IGLなどの役割・他選手との優劣は判定していません。</p></section>':'';
    const relative=report.style.key==='unrated'
      ?'<details class="style-relative-more"><summary>📊 厳密な相対タイプの判定条件を見る</summary>'
-      +'<p>'+esc(report.style.reason)+'。同じシーズン・人数・ゲーム形式・大会シリーズの20名以上を対象とした比較は、条件がそろった場合だけ表示するよ</p></details>'
+      +'<p>'+esc(report.style.reason)+'。同じシーズン・人数・ゲーム形式・大会シリーズの20名以上を対象とした比較は、条件がそろった場合だけ表示します。</p></details>'
      :'<div class="style-status"><span class="style-tag">'+esc('同条件の相対タイプ：'+report.style.label)
       +'</span><span class="style-small">'+esc(report.style.reason)+'</span></div>';
-   const style=observedPanel+relative;
+   const style=relative;
    const most=[...report.regions].filter(r=>r.records>0).sort((a,b)=>b.records-a.records)[0];
    const observed=most?'<p class="style-advice">掲載戦績が最も多い地域：<b>'+esc(most.region)+'</b>（'+count(most.records)+'戦績）※得意地域の判定とは別</p>':'';
-   const affinity='<div class="style-status"><span class="style-tag'+(!eligible.region?' is-low':'')+'">'+esc(best)+'</span><span class="style-small">'+esc(eligible.region?eligible.reason:'記録のある地域は表示するけど、得意・不得意は少数データから決めないよ。'+eligible.reason)+'</span></div>';
+   const affinity='<div class="style-status"><span class="style-tag'+(!eligible.region?' is-low':'')+'">'+esc(best)+'</span><span class="style-small">'+esc(eligible.region?eligible.reason:'記録のある地域は表示しますが、少数データから得意・不得意を判定しません。'+eligible.reason)+'</span></div>';
    const specials=report.specialties||{};
    const specialty=(icon,label,region,reason)=>'<div class="style-specialty"><small>'+icon+' '+label+'</small><strong>'+(region?esc(region):'未判定')+'</strong><span>'+esc(reason||'比較材料なし')+'</span></div>';
    const activeRegions=report.regions.filter(r=>r.records>0);
@@ -260,24 +266,24 @@
           snapshotRegion?(count(snapshotRegion.vrs)+' VR · '+count(snapshotRegion.vrMatches)+'試合の実測。地域間の優劣は未比較'):specials.victoryReason))
      +'</div>';
    const adapt=eligible.adaptation?'<p class="style-advice">地域適応力の参考情報：<strong>'+count(eligible.adaptation.qualifiedRegions)+'地域に比較可能な記録</strong>があり、そのうち'+count(eligible.adaptation.consistentRegions)+'地域は最良地域スコアの75%以上（'+esc(eligible.adaptation.label)+'）</p>'
-     :'<p class="style-advice">🌱 地域ごとの実測記録は確認できるよ。2地域以上で条件がそろったら、得意地域も比較できるようになるよ</p>';
+     :'<p class="style-advice">🌱 地域ごとの実測記録は確認できます。2地域以上で条件がそろうと、得意地域も比較できます。</p>';
    const regionStats='<div class="style-regions">'+report.regions.map(r=>'<article class="style-region'+(r.region===eligible.region?' is-best':'')+(r.region===specials.attack?' is-attack':'')+(r.region===specials.victory?' is-victory':'')+'" data-style-region="'+esc(r.region)+'"><strong>'+esc(r.region)+(r.region===eligible.region?' 🏅':'')+(r.region===specials.attack?' ⚔️':'')+(r.region===specials.victory?' 🏆':'')+'</strong>'
      +'<small>'+count(r.records)+'戦績 · '+count(r.windows)+'開催枠 · '+count(r.matchTotal)+'試合（試合数確認分）</small>'
-     +'<b>'+(mixedTeam?'形式混在のため効率比較なし':'K/試合 '+(r.kpm==null?'—':num(r.kpm,2))+' / VR率 '+pct(r.vrRate))+'</b>'
+     +'<b>'+(mixedTeam?'効率比較なし（形式混在）':'K/試合 '+(r.kpm==null?'—':num(r.kpm,2))+' / VR率 '+pct(r.vrRate))+'</b>'
      +'<small>'+(r.level==='qualified'?'比較候補：5枠・30試合以上':r.level==='provisional'?'暫定：3枠・10試合以上':r.records?'実測参考：'+count(r.matchTotal)+'試合':'掲載記録なし')+'</small></article>').join('')+'</div>';
    const percentiles=report.style.attack==null?''
      :'<div class="style-box"><h3>実測効率の相対位置</h3><div class="style-compare-bars">'+axis('攻撃',report.style.attack)+axis('勝利',report.style.victory)
-      +(report.style.breadth!=null?axis('遠征幅',report.style.breadth):'')+'</div><p class="style-note">比較対象'+count(report.style.peers)+'名の中での順位割合。100点満点の実力判定ではないょ</p></div>';
+      +(report.style.breadth!=null?axis('遠征幅',report.style.breadth):'')+'</div><p class="style-note">比較対象'+count(report.style.peers)+'名の中での順位割合。100点満点の実力判定ではありません。</p></div>';
    const trend=report.trend.slice(-12).reverse();
-   const trendHtml=mixedTeam?'<div class="style-box"><h3>月別の実測傾向</h3><p class="style-note">チーム形式を選択すると、形式混在のない月別キル効率・VR率を確認できるょ</p></div>':'<div class="style-box"><h3>月別の実測傾向（最大12か月）</h3><div class="style-scroll"><table class="style-trend"><thead><tr><th>開催月</th><th>キル/試合</th><th>VR率</th><th>試合数確認</th></tr></thead><tbody>'
+   const trendHtml=mixedTeam?'<div class="style-box"><h3>月別の実測傾向</h3><p class="style-note">チーム形式を選択すると、形式混在のない月別キル効率・VR率を確認できます。</p></div>':'<div class="style-box"><h3>月別の実測傾向（最大12か月）</h3><div class="style-scroll"><table class="style-trend"><thead><tr><th>開催月</th><th>キル/試合</th><th>VR率</th><th>試合数確認</th></tr></thead><tbody>'
      +(trend.length?trend.map(t=>'<tr><th>'+esc(t.month)+'</th><td>'+(t.kpm==null?'—':num(t.kpm,2))+'</td><td>'+pct(t.vrRate)+'</td><td>'+count(t.matchTotal)+'</td></tr>').join('')
       :'<tr><td colspan="4">対象月の掲載戦績はありません</td></tr>')
      +'</tbody></table></div><p class="style-small">未掲載月は表示しないため、不参加や0キルを意味しません</p></div>';
    const mom=report.momentum||{};
    const delta=(n,kind)=>n==null?'—':(n>0?'+':'')+num(n*(kind==='rate'?100:1),2)+(kind==='rate'?'pt':'');
-   const momentumHtml=mixedTeam?'<p class="style-note">📈 最近の効率変化は、チーム形式を選んでから比較できるょ</p>':mom.ready?'<div class="style-momentum"><strong>📈 直近5開催枠 vs 前5開催枠</strong>'
+   const momentumHtml=mixedTeam?'<p class="style-note">📈 最近の効率変化は、チーム形式を選んでから比較できます。</p>':mom.ready?'<div class="style-momentum"><strong>📈 直近5開催枠 vs 前5開催枠</strong>'
      +'<span>キル/試合 '+delta(mom.deltaKpm)+' · VR率 '+delta(mom.deltaVrRate,'rate')+'</span>'
-     +'<small>同条件・各期間15試合以上の実測差。将来の成績予測ではないょ</small></div>'
+     +'<small>同条件・各期間15試合以上の実測差。将来の成績予測ではありません。</small></div>'
      :'<p class="style-note">📈 最近の傾向：'+esc(mom.reason||'データ不足')+'</p>';
    const graphs=mixedTeam?'':'<div class="style-extra">'+trendGraph(report.trend,'kpm','月別 キル/試合','#a79dff')
      +trendGraph(report.trend,'vrRate','月別 VR率','#68dcd6')+'</div>';
@@ -290,8 +296,17 @@
    }).join('');
    const evidenceHtml='<details class="style-evidence"><summary>📚 計算に使った戦績・出典を見る（直近'+count((report.evidence||[]).length)+'件）</summary>'
      +'<div class="style-evidence-scroll" tabindex="0"><table><thead><tr><th>日付</th><th>地域</th><th>大会</th><th>試合</th><th>キル</th><th>VR</th><th>根拠</th></tr></thead><tbody>'
-     +(proof||'<tr><td colspan="7">表示できる掲載戦績はないょ</td></tr>')+'</tbody></table></div>'
-     +'<p class="style-note">ここには最新15件を表示。元戦績・資格確認・対象大会は他のページでも確認できるょ</p></details>';
+     +(proof||'<tr><td colspan="7">表示できる掲載戦績はありません。</td></tr>')+'</tbody></table></div>'
+     +'<p class="style-note">ここには最新15件を表示。元戦績・資格確認・対象大会は他のページでも確認できます。</p></details>';
+   const pendingSections=[];
+   if(pendingAxes.length)pendingSections.push('<div class="style-four-axis-grid">'+pendingAxes.map(x=>x.html).join('')+'</div>');
+   if(compact&&report.style.key==='unrated')pendingSections.push(relative);
+   if(compact&&!eligible.region)pendingSections.push(affinity);
+   if(compact&&!specials.attack&&!specials.victory&&!snapshotRegion)pendingSections.push(specialtyHtml);
+   if(compact&&!eligible.adaptation)pendingSections.push(adapt);
+   if(compact&&mixedTeam)pendingSections.push(trendHtml);
+   if(compact&&(mixedTeam||!mom.ready))pendingSections.push(momentumHtml);
+   const pendingHtml=pendingSections.length?'<details class="style-pending" aria-label="判定保留の項目と理由"><summary><span><strong>判定保留の項目と理由を見る</strong><small>比較条件・データ量・未判定の根拠</small></span><span class="style-pending-chevron" aria-hidden="true"></span></summary><div class="style-pending-body">'+pendingSections.join('')+'</div></details>':'';
    return '<section class="profile-style" id="profile-style" aria-labelledby="profile-style-title">'
      +overallRadar(opts.overall)
      +'<details class="style-fold" id="profile-style-fold">'
@@ -300,12 +315,16 @@
      +'<span class="style-fold-desc">攻撃・勝利・得意地域の詳しい分析</span></span>'
      +'<span class="style-fold-action" aria-hidden="true"><span class="style-fold-closed">詳細を見る ⌄</span><span class="style-fold-opened">閉じる ⌃</span></span></summary>'
      +'<div class="style-fold-body">'
-     +insightHtml+filterMarkup+(f.season==='all'&&report.recommendedSeason?'<div class="style-season-help"><span>🌱 シーズンをそろえると地域別の得意傾向をより正確に比較できるょ</span><button type="button" data-style-season-pick="'+esc(report.recommendedSeason)+'">記録が充実した '+esc(report.recommendedSeason)+' に絞る ↗</button></div>':'')+summary+qualityHtml+axesHtml+scoutHtml+style+affinity+specialtyHtml+observed+adapt
-     +regionFacts+'<h3 class="style-region-title">🌍 地域別パフォーマンス</h3>'+regionStats
-     +'<p class="style-region-note">少ない記録でも地域別のK/試合・VR率を実測として表示するよ。得意地域と断定する場合だけ、同条件の2地域以上で各3開催枠・15試合と十分な差を要求。大会難易度やPingの違いは補正していないよ</p>'
+     +insightHtml+filterMarkup+(f.season==='all'&&report.recommendedSeason?'<div class="style-season-help"><span>🌱 シーズンをそろえると地域別の得意傾向をより正確に比較できます。</span><button type="button" data-style-season-pick="'+esc(report.recommendedSeason)+'">記録が充実した '+esc(report.recommendedSeason)+' に絞る ↗</button></div>':'')+summary+qualityHtml+regionFacts+observedPanel+axesHtml+scoutHtml
+     +(compact&&report.style.key==='unrated'?'':style)
+     +(compact&&!eligible.region?'':affinity)
+     +(compact&&!specials.attack&&!specials.victory&&!snapshotRegion?'':specialtyHtml)
+     +observed+(compact&&!eligible.adaptation?'':adapt)
+     +'<h3 class="style-region-title">🌍 地域別パフォーマンス</h3>'+regionStats
+     +'<p class="style-region-note">少ない記録でも地域別のK/試合・VR率を実測として表示します。。得意地域と断定する場合だけ、同条件の2地域以上で各3開催枠・15試合と十分な差を要求。大会難易度やPingの違いは補正していません。</p>'
      +'<div class="style-extra">'+percentiles+'</div>'
-     +trendHtml+graphs+momentumHtml+evidenceHtml
-     +'<p class="style-footnote">出典確認済みの掲載結果と本人確認済み出場アーカイブの重複排除分のみを対象にしているょ。試合数不明はK/試合・VR率に加えず、チームのキルやVRを個人の数字として扱わない。大会未掲載・詳細未確認・同一IDの矛盾は集計しない。<button type="button" data-style-growth-jump class="style-jump">既存の成長グラフを見る ↗</button> ／ <a href="./verification.html">データ検証センター</a></p></div></details></section>';
+     +(compact&&mixedTeam?'':trendHtml)+graphs+(compact&&(mixedTeam||!mom.ready)?'':momentumHtml)+pendingHtml+evidenceHtml
+     +'<p class="style-footnote">出典確認済みの掲載結果と本人確認済み出場アーカイブの重複排除分のみを対象にしています。試合数不明はK/試合・VR率に加えず、チームのキルやVRを個人の数字として扱わない。大会未掲載・詳細未確認・同一IDの矛盾は集計しない。<button type="button" data-style-growth-jump class="style-jump">既存の成長グラフを見る ↗</button> ／ <a href="./verification.html">データ検証センター</a></p></div></details></section>';
  }
  function comparison(reports,options={}){
    const selected=Array.isArray(reports)?reports:[];
