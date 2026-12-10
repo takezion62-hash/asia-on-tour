@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-10T05:29:04.839Z",
-  "state": "no-scheduled-window",
+  "checkedAt": "2026-12-10T06:29:32.794Z",
+  "state": "checked",
   "requestTimes": [
     1796871829580,
     1796871831079,
@@ -13,17 +13,177 @@
     1796876749320,
     1796876750820,
     1796876752320,
-    1796876753821
+    1796876753821,
+    1796884165033,
+    1796884166531,
+    1796884168031,
+    1796884169532,
+    1796884171033,
+    1796884172532
   ],
   "regionAttempts": {
     "EU": 1796593714604,
-    "OCE": 1796720907679,
+    "OCE": 1796884165033,
     "ME": 1796749820996,
     "BR": 1796685887006,
     "NAC": 1796354659002,
     "NAW": 1796876747819
   },
-  "windows": [],
+  "windows": [
+    {
+      "fullEventId": "epicgames_S44_HotRanchCup_Mobile_OCE",
+      "windowId": "S44_HotRanchCup_Mobile_OCE",
+      "region": "OCE",
+      "start": 1796882400000,
+      "end": 1796886900000,
+      "series": "skin-cup",
+      "eventId": "S44_HotRanchCup_Mobile",
+      "name": "Post Malone Icon Mobile Cup",
+      "round": "Session 1",
+      "stage": "単一ラウンド",
+      "fetchedAt": 1796884172791,
+      "totalPages": 9,
+      "entriesScanned": 500,
+      "pagesScanned": 5,
+      "partial": true,
+      "rows": [
+        {
+          "players": [
+            "gurabon"
+          ],
+          "teamSize": 1,
+          "rank": 3,
+          "points": 143,
+          "matches": 3,
+          "kills": 22,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 15,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 2,
+              "vr": 0
+            },
+            {
+              "index": 3,
+              "kills": 5,
+              "vr": 0
+            }
+          ]
+        },
+        {
+          "players": [
+            "RVL ぐれーぷふぁんぼーい"
+          ],
+          "teamSize": 1,
+          "rank": 21,
+          "points": 117,
+          "matches": 2,
+          "kills": 18,
+          "vrs": 2,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 11,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 7,
+              "vr": 1
+            }
+          ]
+        },
+        {
+          "players": [
+            "モバイル勢のまかろん"
+          ],
+          "teamSize": 1,
+          "rank": 29,
+          "points": 111,
+          "matches": 2,
+          "kills": 18,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 9,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 9,
+              "vr": 0
+            }
+          ]
+        },
+        {
+          "players": [
+            "Dartri"
+          ],
+          "teamSize": 1,
+          "rank": 47,
+          "points": 101,
+          "matches": 2,
+          "kills": 8,
+          "vrs": 1,
+          "sessions": [
+            {
+              "index": 1,
+              "kills": 8,
+              "vr": 1
+            },
+            {
+              "index": 2,
+              "kills": 0,
+              "vr": 0
+            }
+          ]
+        }
+      ],
+      "cutoff": null,
+      "history": [
+        {
+          "at": 1796884172791,
+          "cutoffPoints": null,
+          "rows": [
+            {
+              "players": [
+                "gurabon"
+              ],
+              "rank": 3,
+              "points": 143
+            },
+            {
+              "players": [
+                "RVL ぐれーぷふぁんぼーい"
+              ],
+              "rank": 21,
+              "points": 117
+            },
+            {
+              "players": [
+                "モバイル勢のまかろん"
+              ],
+              "rank": 29,
+              "points": 111
+            },
+            {
+              "players": [
+                "Dartri"
+              ],
+              "rank": 47,
+              "points": 101
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "knownWindows": {
     "[\"S44_HotRanchCup_ZB\",\"NAW\",1796868000000]": [
       {
@@ -44,10 +204,30 @@
         "end": 1796877000000,
         "series": "skin-cup"
       }
+    ],
+    "[\"S44_HotRanchCup_Mobile\",\"OCE\",1796882400000]": [
+      {
+        "fullEventId": "epicgames_S44_HotRanchCup_Mobile_OCE",
+        "windowId": "S44_HotRanchCup_Mobile_OCE",
+        "region": "OCE",
+        "start": 1796882400000,
+        "end": 1796886900000,
+        "series": "skin-cup"
+      }
     ]
   },
   "discoveryAttempts": {},
   "handoff": [
+    {
+      "eventId": "S44_HotRanchCup_Mobile",
+      "fullEventId": "epicgames_S44_HotRanchCup_Mobile_OCE",
+      "windowId": "S44_HotRanchCup_Mobile_OCE",
+      "region": "OCE",
+      "start": 1796882400000,
+      "end": 1796886900000,
+      "observedAt": 1796884172791,
+      "observedPlayers": 4
+    },
     {
       "eventId": "S44_HotRanchCup",
       "fullEventId": "epicgames_S44_HotRanchCup_NAW",
@@ -1170,7 +1350,7 @@
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "rateLimitCheckedAt": null,
-  "requestsThisRun": 0,
+  "requestsThisRun": 6,
   "maxRun": 12,
   "maxRolling24h": 48
 }
