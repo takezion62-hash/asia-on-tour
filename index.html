@@ -1150,10 +1150,10 @@
   <p class="earnings-explainer" id="ranking-completeness">このランキングは、ASIA ON TOURに掲載されている海外大会戦績をもとに集計しています。未掲載の大会があるため、選手の実際の全成績とは異なる場合があります。公式ランキングではありません。</p>
 </section><header class="player-directory-head"><h2 id="player-directory-title" tabindex="-1">選手カード一覧</h2><p>紹介文の続きは各選手の詳細プロフィールで確認できます。</p></header><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-players" type="search" placeholder="プレイヤー名を検索" aria-label="プレイヤー名検索"></div><select id="player-sort" aria-label="プレイヤーの並び順"><option value="prize">獲得賞金順</option><option value="name">選手名順</option><option value="events">戦績件数順</option><option value="favorite">★ お気に入り優先</option></select><label class="favorite-only-toggle"><input id="favorites-only" type="checkbox"> ★ お気に入りのみ</label></div><div class="players" id="all-players"></div><div class="player-list-controls"><p id="player-list-status" class="player-list-status" role="status" aria-live="polite"></p><button id="player-more" class="btn sm ghost" type="button" hidden>さらに60名表示</button></div></section>
       <section class="section" id="page-live" aria-labelledby="live-title">
-        <div class="live-hero"><p class="live-kicker">ASIA ON TOUR / LIVE TRACKER · PREVIEW</p><h1 class="big-title" id="live-title">LIVE TRACKER</h1><p class="live-copy">海外大会を地域別に追跡する観戦ページ。上部の集計シーズンに関係なく、現在の大会予定を日本時間で表示します。</p><p class="live-notice">試験運用：順位表は先頭最大5ページ・15分ごとの試験取得。開催時間内のみ（取得上限・遅延あり）。未取得の成績・賞金・参加人数を0件とは扱いません。</p></div>
+        <div class="live-hero"><p class="live-kicker">ASIA ON TOUR / LIVE TRACKER · PREVIEW</p><h1 class="big-title" id="live-title">LIVE TRACKER</h1><p class="live-copy">海外大会を地域別に追跡する観戦ページ。上部の集計シーズンに関係なく、現在の大会予定を日本時間で表示します。</p><p class="live-notice">手動更新：順位表APIは管理者の操作時のみ取得（先頭最大5ページ・開催時間内・取得上限あり）。表示済みデータはページ内で読み直します。未取得の成績・賞金・参加人数を0件とは扱いません。</p></div>
         <div class="live-stats"><div class="live-stat"><span>予定上は開催中</span><strong id="live-active-count">—</strong></div><div class="live-stat"><span>今後48時間の予定</span><strong id="live-upcoming-count">—</strong></div><div class="live-stat"><span title="取得済みのASIA選手分のみ集計">ASIA勢 暫定賞金</span><strong id="live-prize-total">未取得</strong></div></div>
         <div class="live-controls"><label for="live-region-filter">地域<select id="live-region-filter"><option value="all">全海外地域</option><option>OCE</option><option>ME</option><option>EU</option><option>BR</option><option>NAC</option><option>NAE</option><option>NAW</option></select></label><span class="live-source" id="live-clock"></span></div>
-        <p class="live-source" id="live-schedule-source"></p>
+        <p class="live-source" id="live-schedule-source"></p><div class="live-controls"><a class="btn ghost" href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/live-tracker-sync.yml" target="_blank" rel="noopener noreferrer">管理者：最新順位表を取得 ↗</a><span class="live-source">GitHubで Run workflow → 確認チェック → Run workflow。取得上限・待機時間あり。</span></div>
         <div class="panel live-panel" id="live-watch-panel"><h2>お気に入り・LIVE通知 <span>WATCHLIST</span></h2>
           <p class="live-timing">名鑑から選手を登録すると、暫定順位表で優先表示。取得範囲内での参加確認・VR増加・暫定賞金の新高値をこのページで通知します。初回取得は参加確認のみ。ページを開いている間の観測であり、プッシュ通知・確定賞金ではありません。</p>
           <div class="live-watch-controls"><label for="live-watch-input">選手名</label><input id="live-watch-input" list="live-watch-names" autocomplete="off" placeholder="名鑑の選手名"><datalist id="live-watch-names"></datalist><button type="button" class="btn sm" id="live-watch-add">★ 追加</button></div>
@@ -1294,7 +1294,7 @@
   <script src="./profile-layout.js?v=profile-tabs-v1-20261112" defer></script>
   <script src="./discovery.js?v=s44-nae-20261206" defer></script>
   <script src="./discovery-ui.js?v=1" defer></script>
-  <script src="./live-tracker.js?v=compact-20261210" defer></script>
+  <script src="./live-tracker.js?v=compact-manual-20261210" defer></script>
   <script src="./team-chemistry.js?v=1" defer></script>
   <script src="./calendar-art-policy.js?v=4-post-malone-20261210" defer></script>
   <script src="./app.js?v=tournament-search-compact-20261210" defer></script>

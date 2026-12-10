@@ -43,7 +43,7 @@
   try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.fortnite.com'&&u.pathname.startsWith('/competitive/events/')?u.href:null;}catch{return null;}
  }
  const FRESH=45*60000,DELAY=30*60000;
- function refreshHealth(sessions,snapshot,now,failed=false){
+ function refreshHealth(sessions,snapshot,now,failed=false,manual=false){
   const active=sessions.filter(s=>s.start<=now&&(s.state==='scheduled-active'||s.state==='unknown'&&now-s.start<4*HOUR));
   const checked=parse(snapshot?.checkedAt);
   const age=Number.isFinite(checked)&&checked<=now?Math.floor((now-checked)/60000):null;
@@ -55,6 +55,7 @@
   const overdue=missing.filter(s=>now-s.start>=DELAY);
   if(['rate-limited','shared-cooldown-or-recovery','daily-budget','provider-error'].includes(snapshot?.state))
    return {level:'warning',message:'一部の順位表が未更新：API制限・取得上限・取得エラーの状態を確認してください。',age,missing:missing.length};
+  if(manual)return {level:'pending',message:'手動更新待ち：最新の順位表は管理者の取得操作で更新されます。',age,missing:missing.length};
   if(overdue.length)return {level:'warning',message:'更新遅延：'+overdue.map(s=>s.region+' '+s.name).join(' / ')+' の30分以内の順位表取得を確認できません。',age,missing:missing.length};
   return {level:'pending',message:'大会開始直後・順位表取得待ち。',age,missing:missing.length};
  }
@@ -400,7 +401,7 @@
   const now=Date.now(),windows=snapshotWindows(state.snapshot,now,region);renderSnapshots(now,windows);renderPartialTeams(now);
   const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
-  const health=refreshHealth(rows,state.snapshot,now,state.snapshotError);
+  const health=refreshHealth(rows,state.snapshot,now,state.snapshotError,true);
   const indicator=document.getElementById('live-refresh-health');
   if(indicator){
    const message=health.message+' / 最終処理 '+(health.age===null?'未確認':health.age+'分前');

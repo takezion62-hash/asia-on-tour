@@ -1,31 +1,12 @@
 name: AOT LIVE TRACKER bounded refresh
 on:
-  schedule:
-    - cron: '8 * * * *'
-    - cron: '23 * * * *'
-    - cron: '38 * * * *'
-    - cron: '53 * * * *'
-  # Independent recovery opportunities when a trusted existing writer finishes.
-  workflow_run:
-    workflows:
-      - AOT safe results auto-sync
-      - AOT historical rule-verified result approval
-      - AOT verified participation archive
-      - AOT historical tournament calendar discovery
-    types: [completed]
-    branches: [main]
-  # A deployed collector fix can recover without waiting for the next cron.
-  # Never trigger from snapshot-only bot commits.
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/live-tracker-sync.yml'
-      - 'scripts/live-tracker-sync.cjs'
-      - 'scripts/partial-team-discovery.cjs'
-      - 'scripts/live-tracker-probe.cjs'
-      - 'scripts/live-tracker-handoff.cjs'
-      - 'schedule.json'
   workflow_dispatch:
+    inputs:
+      confirm_manual:
+        description: '管理者本人の操作で最新順位表を取得する（API予算・待機時間の制限あり）'
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -34,7 +15,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch' || github.event.workflow_run.event == 'push')))
+    if: github.repository == 'takezion62-hash/asia-on-tour' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.confirm_manual == true
+    env:
+      AOT_LIVE_MANUAL_CONFIRMED: 'true'
 
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -70,6 +53,11 @@ jobs:
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
             git fetch origin main
+            # Never replay a stale budget ledger or observations after source changes.
+            if ! git diff --quiet HEAD^ origin/main -- live-snapshot.json schedule.json tournaments.json tournament-rules.json players.json auto-sync-config.json history-sync-status.json auto-sync-status.json participation-status.json source-results/ scripts/; then
+              echo 'LIVE source changed; stop without another provider request'
+              exit 1
+            fi
             git rebase origin/main
           done
           exit 1
