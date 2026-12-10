@@ -2159,6 +2159,11 @@
     function renderProfileGrowth(name){
       const root=$('#growth-chart-content');
       if(!root)return;
+      const previousChart=root.querySelector('.growth-chart-scroll'),previousPicker=root.querySelector('.growth-period-picker');
+      const tableWasOpen=root.querySelector('.growth-data-details')?.open===true;
+      const previousFocus=document.activeElement;
+      const focusAttribute=['data-growth-grouping','data-growth-mode','data-growth-metric','data-growth-point'].find(attr=>previousFocus?.hasAttribute?.(attr)&&root.contains?.(previousFocus));
+      const focusValue=focusAttribute?previousFocus.getAttribute(focusAttribute):null;
       const report=growthReport(name),metric=AsiaGrowth.METRICS.find(x=>x.id===growthState.metric)||AsiaGrowth.METRICS[0];
       const points=AsiaGrowth.series(report,metric.id,growthState.mode);
       const controls='<div class="growth-controls">'
@@ -2173,24 +2178,33 @@
         return;
       }
       const current=points.find(p=>p.key===growthState.selectedKey)||points.at(-1);
-      const maxVal=Math.max(1,...points.map(point=>point.value));
-      const width=Math.max(640,Math.min(9000,points.length*68+100)),height=284;
-      const left=74,right=24,top=22,bottom=57,base=height-bottom;
-      const x=i=>left+(points.length>1?(width-left-right)*i/(points.length-1):0);
-      const y=value=>top+(base-top)*(1-value/maxVal);
+      const scale=AsiaGrowth.axisScale(points.map(point=>point.value),metric.id);
+      const axisWidth=76,height=284,top=22,bottom=43,base=height-bottom;
+      const width=Math.max(320,(root.clientWidth||640)-axisWidth-2,Math.min(9000,points.length*68+60));
+      const left=26,right=30;
+      const x=i=>points.length>1?left+(width-left-right)*i/(points.length-1):width/2;
+      const y=value=>top+(base-top)*(1-value/scale.max);
       const coords=points.map((p,i)=>[Number(x(i).toFixed(2)),Number(y(p.value).toFixed(2))]);
       const poly=coords.map(([px,py],i)=>(i?'L':'M')+px+' '+py).join(' ');
       const area='M'+coords[0][0]+' '+base+' '+poly.replace(/^M/,'L')+' L'+coords.at(-1)[0]+' '+base+' Z';
-      const activeIndex=points.indexOf(current),axisTicks=[0,.25,.5,.75,1].map(f=>{
-        const value=maxVal*f,py=y(value);
-        return '<line x1="'+left+'" y1="'+py+'" x2="'+(width-right)+'" y2="'+py+'" class="growth-gridline"/>'
-          +'<text x="'+(left-12)+'" y="'+(py+4)+'" text-anchor="end" class="growth-axis-value">'+escape(metric.id==='cash'?'$'+format(Math.round(value)):metric.id==='pr'?format(Math.round(value)):format(Math.round(value)))+'</text>';
+      const activeIndex=points.indexOf(current);
+      const axisTicks=scale.ticks.map(value=>'<line x1="0" y1="'+y(value)+'" x2="'+width+'" y2="'+y(value)+'" class="growth-gridline"/>').join('');
+      const axisText=scale.ticks.map(value=>{
+        const label=Number(value).toLocaleString('ja-JP',{maximumFractionDigits:metric.decimals});
+        return '<text x="'+(axisWidth-9)+'" y="'+(y(value)+4)+'" text-anchor="end" class="growth-axis-value">'+escape(label)+'</text>';
       }).join('');
-      const every=Math.max(1,Math.ceil(points.length/8));
-      const axisLabels=points.map((point,i)=>(i%every===0||i===points.length-1)
-        ?'<text x="'+x(i)+'" y="'+(height-18)+'" text-anchor="middle" class="growth-axis-label">'+escape(point.label)+'</text>':'').join('');
+      const axisSvg='<svg class="growth-y-axis" width="'+axisWidth+'" height="'+height+'" viewBox="0 0 '+axisWidth+' '+height+'" role="img" aria-label="'+escape(metric.label+'（'+metric.unit+'）の縦軸：0〜'+scale.max)+'">'+axisText+'</svg>';
+      const axisLabels=AsiaGrowth.axisLabelIndices(points.length).map(i=>{
+        const anchor=points.length===1?'middle':i===0?'start':i===points.length-1?'end':'middle';
+        return '<text x="'+x(i)+'" y="'+(height-15)+'" text-anchor="'+anchor+'" class="growth-axis-label">'+escape(points[i].label)+'</text>';
+      }).join('');
       const dots=coords.map(([px,py],i)=>'<circle cx="'+px+'" cy="'+py+'" r="'+(points[i].key===current.key?6:3.5)+'" class="'+(points[i].key===current.key?'growth-dot is-selected':'growth-dot')+'"/>').join('');
       const activeX=x(activeIndex),activeY=y(current.value);
+      // Non-overlapping pointer targets; period buttons provide the same keyboard operation.
+      const hitTargets=points.map((p,i)=>{
+        const from=i===0?0:(x(i-1)+x(i))/2,to=i===points.length-1?width:(x(i)+x(i+1))/2;
+        return '<rect x="'+from+'" y="'+top+'" width="'+(to-from)+'" height="'+(base-top)+'" class="growth-hit" data-growth-point="'+escape(p.key)+'" aria-hidden="true"/>';
+      }).join('');
       const svg='<svg class="growth-svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-labelledby="growth-svg-title growth-svg-desc">'
         +'<title id="growth-svg-title">'+escape(name)+' · '+escape(metric.label)+'の'+(growthState.mode==='cumulative'?'累計':'期間別')+'推移</title>'
         +'<desc id="growth-svg-desc">出典確認済みの掲載戦績を'+(growthState.grouping==='month'?'月別':'シーズン別')+'に集計した折れ線グラフ。下の期間ボタンから数値を確認できます。</desc>'
@@ -2198,9 +2212,9 @@
         +axisTicks+axisLabels+'<path d="'+area+'" fill="url(#growth-area-fill)"/>'
         +(points.length>1?'<path d="'+poly+'" class="growth-trend-line"/>':'')
         +'<line x1="'+activeX+'" y1="'+top+'" x2="'+activeX+'" y2="'+base+'" class="growth-guide"/>'
-        +dots+'<circle cx="'+activeX+'" cy="'+activeY+'" r="10" class="growth-dot-halo"/></svg>';
+        +dots+'<circle cx="'+activeX+'" cy="'+activeY+'" r="10" class="growth-dot-halo"/>'+hitTargets+'</svg>';
       const values=points.map(point=>'<button type="button" class="growth-period-button" data-growth-point="'+escape(point.key)+'" aria-pressed="'+(point.key===current.key)+'">'
-        +'<span>'+escape(point.label)+'</span><strong>'+escape(growthValue(point.value,metric.id))+'</strong></button>').join('');
+        +'<span>'+escape(point.label)+(point.key===current.key?' <span class="growth-selected-mark" aria-hidden="true">✓</span>':'')+'</span><strong>'+escape(growthValue(point.value,metric.id))+'</strong></button>').join('');
       const peak=points.reduce((best,p)=>(p.period[metric.id]>best.period[metric.id]?p:best),points[0]);
       const last=points.at(-1);
       const detail='<div class="growth-detail" aria-live="polite"><div><small>選択期間</small><strong>'+escape(current.label)+'</strong>'
@@ -2209,19 +2223,36 @@
         +'<span>'+escape(metric.label)+'</span></div>'
         +'<div><small>期間別の最高記録</small><strong>'+escape(growthValue(peak.period[metric.id],metric.id))+'</strong>'
         +'<span>'+escape(peak.label)+'</span></div></div>';
-      const table='<details class="growth-data-details"><summary>すべての期間の数値を表で見る</summary>'
+      const table='<details class="growth-data-details"'+(tableWasOpen?' open':'')+'><summary><span>すべての期間の数値を表で見る</span><span class="growth-disclosure" aria-hidden="true"></span></summary>'
         +'<div class="growth-table-wrap"><table><thead><tr><th>期間</th><th>掲載数</th><th>'+escape(metric.label)+'（'+(growthState.mode==='cumulative'?'累計':'期間別')+'）</th></tr></thead><tbody>'
         +points.map(point=>'<tr><th>'+escape(point.label)+'</th><td>'+format(point.records)+'件</td><td>'+escape(growthValue(point.value,metric.id))+'</td></tr>').join('')
         +'</tbody></table></div></details>';
       root.innerHTML=controls+detail
-        +'<div class="growth-chart-scroll" tabindex="0" aria-label="期間推移のグラフ。横スクロールできます">'+svg+'</div>'
+        +'<div class="growth-chart-unit">'+escape(metric.label)+' <span>（'+escape(metric.unit)+'）</span></div>'
+        +'<div class="growth-chart-frame">'+axisSvg+'<div class="growth-chart-scroll" tabindex="0" aria-label="期間推移のグラフ。横スクロールできます">'+svg+'</div></div>'
         +'<div class="growth-period-picker" role="group" aria-label="数値を確認する期間">'+values+'</div>'
         +table
         +'<p class="growth-footnote">※ グラフは選択中のシーズンに関係なく全期間の確認済み掲載戦績から計算します。未掲載の月は「掲載0件」であり大会への不参加を意味しません。AOT PRは現行の計算式を過去の掲載記録へ適用した参考推移であり、当時の公式PRや順位ではありません。賞金は確認済みの個人現金額のみ。決勝出場は順位が確認済みの決勝（Practice等を含む）、決勝TOP3は確認済みの賞金決勝のみ。シーズン未確認の戦績はシーズン別グラフには含めません。</p>';
-      // Show the latest result on first open without disrupting later manual
-      // point selection, and keep the drawn line legible on narrow screens.
-      const chart=root.querySelector('.growth-chart-scroll');
-      if(chart&&growthState.selectedKey===null)chart.scrollLeft=chart.scrollWidth;
+      // Reveal only within horizontal containers: never scroll the page vertically.
+      const chart=root.querySelector('.growth-chart-scroll'),picker=root.querySelector('.growth-period-picker');
+      if(chart){
+        chart.scrollLeft=previousChart?.scrollLeft||0;
+        if(activeX+24>chart.scrollLeft+chart.clientWidth)chart.scrollLeft=activeX+24-chart.clientWidth;
+        else if(activeX-24<chart.scrollLeft)chart.scrollLeft=Math.max(0,activeX-24);
+      }
+      if(picker){
+        picker.scrollLeft=previousPicker?.scrollLeft||0;
+        const selected=picker.querySelector('[aria-pressed="true"]');
+        if(selected){
+          const outer=picker.getBoundingClientRect(),inner=selected.getBoundingClientRect();
+          if(inner.right>outer.right-4)picker.scrollLeft+=inner.right-outer.right+4;
+          else if(inner.left<outer.left+4)picker.scrollLeft-=outer.left-inner.left+4;
+        }
+      }
+      if(focusAttribute){
+        const replacement=Array.from(root.querySelectorAll('button['+focusAttribute+']')).find(el=>el.getAttribute(focusAttribute)===focusValue);
+        replacement?.focus({preventScroll:true});
+      }
     }
 
     function renderProfile(name){
