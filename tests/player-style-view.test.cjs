@@ -73,3 +73,26 @@ test('分析と選手比較の折りたたみは初期状態で閉じており�
  assert.match(compare,/閉じる ⌃/);
  assert.match(compare,/id="compare-style-title"/);
 });
+
+test('mixed scopes prioritize observed facts and preserve withheld axes inside a closed disclosure',()=>{
+ const r=report();r.filters={...r.filters,season:'all',team:'all',mode:'all',series:'all'};
+ r.specialties={};r.recommendedScope={season:'S42',team:'solo',mode:'battle-royale',series:'victory-cup'};
+ r.axes={regional:{reason:'地域比較の根拠不足'},format:{reason:'形式別記録不足'},finalStrength:{vrRate:.25,recorded:4,top10:1,top10Rate:.25},growth:{ready:false,reason:'成長比較の根拠不足'}};
+ const before=JSON.stringify(r),html=view.profile(r);
+ const pending=html.indexOf('<details class="style-pending"');
+ assert.ok(pending>0);assert.ok(html.indexOf('style-region-facts')<pending);
+ assert.ok(html.indexOf('data-style-axis="final"')<pending);
+ assert.ok(html.indexOf('data-style-axis="region"')>pending);
+ assert.ok(html.indexOf('data-style-axis="format"')>pending);
+ assert.ok(html.indexOf('data-style-axis="growth"')>pending);
+ assert.match(html,/地域比較の根拠不足/);assert.match(html,/成長比較の根拠不足/);
+ assert.match(html,/data-style-scope-pick/);assert.match(html,/おすすめの分析条件/);
+ assert.match(html,/効率比較なし（形式混在）/);
+ assert.doesNotMatch(html,/だょ|ないょ|できるょ|そろえてね/);
+ assert.equal(JSON.stringify(r),before);
+});
+test('specific scope continues to show all four axis cards without hiding them',()=>{
+ const html=view.profile(report());
+ assert.equal((html.match(/data-style-axis=/g)||[]).length,4);
+ assert.doesNotMatch(html,/<details class="style-pending"/);
+});

@@ -245,3 +245,22 @@
 .style-overall-axes dd{margin:0;font-size:18px;font-weight:900;color:#ffdb5b;font-variant-numeric:tabular-nums}
 .style-overall-axes small{grid-column:1/-1;font-size:10px;color:#b6c8e3}
 @media(max-width:640px){.style-overall-grid{grid-template-columns:minmax(0,1fr)}.style-overall-grid svg{max-width:340px}.style-overall-axes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Evidence-first profile: keep observed facts ahead of deferred comparisons. */
+.profile-style .style-overview .style-preset{display:grid;gap:5px;width:100%;min-height:48px;text-align:left;line-height:1.5;box-sizing:border-box;padding:13px 15px;background:#593d55;border-color:#c6a4d2}
+.profile-style .style-preset-kicker{font-size:10px;letter-spacing:.06em;color:#e7caef}
+.profile-style .style-preset small{font-size:11px;font-weight:500;color:#e1d1e9}
+.profile-style .style-preset:hover{background:#704b69}
+.style-pending{margin:16px 0;border:1px solid #51607f;border-radius:12px;background:#142238;min-width:0}
+.style-pending>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 13px;cursor:pointer;list-style:none;box-sizing:border-box}
+.style-pending>summary::-webkit-details-marker{display:none}
+.style-pending>summary::marker{content:""}
+.style-pending>summary strong,.style-pending>summary small{display:block}
+.style-pending>summary strong{color:#d5e5fc;font-size:13px}
+.style-pending>summary small{color:#acbdd4;font-size:11px;margin-top:3px}
+.style-pending>summary:focus-visible{outline:2px solid #9de8f7;outline-offset:3px}
+.style-pending-chevron{flex:0 0 8px;height:8px;border:solid #c4eaf6;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 0}
+.style-pending[open] .style-pending-chevron{transform:rotate(225deg);margin:4px 4px 0 0}
+.style-pending-body{padding:0 12px 12px;min-width:0}
+.style-region b{word-break:normal;overflow-wrap:break-word;line-break:strict;line-height:1.5}
+@media(max-width:640px){.style-overall-axes>div:last-child:nth-child(odd){grid-column:1/-1}.profile-style .style-preset{padding:12px}.style-pending-body{padding:0 10px 10px}}
