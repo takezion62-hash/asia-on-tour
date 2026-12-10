@@ -20,7 +20,24 @@ test('player profile loads their verified participation without counting it as a
  await expect(page.locator('#participation-profile')).toBeVisible();
  await expect(page.locator('#participation-profile')).toContainText('海外大会の出場戦績');
  await expect(page.locator('#participation-profile .participation-count')).toContainText('件の出場戦績');
- await expect(page.locator('#participation-profile tbody tr').first()).toBeVisible();
+ const panel=page.locator('#participation-profile'),first=panel.locator('tbody tr').first();
+ await expect(first).toBeVisible();
+ await expect(panel.locator('.participation-count')).toContainText('新しい順');
+ await page.setViewportSize({width:390,height:844});
+ await expect(first).toHaveCSS('display','grid');
+ await expect(first.locator('.participation-card-event')).toBeVisible();
+ await expect(first.locator('.participation-card-status')).toBeVisible();
+ await expect(first.locator('.participation-card-source a')).toBeVisible();
+ await expect(first.locator('.participation-full-team')).toBeHidden();
+ await expect(first.locator('.participation-mobile-label')).toHaveCount(4);
+ await expect(first.locator('.participation-mobile-label').first()).toBeVisible();
+ const fits=await first.evaluate(row=>{const r=row.getBoundingClientRect();return [...row.querySelectorAll(':scope > td')].filter(c=>getComputedStyle(c).display!=='none').every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1&&c.scrollWidth<=c.clientWidth+2;});});
+ expect(fits).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+ await page.setViewportSize({width:1280,height:900});
+ await expect(first).toHaveCSS('display','table-row');
+ await expect(first.locator('.participation-full-team')).toBeVisible();
+ await expect(first.locator('.participation-mobile-label').first()).toBeHidden();
 });
 
 test('AOT PR credits lower-ranked verified participation once, without breakthrough, money or achievement claims',async({page})=>{
