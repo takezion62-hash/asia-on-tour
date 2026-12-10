@@ -126,6 +126,10 @@ for(let start=0;start<tournamentModeCases.length;start+=3){
   test('大会タグ検索をデータから照合する ('+group.join(', ')+')',async({page})=>{
     test.setTimeout(180_000);
     await openTournamentCatalogForTest(page);
+    const advanced=page.locator('#tournament-advanced-filters');
+    await expect(advanced).not.toHaveAttribute('open','');
+    await advanced.locator('summary').click();
+    await expect(page.locator('#tournament-mode')).toBeVisible();
     for(const mode of group){
       await page.locator('#tournament-mode').selectOption(mode);
       const matching=unifiedRows.filter(r=>(tournamentFor(r,data)?.mode||'unknown')===mode);
@@ -138,6 +142,24 @@ for(let start=0;start<tournamentModeCases.length;start+=3){
 test('大会URLをデータから照合する（実リンク・再読み込み）',async({page})=>{
   test.setTimeout(180_000);
   await openTournamentCatalogForTest(page);
+  // Exercise the real incremental-render control, not hidden DOM or forced clicks.
+  const cards=page.locator('#tournament-list [data-tournament-id]');
+  const more=page.locator('#tournament-more');
+  const status=page.locator('#tournament-list-status');
+  const total=tournamentIds.length;
+  let shown=Math.min(30,total);
+  await expect(cards).toHaveCount(shown);
+  await expect(status).toHaveText('全'+total.toLocaleString('ja-JP')+'大会中 '+shown.toLocaleString('ja-JP')+'大会を表示');
+  while(shown<total){
+    await expect(more).toBeVisible();
+    await more.click();
+    shown=Math.min(shown+30,total);
+    await expect(cards).toHaveCount(shown);
+    await expect(status).toHaveText('全'+total.toLocaleString('ja-JP')+'大会中 '+shown.toLocaleString('ja-JP')+'大会を表示');
+  }
+  await expect(more).toBeHidden();
+  const allIds=await cards.evaluateAll(es=>es.map(e=>e.dataset.tournamentId));
+  expect(allIds.sort()).toEqual([...tournamentIds].sort());
   const id=tournamentIds[0];
   const link=page.locator('[data-open-tournament="'+id+'"]');
   await expect(link).toHaveAttribute('href','#tournament='+encodeURIComponent(id));
