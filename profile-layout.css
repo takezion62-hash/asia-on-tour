@@ -124,3 +124,17 @@
  #profile-content .profile-history-metrics>div:first-child{border-color:#665487;background:#25223b}
  #profile-content .profile-history-metrics .profile-history-prize{padding:9px}
 }
+
+/* Profile stats: neutral period label, readable names and compact PR explanation. */
+#profile-content .aot-pr-profile .aot-pr-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
+#profile-content .aot-pr-profile .aot-pr-appearances{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 14px}
+#profile-content .aot-pr-appearances dt{margin:0;font-size:12px}
+#profile-content .aot-pr-profile-rules{margin-top:10px;padding-top:10px;border-top:1px solid #47415d}
+#profile-content .aot-pr-profile-rules>summary{min-height:36px;cursor:pointer;font-size:12px;font-weight:800;color:#d1c2fc;line-height:1.5;padding:7px 0}
+#profile-content .aot-pr-profile-rules>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+#profile-content .aot-pr-profile-rules .aot-pr-method{margin:6px 0 0}
+@media(max-width:640px){
+ #profile-content .profile-name{font-size:clamp(18px,5.5vw,28px);line-height:1.35;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+ #profile-content .aot-pr-profile .aot-pr-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #profile-content .aot-pr-profile-rules>summary{min-height:44px;align-content:center}
+}
