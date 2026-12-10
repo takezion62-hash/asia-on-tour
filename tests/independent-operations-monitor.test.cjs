@@ -53,4 +53,5 @@ test('annotated JST ledger timestamps remain valid',()=>{
  assert.equal(jst(end),Date.parse('2026-12-04T12:49:00Z'));
  assert.equal(heartbeat([row('quality','PARTIAL',start,end)],now).find(r=>r.role==='quality').code,'partial');
  assert.ok(Number.isNaN(jst('2026-12-04 21:49 JST garbage')));
+ assert.ok(Number.isNaN(jst('2026-12-04 21:49 JST（概算)')));
 });

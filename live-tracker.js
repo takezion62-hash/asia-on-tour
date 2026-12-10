@@ -43,7 +43,7 @@
   try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='www.fortnite.com'&&u.pathname.startsWith('/competitive/events/')?u.href:null;}catch{return null;}
  }
  const FRESH=45*60000,DELAY=30*60000;
- function refreshHealth(sessions,snapshot,now,failed=false){
+ function refreshHealth(sessions,snapshot,now,failed=false,manual=false){
   const active=sessions.filter(s=>s.start<=now&&(s.state==='scheduled-active'||s.state==='unknown'&&now-s.start<4*HOUR));
   const checked=parse(snapshot?.checkedAt);
   const age=Number.isFinite(checked)&&checked<=now?Math.floor((now-checked)/60000):null;
@@ -55,6 +55,7 @@
   const overdue=missing.filter(s=>now-s.start>=DELAY);
   if(['rate-limited','shared-cooldown-or-recovery','daily-budget','provider-error'].includes(snapshot?.state))
    return {level:'warning',message:'一部の順位表が未更新：API制限・取得上限・取得エラーの状態を確認してください。',age,missing:missing.length};
+  if(manual)return {level:'pending',message:'手動更新待ち：最新の順位表は管理者の取得操作で更新されます。',age,missing:missing.length};
   if(overdue.length)return {level:'warning',message:'更新遅延：'+overdue.map(s=>s.region+' '+s.name).join(' / ')+' の30分以内の順位表取得を確認できません。',age,missing:missing.length};
   return {level:'pending',message:'大会開始直後・順位表取得待ち。',age,missing:missing.length};
  }
@@ -319,6 +320,12 @@
   const help=el('p','live-timing',state.snapshotError?'通信失敗のため集計停止中':'取得済み・45分以内の開催中成績のみ集計。未取得・不明・古いデータは除外。全大会の実績や確定賞金ではありません。');
   panel.append(help);
   if(data.known||data.unknown)panel.append(el('p','live-timing','賞金算定可能 '+data.known+' チーム / 未算定 '+data.unknown+' チーム（選択地域）'));
+  const hasRankings=data.prizes.length>0||Object.values(data.groups).some(list=>list.length>0);
+  panel.closest('.live-panel')?.classList.toggle('live-compact-panel',!hasRankings);
+  if(!hasRankings){
+   panel.append(el('p','live-empty',state.snapshotError?'通信失敗：暫定賞金・キルランキングを表示できません。':data.known||data.unknown?'取得範囲内のプラス賞金見込み・キルランキング対象データはありません。':'暫定賞金・キルランキングは未取得です。参加者や賞金が0という意味ではありません。'));
+   return;
+  }
   const prize=el('div','live-analysis-box');prize.append(el('strong',null,'暫定賞金ランキング（ASIA選手分・チーム別）'));
   if(!data.prizes.length)prize.append(el('p','live-empty','取得範囲内のプラス賞金見込みは未確認。'));
   else for(const r of data.prizes.slice(0,10))prize.append(el('p','live-timing',r.players.join(' / ')+' · '+r.region+' '+r.event+' · '+usd(r.prize.asia)+'（各 '+usd(r.prize.perPlayer)+'）'));
@@ -348,6 +355,7 @@
   const checked=parse(state.snapshot?.checkedAt);
   const label={checked:'取得処理済み','rate-limited':'API制限で停止','shared-cooldown-or-recovery':'API制限・回復待ち','daily-budget':'24時間の取得上限に到達','provider-error':'取得エラー','no-scheduled-window':'予定上の対象なし',idle:'未取得','not-collected':'未取得'};
   status.textContent=(state.snapshotError?'最新データの読み込み失敗 / ':'')+(label[state.snapshot?.state]||'未取得')+(Number.isFinite(checked)?' · 最終処理 '+stamp(checked)+' JST':'');
+  target.closest('.live-panel')?.classList.toggle('live-compact-panel',!windows.length);
   if(!windows.length){target.append(el('p','live-empty','現在表示できる順位表は未取得です。参加者がいないことを意味しません。'));return;}
   for(const w of windows){
    const card=el('article','live-event');
@@ -393,7 +401,7 @@
   const now=Date.now(),windows=snapshotWindows(state.snapshot,now,region);renderSnapshots(now,windows);renderPartialTeams(now);
   const rows=buildSessions(state.schedule.sessions,state.history,now,region,state.snapshot?.knownWindows||{});
   const active=rows.filter(r=>r.state==='scheduled-active'),unknown=rows.filter(r=>r.state==='unknown'),upcoming=rows.filter(r=>r.state==='upcoming');
-  const health=refreshHealth(rows,state.snapshot,now,state.snapshotError);
+  const health=refreshHealth(rows,state.snapshot,now,state.snapshotError,true);
   const indicator=document.getElementById('live-refresh-health');
   if(indicator){
    const message=health.message+' / 最終処理 '+(health.age===null?'未確認':health.age+'分前');
@@ -409,9 +417,12 @@
    if(!list.length){target.append(el('p','live-empty',id==='live-current-list'?'開催予定時刻に該当する大会は見つかりません。開催中の大会がないと確定したわけではありません。':'今後48時間の掲載予定はありません。'));continue;}
    for(const r of list){
     const card=el('article','live-event');const meta=el('div','live-event-meta');
-    meta.append(el('span','live-region',r.region),el('span','live-state '+r.state,r.state==='upcoming'?'開催予定':r.state==='scheduled-active'?'予定上は開催中':'開始予定時刻経過・終了時刻不明'));
+    // A scheduled start is not proof of a match in progress.
+    const possible=r.state==='unknown'&&now-r.start<4*HOUR;
+    const statusText=r.state==='upcoming'?'開催予定':r.state==='scheduled-active'?'● 予定上は開催中':possible?'● 進行中の可能性':'終了時刻不明';
+    meta.append(el('span','live-region',r.region),el('span','live-state '+r.state+(possible?' possible-active':''),statusText));
     const title=el('h3',null,r.name);
-    const timing=el('p','live-timing',r.round+' · '+stamp(r.start)+' JST'+(r.end?' ～ '+stamp(r.end)+' JST':' / 終了時刻未確認'));
+    const timing=el('p','live-timing',r.round+' · '+stamp(r.start)+' JST'+(r.end?' ～ '+stamp(r.end)+' JST':r.state==='unknown'?' / 開始予定時刻経過・終了時刻不明':' / 終了時刻未確認'));
     const footer=el('div','live-event-footer');
     const hasSnapshot=windows.some(w=>w.eventId===r.eventId&&w.region===r.region&&w.start===r.start);
     footer.append(el('span','live-unavailable',hasSnapshot?'暫定順位表を上に表示':'順位表・ASIA勢の成績：未取得'));

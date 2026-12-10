@@ -23,16 +23,23 @@
     return months.get(month);
   };
   const members=r=>Array.isArray(r.players)&&r.players.length?r.players:[r.player];
-  const heading=r=>r.qualification==='outside-cutoff'?'通過圏外':'出場確認';
-  const rowHtml=r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.region)+'</td><td>#'+fmt(r.rank)+'</td>'
-    +'<td>'+esc(members(r).join(' / '))+'</td><td><strong>'+esc(r.event)+'</strong><small>'+esc(r.round)+'</small>'
-    +(typeof AotTrackerSummary!=='undefined'?'<details class="participation-tracker-details"><summary>基本スタッツ</summary>'+AotTrackerSummary.render(r)+'</details>':'')+'</td>'
-    +'<td>'+fmt(r.points)+'</td><td>'+fmt(r.kills)+'</td><td>'+fmt(r.vrs)+'</td><td>'+fmt(r.matches)+'</td>'
-    +'<td><span class="participation-tag">'+esc(heading(r))+'</span></td>'
-    +'<td><a target="_blank" rel="noopener noreferrer" href="'+esc(r.source)+'">出典 ↗</a></td></tr>';
-  const buildTable=rows=>{
+  const heading=r=>r.stage==='予選'?(r.qualification==='outside-cutoff'?'予選（通過圏外）':'予選（参加確認）'):r.qualification==='outside-cutoff'?'通過圏外':'出場確認';
+  // Keep one semantic table and one set of tracker details. On narrow screens
+  // the same cells form cards, with only the other team members shown.
+  const rowHtml=(r,name)=>{
+    const team=members(r),partners=team.filter(n=>n!==name);
+    const metric=(label,value)=>'<td role="cell" class="participation-card-metric"><span class="participation-mobile-label">'+label+'</span>'+fmt(value)+'</td>';
+    return '<tr role="row"><td role="cell" class="participation-card-date">'+esc(r.date)+'</td><td role="cell" class="participation-card-region">'+esc(r.region)+'</td><td role="cell" class="participation-card-rank">'+(Number.isSafeInteger(r.rank)?'#'+fmt(r.rank):'—')+'</td>'
+      +'<td role="cell" class="participation-card-team'+(partners.length?'':' is-solo')+'"><span class="participation-full-team">'+esc(team.join(' / '))+'</span><span class="participation-mobile-team">相方：'+esc(partners.join(' / '))+'</span></td>'
+      +'<td role="cell" class="participation-card-event"><strong>'+esc(r.event)+'</strong><small>'+esc(r.round)+'</small>'
+      +(typeof AotTrackerSummary!=='undefined'?'<details class="participation-tracker-details"><summary>基本スタッツ</summary>'+AotTrackerSummary.render(r)+'</details>':'')+'</td>'
+      +metric('Pt',r.points)+metric('キル',r.kills)+metric('VR',r.vrs)+metric('試合',r.matches)
+      +'<td role="cell" class="participation-card-status"><span class="participation-tag">'+esc(heading(r))+'</span></td>'
+      +'<td role="cell" class="participation-card-source"><a target="_blank" rel="noopener noreferrer" href="'+esc(r.source)+'">出典 ↗</a></td></tr>';
+  };
+  const buildTable=(rows,name)=>{
     if(!rows.length)return '<p class="participation-empty">この条件の出場戦績はまだありません</p>';
-    return '<div class="participation-scroll"><table class="participation-table"><thead><tr><th>日付</th><th>地域</th><th>順位</th><th>選手</th><th>大会 / ラウンド</th><th>Pt</th><th>キル</th><th>VR</th><th>試合</th><th>区分</th><th>出典</th></tr></thead><tbody>'+rows.map(rowHtml).join('')+'</tbody></table></div>';
+    return '<div class="participation-scroll"><table class="participation-table" role="table" aria-label="海外大会の出場戦績（新しい順）"><thead role="rowgroup"><tr role="row">'+['日付','地域','順位','選手','大会 / ラウンド','Pt','キル','VR','試合','区分','出典'].map(label=>'<th scope="col" role="columnheader">'+label+'</th>').join('')+'</tr></thead><tbody role="rowgroup">'+rows.map(r=>rowHtml(r,name)).join('')+'</tbody></table></div>';
   };
   const sortRows=rows=>rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||a.rank-b.rank||a.event.localeCompare(b.event));
 
@@ -56,7 +63,7 @@
       const results=await Promise.all(player.months.map(getMonth));
       if(requestId!==profileSequence||!section.isConnected)return;
       const rows=sortRows(results.flat().filter(r=>members(r).includes(name)));
-      target.innerHTML='<p class="participation-count">'+fmt(rows.length)+'件の出場戦績</p>'+buildTable(rows.slice(0,40));
+      target.innerHTML='<p class="participation-count">'+fmt(rows.length)+'件の出場戦績 · 新しい順</p>'+buildTable(rows.slice(0,40),name);
       if(rows.length>40)target.insertAdjacentHTML('beforeend','<p class="participation-note">新しい順に40件表示。全件は通常の遠征結果で確認できます。</p>');
     }catch(error){if(requestId===profileSequence&&section.isConnected)target.textContent=error.message}
   }

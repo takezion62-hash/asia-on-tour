@@ -262,29 +262,22 @@ test('live tracker measurement is explicitly approved, manual-only and read-only
 
 test('live refresh shares provider queue and publishes only the provisional snapshot',()=>{
  const w=read('live-tracker-sync.yml');
- for(const minute of [8,23,38,53])assert.ok(w.includes("cron: '"+minute+" * * * *'"));
- assert.match(w,/workflow_dispatch:/);
- assert.doesNotMatch(w,/^  pull_request:/m);
- assert.match(w,/workflow_run:\s*\n\s*workflows:/);
- assert.match(w,/types: \[completed\]/);
- assert.match(w,/github\.event\.workflow_run\.head_branch == 'main'/);
- assert.match(w,/github\.event\.workflow_run\.head_repository\.full_name == github\.repository/);
+ assert.match(w,/^on:\s*\n  workflow_dispatch:/m);
+ assert.doesNotMatch(w,/^  (?:schedule|push|workflow_run|pull_request):/m);
+ assert.match(w,/confirm_manual:/);
+ assert.match(w,/inputs\.confirm_manual == true/);
+ assert.match(w,/github\.actor == github\.repository_owner/);
+ assert.match(w,/github\.triggering_actor == github\.repository_owner/);
+ assert.match(w,/github\.event_name == 'workflow_dispatch'/);
  assert.match(w,/node scripts\/live-tracker-sync\.cjs --check-due/);
  assert.match(w,/if: steps\.due\.outputs\.due == 'true'/);
- const push=w.slice(w.indexOf('  push:'),w.indexOf('  workflow_dispatch:'));
- assert.match(push,/branches: \[main\]/);
- assert.doesNotMatch(push,/live-snapshot\.json/);
- for(const file of ['auto-sync.yml','history-sync.yml','participation-sync.yml','calendar-history.yml']){
-  const name=read(file).match(/^name: (.+)$/m)[1];
-  assert.ok(w.includes('- '+name),file);
- }
  assert.match(w,/group: aot-provider-results-main/);
  assert.match(w,/cancel-in-progress: false/);
- assert.match(w,/if: github\.ref == 'refs\/heads\/main'/);
+ assert.match(w,/github\.ref == 'refs\/heads\/main'/);
  assert.match(w,/node --test tests\/live-tracker-sync\.test\.cjs/);
  assert.match(w,/git add -- live-snapshot\.json/);
  assert.match(w,/git diff --cached --name-only/);
- assert.doesNotMatch(w,/git add -A|git push [^\n]*--force|source-results|--apply/);
+ assert.doesNotMatch(w,/git add -A|git add[^\n]*source-results|git push [^\n]*--force|--apply/);
 });
 
 

@@ -178,7 +178,8 @@ test('S43海外開催予定を結果と別に表示し、日本時間とEpic公�
  await expect(event).toContainText('開催日程のみ確認');
  await expect(event.locator('a')).toHaveAttribute('href',/fortnite\.com\/competitive\/events\/S43_ReloadZBDuosCashCup/);
  await expect(page.locator('.calendar-month-head small')).toContainText('予定');
- await expect(page.locator('.calendar-day-upcoming-count').first()).toBeVisible();
+ if(page.viewportSize().width<=640)await expect(page.locator('.calendar-mobile-count').first()).toBeVisible();
+  else await expect(page.locator('.calendar-day-upcoming-count').first()).toBeVisible();
  await expect(page.locator('.calendar-note')).toContainText('FNCS Division 1以外のFNCS');
  expect(errors).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
@@ -559,4 +560,58 @@ test('Solo Series Finals calendar has Day1 and Day2 dates, cumulative cash only 
  await expect(cumulative).toHaveCount(1);
  await expect(cumulative).toContainText('賞金は1回のみ集計');
  await expect(page.locator('[data-scheduled-id="epicgames_S39_SoloSeriesCupFinal_NAW/S39_SoloSeriesCupFinal_Day2_NAW"]')).toHaveCount(0);
+});
+
+test('official event art previews deduplicate regions, preserve day details and fall back safely',async({page})=>{
+  const date='2026-12-07';
+  const fixture=(region,eventId,name)=>({id:eventId+'-'+region,seasonId:'S44',eventId,name,region,series:'ranked-cup',mode:'battle-royale',round:'Event 1 · Round 1',stage:'単一ラウンド',startUtc:date+'T09:00:00Z',dateJst:date,timeJst:'18:00',url:'https://www.fortnite.com/competitive/events/'+eventId+'/?region='+region});
+  const sessions=[fixture('ME','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('EU','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),fixture('ME','S44_UnknownFixture','Unknown fixture'),{...fixture('ME','S44_RankedCupSolo','Solo Ranked Cup Battle Royale'),id:'duplicate-same-event'}];
+  await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,seasonId:'S44',seasonLabel:'CH8 S1',checkedAt:date,timezone:'Asia/Tokyo',sessions})}));
+  await page.route('**/calendar-history/2026-12.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,month:'2026-12',sessions:[]})}));
+  // Exercise the real enabled production policy, not an opt-in fixture.
+  await page.route('https://cdn2.unrealengine.com/**',route=>route.abort());
+  await page.goto('/?season=all#calendar?month=2026-12&date='+date+'&scope=scheduled');
+  const day=page.locator('[data-calendar-day="'+date+'"]');
+  const preview=day.locator('[data-calendar-preview-event="S44_RankedCupSolo"]');
+  await expect(preview).toHaveCount(1);
+  await expect(preview.locator('img')).toHaveAttribute('src',/^https:\/\/cdn2\.unrealengine\.com\//);
+  await expect(preview.locator('img')).toHaveAttribute('loading','lazy');
+  await expect(preview.locator('img')).toHaveCSS('object-fit','contain');
+  await expect(preview.locator('.calendar-preview-name')).toContainText('Solo Ranked Cup Battle Royale');
+  await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"]')).toHaveCount(1);
+  await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"] img')).toHaveCount(0);
+  await expect(day.locator('[data-calendar-preview-event="S44_UnknownFixture"]')).toContainText('Unknown fixture');
+  await day.click();
+  await expect(page.locator('.calendar-upcoming-event')).toHaveCount(3);
+  await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Solo Ranked Cup Battle Royale'})).toHaveCount(2);
+  await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Unknown fixture'})).toBeVisible();
+  await expect(page.locator('.calendar-art-credit')).toHaveCount(2);
+  await expect(page.locator('.calendar-art-credit a').first()).toHaveAttribute('href',/^https:\/\/www\.fortnite\.com\/competitive\/events\/S44_RankedCupSolo\/\?region=(ME|EU)$/);
+  await expect(page.locator('.calendar-upcoming-event').filter({hasText:'Solo Ranked Cup Battle Royale'}).first().locator('a[href*="fortnite.com/competitive/events/"]')).toHaveCount(1);
+  await expect(day.locator('.calendar-mobile-total')).toHaveText('3');
+  await expect(day.locator('.calendar-mobile-dots .is-upcoming')).toHaveCount(1);
+  if(page.viewportSize().width<=640){
+    await expect(day.locator('.calendar-mobile-count')).toBeVisible();
+    await expect(day.locator('.calendar-previews')).toBeHidden();
+    const rect=await day.boundingBox();
+    expect(rect.height).toBeLessThanOrEqual(Math.max(44,rect.width)+3);
+  }else{
+    await expect(day.locator('.calendar-previews')).toBeVisible();
+    await expect(day.locator('.calendar-mobile-count')).toBeHidden();
+  }
+  expect(await page.locator('.calendar-detail-panel').evaluate(el=>el.compareDocumentPosition(document.querySelector('.calendar-art-legal'))&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+});
+
+test('official artwork global takedown prevents requests and the required disclaimer remains visible',async({page})=>{
+  let imageRequests=0;
+  await page.route('**/calendar-art-policy.js*',route=>route.fulfill({status:200,contentType:'application/javascript',body:'window.AOTCalendarArtPolicy={enabled:false,blockedEventIds:[]};'}));
+  await page.route('https://cdn2.unrealengine.com/**',route=>{imageRequests++;return route.abort()});
+  await page.goto('/?season=all#calendar?month=2026-12&date=2026-12-07&scope=scheduled');
+  await expect(page.locator('.calendar-art-legal')).toContainText('公式大会画像は利用条件の確認が完了するまで表示を停止しています');
+  await expect(page.locator('.calendar-art-legal .aot-legal-disclaimer')).toHaveText("使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。");
+  await expect(page.locator('footer.footer .aot-legal-disclaimer')).toHaveText("使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。");
+  await expect(page.locator('.calendar-art-legal a[href*="fan-art-policy"]')).toBeVisible();
+  await expect(page.locator('.calendar-official-art')).toHaveCount(0);
+  expect(imageRequests).toBe(0);
 });

@@ -6,7 +6,7 @@
   'use strict';
   var TABS = [
     { id: 'overview', label: '概要', icon: '◈', desc: '主要記録と注目ポイント' },
-    { id: 'season', label: '今季の成績', icon: '▥', desc: '選択中の期間・地域別実績' },
+    { id: 'season', label: '成績・スタッツ', icon: '▥', desc: '選択中の期間・地域別実績' },
     { id: 'history', label: '海外遠征履歴', icon: '◎', desc: '年表と大会別の全記録' },
     { id: 'analysis', label: '詳細分析', icon: '◇', desc: '称号・成長・プレイスタイル' }
   ];
@@ -164,7 +164,7 @@
     );
     overview.append(facts);
     var shortcuts = element('div', 'profile-section-shortcuts');
-    [['season', '今季の成績を詳しく見る'], ['history', '海外遠征の記録を見る'], ['analysis', '称号と分析を見る']].forEach(function (entry) {
+    [['season', '成績・スタッツを詳しく見る'], ['history', '海外遠征の記録を見る'], ['analysis', '称号と分析を見る']].forEach(function (entry) {
       var btn = element('button', 'profile-shortcut', entry[1] + ' →');
       btn.type = 'button';
       btn.dataset.profileTabTarget = entry[0];
@@ -173,7 +173,7 @@
     overview.append(shortcuts);
     overview.append(element('p', 'profile-section-note', '※ 金額・順位は確認済み掲載記録に基づく値です。チーム戦のキルやVRを個人の記録とはみなしません。'));
 
-    var season = section('season', '今季の成績', (periodLabel || '選択中の期間') + ' · 登録済みの海外戦績から集計');
+    var season = section('season', '成績・スタッツ', (periodLabel || '選択中の期間') + ' · 登録済みの海外戦績から集計');
     season.append(snapshot, regions);
     if (pr) season.append(pr);
 

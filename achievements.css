@@ -249,3 +249,14 @@
 .secret-locked-details>summary{font-size:12px;color:#dbbfff;font-weight:900;cursor:pointer}
 .secret-note{font-size:10px;color:#9daece;line-height:1.7;margin:14px 0 0}
 @media(max-width:680px){.secret-achievements{padding:12px;margin-top:15px}.secret-header h3{font-size:18px}.secret-earned-grid,.secret-locked-grid{grid-template-columns:1fr}.secret-card{padding:12px}.secret-card-icon{width:41px;height:41px;flex-basis:41px}.secret-summary{min-width:70px;padding:7px 9px}.secret-summary strong{font-size:18px}}
+
+/* One profile-level disclosure; rarity labels are a legend, not filters. */
+#profile-achievements .special-rarity-guide{align-items:center}
+#profile-achievements .special-rarity-label{font-size:11px;color:#b8c6df;font-weight:700}
+#profile-achievements .special-rarity-guide span{border-radius:5px;cursor:default}
+#profile-achievements .achievement-policy-brief{font-size:11px;line-height:1.65;color:#aebbd6;margin:16px 0 8px}
+#profile-achievements .achievement-rules{border-top:1px solid #46506a;padding-top:9px}
+#profile-achievements .achievement-rules>summary{cursor:pointer;color:#d1c2fc;font-size:12px;font-weight:800;min-height:36px;padding:7px 0;line-height:1.6}
+#profile-achievements .achievement-rules>summary:focus-visible{outline:2px solid #9ee5fa;outline-offset:3px}
+#profile-achievements .achievement-rules .achievement-note{margin:7px 0 0;font-size:11px}
+@media(max-width:640px){#profile-achievements .achievement-rules>summary{min-height:44px;align-content:center}}

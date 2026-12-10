@@ -111,28 +111,65 @@ test('プロフィール・地域グラフ・別名義・同名別人・共有UR
   }
 });
 
-test('大会タグ検索・大会URLをデータから照合する', async ({ page }) => {
-  test.setTimeout(180_000); // Full catalog facets and deep-link reload can exceed 135s on shared CI runners.
-  await page.getByRole('button', { name: '大会を探す', exact: true }).click();
+// Split the growing catalog's expensive facet checks from actual link
+// navigation. Every observed mode and the original deep-link record set
+// are still independently checked on both PC and mobile.
+const tournamentModeCases=[...new Set(unifiedRows.map(r=>tournamentFor(r,data)?.mode||'unknown'))];
+const tournamentIds=[...new Set(unifiedRows.map(r=>tournamentKey(r,data)))];
+async function openTournamentCatalogForTest(page){
+  await page.getByRole('button',{name:'大会を探す',exact:true}).click();
   await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧',{timeout:20000});
-  const ids = [...new Set(unifiedRows.map(r => tournamentKey(r, data)))];
-  await expect(page.locator('#tournament-count')).toHaveText(ids.length.toLocaleString('ja-JP') + '大会 · ' + unifiedRows.length.toLocaleString('ja-JP') + '戦績');
-  for (const mode of [...new Set(unifiedRows.map(r => tournamentFor(r, data)?.mode || 'unknown'))]) {
-    await page.locator('#tournament-mode').selectOption(mode);
-    const matching = unifiedRows.filter(r => (tournamentFor(r, data)?.mode || 'unknown') === mode);
-    await expect(page.locator('#tournament-count')).toHaveText(new Set(matching.map(r => tournamentKey(r, data))).size.toLocaleString('ja-JP') + '大会 · ' + matching.length.toLocaleString('ja-JP') + '戦績');
+  await expect(page.locator('#tournament-count')).toHaveText(tournamentIds.length.toLocaleString('ja-JP')+'大会 · '+unifiedRows.length.toLocaleString('ja-JP')+'戦績');
+}
+for(let start=0;start<tournamentModeCases.length;start+=3){
+  const group=tournamentModeCases.slice(start,start+3);
+  test('大会タグ検索をデータから照合する ('+group.join(', ')+')',async({page})=>{
+    test.setTimeout(180_000);
+    await openTournamentCatalogForTest(page);
+    const advanced=page.locator('#tournament-advanced-filters');
+    await expect(advanced).not.toHaveAttribute('open','');
+    await advanced.locator('summary').click();
+    await expect(page.locator('#tournament-mode')).toBeVisible();
+    for(const mode of group){
+      await page.locator('#tournament-mode').selectOption(mode);
+      const matching=unifiedRows.filter(r=>(tournamentFor(r,data)?.mode||'unknown')===mode);
+      await expect(page.locator('#tournament-count')).toHaveText(new Set(matching.map(r=>tournamentKey(r,data))).size.toLocaleString('ja-JP')+'大会 · '+matching.length.toLocaleString('ja-JP')+'戦績');
+    }
+    await page.locator('#tournament-mode').selectOption('all');
+    await expect(page.locator('#tournament-count')).toHaveText(tournamentIds.length.toLocaleString('ja-JP')+'大会 · '+unifiedRows.length.toLocaleString('ja-JP')+'戦績');
+  });
+}
+test('大会URLをデータから照合する（実リンク・再読み込み）',async({page})=>{
+  test.setTimeout(180_000);
+  await openTournamentCatalogForTest(page);
+  // Exercise the real incremental-render control, not hidden DOM or forced clicks.
+  const cards=page.locator('#tournament-list [data-tournament-id]');
+  const more=page.locator('#tournament-more');
+  const status=page.locator('#tournament-list-status');
+  const total=tournamentIds.length;
+  let shown=Math.min(30,total);
+  await expect(cards).toHaveCount(shown);
+  await expect(status).toHaveText('全'+total.toLocaleString('ja-JP')+'大会中 '+shown.toLocaleString('ja-JP')+'大会を表示');
+  while(shown<total){
+    await expect(more).toBeVisible();
+    await more.click();
+    shown=Math.min(shown+30,total);
+    await expect(cards).toHaveCount(shown);
+    await expect(status).toHaveText('全'+total.toLocaleString('ja-JP')+'大会中 '+shown.toLocaleString('ja-JP')+'大会を表示');
   }
-  await page.locator('#tournament-mode').selectOption('all');
-  const id = ids[0];
-  await page.locator(`[data-open-tournament="${id}"]`).click();
+  await expect(more).toBeHidden();
+  const allIds=await cards.evaluateAll(es=>es.map(e=>e.dataset.tournamentId));
+  expect(allIds.sort()).toEqual([...tournamentIds].sort());
+  const id=tournamentIds[0];
+  const link=page.locator('[data-open-tournament="'+id+'"]');
+  await expect(link).toHaveAttribute('href','#tournament='+encodeURIComponent(id));
+  await link.click();
   await page.reload();
-  const expectedIds = unifiedRows.filter(r => tournamentKey(r, data) === id).map(r => r.id).sort();
-  // Deep-linked tournament results load asynchronously after reload; never
-  // interpret the loading placeholder as an empty tournament record set.
+  const expectedIds=unifiedRows.filter(r=>tournamentKey(r,data)===id).map(r=>r.id).sort();
   await expect(page.locator('#page-tournament')).toBeVisible();
-  const rendered = page.locator('#page-tournament [data-tournament-record]');
-  await expect(rendered).toHaveCount(expectedIds.length, { timeout: 20_000 });
-  expect((await rendered.evaluateAll(es => es.map(e => e.dataset.tournamentRecord))).sort()).toEqual(expectedIds);
+  const rendered=page.locator('#page-tournament [data-tournament-record]');
+  await expect(rendered).toHaveCount(expectedIds.length,{timeout:20_000});
+  expect((await rendered.evaluateAll(es=>es.map(e=>e.dataset.tournamentRecord))).sort()).toEqual(expectedIds);
 });
 
 // Check every season (including unknown and all) exactly once, but split
@@ -421,4 +458,23 @@ test('大会カレンダーは証拠付き旧PlayStation・Cash Cup Round 1を�
   // record. This is display classification; original cash remains unknown.
   const finalAttendance=await look('S33','2025-02-03','Solo Cash Cup','賞金決勝','Event 6 · Round 2 / 賞金決勝');
   await expect(finalAttendance.locator('[data-open-tournament]').first()).toHaveAttribute('data-tournament-kind','賞金決勝');
+});
+
+test('S34 and S35 keep separate season IDs and the footer uses the latest recorded update',async({page})=>{
+ const updates={version:1,entries:[
+  {id:'footer-date-old',date:'2026-10-18',type:'records',title:'Older fixture',description:'Fixture',recordIds:[]},
+  {id:'footer-date-new',date:'2026-12-10',type:'records',title:'Newer fixture',description:'Fixture',recordIds:[]}
+ ]};
+ await page.route('**/updates.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(updates)}));
+ await page.goto('/?season=S35#results');
+ const select=page.locator('#season-select');
+ await expect(select).toHaveValue('S35');
+ await expect(select.locator('option[value="S34"]')).toHaveText('CH6 S2');
+ await expect(select.locator('option[value="S35"]')).toHaveText('CH6 MS1（GALACTIC BATTLE）');
+ expect(await select.locator('option').evaluateAll(options=>{const ids=options.map(o=>o.value);return ids.indexOf('S35')<ids.indexOf('S34');})).toBe(true);
+ await expect(page.locator('#season-scope')).toContainText('CH6 MS1');
+ await select.selectOption('S34');
+ await expect(page.locator('#season-scope')).toHaveText('集計対象：CH6 S2');
+ await expect(page.locator('#footer-update-date')).toHaveText('2026.12.10');
+ await expect(page.locator('footer.footer')).not.toContainText('SEASON DATA CHECKED');
 });

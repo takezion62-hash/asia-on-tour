@@ -60,3 +60,22 @@
 #page-live .live-partial-member{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:6px 0;overflow-wrap:anywhere;font-size:12px}
 #page-live .live-partial-member code{overflow-wrap:anywhere;word-break:break-all;font-size:11px;color:var(--muted)}
 #page-live .live-partial-team summary{cursor:pointer;overflow-wrap:anywhere}
+
+/* Align summary values, preserve clear schedule uncertainty, compact empty panels. */
+#page-live .live-stat{display:flex;flex-direction:column;justify-content:flex-start}
+#page-live .live-stat>span{display:flex;align-items:center;min-height:2.8em;line-height:1.4;overflow-wrap:normal}
+#page-live .live-stat>strong{font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+#page-live .live-state{display:inline-flex;align-items:center;max-width:100%;padding:4px 8px;border:1px solid #526078;border-radius:999px;background:#222c3d;line-height:1.5}
+#page-live .live-state.scheduled-active{color:#a7e9c5;border-color:#488568;background:#1b352d}
+#page-live .live-state.possible-active{color:#ffe0a1;border-color:#896f45;background:#392e22}
+#page-live .live-compact-panel h2{margin-bottom:8px}
+#page-live .live-compact-panel #live-leader-list>p,#page-live .live-compact-panel #live-snapshot-list>p{margin:5px 0;line-height:1.55}
+#page-live .live-compact-panel .live-refresh-health{padding:7px 9px;margin:6px 0}
+#page-live .live-compact-panel .live-source{margin:5px 0}
+@media(max-width:640px){
+ #page-live .live-stat>span{font-size:clamp(9px,2.6vw,11px);min-height:2.8em}
+ #page-live .live-stat>strong{font-size:clamp(16px,5vw,22px)}
+ #page-live .live-compact-panel{padding:12px;margin:10px 0}
+ .sidebar .nav{gap:1px;padding-inline-end:38px;scroll-padding-inline-end:38px}
+ .sidebar .mobile-nav-hint::before{width:34px;background:linear-gradient(90deg,transparent,#0b0e1dcf 55%,#0b0e1d 92%)}
+}

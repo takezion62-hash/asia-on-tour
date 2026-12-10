@@ -130,3 +130,40 @@
 .calendar-upcoming-event.is-history p strong{color:#b6e7ee}
 .calendar-upcoming-event .calendar-event-tag.is-history{border-color:#6ca7b6;background:#244b60;color:#d0f8ff}
 @media(max-width:640px){.calendar-month-jump{width:100%;justify-content:space-between}.calendar-month-jump select{width:calc(100% - 67px);max-width:none}}
+
+/* Official competition art: bounded previews, never change session counts. */
+.calendar-previews{display:grid;gap:4px;width:100%;min-width:0}
+.calendar-preview{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #52678c;border-radius:6px;background:#223554;color:#e9f1ff}
+.calendar-official-art{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:#26334e}
+.calendar-official-art[hidden]{display:none!important}
+.calendar-preview-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:10px;line-height:1.35;font-weight:800;padding:3px 4px;overflow-wrap:anywhere}
+.calendar-preview-time,.calendar-preview-more{font-size:9px;color:#cbd9ee;padding:0 4px 3px}
+.calendar-official-art.is-detail{width:min(100%,260px);aspect-ratio:1/1;border-radius:8px;margin:0 0 10px;object-fit:contain;object-position:center}
+@media(max-width:640px){.calendar-previews{gap:3px}.calendar-preview-name{font-size:8px;padding:2px;-webkit-line-clamp:1}.calendar-preview-time{display:none}.calendar-preview-more{font-size:8px;padding:0 1px}.calendar-preview{border-radius:4px}}
+
+.calendar-art-legal{margin:12px 0 0;padding:10px 12px;border-top:1px solid #42516a;color:#bac9df;font-size:11px;line-height:1.7;overflow-wrap:anywhere}.calendar-art-legal p{margin:5px 0}.calendar-art-legal a,.calendar-art-credit a,.footer a{color:#a1ebf2;text-decoration:underline;text-underline-offset:3px}.calendar-art-credit{margin:0 0 8px!important}.footer .aot-legal-disclaimer{color:#aebbd6;font-size:11px;line-height:1.8;margin:8px auto;max-width:850px}
+
+/* Compact phone month grid; desktop artwork and day detail stay intact. */
+.calendar-mobile-count,.calendar-mobile-legend{display:none}
+.calendar-mobile-dots i,.calendar-mobile-legend i{display:inline-block;width:6px;height:6px;flex:0 0 6px;border-radius:50%}
+.calendar-mobile-dots .is-result,.calendar-mobile-legend .is-result{background:#91d7fa}
+.calendar-mobile-dots .is-history,.calendar-mobile-legend .is-history{background:#70c8b8}
+.calendar-mobile-dots .is-upcoming,.calendar-mobile-legend .is-upcoming{background:#d3a1ff}
+@media(max-width:640px){
+ #page-calendar .calendar-month-panel{padding:12px 9px}
+ #page-calendar .calendar-grid{grid-auto-rows:1fr;gap:3px}
+ #page-calendar .calendar-cell{min-height:44px;aspect-ratio:1/1}
+ #page-calendar .calendar-day,#page-calendar .calendar-day.has-upcoming{min-height:44px;padding:3px 1px;gap:1px;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+ #page-calendar .calendar-day.is-selected{padding:2px 0}
+ #page-calendar .calendar-day-number{line-height:1.15;font-size:12px}
+ #page-calendar .calendar-day.is-today .calendar-day-number{padding:1px 4px}
+ #page-calendar .calendar-day-count,#page-calendar .calendar-day-regions,#page-calendar .calendar-day-upcoming-count,#page-calendar .calendar-previews{display:none}
+ #page-calendar .calendar-mobile-count{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+ #page-calendar .calendar-mobile-total{font-size:10px;font-weight:850;color:#e8e9ff;line-height:1.05;white-space:nowrap;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+ #page-calendar .calendar-mobile-dots{display:flex;gap:3px;align-items:center;height:6px}
+ #page-calendar .calendar-mobile-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:10px;line-height:1.5;color:#b7c5df}
+ #page-calendar .calendar-mobile-legend>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+ #page-calendar .calendar-filter-field select{font-size:16px;min-height:44px}
+ #page-calendar .calendar-month-jump select{font-size:16px;min-height:44px}
+ #page-calendar .calendar-day:focus-visible{outline:2px solid #9ee5fa;outline-offset:1px}
+}

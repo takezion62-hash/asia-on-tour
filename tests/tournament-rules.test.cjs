@@ -7,6 +7,7 @@ const tournaments=JSON.parse(fs.readFileSync(path.join(base,'tournaments.json'),
 const {validateRegistry}=require('../scripts/validate-tournament-rules.cjs');
 const {RULES}=require('../scripts/verified-history-approval.cjs');
 const {CUT_OFFS}=require('../scripts/cosmetic-rank-rules.cjs');
+const postMaloneIds=new Set(["ch8s1-post-malone-icon-cup-reload","ch8s1-post-malone-icon-cup-zero-build-reload","ch8s1-post-malone-icon-mobile-cup"]);
 const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
@@ -14,13 +15,13 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,50);
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
- assert.equal(current.length,8);
+ assert.equal(current.length,14);
  assert.deepEqual(current.map(r=>r.id).sort(),catalog.map(r=>r.id).sort());
  for(const rule of current){
-  assert.equal(rule.autoApproval,rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'?'verified-team-rank':'review-only');
+  assert.equal(rule.autoApproval,postMaloneIds.has(rule.id)?'review-only':rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':(rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'||rule.series==='skin-cup')?'verified-team-rank':'review-only');
   assert.equal(rule.cashFinalAutoApproval,undefined);
   assert.equal(RULES[rule.id],undefined);
-  assert.equal(CUT_OFFS[rule.id],undefined);
+  if(rule.series==='skin-cup'&&!postMaloneIds.has(rule.id))assert.ok(CUT_OFFS[rule.id]);else assert.equal(CUT_OFFS[rule.id],undefined);
  }
  assert.equal(Object.keys(RULES).length,21);
  const s39=RULES['ch7s1-solo-victory'];
@@ -30,7 +31,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.deepEqual(s39.advance,{EU:4000,NAC:2000,NAW:800,OCE:800,ME:800,BR:800});
  assert.equal(s39.prizePerVictory,100);
  assert.equal(s39.finalWinPoints,100);
- assert.equal(Object.keys(CUT_OFFS).length,18);
+ assert.equal(Object.keys(CUT_OFFS).length,21);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
  assert.ok(mobile,'S42 EU Mobile Mini Venture rule remains registered');
  assert.deepEqual(mobile.eventIds,['S42_MobileVictoryCup_ReloadminiV']);
@@ -53,7 +54,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
    assert.equal(CUT_OFFS[rule.id],undefined);
    assert.ok(['verified-team-rank','review-only','verified-duo-qualifier-only'].includes(rule.autoApproval));
   }
-  if(rule.series==='skin-cup'){
+  if(rule.series==='skin-cup'&&!postMaloneIds.has(rule.id)){
    assert.equal(CUT_OFFS[rule.id].source,rule.source);
    assert.equal(CUT_OFFS[rule.id].maxMatches,rule.matchCaps['スキン大会']);
    assert.deepEqual(CUT_OFFS[rule.id].ranks,rule.cosmeticRanks);
@@ -641,6 +642,21 @@ test('S44 rules pin exact approval modes and never inherit S43 region or advance
  for(const rule of current){
   const mutated=clone(registry);
   mutated.rules.find(r=>r.id===rule.id).autoApproval=rule.autoApproval==='review-only'?'verified-team-rank':'review-only';
-  assert.match(validateRegistry(mutated,tournaments).join('\n'),/S44/);
+  assert.match(validateRegistry(mutated,tournaments).join('\n'),postMaloneIds.has(rule.id)?/Post Malone公式ルール不一致/:/S44/);
  }
+});
+
+test('source-verified tournament platforms preserve explicit device restrictions',()=>{
+ const catalog=new Map(tournaments.catalog.map(t=>[t.id,t]));
+ const ids=["ch7s4-arenas-cash-cup","ch7s5-trios-cash-cup","ch7s5-reload-zero-build-duos-cash-cup","ch7s5-performance-evaluation-trios","ch7s1-solo-series-finals","ch7s5-zero-build-squads-test-cup","ch8s1-performance-evaluation-trios","ch8s1-trios-cash-cup","ch8s1-reload-duos-cash-cup","ch8s1-reload-zero-build-duos-cash-cup","ch8s1-arenas-fight-night","ch8s1-solo-ranked-cup-br","ch8s1-solo-ranked-cup-zb","ch8s1-duos-reload-ranked-cup-zb"];
+ for(const id of ids){
+  const t=catalog.get(id);
+  assert.ok(t,id);
+  assert.equal(t.platform,'cross-platform',id);
+  assert.ok(!t.unknownFields.includes('platform'),id);
+  assert.ok(t.evidence.some(e=>e.url?.includes('fortnite.com/competitive/rules-guidelines/rules-library/')&&e.text.includes('クロスプラットフォーム')),id);
+ }
+ const restricted={"ch7s4-console-zero-build-solo-victory-cup":"console","ch7s4-playstation-nickeh30-icon-cup":"playstation","ch7s3-playstation-typical-gamer-icon-cup-battle-royale":"playstation","ch5s4-playstation-sypherpk-cup":"playstation","ch7s3-days-of-play-playstation-cup-br":"playstation","ch7s2-playstation-clix-cup-br":"playstation","ch6s3-console-duos-victory":"console","ch6s4-console-duos-victory":"console","ch7s1-console-duos-victory-zb":"console","ch7s2-console-zb-solo-victory":"console","ch7s2-console-zb-trios-cash":"console","ch7s3-console-zb-solo-victory":"console","ch7s3-console-zb-duos-cash":"console","ch7s5-overwatch-widowmaker-mobile-cup":"mobile","ch7s5-one-piece-zoro-mobile-cup":"mobile","ch7s5-one-piece-buggy-mobile-cup":"mobile","ch6s2-console-duos-victory":"console","ch6s3-playstation-cup":"playstation","ch4s3-playstation-cup-zero-build":"playstation","ch3s3-playstation-cup-july":"playstation","ch3s4-playstation-cup-november":"playstation","ch3s4-playstation-cup-september":"playstation","ch6s2-playstation-cup":"playstation","ch4s4-zero-build-console-champions-cup":"console","ch5s4-reload-duos-cash-cup-console":"console","ch5s3-playstation-cup-br":"playstation","ch5s3-playstation-cup-zb":"playstation","ch6s1-playstation-cup":"playstation","ch6s4-playstation-cup":"playstation","ch7s3-days-of-play-playstation-cup-zb":"playstation","ch7s4-mobile-reload-mini-venture-victory-cup":"mobile","ch7s1-mobile-series-january-qualifier":"mobile","ch7s1-mobile-series-february-qualifier":"mobile","ch7s3-mobile-series-heats":"mobile","ch7s3-mobile-reload-mini-venture-victory-cup":"mobile","ch7s3-mobile-battle-royale-victory-cup":"mobile","ch7s2-mobile-series-monthly-qualifier":"mobile","ch7s3-mobile-series-monthly-qualifier":"mobile","ch7s3-mobile-reload-elite-stronghold-victory-cup":"mobile","ch6s5-blitz-mobile-cup":"mobile","ch7s3-mobile-zero-build-victory-cup":"mobile","ch7s3-mobile-zero-build-reload-elite-stronghold-victory-cup":"mobile","ch7s5-playstation-cup-battle-royale":"playstation","ch7s5-playstation-cup-zero-build":"playstation","ch7s5-scott-pilgrim-mobile-cup":"mobile","ch7s1-mobile-series-monthly-qualifier":"mobile","ch7s1-touch-only-test-cup":"mobile","ch7s5-mobile-test-cup":"mobile","ch7s5-touch-only-mobile-test-cup":"mobile"};
+ for(const [id,platform] of Object.entries(restricted))assert.equal(catalog.get(id)?.platform,platform,id);
+ assert.ok(catalog.get('ch7s4-arenas-cash-cup').unknownFields.includes('mode'));
 });

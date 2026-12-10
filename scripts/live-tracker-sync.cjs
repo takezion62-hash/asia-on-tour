@@ -175,7 +175,17 @@ async function collect({schedule,catalog,accounts,previous,traffic,rules=[],now=
  }
  out.checkedAt=iso(now());return out;
 }
+function manualInvocationAllowed(env=process.env){
+ return env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/main'&&
+  env.GITHUB_REPOSITORY==='takezion62-hash/asia-on-tour'&&env.GITHUB_ACTOR==='takezion62-hash'&&
+  env.GITHUB_TRIGGERING_ACTOR==='takezion62-hash'&&env.AOT_LIVE_MANUAL_CONFIRMED==='true';
+}
 async function main(){
+ if(!manualInvocationAllowed()){
+  if(process.argv.includes('--check-due')&&process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'due=false\n');
+  console.log('AOT_LIVE_SYNC manual-only; no API request');
+  return;
+ }
  const root=path.resolve(__dirname,'..');
  const read=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
  const previous=read('live-snapshot.json');
@@ -209,4 +219,4 @@ async function main(){
  console.log('AOT_LIVE_SYNC '+JSON.stringify({state:result.state,requests:result.requestsThisRun,rolling24h:result.requestTimes.length,windows:result.windows.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={refreshDue,eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_RUN,MAX_DAY,MAX_PAGES,MIN_REFRESH,DISCOVERY_RETRY};
+module.exports={manualInvocationAllowed,refreshDue,eligibleSchedule,rowsFromPage,rowsFromPages,collect,cooldownReport,MAX_RUN,MAX_DAY,MAX_PAGES,MIN_REFRESH,DISCOVERY_RETRY};

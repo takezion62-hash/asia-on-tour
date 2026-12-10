@@ -17,7 +17,7 @@ function field(body,key) {
  return (String(body).match(new RegExp('^\\s*-\\s*'+key+'\\s*[:：]\\s*([^\\r\\n]*)','m'))||[])[1]?.trim()||'';
 }
 function jst(s) {
- const m = String(s).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?\s*JST(?:台)?(?:\s*[（(][^（）()\r\n]*[）)])?$/);
+ const m = String(s).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?\s*JST(?:台)?(?:\s*(?:（[^（）()\r\n]*）|\([^（）()\r\n]*\)))?$/);
  return m ? Date.parse(m[1]+'T'+m[2]+':'+(m[3]||'00')+'+09:00') : NaN;
 }
 function expected(first,period,cutoff) {
@@ -122,16 +122,11 @@ async function main(){
   const recent=read('auto-sync-config.json'),historical=read('history-sync-config.json'),participation=read('participation-config.json');
   const snapshot=read('live-snapshot.json'),schedule=read('schedule.json').sessions,catalog=read('tournaments.json').catalog;
   if(!Array.isArray(schedule)||!Array.isArray(catalog))throw Error('Invalid schedule/catalog');
-  const {trafficPlan,liveCooldownReport}=require('./osirion-traffic-policy.cjs');
-  const {refreshDue,MAX_DAY}=require('./live-tracker-sync.cjs');
   liveEnabled=recent.enabled===true&&recent.provider==='osirion';
   historyEnabled=historical.enabled===true&&historical.provider==='osirion';
   const hs=read('history-sync-status.json');
-  const traffic=trafficPlan({historical:false,config:recent,historyStatus:hs,recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:liveCooldownReport(snapshot),now});
-  const requests=(snapshot.requestTimes||[]).filter(t=>Number.isFinite(t)&&t>now-24*H&&t<=now).length;
-  const cleanup=(snapshot.windows||[]).some(w=>Number.isFinite(w.end)&&w.end<=now);
-  const due=liveEnabled&&refreshDue(schedule,catalog,snapshot,now);
-  fresh=liveFreshness({due,paused:traffic.skip||traffic.recovering||(!cleanup&&requests>=MAX_DAY),snapshot,previousDue:prev.liveDue,now});
+  // Manual mode is intentional: lack of a recent snapshot is not an outage.
+  fresh={code:'manual-mode',due:false,checked:iso(Date.parse(snapshot.checkedAt))};
   const h=Date.parse(hs.checkedAt);
   history={checked:iso(h),code:!historyEnabled?'disabled':!Number.isFinite(h)||h>now+5*M?'unverified':now-h>6*H?'stale':'ok'};
  }catch(e){console.warn('::warning::Unable to evaluate snapshot freshness');}

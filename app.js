@@ -185,11 +185,13 @@
     // Season identity is explicit metadata, never inferred from dates or S-number arithmetic.
     const currentSeasonId=siteData.schedule?.seasonId||'S43';
     const unknownSeason=()=>({id:'unknown',seasonId:'unknown',chapter:null,season:null,label:'未確認'});
+    // Display aliases only: preserve the verified numeric schema and source IDs.
+    const seasonDisplayLabel=(id,fallback)=>id==='S35'?'CH6 MS1（GALACTIC BATTLE）':fallback;
     function buildSeasonMetadata(){
       const definitions=new Map(),conflicts=new Set();
       for(const row of [...tournamentCatalog,...Object.values(manifest.scopes).filter(s=>s.chapter!=null).map(s=>({...s,seasonId:s.id})),...rawAll()]){
         if(!/^S\d+$/.test(row.seasonId||'')||!Number.isInteger(row.chapter)||row.chapter<1||!Number.isInteger(row.season)||row.season<1)continue;
-        const item={id:row.seasonId,seasonId:row.seasonId,chapter:row.chapter,season:row.season,label:`CH${row.chapter} S${row.season}`};
+        const item={id:row.seasonId,seasonId:row.seasonId,chapter:row.chapter,season:row.season,label:seasonDisplayLabel(row.seasonId,`CH${row.chapter} S${row.season}`)};
         const previous=definitions.get(item.id);
         if(previous&&(previous.chapter!==item.chapter||previous.season!==item.season))conflicts.add(item.id);
         else definitions.set(item.id,item);
@@ -216,7 +218,10 @@
     let cachedSeasonOptions=null;
     function seasonOptions(){
       if(cachedSeasonOptions)return cachedSeasonOptions;
-      cachedSeasonOptions=[{id:'all',label:'全期間'},...manifest.seasonOrder.map(id=>manifest.scopes[id]).filter(Boolean).map(s=>({id:s.id,label:s.label,chapter:s.chapter,season:s.season}))];
+      cachedSeasonOptions=[{id:'all',label:'全期間'},...manifest.seasonOrder.map(id=>manifest.scopes[id]).filter(Boolean).map(s=>({id:s.id,label:seasonDisplayLabel(s.id,s.label),chapter:s.chapter,season:s.season}))];
+      // Mini-season followed S34; retain other manifest ordering.
+      const mini=cachedSeasonOptions.findIndex(s=>s.id==='S35'),lawless=cachedSeasonOptions.findIndex(s=>s.id==='S34');
+      if(mini>lawless&&lawless>=0)cachedSeasonOptions.splice(lawless,0,cachedSeasonOptions.splice(mini,1)[0]);
       return cachedSeasonOptions;
     }
     function defaultSeason(){return seasonOptions().some(s=>s.id===currentSeasonId)?currentSeasonId:'all'}
@@ -479,10 +484,25 @@
       }
       return kind;
     }
-    // Only correct the stage display for this exact tournament; other archive
-    // cards retain their original labels and all original award semantics.
-    const touchDisplayRound=e=>{const t=touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
-    const touchDisplayKind=e=>touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
+    // Presentation only: a confirmed appearance in a qualifying session is
+    // not confirmation of advancement. Never mutate the source row or PR inputs.
+    const qualifierDisplayCache=new WeakMap();
+    function qualifierParticipationDisplay(e){
+      if(e.kind!=='参加確認'&&!e.participationOnly)return null;
+      if(qualifierDisplayCache.has(e))return qualifierDisplayCache.get(e);
+      const id=classifyTournamentRecord(e).id;
+      const proven=e.participationOnly&&e.stage==='予選'
+        ||isQualifyingParticipation(e.kind,id,e.round,e.source);
+      const result=proven?{
+        kind:'予選',
+        round:canonicalTournamentRound(e.round,e.kind,id,e.date,e.region,e.source)
+          .replace(/\/\s*参加確認$/u,'/ 予選'),
+        label:e.status==='通過圏外'||e.qualification==='outside-cutoff'?'予選（通過圏外）':'予選（参加確認）'
+      }:null;
+      qualifierDisplayCache.set(e,result);return result;
+    }
+    const touchDisplayRound=e=>{const q=qualifierParticipationDisplay(e);if(q)return q.round;const t=touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
+    const touchDisplayKind=e=>qualifierParticipationDisplay(e)?.kind||touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
     // Calendar-only result scope; other tournament links remain full archive.
     function tournamentSessionScope(value,tournamentId=''){
       if(!value||!validCalendarDate(value.date)||!regions.includes(value.region)
@@ -517,7 +537,19 @@
       return validCalendarDate(dateFilter)?base+'?date='+encodeURIComponent(dateFilter):base;
     }
     function tournamentSearchHref(axis,value,context=currentView.page==='tournaments'){const base=context?{...currentView.filters}:tournamentDefaultFilters();base[axis]=base[axis]===value?'all':value;return tournamentSearchHash(base)}
-    function tournamentTags(e){const t=classifyTournamentRecord(e);return `<div class="tournament-tags" data-record-classification="${escape(e.id)}">${tournamentAxes.flatMap(axis=>tournamentAxisValues(t,axis.key).map(value=>`<a class="tournament-tag${value==='unknown'?' is-unknown':''}" data-axis="${escape(axis.key)}" data-tournament-tag="${escape(axis.key+':'+value)}" href="${escape(tournamentSearchHref(axis.key,value,false))}" title="${escape(axis.label+'：'+tournamentLabel(axis.key,value))}"><span class="sr-only">${escape(axis.label)}：</span>${escape(tournamentLabel(axis.key,value))}</a>`)).join('')}</div>`}
+    function tournamentTags(e,compact=false){
+      const t=classifyTournamentRecord(e),seen=new Set();
+      const tags=tournamentAxes.flatMap(axis=>tournamentAxisValues(t,axis.key).flatMap(value=>{
+        const label=tournamentLabel(axis.key,value);
+        const duplicate=value!=='unknown'&&seen.has(label);
+        if(value!=='unknown')seen.add(label);
+        if(duplicate&&compact)return [];
+        // Keep independent facet links in results and profiles even when their short labels match.
+        const visible=duplicate?label+'（'+axis.label+'）':label;
+        return [`<a class="tournament-tag${value==='unknown'?' is-unknown':''}" data-axis="${escape(axis.key)}" data-tournament-tag="${escape(axis.key+':'+value)}" href="${escape(tournamentSearchHref(axis.key,value,false))}" title="${escape(axis.label+'：'+label)}"><span class="sr-only">${escape(axis.label)}：</span>${escape(visible)}</a>`];
+      }));
+      return `<div class="tournament-tags" data-record-classification="${escape(e.id)}">${tags.join('')}</div>`;
+    }
     function tournamentRecordsMatch(e,filters,skipAxis){
       const t=classifyTournamentRecord(e);
       if(!tournamentAxes.every(axis=>axis.key===skipAxis||filters[axis.key]==='all'||tournamentAxisValues(t,axis.key).includes(filters[axis.key]))
@@ -732,7 +764,8 @@
         const historic=typeof e.sourceWindowId==='string'&&e.sourceWindowId.length>0;
         if(!historic&&e.seasonId!==siteData.schedule.seasonId)return false;
         if(!historic&&(calendarHistoryCache.get(filters.month)||[]).some(p=>p.eventId===e.eventId&&p.region===e.region&&p.startUtc===e.startUtc))return false;
-        if(!regions.includes(e.region)||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)))return false;
+        const cateCosmeticCup=e.series==='skin-cup'&&['S44_ChampionCateMeowdyFNCSCup','S44_ChampionCateMeowdyFNCSCup_ZB','S44_ChampionCateMeowdyFNCSCup_Mobile'].includes(e.eventId);
+        if(!regions.includes(e.region)||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
         if((filters.region!=='all'&&e.region!==filters.region)
           ||(filters.series!=='all'&&e.series!==filters.series)
           ||(filters.mode!=='all'&&e.mode!==filters.mode)
@@ -747,13 +780,94 @@
               &&!/(?:Round\s*[12])/iu.test(p.round)))))return false;
         // Two API event aliases may resolve to the exact same official
         // start/end, tournament, region and stage. Display only one calendar card.
-        const key=JSON.stringify([e.dateJst,e.region,e.tournamentId,e.startUtc,e.endUtc,e.round,e.stage,e.mode]);
+        // Schedules without a catalog tournamentId still have distinct official event IDs.
+        // Never collapse unrelated events just because their region and start time match.
+        const tournamentIdentity=e.tournamentId||e.eventId||e.id;
+        const key=JSON.stringify([e.dateJst,e.region,tournamentIdentity,e.startUtc,e.endUtc,e.round,e.stage,e.mode]);
         if(uniqueHistory.has(key))return false;
         uniqueHistory.add(key);
         return true;
       }).sort((a,b)=>a.startUtc.localeCompare(b.startUtc)||a.region.localeCompare(b.region));
     }
-    function renderUpcomingCalendar(filters) {
+
+    // Exact official event IDs and poster URLs observed on Epic's own
+    // competitive pages on 2026-12-09; no guessed URLs or cross-season reuse.
+    // https://www.fortnite.com/competitive/?lang=en-US&region=NAC
+    // https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ASIA
+    // https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ASIA
+    const calendarOfficialArt=Object.freeze({
+  // Official Icon Series poster. Rights gate blocks third-party likeness until reviewed.
+  "S44_HotRanchCup": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  "S44_HotRanchCup_ZB": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  "S44_HotRanchCup_Mobile": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
+  // Shared official poster verified at https://www.fortnite.com/competitive/watch?region=ASIA
+  "S44_ChampionCateMeowdyFNCSCup": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
+  "S44_ChampionCateMeowdyFNCSCup_ZB": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
+  "S44_ChampionCateMeowdyFNCSCup_Mobile": "https://cdn2.unrealengine.com/fnce-44-00-ccmeowdy-fncs-cup-competetab-solotexture-800x800-800x800-217a6b52f97b.jpg",
+  "S44_RankedCupSolo": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-03-800x800-800x800-80182e6bd7c7.jpg",
+  "S44_RankedCupSolo_ZB": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-03-800x800-800x800-80182e6bd7c7.jpg",
+  "S44_RankedCupReloadDuos": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-01-800x800-800x800-b9eb4b356288.jpg",
+  "S44_RankedCupReloadDuos_ZB": "https://cdn2.unrealengine.com/fnce-33-30-tileview-ranked-cups-01-800x800-800x800-b9eb4b356288.jpg",
+  "S44_TriosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-02-800x800-800x800-baa0f8fb2457.jpg",
+  "S44_ReloadDuosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-03-800x800-800x800-7faafb03fe9e.jpg",
+  "S44_ReloadZBDuosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-01-800x800-800x800-e6de82228dc1.jpg",
+  "S44_PerformanceEvaluationTrios": "https://cdn2.unrealengine.com/fnce-33-30-tileview-performance-cup-01-800x800-800x800-3e3bf91766c6.jpg"
+});
+    function calendarArtId(item){
+      if(item.eventId)return item.eventId;
+      const ids=[...new Set((item.records||[]).map(r=>tournamentSource(r).eventId).filter(Boolean))];
+      return ids.length===1?ids[0]:null;
+    }
+    // Fail closed unless the owner explicitly enables the policy after confirming
+    // non-commercial operation and reviewing Epic's terms and image rights.
+    // Unreviewed third-party collaboration art stays outside the approved map.
+    function calendarArtAllowed(id){
+      const policy=window.AOTCalendarArtPolicy;
+      return policy?.enabled===true&&Array.isArray(policy.blockedEventIds)&&
+        !policy.blockedEventIds.includes(id)&&Object.hasOwn(calendarOfficialArt,id);
+    }
+    function calendarSameOfficialEvent(id,link){
+      if(!id||!link)return false;
+      try{const u=new URL(link);return u.origin==='https://www.fortnite.com'&&u.pathname.replace(/\/$/,'')==='/competitive/events/'+encodeURIComponent(id)&&!u.hash&&[...u.searchParams.keys()].every(k=>k==='region');}catch{return false;}
+    }
+    function calendarArtMarkup(id,detail=false,sourceLink=null){
+      if(!calendarArtAllowed(id)){
+        // Link to the official page rather than embedding third-party likeness artwork.
+        if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile'].includes(id))
+          return '<p class="calendar-art-credit">公式ポスター：<a href="'+escape(sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/'))+'" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
+        return '';
+      }
+      const img='<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
+      if(!detail)return img;
+      const source=sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/');
+      return img+'<p class="calendar-art-credit">画像出典：Epic Games / <a href="'+escape(source)+'" target="_blank" rel="noopener noreferrer">公式大会ページ</a></p>';
+    }
+    function calendarPreviews(items){
+      const groups=new Map();
+      for(const e of items){
+        const id=calendarArtId(e);
+        const key=id||e.tournamentId||e.id||e.name;
+        if(!groups.has(key))groups.set(key,{id,name:e.name,regions:new Set(),times:new Set()});
+        const group=groups.get(key);
+        if(e.region)group.regions.add(e.region);
+        if(e.timeConfirmed!==false&&e.timeJst)group.times.add(e.timeJst);
+      }
+      const groupsList=[...groups.values()];
+      if(!groupsList.length)return '';
+      return '<span class="calendar-previews" aria-hidden="true">'+groupsList.slice(0,3).map(g=>{
+        const time=g.times.size===1&&g.regions.size===1?[...g.times][0]:'';
+        return '<span class="calendar-preview"'+(g.id?' data-calendar-preview-event="'+escape(g.id)+'"':'')+'>'+calendarArtMarkup(g.id)
+          +'<span class="calendar-preview-name">'+escape(g.name)+'</span>'
+          +(time?'<span class="calendar-preview-time">'+escape(time)+'</span>':'')
+          +'</span>';
+      }).join('')+(groupsList.length>3?'<span class="calendar-preview-more">ほか '+(groupsList.length-3)+'大会</span>':'')+'</span>';
+    }
+    // A missing remote image must never hide a tournament or its text.
+    document.addEventListener('error',event=>{
+      if(event.target instanceof HTMLImageElement&&event.target.classList.contains('calendar-official-art'))event.target.hidden=true;
+    },true);
+
+    function renderUpcomingCalendar(filters,publishedByDate=new Map()) {
       const root=$('#calendar-content'),scheduled=calendarUpcomingSessions(filters),byDate=new Map();
       for(const e of scheduled){
         if(!byDate.has(e.dateJst))byDate.set(e.dateJst,[]);
@@ -779,8 +893,13 @@
       root.querySelector('.calendar-month-head small').textContent+=' · 開催履歴'+format(past)+'枠 · 予定'+format(future)+'枠';
       for(const button of root.querySelectorAll('[data-calendar-day]')){
         const day=button.dataset.calendarDay,items=byDate.get(day)||[];
-        if(!items.length)continue;
+        const previews=calendarPreviews([...items,...(publishedByDate.get(day)||[])]);
+        if(previews)button.insertAdjacentHTML('beforeend',previews);
         const pastItems=items.filter(e=>!!e.sourceWindowId).length,upcomingItems=items.length-pastItems;
+        const resultCount=(publishedByDate.get(day)||[]).length;
+        const total=resultCount+pastItems+upcomingItems;
+        if(total)button.insertAdjacentHTML('beforeend','<span class="calendar-mobile-count" aria-hidden="true"><span class="calendar-mobile-total">'+format(total)+'</span><span class="calendar-mobile-dots">'+(resultCount?'<i class="is-result"></i>':'')+(pastItems?'<i class="is-history"></i>':'')+(upcomingItems?'<i class="is-upcoming"></i>':'')+'</span></span>');
+        if(!items.length)continue;
         button.classList.add('has-upcoming');
         button.insertAdjacentHTML('beforeend','<span class="calendar-day-upcoming-count">'+(pastItems?'履歴 '+format(pastItems):'')+(pastItems&&upcomingItems?' · ':'')+(upcomingItems?'予定 '+format(upcomingItems):'')+'</span>');
         button.setAttribute('aria-label',button.getAttribute('aria-label')+'、開催履歴'+pastItems+'枠、今季予定'+upcomingItems+'枠');
@@ -794,23 +913,31 @@
         const link=safeUrl(e.url),time=typeof e.timeJst==='string'?e.timeJst:'—';
         const timeLabel=e.timeConfirmed===false?'開始時刻未確認':'日本時間 '+time+' 開始';
         const linkLabel=e.evidenceType==='verified-result-date'?'大会結果・出典 ↗':'Epic大会ページ ↗';
+        const artId=calendarArtId(e),sameOfficial=calendarSameOfficialEvent(artId,link);
+        const art=calendarArtMarkup(artId,true,sameOfficial?link:null);
+        const combinedLink=sameOfficial&&art.includes('calendar-art-credit');
         return '<article class="calendar-upcoming-event'+(historic?' is-history':'')+'" data-scheduled-id="'+escape(e.id)+'">'
           +'<div class="calendar-event-top"><span class="calendar-event-tag '+(historic?'is-history':'is-upcoming')+'">'+status+'</span>'
           +'<span class="calendar-event-tag is-region">'+escape(e.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(e.stage)+'</span>'
           +(e.rewardType==='cosmetic'?'<span class="calendar-event-tag">コスメ報酬</span>':'')+'</div>'
+          +art
           +'<h3>'+escape(e.name)+'</h3>'
           +'<p><strong>'+escape(timeLabel)+'</strong> · '+escape(e.round)+'</p>'
           +(e.tournamentId==='ch7s1-solo-series-finals'&&e.round==='Day 1 Finals'?'<p>2日間の大会・総合順位と賞金はDay 2終了日に1回だけ集計</p>':'')
-          +(link?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
+          +(link&&!combinedLink?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
           +'<p class="calendar-upcoming-note">'+(historic?(e.evidenceType==='verified-result-date'?'掲載済み戦績の出典から開催日・ラウンドを確認。開始時刻未確認':e.evidenceType==='verified-historical-window'?'個別の開催枠を出典から確認。':'過去の大会開催日をAPIで確認。ASIA選手の出場・戦績・賞金は未確認'):'開催日程のみ確認。出場・結果・賞金獲得は未確認')+'</p></article>';
       }).join('');
       list.insertAdjacentHTML('beforeend',cards);
       root.querySelector('.calendar-detail-head h2').textContent=filters.date.replace(/-/g,'/')+' の大会';
       root.querySelector('.calendar-detail-head p').textContent+=' · 開催履歴'+format(entries.filter(e=>!!e.sourceWindowId).length)+'枠 · 予定'+format(entries.filter(e=>!e.sourceWindowId).length)+'枠';
-      root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、過去の大会開催履歴と今シーズンの開催予定も確認できるよ。';
+      root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、過去の大会開催履歴と今シーズンの開催予定も確認できます。';
       root.querySelector('.calendar-note').textContent='※ 開催履歴はOsirion大会APIの終了済みウィンドウと出典確認済みの過去大会戦績（時刻未確認の場合あり）、開催予定は今季の日程（'+siteData.schedule.checkedAt+'時点）から取得。公式大会ID・開始日時を根拠とし、FNCS Division 1以外のFNCS予選は対象外。開催履歴・予定は戦績や獲得賞金・AOT PR・称号に加算しません。';
-      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。';
+      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カード（PC）は最大3大会のプレビュー。画像はEpic Games公式大会アート（非公式ファンサイト）。利用条件・権利を確認できない画像は文字表示。';
+      const legend=root.querySelector('.calendar-legend');
+      legend.insertAdjacentHTML('beforebegin','<div class="calendar-mobile-legend" aria-hidden="true"><span>数字：開催枠の合計</span><span><i class="is-result"></i>結果</span><span><i class="is-history"></i>履歴</span><span><i class="is-upcoming"></i>予定</span></div>');
+      root.append(legend);
+      root.querySelector('.calendar-legend').insertAdjacentHTML('afterend','<aside class="calendar-art-legal" aria-label="大会画像の出典と権利">'+(window.AOTCalendarArtPolicy?.enabled===true?'':'<p>公式大会画像は利用条件の確認が完了するまで表示を停止しています。</p>')+"<p class=\"aot-legal-disclaimer\">使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。</p><p>大会画像出典：Epic Games / <a href=\"https://www.fortnite.com/competitive/\" target=\"_blank\" rel=\"noopener noreferrer\">Fortnite公式競技ページ</a> · <a href=\"https://legal.epicgames.com/epicgames/fan-art-policy?lang=ja\" target=\"_blank\" rel=\"noopener noreferrer\">ファンコンテンツに関するポリシー</a> · <a href=\"https://github.com/takezion62-hash/asia-on-tour/issues/new\" target=\"_blank\" rel=\"noopener noreferrer\">権利に関する連絡（公開Issue）</a></p>"+'</aside>');
     }
     function renderCalendar(){
       const filters=sanitizeCalendarFilters(calendarBrowse);
@@ -870,6 +997,7 @@
         return '<article class="calendar-event"><div class="calendar-event-top"><span class="calendar-event-tag is-region">'+escape(item.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(item.kind)+'</span>'
           +'<span class="calendar-event-tag">'+escape(item.round)+'</span></div>'
+          +calendarArtMarkup(calendarArtId(item),true)
           +'<h3><a href="'+escape(tournamentHref(item.id,item))+'" data-open-tournament="'+escape(item.id)+'" data-tournament-date="'+escape(item.date)+'" data-tournament-region="'+escape(item.region)+'" data-tournament-round="'+escape(item.round)+'" data-tournament-kind="'+escape(item.kind)+'" data-tournament-window="'+escape(item.window||'')+'">'+escape(item.name)+'</a></h3>'
           +'<p>掲載済み：'+format(item.records.length)+'戦績 / '+format(players.length)+'選手 · 地域・日付・ラウンド単位の集計</p>'
           +(item.id==='ch7s1-solo-series-finals'&&item.round==='Day 1–2 Finals / 賞金決勝'?'<p>Day 2終了日 · 2日間の総合結果（全12試合・賞金は1回のみ集計）</p>':'')
@@ -877,7 +1005,7 @@
           +'</article>';
       }).join('');
       $('#calendar-content').innerHTML='<header class="calendar-intro"><p class="calendar-kicker">ASIA OVERSEAS / TOURNAMENT CALENDAR</p><h1>大会<span>カレンダー</span></h1>'
-        +'<p>ASIA ON TOURに掲載された大会開催日を、地域・大会形式・ラウンドごとに確認。日付を選ぶとその日の記録を開けるよ。</p></header>'
+        +'<p>ASIA ON TOURに掲載された大会開催日を、地域・大会形式・ラウンドごとに確認。日付を選ぶとその日の記録を確認できます。</p></header>'
         +'<section class="calendar-filter-panel" aria-label="大会カレンダーの絞り込み"><div class="calendar-filter-grid">'+filterMarkup+'</div>'
         +'<p class="calendar-note">※ 登録済みの海外遠征成績から自動生成。今後の未開催大会や未登録の大会日程は表示しません。時刻情報は扱わず、登録済みの開催日をそのまま表示します。</p></section>'
         +'<section class="calendar-month-panel" aria-label="月別の大会カレンダー"><div class="calendar-month-head"><div><h2>'+year+'年 '+month+'月</h2>'
@@ -887,8 +1015,8 @@
         +'<div class="calendar-grid">'+cells.join('')+'</div><p class="calendar-legend">各日付の「開催枠」は、同じ大会・地域・ラウンドに掲載された複数選手の戦績をまとめた数です。</p></section>'
         +'<section class="calendar-detail-panel" aria-label="選択した日の大会"><div class="calendar-detail-head"><h2>'+escape(filters.date.replace(/-/g,'/'))+' の掲載大会</h2>'
         +'<p>'+format(selected.length)+'開催枠 · '+format(selected.reduce((sum,item)=>sum+item.records.length,0))+'戦績</p></div>'
-        +'<div class="calendar-event-list">'+(eventsMarkup||'<div class="calendar-empty"><strong>この日の掲載成績はまだないよ</strong>別の日付を選ぶか、地域・シリーズの絞り込みを変えてみてね</div>')+'</div></section>';
-      renderUpcomingCalendar(filters);
+        +'<div class="calendar-event-list">'+(eventsMarkup||'<div class="calendar-empty"><strong>この日の掲載成績はありません</strong>別の日付を選択するか、地域・シリーズの絞り込みを変更してください</div>')+'</div></section>';
+      renderUpcomingCalendar(filters,byDay);
     }
     function updateCalendarFilter(key,value){
       const next={...calendarBrowse};
@@ -906,7 +1034,7 @@
     function tournamentRecordCard(e){return `<article class="tournament-result${isPrizeWin(e)?' is-prize-win':''}" data-tournament-record="${escape(e.id)}"><div class="tournament-result-heading"><h4 class="tournament-result-player">${profileNameLinks(e)}</h4><span class="tournament-result-stage">${escape(displayStage(e))} · ${escape(verificationLabel(e))}</span></div><dl class="tournament-result-metrics"><div><dt>順位</dt><dd data-tournament-metric="rank"${Number.isInteger(e.rank)?'':' class="unknown"'}>${escape(rankLabel(e))}</dd></div><div><dt>PTS</dt><dd data-tournament-metric="points">${format(e.points)}</dd></div><div><dt>KILLS</dt><dd data-tournament-metric="kills">${format(e.kills)}</dd></div><div><dt>VR</dt><dd data-tournament-metric="vrs">${format(e.vrs)}</dd></div><div class="tournament-result-prize"><dt>賞金 / USD</dt><dd data-tournament-metric="prize">${archivePrize(e)}</dd></div></dl>${archiveDetails(e)}</article>`}
 
     function tournamentViewSeason(t){
-      if(t.chapter!=null&&t.season!=null)return `CH${t.chapter} · SEASON ${t.season}`;
+      if(t.chapter!=null&&t.season!=null)return seasonDisplayLabel(t.seasonId,`CH${t.chapter} · SEASON ${t.season}`);
       return t.seasonId||'シーズン未確認';
     }
     function tournamentViewStageOptions(){
@@ -930,18 +1058,27 @@
       const selected=filters[axis.key]||'all';
       return `<div class="tournament-filter-field"><label for="tournament-${escape(axis.key)}">${escape(axis.label)}</label><select id="tournament-${escape(axis.key)}" data-tournament-filter="${escape(axis.key)}"><option value="all"${selected==='all'?' selected':''}>すべての${escape(axis.label)}</option>${axis.options.map(o=>`<option value="${escape(o.id)}"${selected===o.id?' selected':''}>${escape(o.label)}</option>`).join('')}</select></div>`;
     }
+    const TOURNAMENT_BATCH_SIZE=30;
+    let tournamentListRows=[],tournamentListLimit=TOURNAMENT_BATCH_SIZE,tournamentListSignature=null;
     function renderTournamentSearch(filters={}){
       const axes=[...tournamentAxes,{key:'stage',label:'大会ラウンド区分',options:tournamentViewStageOptions()}];
-      $('#tournament-content').innerHTML=`<header class="tournament-intro"><p class="tournament-kicker">TOURNAMENTS / ASIA OVERSEAS</p><h1>大会を<span>探す</span></h1><p>大会の形式から、ASIA勢の海外戦績を探す。</p></header><section class="tournament-search-panel" aria-label="大会の検索と絞り込み"><label class="tournament-search-input" for="tournament-query"><span>大会名・日付・地域・選手名をまとめて検索</span><input id="tournament-query" type="search" value="${escape(filters.q||'')}" placeholder="大会名を入力" aria-label="大会名で検索"></label><div class="tournament-filter-grid"><div class="tournament-filter-field"><label for="tournament-date">開催日</label><input id="tournament-date" type="date" value="${escape(filters.date||'')}" data-tournament-filter="date"></div><div class="tournament-filter-field"><label for="tournament-region">地域</label><select id="tournament-region" data-tournament-filter="region"><option value="all">すべての地域</option>${regions.map(r=>`<option value="${escape(r)}"${filters.region===r?' selected':''}>${escape(r)}</option>`).join('')}</select></div><div class="tournament-filter-field"><label for="tournament-player">選手名</label><input id="tournament-player" type="search" value="${escape(filters.player||'')}" placeholder="選手名・別名義" data-tournament-filter="player"></div>${axes.map(axis=>tournamentViewSelect(axis,filters)).join('')}</div><p class="tournament-round-note">ゲーム形式と予選・決勝は別々に絞り込めます。形式や機種条件を確認できない大会は「未確認」と表示します。</p></section><div class="tournament-browse-heading"><h2>掲載大会</h2><span class="tournament-count" id="tournament-count" aria-live="polite"></span><a class="tournament-reset" href="#tournaments" data-tournament-reset>条件をリセット</a></div><div class="tournament-active-filters" id="tournament-active-filters" aria-label="適用中の条件"></div><details class="tournament-facets"><summary>タグから絞り込む・掲載戦績数を見る</summary><p class="tournament-facet-caption">タグの数字は、ほかの絞り込み条件に一致する戦績の件数です。</p>${tournamentAxes.map(axis=>`<section class="tournament-facet"><h3>${escape(axis.label)}</h3><div class="tournament-facet-options" id="tournament-facet-${escape(axis.key)}"></div></section>`).join('')}</details><div class="tournament-list" id="tournament-list"></div>`;
+      const detailKeys=['date','player',...axes.filter(axis=>axis.key!=='series').map(axis=>axis.key)];
+      const advancedCount=detailKeys.filter(key=>filters[key]&&filters[key]!=='all').length;
+      const advancedOpen=advancedCount>0||$('#tournament-advanced-filters')?.open===true;
+      const seriesAxis=axes.find(axis=>axis.key==='series');
+      $('#tournament-content').innerHTML=`<header class="tournament-intro"><p class="tournament-kicker">TOURNAMENTS / ASIA OVERSEAS</p><h1>大会を<span>探す</span></h1><p>大会の形式から、ASIA勢の海外戦績を探す。</p></header><section class="tournament-search-panel" aria-label="大会の検索と絞り込み"><label class="tournament-search-input" for="tournament-query"><span>大会名・日付・地域・選手名をまとめて検索</span><input id="tournament-query" type="search" value="${escape(filters.q||'')}" placeholder="大会名・選手名・日付などを入力" aria-label="大会名・日付・地域・選手名で検索"></label><div class="tournament-filter-grid tournament-primary-filters"><div class="tournament-filter-field"><label for="tournament-region">地域</label><select id="tournament-region" data-tournament-filter="region"><option value="all">すべての地域</option>${regions.map(r=>`<option value="${escape(r)}"${filters.region===r?' selected':''}>${escape(r)}</option>`).join('')}</select></div>${seriesAxis?tournamentViewSelect(seriesAxis,filters):''}</div><details class="tournament-advanced-filters" id="tournament-advanced-filters"${advancedOpen?' open':''}><summary>詳細条件で絞り込む <span id="tournament-advanced-count">${advancedCount?`（${advancedCount}件適用中）`:''}</span></summary><div class="tournament-filter-grid"><div class="tournament-filter-field"><label for="tournament-date">開催日</label><input id="tournament-date" type="date" value="${escape(filters.date||'')}" data-tournament-filter="date" aria-describedby="tournament-date-help"><small id="tournament-date-help">${filters.date?'選択した開催日で絞り込み中':'日付を選択（未選択は全日程）'}</small></div><div class="tournament-filter-field"><label for="tournament-player">選手名</label><input id="tournament-player" type="search" value="${escape(filters.player||'')}" placeholder="選手名・別名義" data-tournament-filter="player"></div>${axes.filter(axis=>axis.key!=='series').map(axis=>tournamentViewSelect(axis,filters)).join('')}</div></details><p class="tournament-round-note">ゲーム形式と予選・決勝は別々に絞り込めます。形式や機種条件を確認できない大会は「未確認」と表示します。</p></section><div class="tournament-browse-heading"><h2>掲載大会</h2><span class="tournament-count" id="tournament-count" aria-live="polite"></span><a class="tournament-reset" href="#tournaments" data-tournament-reset>条件をリセット</a></div><div class="tournament-active-filters" id="tournament-active-filters" aria-label="適用中の条件"></div><details class="tournament-facets"><summary>タグから絞り込む・掲載戦績数を見る</summary><p class="tournament-facet-caption">タグの数字は、ほかの絞り込み条件に一致する戦績の件数です。</p>${tournamentAxes.map(axis=>`<section class="tournament-facet"><h3>${escape(axis.label)}</h3><div class="tournament-facet-options" id="tournament-facet-${escape(axis.key)}"></div></section>`).join('')}</details><div class="tournament-list" id="tournament-list"></div><div class="tournament-list-controls"><p id="tournament-list-status" role="status" aria-live="polite"></p><button class="btn sm ghost" type="button" id="tournament-more" hidden>さらに30大会を表示</button></div>`;
       renderTournamentList(filters);
     }
     function tournamentViewCard(t){
       const roster=new Set(t.records.flatMap(names));
       const visited=regions.filter(r=>t.records.some(e=>e.region===r));
-      return `<article class="tournament-card" data-tournament-id="${escape(t.id)}"><div class="tournament-card-top"><span class="tournament-season">${escape(tournamentViewSeason(t))}</span><span class="tournament-card-arrow" aria-hidden="true">↗</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(t.name)}</a></h3>${t.records.length?tournamentTags(t.records[0]):''}<div class="tournament-card-regions" aria-label="開催地域">${visited.map(regionPill).join('')}</div><dl class="tournament-card-stats"><div><dt>掲載戦績</dt><dd>${format(t.recordCount??t.records.length)}<small>件</small></dd></div><div><dt>開催枠</dt><dd>${format(t.sessions.length)}<small>枠</small></dd></div><div><dt>掲載選手</dt><dd>${format(roster.size)}<small>名</small></dd></div></dl><p class="tournament-card-latest">最新の掲載日 ${escape(friendlyDate(t.latestDate||''))}<br>地域・日付・ラウンド別の戦績を見る →</p></article>`;
+      return `<article class="tournament-card" data-tournament-id="${escape(t.id)}"><div class="tournament-card-top"><span class="tournament-season">${escape(tournamentViewSeason(t))}</span><span class="tournament-card-arrow" aria-hidden="true">↗</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(t.name)}</a></h3>${t.records.length?tournamentTags(t.records[0],true):''}<div class="tournament-card-regions" aria-label="開催地域">${visited.map(regionPill).join('')}</div><dl class="tournament-card-stats"><div><dt>掲載戦績</dt><dd>${format(t.recordCount??t.records.length)}<small>件</small></dd></div><div><dt>開催枠</dt><dd>${format(t.sessions.length)}<small>枠</small></dd></div><div><dt>掲載選手</dt><dd>${format(roster.size)}<small>名</small></dd></div></dl><p class="tournament-card-latest">最新の掲載日 ${escape(friendlyDate(t.latestDate||''))}<br>地域・日付・ラウンド別の戦績を見る →</p></article>`;
     }
     function renderTournamentList(filters={}){
       const shown=tournamentSummaries(filters);
+      const signature=JSON.stringify([selectedSeason,filters]);
+      if(signature!==tournamentListSignature){tournamentListLimit=TOURNAMENT_BATCH_SIZE;tournamentListSignature=signature}
+      tournamentListRows=shown;
       const recordCount=shown.reduce((sum,t)=>sum+(t.recordCount??t.records.length),0);
       $('#tournament-count').textContent=`${format(shown.length)}大会 · ${format(recordCount)}戦績`;
       const active=[];
@@ -957,7 +1094,23 @@
       if(filters.player)active.push(`選手：${filters.player}`);
       if(filters.q)active.push(`検索：${filters.q}`);
       $('#tournament-active-filters').innerHTML=active.map(value=>`<span class="tournament-active-filter">${escape(value)}</span>`).join('');
-      $('#tournament-list').innerHTML=shown.length?shown.map(tournamentViewCard).join(''):'<div class="empty"><div class="emoji">⌕</div><b>条件に合う大会がありません</b><p>大会名やタグの条件を変えるか、条件をリセットしてください。</p></div>';
+      const advancedCount=['date','player',...tournamentAxes.filter(a=>a.key!=='series').map(a=>a.key),'stage'].filter(key=>filters[key]&&filters[key]!=='all').length;
+      $('#tournament-advanced-count').textContent=advancedCount?'（'+advancedCount+'件適用中）':'';
+      $('#tournament-list').innerHTML=shown.length?shown.slice(0,tournamentListLimit).map(tournamentViewCard).join(''):'<div class="empty"><div class="emoji">⌕</div><b>条件に合う大会がありません</b><p>大会名やタグの条件を変えるか、条件をリセットしてください。</p></div>';
+      updateTournamentListControls();
+    }
+    function updateTournamentListControls(){
+      const total=tournamentListRows.length,shown=Math.min(total,tournamentListLimit);
+      $('#tournament-list-status').textContent=`全${format(total)}大会中 ${format(shown)}大会を表示`;
+      const more=$('#tournament-more');more.hidden=shown>=total;
+      if(!more.hidden)more.textContent=`さらに${format(Math.min(TOURNAMENT_BATCH_SIZE,total-shown))}大会を表示`;
+    }
+    function showMoreTournaments(){
+      const from=Math.min(tournamentListLimit,tournamentListRows.length);
+      if(from>=tournamentListRows.length)return;
+      tournamentListLimit=Math.min(from+TOURNAMENT_BATCH_SIZE,tournamentListRows.length);
+      $('#tournament-list').insertAdjacentHTML('beforeend',tournamentListRows.slice(from,tournamentListLimit).map(tournamentViewCard).join(''));
+      updateTournamentListControls();
     }
     function tournamentViewEvidence(info){
       const items=Array.isArray(info.evidence)?info.evidence:[];
@@ -1608,19 +1761,21 @@
       const partners=names(e).filter(n=>n!==name),skin=['コスメ大会','スキン大会'].includes(e.kind);
       const prize=row.cash>0?`$${format(row.cash)}`:e.prize===0?'$0':'未確認';
       const prizeNote=row.cash>0?'確認済み個人分':skin?'スキン報酬・現金加算なし':e.kind==='予選'?'予選・現金加算なし':e.prize===0?'現金賞金なし':'個人現金賞金は未確認';
-      return `<li class="journey-entry${row.cash>0?' is-prize-win':''}${skin?' is-cosmetic':''}" data-region="${escape(e.region)}" data-journey-record="${escape(e.id)}"><div class="journey-date">${date?`<time datetime="${escape(date)}">${escape(friendlyDate(date))}</time>`:'日付未確認'}${regionPill(regions.includes(e.region)?e.region:'未確認')}${seasonStamp(e)}</div><article class="journey-card"><div class="journey-record-top"><span class="journey-stage">${escape(touchDisplayKind(e)||'区分未確認')}</span>${skin?'<span class="journey-cosmetic">スキン大会 · 現金とは別</span>':''}<span class="journey-verification">${escape(verificationLabel(e))}</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(e.event||'大会名未確認')} <span aria-hidden="true">↗</span></a></h3><p class="journey-round">${escape(touchDisplayRound(e)||'ラウンド未確認')}</p>${tournamentTags(e)}${row.reasons.length?`<ul class="journey-milestones" aria-label="掲載記録のハイライト">${row.reasons.map(reason=>`<li>${escape(reason)}</li>`).join('')}</ul>`:''}<dl class="journey-metrics"><div><dt>順位</dt><dd data-journey-metric="rank">${journeyMetric(e.rank,true)}</dd></div><div><dt>PTS</dt><dd data-journey-metric="points">${journeyMetric(e.points)}</dd></div><div><dt>KILLS</dt><dd data-journey-metric="kills">${journeyMetric(e.kills)}</dd></div><div><dt>VR</dt><dd data-journey-metric="vrs">${journeyMetric(e.vrs)}</dd></div><div class="journey-cash"><dt>個人賞金 / USD</dt><dd data-journey-metric="prize">${prize}</dd><small>${prizeNote}${partners.length&&typeof e.prize==='number'?` · チーム合計 $${format(e.prize)}${e.verified?'':'（未確認）'}`:''}</small></div></dl>${partners.length?`<p class="journey-partners">相方：${partners.map(n=>`<a href="${escape(profileHref(n))}" data-open-profile="${escape(n)}">${escape(n)}</a>`).join(' / ')}</p>`:''}<div class="journey-record-links">${source?`<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">大会の出典を見る ↗</a>`:'出典URL未確認'}<a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">大会別の戦績 →</a></div></article></li>`;
+      return `<li class="journey-entry${row.cash>0?' is-prize-win':''}${skin?' is-cosmetic':''}" data-region="${escape(e.region)}" data-journey-record="${escape(e.id)}"><div class="journey-date">${date?`<time datetime="${escape(date)}">${escape(friendlyDate(date))}</time>`:'日付未確認'}${regionPill(regions.includes(e.region)?e.region:'未確認')}${seasonStamp(e)}</div><article class="journey-card"><div class="journey-record-top"><span class="journey-stage">${escape(displayStage(e)||'区分未確認')}</span>${skin?'<span class="journey-cosmetic">スキン大会 · 現金とは別</span>':''}<span class="journey-verification">${escape(verificationLabel(e))}</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(e.event||'大会名未確認')} <span aria-hidden="true">↗</span></a></h3><p class="journey-round">${escape(touchDisplayRound(e)||'ラウンド未確認')}</p>${tournamentTags(e,true)}${row.reasons.length?`<ul class="journey-milestones" aria-label="掲載記録のハイライト">${row.reasons.map(reason=>`<li>${escape(reason)}</li>`).join('')}</ul>`:''}<dl class="journey-metrics"><div><dt>順位</dt><dd data-journey-metric="rank">${journeyMetric(e.rank,true)}</dd></div><div><dt>PTS</dt><dd data-journey-metric="points">${journeyMetric(e.points)}</dd></div><div><dt>KILLS</dt><dd data-journey-metric="kills">${journeyMetric(e.kills)}</dd></div><div><dt>VR</dt><dd data-journey-metric="vrs">${journeyMetric(e.vrs)}</dd></div><div class="journey-cash"><dt>個人賞金 / USD</dt><dd data-journey-metric="prize">${prize}</dd><small>${prizeNote}${partners.length&&typeof e.prize==='number'?` · チーム合計 $${format(e.prize)}${e.verified?'':'（未確認）'}`:''}</small></div></dl>${partners.length?`<p class="journey-partners">相方：${partners.map(n=>`<a href="${escape(profileHref(n))}" data-open-profile="${escape(n)}">${escape(n)}</a>`).join(' / ')}</p>`:''}<div class="journey-record-links">${source?`<a href="${escape(source)}" target="_blank" rel="noopener noreferrer">大会の出典を見る ↗</a>`:'出典URL未確認'}<a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">大会別の戦績 →</a></div></article></li>`;
     }
     function journeyRows(info){return buildJourney(info.events,rawAll().filter(e=>names(e).includes(info.name)))}
     function journeySection(info){
       if(journeyState.name!==info.name)journeyState={name:info.name,mode:'highlights',limit:30};
       const rows=journeyRows(info);
-      return `<section class="profile-journey" id="profile-journey" aria-labelledby="journey-title"><header class="journey-heading"><div><p class="profile-kicker">OVERSEAS JOURNEY</p><h2 id="journey-title" tabindex="-1">海外遠征<span>年表</span></h2><p>${escape(seasonScope())} · 主な活躍を古い順に振り返る</p></div><a href="#profile-history-title" data-journey-history class="journey-history-jump">全成績を見る ↓</a></header><p class="journey-disclaimer">この年表は主な実績だけを抜粋しています。全成績は下の「海外大会履歴」で確認できます。初賞金・初スキン報酬・賞金の節目は、全期間のサイト掲載記録上の出来事です。実際の初獲得や生涯記録を意味しません。同日の前後関係は未確認です。</p>${journeyChart(rows)}<div class="journey-controls" role="group" aria-label="年表の表示モード">${[['highlights','主な実績'],['prize','賞金獲得']].map(([mode,label])=>`<button type="button" id="journey-mode-${mode}" data-journey-mode="${mode}" aria-pressed="${journeyState.mode===mode}" aria-controls="journey-list">${label}</button>`).join('')}</div><p class="journey-comparison-note">初賞金・賞金決勝の総合TOP3・累計個人賞金の節目（$1,000・$5,000・$10,000など）・初スキン報酬を掲載します。節目は同日分をまとめ、日付不明の獲得がある場合は初獲得日や到達日を断定しません。VR・予選通過・Practice入賞だけでは掲載しません。</p><p id="journey-count" class="journey-count" aria-live="polite"></p><ol id="journey-list" class="journey-list" tabindex="-1"></ol><button id="journey-more" class="btn ghost journey-more" type="button" data-journey-more hidden>さらに30件表示</button></section>`;
+      return `<section class="profile-journey" id="profile-journey" aria-labelledby="journey-title"><header class="journey-heading"><div><p class="profile-kicker">OVERSEAS JOURNEY</p><h2 id="journey-title" tabindex="-1">海外遠征<span>年表</span></h2><p>${escape(seasonScope())} · 古い順（過去 → 現在）</p></div><a href="#profile-history-title" data-journey-history class="journey-history-jump">全成績を見る ↓</a></header><p class="journey-disclaimer">この年表は主な実績または賞金獲得記録を表示します。全成績は下の「海外大会履歴」で確認できます。初賞金・初スキン報酬・賞金の節目は、全期間のサイト掲載記録上の出来事です。実際の初獲得や生涯記録を意味しません。同日の前後関係は未確認です。</p>${journeyChart(rows)}<div class="journey-controls" role="group" aria-label="年表の表示モード">${[['highlights','主な実績'],['prize','賞金獲得']].map(([mode,label])=>`<button type="button" id="journey-mode-${mode}" data-journey-mode="${mode}" aria-pressed="${journeyState.mode===mode}" aria-controls="journey-list">${label}</button>`).join('')}</div><p class="journey-comparison-note" id="journey-mode-note"></p><p id="journey-count" class="journey-count" aria-live="polite"></p><ol id="journey-list" class="journey-list" tabindex="-1"></ol><button id="journey-more" class="btn ghost journey-more" type="button" data-journey-more hidden>さらに30件表示</button></section>`;
     }
     function renderJourney(info=profileInfo(currentView.name)){
       if(!info||!$('#journey-list'))return;
       const rows=journeyRows(info).filter(row=>journeyState.mode==='prize'?row.cash>0:row.reasons.length>0),shown=rows.slice(0,journeyState.limit);
-      $('#journey-list').innerHTML=shown.length?shown.map(row=>journeyRecord(row,info.name)).join(''):'<li class="journey-empty">この期間に該当する主な実績はまだありません。下の海外大会履歴では全成績を確認できます。</li>';
-      $('#journey-count').textContent=`${format(rows.length)}件中 ${format(shown.length)}件を表示 · ${seasonScope()}`;
+      const prizeMode=journeyState.mode==='prize';
+      $('#journey-mode-note').textContent=prizeMode?`確認済みの個人賞金を獲得した全${format(rows.length)}戦績を古い順に表示します。未確認賞金・スキン報酬は含めません。日付未確認の記録は末尾に表示します。`:'初賞金・賞金決勝の総合TOP3・累計個人賞金の節目（$1,000・$5,000・$10,000など）・初スキン報酬を掲載します。節目は同日分をまとめ、日付不明の獲得がある場合は初獲得日や到達日を断定しません。VR・予選通過・Practice入賞だけでは掲載しません。';
+      $('#journey-list').innerHTML=shown.length?shown.map(row=>journeyRecord(row,info.name)).join(''):'<li class="journey-empty">この期間に該当する'+(prizeMode?'確認済み賞金獲得記録':'主な実績')+'はありません。下の海外大会履歴では全成績を確認できます。</li>';
+      $('#journey-count').textContent=`${format(rows.length)}件中 ${format(shown.length)}件を表示 · 古い順 · ${seasonScope()}`;
       $('#journey-more').hidden=shown.length>=rows.length;
       ['highlights','prize'].forEach(mode=>$('#journey-mode-'+mode)?.setAttribute('aria-pressed',String(mode===journeyState.mode)));
     }
@@ -1852,12 +2007,6 @@
         +'<div class="achievement-progress"><span>獲得したランク</span><div class="achievement-progress-track" aria-hidden="true">'
         +'<span style="width:'+(evolution.totalStages?Math.round(evolution.earnedStages/evolution.totalStages*100):0)+'%"></span></div>'
         +'<strong data-achievement-count>'+format(evolution.earnedStages)+' / '+format(evolution.totalStages)+'</strong></div>'
-        +'<details class="achievement-collection" data-achievement-collection>'
-        +'<summary class="achievement-toggle" role="button"><span class="achievement-toggle-mark" aria-hidden="true">✦</span>'
-        +'<span class="achievement-toggle-copy"><strong class="achievement-label-closed">すべての称号を見る</strong>'
-        +'<strong class="achievement-label-open">称号を折りたたむ</strong>'
-        +'<small>進化バッジ'+format(evolution.tracks.length)+'系統 · 特別称号 '+format(specials.earned)+' / '+format(specials.total)+' 獲得</small></span>'
-        +'<span class="achievement-toggle-chevron" aria-hidden="true">⌄</span></summary>'
         +'<div class="achievement-collection-body">'
         +'<div class="evo-grid" aria-label="進化バッジ一覧">'+tracks+'</div>'
         +'<section class="evo-special" id="profile-special-achievements" aria-labelledby="special-achievements-title">'
@@ -1865,7 +2014,7 @@
         +'<h3 id="special-achievements-title">特別称号<span>コレクション</span></h3>'
         +'<p>珍記録・大会結果・海外挑戦の組み合わせで獲得</p></div>'
         +'<div class="special-summary"><strong data-special-count>'+format(specials.earned)+' / '+format(specials.total)+'</strong><span>獲得済み</span></div></div>'
-        +'<div class="special-rarity-guide" aria-label="特別称号のレア度"><span data-rarity="rare">RARE</span><span data-rarity="epic">EPIC</span><span data-rarity="legendary">LEGENDARY</span></div>'
+        +'<div class="special-rarity-guide" aria-label="特別称号のレアリティ区分（凡例）"><strong class="special-rarity-label">レアリティ区分：</strong><span data-rarity="rare">RARE</span><span data-rarity="epic">EPIC</span><span data-rarity="legendary">LEGENDARY</span></div>'
         +'<div class="special-unlocked-grid" aria-label="獲得した特別称号">'
         +(earnedSpecial||'<p class="special-none">まだ獲得した特別称号はないよ · 新しい記録が掲載されると自動で判定されます</p>')
         +'</div>'
@@ -1873,7 +2022,7 @@
         +'<ul class="special-locked-list">'+missingSpecial+'</ul></details>':'')
         +'</section>'
         +secretSection
-        +'<p class="achievement-note">※ ASIA ON TOUR独自の非公式実績です。掲載された確認済み戦績のみで判定し、未確認や推測した別名義は加算しません。賞金は確認済みの個人現金受取額のみ。0・1キル称号はKILLSの数値が明記された場合だけです。KILLSとVRはチーム戦ではチーム合計、複数試合の大会戦績ではセッション合計であり、個人または1試合単位の達成とは限りません。スキンは獲得が明記された記録のみ。レア度はサイト独自の分類です。地域別スペシャリストと二刀流・三刀流・四刀流は全期間の掲載数／確認済み賞金獲得形式から自動進化します。ソロ累計キルの称号は、ソロ形式・本人のKILLSが確認できた戦績のみを対象とし、予選・決勝の掲載セッション合計を積み上げ、同一記録IDは重複計上しません。デュオ・トリオ・スクワッドのキル数は含めません。大会編成が不明な成績は形式数に含めません。追加の決勝・賞金・地域移動・Reload・Zero Build・FNCS称号も確認済みの掲載戦績から判定します。日付型称号は記録された開催日単位で集計し、同一大会の予選・決勝を別大会として二重に数えません。30日以内の賞金連鎖は両端の日付差30日以内、七日間の旅人は両端の日付差6日以内が条件です。シーズンを変えても全期間の実績が維持されます。</p></div></details></section>';
+        +'<p class="achievement-policy-brief">ASIA ON TOUR独自の非公式実績 · 全期間の確認済み戦績のみで判定</p><details class="achievement-rules"><summary>称号の判定ルール・集計基準を見る</summary><p class="achievement-note">※ ASIA ON TOUR独自の非公式実績です。掲載された確認済み戦績のみで判定し、未確認や推測した別名義は加算しません。賞金は確認済みの個人現金受取額のみ。0・1キル称号はKILLSの数値が明記された場合だけです。KILLSとVRはチーム戦ではチーム合計、複数試合の大会戦績ではセッション合計であり、個人または1試合単位の達成とは限りません。スキンは獲得が明記された記録のみ。レア度はサイト独自の分類です。地域別スペシャリストと二刀流・三刀流・四刀流は全期間の掲載数／確認済み賞金獲得形式から自動進化します。ソロ累計キルの称号は、ソロ形式・本人のKILLSが確認できた戦績のみを対象とし、予選・決勝の掲載セッション合計を積み上げ、同一記録IDは重複計上しません。デュオ・トリオ・スクワッドのキル数は含めません。大会編成が不明な成績は形式数に含めません。追加の決勝・賞金・地域移動・Reload・Zero Build・FNCS称号も確認済みの掲載戦績から判定します。日付型称号は記録された開催日単位で集計し、同一大会の予選・決勝を別大会として二重に数えません。30日以内の賞金連鎖は両端の日付差30日以内、七日間の旅人は両端の日付差6日以内が条件です。シーズンを変えても全期間の実績が維持されます。</p></details></div></section>';
     }
 
 
@@ -1886,6 +2035,15 @@
     const styleState={season:'all',team:'all',mode:'all',series:'all',region:'all'};
     let styleCompareTeam='solo',styleRowsCache=null;
     const styleAnalysisCache=new Map();
+    const overallProfileCache=new WeakMap();
+    function overallProfile(name){
+      const rows=rawAll();
+      if(!fullResults||!AsiaPlayerStyle.allTimeProfiles)return null;
+      if(!overallProfileCache.has(rows))overallProfileCache.set(rows,AsiaPlayerStyle.allTimeProfiles(rows,{
+        classify:classifyTournamentRecord,seasonOf:r=>recordSeason(r).id,individualPrize
+      }));
+      return overallProfileCache.get(rows).get(name)||null;
+    }
     function styleInputRecords(){
       if(!styleRowsCache)styleRowsCache=mergeForPR(rawAll(),participationPRRows,'all').records;
       return styleRowsCache;
@@ -1906,6 +2064,7 @@
       if(!anchor||!window.AsiaPlayerStyle||!window.AsiaPlayerStyleView)return;
       const report=styleReport(name,styleState);
       const html=AsiaPlayerStyleView.profile(report,{
+        overall:overallProfile(name),
         modes:styleChoices('mode'),series:styleChoices('series'),
         seasons:seasonOptions().filter(item=>item.id!=='unknown'&&item.id!=='all')
           .map(item=>({id:item.id,label:item.label}))
@@ -2135,7 +2294,7 @@
         ].map(([label,value,note])=>'<div class="ranking-quality-item"><small>'+escape(label)+'</small><strong>'+escape(value)+'</strong><span>'+escape(note)+'</span></div>').join('')
         +'</div><p class="ranking-quality-caveat">ここでの割合は、選択条件に一致する<strong>掲載済み戦績の入力充実度</strong>です。未発見・未掲載の大会を含む全大会の網羅率、選手の実力、賞金の支払い完了率ではありません。賞金額は公式規則・掲載結果に基づき確認した個人分のみを集計します。</p>';
       $('#player-earnings-sum').textContent='$'+format(report.totalPrize);
-      $('#ranking-count').textContent=`${format(report.rows.length)}名中 ${format(shown.length)}名を表示 · 対象 ${format(report.recordCount)}戦績${report.unranked.length?' · VR未確認のみ '+format(report.unranked.length)+'名は順位なし':''}`;
+      $('#ranking-count').textContent=`順位対象${format(report.rows.length)}名中 ${format(shown.length)}名を表示 · 集計対象の掲載戦績 ${format(report.recordCount)}件${report.unranked.length?' · VR未確認のみ '+format(report.unranked.length)+'名は順位なし':''}`;
       $('#player-earnings-leaders').innerHTML=shown.length?shown.map(player=>rankingRow(player,metric)).join(''):report.unranked.length?'<div class="empty" role="listitem"><b>VRを確認できる掲載記録はありません</b><p>未確認の選手は下の一覧に、順位なしで表示しています。</p></div>':'<div class="empty" role="listitem"><b>この条件に一致する掲載実績はありません</b><p>機種部門・地域・大会形式・集計期間を変更して確認できます。</p></div>';
       $('#ranking-unknown').hidden=!report.unranked.length;
       $('#ranking-unknown').innerHTML=report.unranked.length?`<summary>VR未確認のみの選手 ${format(report.unranked.length)}名（順位なし）</summary><p>確認できるVR値がないため、0VRとは表示していません。</p><ul>${unknown.map(player=>`<li><a href="${escape(profileHref(player.name))}" data-open-profile="${escape(player.name)}" data-ranking-unknown-player="${escape(player.name)}">${escape(player.name)}</a> · VR未確認 ${format(player.unknownRecords)}件</li>`).join('')}</ul>${unknown.length<report.unranked.length?'<p>さらに表示ボタンで続きを表示できます。</p>':''}`:'';
@@ -2173,7 +2332,7 @@
       const result=extra.length?published.concat(extra):published;
       displayRowsCache.set(published,result);return result;
     }
-    const displayStage=e=>e.participationOnly?(e.status==='通過圏外'?'参加確認（通過圏外）':'参加確認'):touchDisplayKind(e)||'未分類';
+    const displayStage=e=>qualifierParticipationDisplay(e)?.label||(e.participationOnly?(e.status==='通過圏外'?'参加確認（通過圏外）':'参加確認'):touchDisplayKind(e)||'未分類');
     function mergeForPR(published,participation=participationPRRows,filterSeason=selectedSeason){
       if(!participation.length||typeof window.AotParticipationPR?.merge!=='function')return {records:published,creditedRows:0,creditedPlayers:0};
       const source=participation.filter(row=>filterSeason==='all'||row.seasonId===filterSeason);
@@ -2191,7 +2350,7 @@
       if(!target)return;
       const report=prReport(aotPrRegion);
       document.querySelectorAll('[data-aot-pr-region]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.aotPrRegion===aotPrRegion)));
-      $('#aot-pr-status').textContent=`${seasonScope()} · ${aotPrRegion==='all'?'全地域':aotPrRegion} · ${format(report.playerCount)}名 / ${format(report.recordCount)}戦績（出場アーカイブ ${format(report.archivedParticipationIncluded||0)}件 / 承認掲載の参加確認 ${format(report.publishedParticipationIncluded||0)}件） · 上位50名を表示`;
+      $('#aot-pr-status').textContent=`${seasonScope()} · ${aotPrRegion==='all'?'全地域':aotPrRegion} · PR集計対象 ${format(report.playerCount)}名 / ${format(report.recordCount)}戦績（出場アーカイブ ${format(report.archivedParticipationIncluded||0)}件 / 承認掲載の参加確認 ${format(report.publishedParticipationIncluded||0)}件） · 上位50名を表示`;
       target.innerHTML=report.ranked.length?report.ranked.slice(0,50).map(player=>`<li class="aot-pr-item" data-top="${player.rank<=3}"><span class="aot-pr-rank">#${format(player.rank)}</span><div><a class="aot-pr-name" href="${escape(profileHref(player.name))}" data-open-profile="${escape(player.name)}">${escape(player.name)}</a><span class="aot-pr-facts">参加 ${format(player.appearances)}枠 · 順位 ${prNumber(player.placement)} · キル ${prNumber(player.eliminations)} · 出場記録から ${prNumber(player.participationScore||0)} · 予選突破 ${prNumber(player.qualificationBonus)} · 賞金ボーナス ${prNumber(player.bonus)}</span></div><span class="aot-pr-score">${prNumber(player.score)}<small>AOT PR</small></span></li>`).join(''):'<li class="aot-pr-item">この条件で加点できる確認済み戦績はありません</li>';
     }
     function renderProfileAotPR(name){
@@ -2200,7 +2359,7 @@
       const report=prReport(),player=report.byName.get(name);
       if(!player){anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR · 未集計</h2><p class="aot-pr-method">${escape(seasonScope())}には、加点できる確認済み戦績がありません。大会分類などが未確認の記録は加点を保留しています。</p></section>`);return;}
       const rows=player.rows.map(row=>`<li><strong>+${prNumber(row.total)}pt</strong> ${escape(row.date)} · ${escape(row.region)} · ${escape(row.event)}<span>${escape(row.participationOnly?(row.participationStatus==='通過圏外'?'通過圏外（基本PRのみ）':'出場確認（基本PRのみ）'):row.kind)} · 参加 ${prNumber(row.attendance)} / 順位 ${prNumber(row.placement)} / キル ${prNumber(row.eliminations)}${row.bonus>0?` · 賞金ボーナス ${prNumber(row.bonus)}（${row.bonusMode==='vr'?`${row.bonusUnits}VR`:'賞金獲得1回'}）`:''}${row.qualificationBonus>0?` · 予選突破ボーナス ${prNumber(row.qualificationBonus)}（${row.qualificationEvidence==='official-cutoff'?'公式通過枠':row.qualificationEvidence==='verified-note'?'確認済み決勝進出記録':row.qualificationEvidence==='verified-screenshot'?'提供スクショ＋公式通過枠':row.qualificationEvidence==='verified-final'?'出典確認済み決勝進出':'予選突破明記'}）`:''}${row.rank===null?' · 順位未確認':''}${row.kills===null?' · キル未確認':''}${!row.modeKnown?' · 形式未確認・キル加点保留':''}</span>${safeUrl(row.source)?`<a href="${escape(safeUrl(row.source))}" target="_blank" rel="noopener noreferrer">出典 ↗</a>`:''}</li>`).join('');
-      anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR v${escape(AotPR.VERSION)} · ${prNumber(player.score)} pt（総合 #${format(player.rank)}）</h2><dl class="aot-pr-overview"><div><dt>参加ポイント</dt><dd>${prNumber(player.attendance)}</dd></div><div><dt>順位ポイント</dt><dd>${prNumber(player.placement)}</dd></div><div><dt>キルポイント</dt><dd>${prNumber(player.eliminations)}</dd></div><div><dt>出場記録からのPR</dt><dd>${prNumber(player.participationScore||0)}</dd></div><div><dt>予選突破ボーナス</dt><dd>${prNumber(player.qualificationBonus)}</dd></div><div><dt>賞金ボーナス</dt><dd>${prNumber(player.bonus)}</dd></div><div><dt>参加した開催枠</dt><dd>${format(player.appearances)}</dd></div></dl><details class="aot-pr-breakdown"><summary>大会別のポイント内訳（${format(player.rows.length)}件）</summary><ol>${rows}</ol></details><p class="aot-pr-method">${escape(seasonScope())}の掲載済み・出典確認済み戦績から計算しています。確認済みの予選突破明記・公式の地域別通過枠・確認済み決勝進出記録に基づき、同じ選手・大会・開催枠につき1回だけ10pt×地域倍率を付与します。予選の掲載がなくても、当該大会の確定した決勝戦績が証拠となる場合があります。通過を確認できない場合は保留し、賞金ボーナスは別に計算します。本人IDが照合できる出場アーカイブは、重複のない開催枠で参加・順位・キルの基本PRのみ加点します。通過・賞金・称号ボーナスは付きません。大会の未掲載や情報未確認により、実際の活動を網羅するものではありません.</p></section>`);
+      anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR v${escape(AotPR.VERSION)} · ${prNumber(player.score)} pt（総合 #${format(player.rank)}）</h2><dl class="aot-pr-overview"><div><dt>参加ポイント</dt><dd>${prNumber(player.attendance)}</dd></div><div><dt>順位ポイント</dt><dd>${prNumber(player.placement)}</dd></div><div><dt>キルポイント</dt><dd>${prNumber(player.eliminations)}</dd></div><div><dt>出場記録からのPR</dt><dd>${prNumber(player.participationScore||0)}</dd></div><div><dt>予選突破ボーナス</dt><dd>${prNumber(player.qualificationBonus)}</dd></div><div><dt>賞金ボーナス</dt><dd>${prNumber(player.bonus)}</dd></div><div class="aot-pr-appearances"><dt>参加した開催枠</dt><dd>${format(player.appearances)}</dd></div></dl><details class="aot-pr-breakdown"><summary>大会別のポイント内訳（${format(player.rows.length)}件）</summary><ol>${rows}</ol></details><details class="aot-pr-profile-rules"><summary>AOT PRの計算ルール</summary><p class="aot-pr-method">${escape(seasonScope())}の掲載済み・出典確認済み戦績から計算しています。確認済みの予選突破明記・公式の地域別通過枠・確認済み決勝進出記録に基づき、同じ選手・大会・開催枠につき1回だけ10pt×地域倍率を付与します。予選の掲載がなくても、当該大会の確定した決勝戦績が証拠となる場合があります。通過を確認できない場合は保留し、賞金ボーナスは別に計算します。本人IDが照合できる出場アーカイブは、重複のない開催枠で参加・順位・キルの基本PRのみ加点します。通過・賞金・称号ボーナスは付きません。大会の未掲載や情報未確認により、実際の活動を網羅するものではありません。</p></details></section>`);
     }
     function renderEarnings(){
       const summary=manifest.scopes[selectedSeason];const ranked=summary?.earners||prizeTotals();let position=0;
@@ -2211,7 +2370,7 @@
     }
 
     const hasClaimedPrize=e=>typeof e.prize==='number'&&e.prize>0&&!e.verified;
-    const stageLabel=e=>isPrizeWin(e)?'🏆 賞金獲得':hasClaimedPrize(e)?'賞金未確認':e.kind==='賞金決勝'?(e.prize===0?'決勝・賞金なし':'決勝・賞金未確認'):(touchDisplayKind(e)||'未分類');
+    const stageLabel=e=>isPrizeWin(e)?'🏆 賞金獲得':hasClaimedPrize(e)?'賞金未確認':e.kind==='賞金決勝'?(e.prize===0?'決勝・賞金なし':'決勝・賞金未確認'):(displayStage(e)||'未分類');
     const winBadge=(e,compact=false)=>`<span class="win-badge${compact?' compact':''}${!isPrizeWin(e)?' pending':''}">${isPrizeWin(e)?'🏆 賞金獲得':'△ 賞金未確認'} <b>$${format(e.prize)}</b>${e.prizePerPlayer?' <small>（各$'+format(e.prizePerPlayer)+'）</small>':''}</span>`;
     const prizeCell=e=>isPrizeWin(e)?`<span class="prize-value">$${format(e.prize)}${e.prizePerPlayer?`<small>チーム合計 / 各$${format(e.prizePerPlayer)}</small>`:''}</span>`:hasClaimedPrize(e)?`<span class="win-badge pending">未検証 $${format(e.prize)}</span>`:e.prize===0?'<span class="prize-zero">$0 · 賞金なし</span>':'<span class="prize-zero">—</span>';
 
@@ -2337,7 +2496,7 @@
       }).join(''):'<div class="empty">この期間に掲載できる確認済みの賞金・総合TOP3・スキン報酬記録はまだありません。</div>';
     }
     function renderHome(){const a=all(),summary=manifest.scopes[selectedSeason];$('#stat-results').textContent=summary?.count??a.length;$('#stat-players').textContent=summary?.players??new Set(a.flatMap(names)).size;$('#stat-regions').textContent=summary?.regions??new Set(a.map(e=>e.region)).size;$('#stat-top10').textContent=summary?.top10??a.filter(e=>e.rank<=10).length;const latest=a.slice().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,3);$('#latest-results').innerHTML=latest.length?latest.map(resultCard).join(''):'<div class="empty">まだ戦績が登録されていないよ</div>';$('#region-breakdown').innerHTML=regions.map(r=>{const n=summary?.regionCounts?.[r]??a.filter(e=>e.region===r).length;const percent=(summary?.count??a.length)?(n/(summary?.count??a.length)*100):0;return `<div class="region-entry"><div class="reg-left"><div class="flag" data-region="${escape(r)}">${escape(r)}</div><div class="reg-details"><strong>${{ME:'中東',EU:'ヨーロッパ',NAC:'北米中部',NAE:'北米東部',NAW:'北米西部',OCE:'オセアニア',BR:'ブラジル'}[r]}</strong><small>${n?'登録あり':'未登録'}</small><div class="reg-bar"><span style="width:${percent}%"></span></div></div></div><span class="reg-count">${n}</span></div>`}).join('');renderHomeShowcase();renderHomeRecords()}
-    function renderPlayerCard(p){const events=seasonPlayerIndex().byName.get(p.name)||[];const sum=playerPrizeTotal(p.name);const evolution=manifest.previews?.[p.name]||(fullResults?achievementsForPlayer(p.name).evolution:{earnedStages:0,totalStages:0});const featured=evolution.featured;return `<a class="player" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}"><div class="player-top"><div class="avatar">${escape(p.initials)}</div><div><div class="player-name">${escape(p.name)}</div><div class="player-region">🌏 遠征関連選手 · ${events.length?'戦績掲載中':'海外結果を調査中'}</div></div></div><div class="player-blurb"><span class="season-biography-note">${candidateNames.has(p.name)?'紹介文：CH7 S4時点':'掲載選手'}</span>${escape(p.desc)}</div><div class="player-achievement-preview" data-player-achievement="${escape(featured?.id||'none')}" data-evolution-tier="${escape(featured?.current?.tier||'locked')}"><span aria-hidden="true">${escape(featured?.icon||'🏅')}</span> ${escape(featured?.current?.title||'実績に挑戦中')} <small>· ${format(evolution.earnedStages)}/${format(evolution.totalStages)}</small></div><div class="player-earnings${sum?'':' zero'}"><span>🏆 ${escape(seasonLabel())}の確認済み賞金<br><small>掲載済み・確認済みの個人累計</small></span><strong>${events.length?'$'+format(sum):'未登録'}</strong></div><div class="player-bottom"><span>掲載された海外戦績 <strong>${events.length}</strong> 件</span><span class="player-card-action">プロフィールを見る →</span></div></a>`}
+    function renderPlayerCard(p){const events=seasonPlayerIndex().byName.get(p.name)||[];const sum=playerPrizeTotal(p.name);const evolution=manifest.previews?.[p.name]||(fullResults?achievementsForPlayer(p.name).evolution:{earnedStages:0,totalStages:0});const featured=evolution.featured;return `<a class="player" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}"><div class="player-top"><div class="avatar">${escape(p.initials)}</div><div><div class="player-name">${escape(p.name)}</div><div class="player-region">🌏 遠征関連選手 · ${events.length?'戦績掲載中':'海外結果を調査中'}</div></div></div><div class="player-blurb"><span class="season-biography-note">${candidateNames.has(p.name)?'紹介文：CH7 S4時点':'掲載選手'}</span><span class="player-bio-preview">${escape(p.desc)}</span></div><div class="player-achievement-preview" data-player-achievement="${escape(featured?.id||'none')}" data-evolution-tier="${escape(featured?.current?.tier||'locked')}"><span aria-hidden="true">${escape(featured?.icon||'🏅')}</span> ${escape(featured?.current?.title||'実績に挑戦中')} <small>· ${format(evolution.earnedStages)}/${format(evolution.totalStages)}</small></div><div class="player-earnings${sum?'':' zero'}"><span>🏆 ${escape(seasonLabel())}の確認済み賞金<br><small>掲載済み・確認済みの個人累計</small></span><strong>${events.length?'$'+format(sum):'未登録'}</strong></div><div class="player-bottom"><span>掲載された海外戦績 <strong>${events.length}</strong> 件</span><span class="player-card-action">プロフィールを見る →</span></div></a>`}
     let visible=[]; let selectedPlayer=null;
     const ARCHIVE_PAGE_SIZE=50;
     let archivePage=1;
@@ -2411,7 +2570,7 @@
     const archiveSearchCache=new WeakMap();
     function archiveSearchText(e){
       if(archiveSearchCache.has(e))return archiveSearchCache.get(e);
-      const text=[e.player,...names(e),e.playerRaw,e.event,e.region,e.round,e.note,e.date,e.rank==null?'':String(e.rank)]
+      const text=[e.player,...names(e),e.playerRaw,e.event,e.region,e.round,touchDisplayRound(e),displayStage(e),e.note,e.date,e.rank==null?'':String(e.rank)]
         .map(x=>String(x||'').toLowerCase()).join('\u001f');
       archiveSearchCache.set(e,text);
       return text;
@@ -2427,7 +2586,7 @@
       const order=$('#sort-results').value;
       const signature=JSON.stringify([selectedSeason,selectedPlayer,s,r,prize,stage,order]);
       if(!archiveFilterCache||archiveFilterCache.signature!==signature){
-        visible=displayRows().filter(e=>(!selectedPlayer||names(e).includes(selectedPlayer))&&(r==='all'||e.region===r)&&(stage==='all'||touchDisplayKind(e)===stage||(stage==='予選'&&e.participationOnly&&e.stage==='予選'))&&(!prize||isPrizeWin(e))&&(!s||archiveSearchText(e).includes(s)));
+        visible=displayRows().filter(e=>(!selectedPlayer||names(e).includes(selectedPlayer))&&(r==='all'||e.region===r)&&(stage==='all'||touchDisplayKind(e)===stage)&&(!prize||isPrizeWin(e))&&(!s||archiveSearchText(e).includes(s)));
         const registrationDates=order==='registered'
           ?new Map(registeredRows().map(item=>[item.record.id,item.registeredAt]))
           :null;
@@ -2448,7 +2607,7 @@
       $('#result-count').textContent=format(visible.length)+'件';
       renderArchivePagination();
       if(!visible.length){
-        $('#result-table').innerHTML='<div class="empty"><div class="emoji">🔎</div><b>条件に合う戦績がまだないよ</b><p>検索条件や絞り込みを変えてみてね</p></div>';
+        $('#result-table').innerHTML='<div class="empty"><div class="emoji">🔎</div><b>条件に一致する戦績がありません</b><p>検索条件や絞り込みを変更してください。</p></div>';
         return;
       }
       const shown=visible.slice((archivePage-1)*ARCHIVE_PAGE_SIZE,archivePage*ARCHIVE_PAGE_SIZE);
@@ -2460,7 +2619,8 @@
     let playerVisibleCount=PLAYER_BATCH_SIZE,playerListCache=null;
     function updatePlayerListControls(total){
       const visibleCount=Math.min(playerVisibleCount,total);
-      $('#player-list-status').textContent='全'+format(total)+'名中 '+format(visibleCount)+'名を表示';
+      const scope=$('#favorites-only').checked?'お気に入り・検索条件に一致する選手（全期間の登録選手から抽出）':selectedSeason==='all'?'追跡対象を含む登録選手':selectedSeason===currentSeasonId?'当季の掲載選手・追跡対象':'選択期間に掲載戦績がある選手';
+      $('#player-list-status').textContent=scope+' · 全'+format(total)+'名中 '+format(visibleCount)+'名を表示';
       const more=$('#player-more');
       more.hidden=visibleCount>=total;
       if(!more.hidden)more.textContent='さらに'+format(Math.min(PLAYER_BATCH_SIZE,total-visibleCount))+'名表示';
@@ -2480,7 +2640,7 @@
         playerVisibleCount=PLAYER_BATCH_SIZE;
       }
       const shown=playerListCache.rows;
-      $('#all-players').innerHTML=shown.length?shown.slice(0,playerVisibleCount).map(renderPlayerCard).join(''):'<div class="empty">一致する選手はまだいないよ</div>';
+      $('#all-players').innerHTML=shown.length?shown.slice(0,playerVisibleCount).map(renderPlayerCard).join(''):'<div class="empty">一致する選手はありません</div>';
        window.AOTQuickFind?.decoratePlayers();
       updatePlayerListControls(shown.length);
     }
@@ -2507,7 +2667,7 @@
         if(!/^\d{4}-\d{2}$/.test(month))return;
         await changeSeason('all');
         selectedPlayer=null;archivePage=1;
-        $('#search-results').value=month;$('#region-filter').value='all';$('#stage-filter').value='参加確認';$('#prize-only').checked=false;
+        $('#search-results').value=month;$('#region-filter').value='all';$('#stage-filter').value='all';$('#prize-only').checked=false;
         navigate('results');return;
       }
       const remove=e.target.closest('[data-compare-remove]');
@@ -2618,6 +2778,7 @@
       }
       if(e.target.closest('[data-tournament-back]')){tournamentBack();return}
       if(e.target.closest('[data-profile-back]')){profileBack();return}
+      if(e.target.closest('#tournament-more')&&currentView.page==='tournaments'){showMoreTournaments();return}
       const tournament=e.target.closest('[data-open-tournament]');
       const tag=e.target.closest('[data-tournament-tag]');
       const reset=e.target.closest('[data-tournament-reset]');
@@ -2638,6 +2799,8 @@
       }
       const profile=e.target.closest('[data-open-profile]');
       if(profile){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;e.preventDefault();openProfile(profile.dataset.openProfile);return}
+      const sectionJump=e.target.closest('[data-player-section-jump]');
+      if(sectionJump){const id=sectionJump.dataset.playerSectionJump;if(currentView.page==='players'&&['aot-pr-title','ranking-title','player-directory-title'].includes(id)){const target=document.getElementById(id);if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'auto'});}}return}
       const nav=e.target.closest('[data-page]');
       if(nav){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;e.preventDefault();navigate(nav.dataset.page);return}
       const p=e.target.closest('[data-player]');if(p){selectedPlayer=p.dataset.player;archivePage=1;$('#search-results').value=p.dataset.player;$('#region-filter').value='all';$('#stage-filter').value='all';$('#prize-only').checked=false;navigate('results')}
@@ -2667,6 +2830,10 @@
         return;
       }if(e.target.dataset.calendarFilter&&currentView.page==='calendar'){updateCalendarFilter(e.target.dataset.calendarFilter,e.target.value);return}const rankingKey={'ranking-metric':'metric','ranking-mode':'mode','ranking-series':'series','ranking-final-kind':'finalKind'}[e.target.id];if(rankingKey&&currentView.page==='players'){updateRankingFilter(rankingKey,e.target.value);return}if(e.target.dataset.tournamentFilter)updateTournamentFilters(e.target.dataset.tournamentFilter,e.target.value)});
     window.AOTQuickFind?.bind({rows:()=>displayRows(),players:()=>playerRegistry(),aliases:()=>confirmedAliases,seasonLabel:()=>seasonScope(),tournament:classifyTournamentRecord,profileHref:profileHref,tournamentHref:id=>tournamentHref(id),onFavoritesChanged:()=>{playerListCache=null;if(currentView.page==='players')renderPlayers()}});
+    // Browser-only rendering stays outside the pure model's testable prefix.
+    const latestLoggedUpdate=updateEntries.map(e=>e.date).filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
+    const footerUpdate=$('#footer-update-date');
+    if(footerUpdate)footerUpdate.textContent=latestLoggedUpdate?latestLoggedUpdate.replaceAll('-','.'):'未確認';
      selectedSeason=seasonFromUrl();
      refresh();
      window.AOTLiveTracker?.bind();
