@@ -8,28 +8,62 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const { loadData, summarize, seasonFor, tournamentFor, tournamentKey } = require('../scripts/data-checks.cjs');
 const data = loadData(path.join(__dirname, '..')).data;
 const records = data.results;
-// Independent expected labels for this specific weekly tournament. A source
-// stage is not an award or proof of qualification; all other rows stay exact.
+// Independently derive expected presentation from archived source windows,
+// catalog series and explicit round labels. This never changes source records.
+const catalogById=new Map(data.tournaments.catalog.map(t=>[t.id,t]));
+const legacyQualifierEvents={'ch5s3-solo-victory-cup':'S30_SoloVictoryCashCup','ch5s4-solo-victory-cup':'S31_SoloVictoryCashCup','ch5s5-solo-victory-cup':'S32_SoloVictoryCashCup','ch5s3-zb-solo-victory':'S30_SoloZBVictoryCashCup','ch5s4-zb-solo-victory':'S31_SoloZBVictoryCashCup','ch5s5-zb-solo-victory':'S32_SoloZBVictoryCashCup'};
+function sourceStage(record,event){
+  let u;try{u=new URL(record.source)}catch{return ''}
+  if(u.protocol!=='https:'||u.username||u.password||u.hash)return '';
+  const w=u.searchParams.get('round')||u.searchParams.get('window')||'';
+  if(!w.startsWith(event+'_')||!w.endsWith('_'+record.region))return '';
+  const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname==='/competitive/events/'+event+'/'&&u.searchParams.get('region')===record.region;
+  const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname==='/events/epicgames_'+event+'_'+record.region;
+  return epic||tracker?w.slice(event.length+1,-record.region.length-1):'';
+}
 function expectedDisplayStage(record){
-  if(record.tournamentId==='ch7s1-touch-only-test-cup'){
-    const u=new URL(record.source),wid=u.searchParams.get('round')||u.searchParams.get('window')||'';
-    const m=wid.match(/^S39_MobileTestCup_(Round[1-4]|Final[2-4]?)_(EU|NAC)$/);
-    if(m&&m[2]===record.region){
-      const q=m[1].startsWith('Round'),n=Number(m[1].slice(5)||1);
+  const id=tournamentKey(record,data),series=catalogById.get(id)?.series;
+  if(id==='ch7s1-touch-only-test-cup'&&['EU','NAC'].includes(record.region)){
+    const stage=sourceStage(record,'S39_MobileTestCup');
+    if(/^(Round[1-4]|Final[2-4]?)$/.test(stage)){
+      const q=stage.startsWith('Round'),n=Number(stage.slice(5)||1);
       return {kind:q?'予選':'賞金決勝',round:q?'Round '+n+' / 予選':(n===1?'Final':'Final '+n)+' / 賞金決勝'};
     }
   }
-  // Exact historical imports known to omit PlayStation qualifier/final labels.
-  const bases={'ch5s3-playstation-cup-zb':'S30_PlaystationCupZBJune','ch5s3-playstation-cup-br':'S30_PlaystationCupJune','ch6s1-playstation-cup':'S33_PlaystationCup','ch6s2-playstation-cup':'S34_PlaystationCup'};
-  const base=bases[record.tournamentId];
-  if(base&&record.kind==='参加確認'&&record.round==='単一開催枠 / 参加確認'){
-    const u=new URL(record.source),wid=u.searchParams.get('round')||u.searchParams.get('window')||'';
-    if(wid.startsWith(base)&&wid.endsWith('_'+record.region)&&u.protocol==='https:'&&
-      ((u.hostname==='www.fortnite.com'&&u.pathname==='/competitive/events/'+base+'/'&&u.searchParams.get('region')===record.region)||
-       (u.hostname==='fortnitetracker.com'&&u.pathname==='/events/epicgames_'+base+'_'+record.region))){
-      const label=wid.slice(base.length,-record.region.length-1).replace(/^_/,'');
-      if(label==='Final')return {kind:'賞金決勝',round:'Final / 賞金決勝'};
-      if(/^Qualifier[12]?$/u.test(label))return {kind:'予選',round:label.replace(/([12])$/u,' $1')+' / 予選'};
+  // Independently check legacy PlayStation stage using exact event and regional window.
+  if(record.kind==='参加確認'&&/^単一開催枠\s*\/\s*参加確認$/u.test(String(record.round||''))){
+    const events={"S30_PlaystationCupZBJune":"ch5s3-playstation-cup-zb","S30_PlaystationCupJune":"ch5s3-playstation-cup-br","S31_PlaystationSypherPKCup":"ch5s4-playstation-sypherpk-cup","S33_PlaystationCup":"ch6s1-playstation-cup","S34_PlaystationCup":"ch6s2-playstation-cup","S36_PlayStationCup":"ch6s3-playstation-cup","S37_PlayStationCup":"ch6s4-playstation-cup","S38_PlayStationCupReload":"S38_PlayStationCupReload","S39_PlayStationCup":"S39_PlayStationCup","S39_PlayStationCupZB":"S39_PlayStationCupZB","S40_PlayStationCupMrSavage_Qualifier":"S40_PlayStationCupMrSavage_Qualifier","S40_PlayStationCupMrSavage_Final":"S40_PlayStationCupMrSavage_Final","S40_PlayStationCupMrSavageZB":"S40_PlayStationCupMrSavageZB","S40_PlayStationCupClix":"ch7s2-playstation-clix-cup-br","S40_PlayStationCupClixZB":"S40_PlayStationCupClixZB","S41_PSCupDaysOfPlay":"ch7s3-days-of-play-playstation-cup-br","S41_PSCupDaysOfPlay_ZB":"ch7s3-days-of-play-playstation-cup-zb","S41_PSTypicalGamer":"ch7s3-playstation-typical-gamer-icon-cup-battle-royale","S41_PSTypicalGamer_ZB":"S41_PSTypicalGamer_ZB","S42_PSNickEh30":"ch7s4-playstation-nickeh30-icon-cup","S42_PSNickEh30_ZB":"S42_PSNickEh30_ZB","S43_PlayStationCup":"ch7s5-playstation-cup-battle-royale","S43_PlayStationCup_ZB":"ch7s5-playstation-cup-zero-build"};
+    let u;try{u=new URL(record.source)}catch{}
+    if(u&&u.protocol==='https:'&&!u.username&&!u.password&&!u.hash){
+      const wid=u.searchParams.get('round')||u.searchParams.get('window')||'';
+      for(const [event,tid] of Object.entries(events)){
+        if(tid!==id&&!catalogById.get(id)?.sourceEventIds?.includes(event))continue;
+        if(!wid.startsWith(event)||!wid.endsWith('_'+record.region))continue;
+        const epic=['www.fortnite.com','fortnite.com'].includes(u.hostname)&&u.pathname.replace(/\/$/u,'')==='/competitive/events/'+event&&u.searchParams.get('region')===record.region;
+        const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&u.pathname.replace(/\/$/u,'')==='/events/epicgames_'+event+'_'+record.region;
+        if(!epic&&!tracker)continue;
+        const label=wid.slice(event.length,-record.region.length-1).replace(/^_/u,'')||(event.endsWith('_Qualifier')?'Qualifier':event.endsWith('_Final')?'Final':'');
+        if(label==='Final')return {kind:'賞金決勝',round:'Final / 賞金決勝'};
+        if(/^Qualifier[12]?$/u.test(label)||event==='S38_PlayStationCupReload'&&/^Round[12]$/u.test(label))return {kind:'予選',round:label.replace(/([12])$/u,' $1')+' / 予選'};
+      }
+    }
+  }
+  if(record.kind==='参加確認'){
+    if(Object.hasOwn(legacyQualifierEvents,id)){
+      const stage=sourceStage(record,legacyQualifierEvents[id]);
+      const m=stage.match(/^Event([1-9][0-9]*)_?Round1$/);
+      if(m)return {kind:'予選',round:'Event '+Number(m[1])+' · Round 1 / 予選'};
+    }
+    const round=String(record.round||'').trim();
+    if(series&&(/^Qualifier(?:\s+\d+)?\s*\/\s*参加確認$/iu.test(round)
+       ||(['cash-cup','victory-cup','performance-evaluation','playstation-cup','console-champions-cup'].includes(series)
+          &&/^(?:(?:Event|Day|Week)\s*\d+\s*·\s*)?Round\s*1\s*\/\s*参加確認$/iu.test(round))))
+      return {kind:'予選',round:round.replace(/\/\s*参加確認$/u,'/ 予選')};
+    if(series==='playstation-cup'&&/^単一開催枠\s*\/\s*参加確認$/u.test(round)
+       &&/^https:\/\/(?:www\.)?(?:fortnite\.com|fortnitetracker\.com)\//iu.test(String(record.source||''))){
+      const wid=String(record.source).match(/[?&](?:round|window)=([^&#]+)/iu)?.[1]||'';
+      const m=wid.match(/Qualifier(\d*)(?:[_-]|$)/iu);
+      if(m)return {kind:'予選',round:'Qualifier'+(m[1]?' '+m[1]:'')+' / 予選'};
     }
   }
   return {round:record.round,kind:record.kind};
@@ -163,7 +197,13 @@ class Element {
   querySelector(selector) { return null; }
   set innerHTML(value) { this.markup = value; this.onHTML?.(value); }
   get innerHTML() { return this.markup; }
+  insertAdjacentHTML(position, markup) {
+    assert.equal(position, 'beforeend');
+    this.markup += markup;
+    this.onHTML?.(markup);
+  }
   closest(selector) {
+    if (selector.startsWith('#')) return this.id === selector.slice(1) ? this : this.parent?.closest(selector) || null;
     const attribute = selector.match(/^\[([\w-]+)\]$/)?.[1];
     return attribute && Object.hasOwn(this.attributes, attribute) ? this : this.parent?.closest(selector) || null;
   }
@@ -564,12 +604,12 @@ test('result search, region and stage filters compose and empty results give bro
   app.set('search-results', 'solo');
   app.set('region-filter', 'NAW');
   app.set('stage-filter', '予選');
-  const expected = records.filter(record => record.region === 'NAW' && record.kind === '予選' && /solo/i.test(record.event));
+  const expected = records.filter(record => record.region === 'NAW' && expectedDisplayStage(record).kind === '予選' && /solo/i.test(record.event));
   assert.ok(expected.length > 0);
   assertRows(app, newest(expected));
   app.set('search-results', 'no-player-will-match-this-9718');
   assertRows(app, []);
-  assert.match(app.get('result-table').innerHTML, /検索条件や絞り込みを変えて/);
+  assert.match(app.get('result-table').innerHTML, /検索条件や絞り込みを変更してください/);
   assert.doesNotMatch(app.get('result-table').innerHTML, /登録して|追加して/);
 });
 
@@ -943,6 +983,27 @@ function tournamentCards(app) {
     .filter(([, attributes]) => /data-tournament-id=/.test(attributes))
     .map(([, attributes, content]) => ({ id: decode(attributes.match(/data-tournament-id="([^"]+)"/)[1]), content }));
 }
+function allTournamentCards(app, total) {
+  const more = app.get('tournament-more');
+  let cards = tournamentCards(app);
+  const report = count => `全${total.toLocaleString('ja-JP')}大会中 ${count.toLocaleString('ja-JP')}大会を表示`;
+  assert.equal(cards.length, Math.min(30, total), 'First page or changed filters should show at most 30 cards');
+  assert.equal(app.get('tournament-list-status').textContent, report(cards.length));
+  while (cards.length < total) {
+    assert.equal(more.hidden, false, 'Show-more is available while matching cards remain');
+    const expectedBatch = Math.min(30, total - cards.length);
+    assert.equal(more.textContent, `さらに${expectedBatch}大会を表示`);
+    app.click(more);
+    const expanded = tournamentCards(app);
+    assert.equal(expanded.length, cards.length + expectedBatch, 'Each click appends one batch');
+    assert.deepEqual(expanded.slice(0, cards.length).map(c => c.id), cards.map(c => c.id));
+    assert.equal(app.get('tournament-list-status').textContent, report(expanded.length));
+    cards = expanded;
+  }
+  assert.equal(more.hidden, true, 'Show-more is hidden when no matching cards remain');
+  assert.equal(new Set(cards.map(c => c.id)).size, cards.length, 'No tournament may appear twice');
+  return cards;
+}
 function tournamentRecordIds(app) {
   return [...app.get('tournament-detail-content').innerHTML.matchAll(/data-tournament-record="([^"]+)"/g)]
     .map(([, id]) => decode(id));
@@ -998,9 +1059,9 @@ test('tournament catalog and detail routes retain all records once and separate 
   const app = boot(script, { hash: '#tournaments' });
   assert.deepEqual(activePage(app), ['page-tournaments']);
   assert.equal(app.get('tournament-query').attributes.type, 'search');
-  const catalog = tournamentCards(app);
-  assert.equal(catalog.length, new Set(records.map(row => tournamentKey(row, data))).size);
-  assert.equal(new Set(catalog.map(card => card.id)).size, catalog.length);
+  const expectedIds = new Set(records.map(row => tournamentKey(row, data)));
+  const catalog = allTournamentCards(app, expectedIds.size);
+  assert.deepEqual(new Set(catalog.map(card => card.id)), expectedIds);
   assert.equal(app.get('tournament-count').textContent, `${tournamentCards(app).length.toLocaleString('ja-JP')}大会 · ${records.length.toLocaleString('ja-JP')}戦績`);
   const allIds = [];
   const recordById = new Map(records.map(row => [row.id, row]));
@@ -1155,7 +1216,7 @@ test('all five tournament facets and free text use AND filtering with stage sepa
         (!filters.q || record.event.toLowerCase().includes(filters.q.toLowerCase()));
     });
     const expectedNames = [...new Map(expectedRecords.map(record => [tournamentKey(record, data), record.event])).values()].sort();
-    const shown = tournamentCards(app);
+    const shown = allTournamentCards(app, expectedNames.length);
     assert.deepEqual(shown.map(card => plain(card.content.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)[1])).sort(), expectedNames);
     assert.equal(app.get('tournament-count').textContent, `${expectedNames.length}大会 · ${expectedRecords.length.toLocaleString('ja-JP')}戦績`);
     const query = new URLSearchParams(app.window.location.hash.split('?')[1] || '');

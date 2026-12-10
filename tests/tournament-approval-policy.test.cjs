@@ -6,7 +6,7 @@ const {runApprovals}=require('../scripts/tournament-approval-router.cjs');
 const get=id=>rules.find(r=>r.id===id);
 const old={
  verified:r=>r.series==='victory-cup',
- cosmetic:r=>r.series==='skin-cup',
+ cosmetic:r=>r.series==='skin-cup'&&r.autoApproval!=='review-only',
  cash:r=>r.series==='cash-cup'&&(r.autoApproval==='verified-team-rank'||r.cashFinalAutoApproval==='verified-duo-round2-rank'),
  performance:r=>r.series==='performance-evaluation'&&r.autoApproval==='verified-performance-vr',
  unreal:r=>r.series==='unreal-cup'&&r.autoApproval==='verified-team-rank',
@@ -21,6 +21,7 @@ test('all official rules preserve old route selection; unknown and review-only a
  for(const p of P.POLICIES)assert.deepEqual(Object.keys(P.selectRules(p.id)).sort(),rules.filter(old[p.id]).map(r=>r.id).sort(),p.id);
  assert.deepEqual(P.policyIds(get('ch7s5-reload-zero-build-duos-cash-cup')),['cash','duo']);
  assert.deepEqual(P.policyIds(get('ch7s1-solo-series-finals')),[]);
+ for(const id of ["ch8s1-post-malone-icon-cup-reload","ch8s1-post-malone-icon-cup-zero-build-reload","ch8s1-post-malone-icon-mobile-cup"])assert.deepEqual(P.policyIds(get(id)),[],id);
  for(const r of [{series:'cash-cup',team:'solo',autoApproval:'unknown'},{series:'unknown',team:'solo',autoApproval:'verified-team-rank'},{series:'cash-cup',team:'duo',autoApproval:'review-only',cashFinalAutoApproval:'verified-duo-round2-rank'},{series:'skin-cup',team:'unknown'}])
   assert.deepEqual(P.policyIds(r),[]);
 });
@@ -71,10 +72,10 @@ test('real adapters deny unknown candidates without checkpoints',()=>{
  assert.deepEqual(result.approved,[]);
  assert.equal(result.verifiedParticipationIds.size,0);
 });
-test('Epic ID retention matches former series and team conditions',()=>{
+test('Epic ID retention preserves legacy conditions and verifies cosmetic trios',()=>{
  for(const r of rules){
   assert.equal(P.requiresCheckpointEpicIds(r.series),['unreal-cup','nvidia-cup','playstation-cup'].includes(r.series));
-  assert.equal(P.retainsCandidateEpicIds(r.series,r.team),['cash-cup','performance-evaluation','unreal-cup','nvidia-cup','playstation-cup'].includes(r.series)||r.team==='duo');
+  assert.equal(P.retainsCandidateEpicIds(r.series,r.team),['cash-cup','performance-evaluation','unreal-cup','nvidia-cup','playstation-cup'].includes(r.series)||r.team==='duo'||(r.series==='skin-cup'&&r.team==='trio'));
  }
 });
 

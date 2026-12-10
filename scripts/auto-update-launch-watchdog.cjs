@@ -115,6 +115,7 @@ async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,
  }
  const result=plan({now,runs,enabled,liveDue,cooldown,recovering});
  if(result.action!=='dispatch')return result;
+ if(result.target==='live-tracker-sync.yml')return {action:'manual-only',target:null};
  // Recheck immediately before the single allowlisted dispatch to reduce races
  // with a native cron or the completion-triggered LIVE workflow.
  const newer=await busyRuns();
@@ -148,15 +149,13 @@ async function main(){
  const read=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
  const recent=read('auto-sync-config.json'),historical=read('history-sync-config.json'),participation=read('participation-config.json');
  const enabledConfig=c=>c.enabled===true&&c.provider==='osirion';
- const snapshot=read('live-snapshot.json'),schedule=read('schedule.json').sessions,catalog=read('tournaments.json').catalog,now=Date.now();
+ const snapshot=read('live-snapshot.json'),now=Date.now();
  const {trafficPlan,liveCooldownReport}=require('./osirion-traffic-policy.cjs');
- const {refreshDue,MAX_DAY}=require('./live-tracker-sync.cjs');
  const traffic=trafficPlan({historical:false,config:recent,historyStatus:read('history-sync-status.json'),
   recentStatus:read('auto-sync-status.json'),participationStatus:read('participation-status.json'),liveStatus:liveCooldownReport(snapshot),now});
- const requests=(snapshot.requestTimes||[]).filter(t=>Number.isFinite(t)&&t>now-24*HOUR&&t<=now).length;
- const cleanup=(snapshot.windows||[]).some(w=>Number.isFinite(w.end)&&w.end<=now);
- const liveDue=refreshDue(schedule,catalog,snapshot,now)&&!traffic.recovering&&(cleanup||requests<MAX_DAY);
- const enabled={'live-tracker-sync.yml':enabledConfig(recent),'auto-sync.yml':enabledConfig(recent),
+ // LIVE is owner-initiated only; continue all other normal recovery work.
+ const liveDue=false;
+ const enabled={'live-tracker-sync.yml':false,'auto-sync.yml':enabledConfig(recent),
   'history-sync.yml':enabledConfig(historical),'participation-sync.yml':enabledConfig(participation),'calendar-history.yml':true};
  const result=await inspect({token:process.env.GH_TOKEN,repo:process.env.GITHUB_REPOSITORY,now,enabled,liveDue,cooldown:traffic.skip,recovering:traffic.recovering});
  console.log('AOT_LAUNCH_WATCHDOG '+JSON.stringify(result));

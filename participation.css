@@ -37,3 +37,31 @@
 .participation-all-records{margin:14px 0}
 .participation-all-records>summary{cursor:pointer;font-weight:800;padding:8px 0;color:#99dcff}
 .participation-all-records[open]>summary{margin-bottom:10px}
+
+/* Profile-only responsive participation records: preserve the same table data. */
+#participation-profile .participation-mobile-label,#participation-profile .participation-mobile-team{display:none}
+@media(max-width:640px){
+ #participation-profile .participation-scroll{border:0;border-radius:0;overflow:visible}
+ #participation-profile .participation-table{display:block;min-width:0;width:100%;position:relative}
+ #participation-profile .participation-table>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #participation-profile .participation-table>tbody{display:grid;gap:10px;width:100%}
+ #participation-profile .participation-table>tbody>tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 5px;padding:10px;border:1px solid #374761;border-radius:10px;background:#121e32;min-width:0}
+ #participation-profile .participation-table>tbody>tr>td{display:block;min-width:0;max-width:none;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.45}
+ #participation-profile .participation-card-date{grid-column:span 2;color:#b7c9e4}
+ #participation-profile .participation-card-region{text-align:center;color:#a3e1fb;font-weight:750}
+ #participation-profile .participation-card-rank{text-align:right;font-weight:850;color:#e4ceff}
+ #participation-profile .participation-card-event{grid-column:1/-1;grid-row:2}
+ #participation-profile .participation-card-event strong{font-size:14px;line-height:1.45}
+ #participation-profile .participation-card-team{grid-column:1/-1;color:#b7c9e4}
+ #participation-profile .participation-full-team,#participation-profile .participation-card-team.is-solo{display:none}
+ #participation-profile .participation-mobile-team,#participation-profile .participation-mobile-label{display:block}
+ #participation-profile .participation-card-metric{text-align:center;background:#1b2a43;border-radius:6px;padding:5px 2px!important;font-weight:800}
+ #participation-profile .participation-mobile-label{font-weight:500;font-size:10px;color:#aebed9;margin-bottom:2px}
+ #participation-profile .participation-card-status{grid-column:span 3;align-self:center}
+ #participation-profile .participation-card-source{align-self:center;text-align:right}
+ #participation-profile .participation-tag{white-space:normal;font-size:11px;padding:2px 7px}
+ #participation-profile .participation-tracker-details{margin-top:4px}
+ #participation-profile .participation-tracker-details>summary{cursor:pointer;color:#a3e1fb;min-height:32px;align-content:center}
+ #participation-profile .participation-tracker-details>summary:focus-visible{outline:2px solid #9ee5fa;outline-offset:2px}
+ #participation-profile .participation-tracker-details *{max-width:100%;overflow-wrap:anywhere}
+}

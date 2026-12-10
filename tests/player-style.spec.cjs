@@ -35,6 +35,15 @@ test('プレイスタイル画面のJS/CSSが配信され、プロフィール�
   await expect(section.locator('[data-style-axis="final"]')).toContainText('決勝での強さ');
   await expect(section.locator('[data-style-axis="growth"]')).toContainText('成長傾向');
   await expect(section.locator('.style-axis-method')).toBeVisible();
+  const radar=section.locator('.style-overall');
+  await expect(radar).toBeVisible();
+  await expect(radar).toContainText('全シーズン・全大会形式');
+  await expect(radar.locator('svg[role="img"]')).toBeVisible();
+  await expect(radar.locator('.style-radar-label')).toHaveCount(5);
+  await expect(radar.locator('.style-overall-axes dt')).toHaveCount(5);
+  await expect(radar.locator('.style-overall-method')).toBeVisible();
+  await radar.locator('.style-overall-method summary').click();
+  await expect(radar.locator('.style-overall-method')).toHaveAttribute('open','');
   await expect(section.locator('.style-specialty')).toHaveCount(2);
   await expect(section.locator('.style-evidence')).toBeVisible();
   await expect(section.locator('.style-trend-plot')).toHaveCount(0);
@@ -54,7 +63,17 @@ test('シーズン・形式・地域・チームのフィルターを変更し�
   const fold=section.locator('#profile-style-fold');
   await fold.locator(':scope > summary').click();
   await expect(fold).toHaveAttribute('open','');
+  const radar=section.locator('.style-overall');
+  await expect(radar.locator('.style-overall-score')).toBeVisible();
+  // Compare the five actual scores and overall value, not layout-dependent line breaks.
+  const scores=radar.locator('.style-overall-axes dd');
+  await expect(scores).toHaveCount(5);
+  const overallBefore=await scores.allTextContents();
+  expect(overallBefore.every(v=>/^(?:\d{1,3}|—)$/.test(v.trim()))).toBe(true);
+  const totalBefore=await radar.locator('.style-overall-score strong').textContent();
   await section.locator('[data-style-filter="team"]').selectOption('duo');
+  await expect(scores).toHaveText(overallBefore);
+  await expect(radar.locator('.style-overall-score strong')).toHaveText(totalBefore);
   await expect(fold).toHaveAttribute('open','');
   await expect(section.locator('[data-style-filter="team"]')).toHaveValue('duo');
   await expect(section).toContainText('チームキル / 試合');
@@ -62,6 +81,7 @@ test('シーズン・形式・地域・チームのフィルターを変更し�
   await section.locator('[data-style-filter="region"]').selectOption('EU');
   await expect(fold).toHaveAttribute('open','');
   await expect(section.locator('[data-style-filter="region"]')).toHaveValue('EU');
+  await expect(scores).toHaveText(overallBefore);
   await section.locator('[data-style-filter="series"]').selectOption('all');
   await expect(section).toContainText('判定');
   await section.locator('[data-style-filter="mode"]').selectOption('all');

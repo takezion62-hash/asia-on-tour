@@ -29,7 +29,7 @@ function decide(row,win,checkpoint,data){
  if(row.tournamentId!==win.tournamentId||row.seasonId!==win.seasonId||row.date!==win.dateJst||
    row.region!==win.region||row.round!==win.round||row.event!==catalog.name)
   return decline('開催日・大会枠・地域が一致しません');
- const members=people(row),teamSize=catalog.team==='duo'?2:1;
+ const members=people(row),teamSize={solo:1,duo:2,trio:3}[catalog.team];
  const known=new Set(data.players.candidates.map(x=>x.name));
  if(members.length!==teamSize||new Set(members).size!==members.length||
    members.some(name=>!known.has(name))||row.player!==members.join(' / '))
@@ -39,14 +39,14 @@ function decide(row,win,checkpoint,data){
   return decline('公式試合数上限と一致しません');
  // Scott Pilgrim uses the shared evidence gate introduced in phases 1–5.
  // A cutoff-stopped scan may count only if it actually covers the reward line.
- if(row.tournamentId.startsWith('ch7s5-scott-pilgrim-')){
+ if(row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')){
   const {leaderboardCoverage,candidateObserved,coversRankBoundary}=require('./verified-partial-page.cjs');
   const coverage=leaderboardCoverage(row,win,checkpoint);
   if(!candidateObserved(row,checkpoint,{unique:true})||
      (coverage.kind!=='full'&&!coversRankBoundary(coverage,cutoff,{inclusive:true}))||
      !require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],catalog.team)||
      !Number.isSafeInteger(row.points)||row.points<0)
-   return decline('Scott Pilgrimの本人ID・成熟済み順位表・報酬順位を再確認');
+   return decline('本人ID・成熟済み順位表・報酬順位を再確認');
  }
  const outcome=evaluateRank(row);
  if(!outcome.eligible)return decline(outcome.reason);

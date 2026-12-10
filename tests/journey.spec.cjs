@@ -49,6 +49,9 @@ test('年表は主な実績のみ表示し、下の大会履歴と累計グラ�
   await expect(page.locator('[data-journey-mode="all"]')).toHaveCount(0);
   await revealAll(page);
   const highlights=await ids(page);
+  await expect(page.locator('#journey-mode-note')).toContainText('初賞金・賞金決勝');
+  await expect(page.locator('#journey-count')).toContainText('古い順');
+  await expect(page.locator('.profile-history-heading p')).toContainText('新しい順');
   expect(highlights.every(id=>expected.some(row=>row.id===id))).toBe(true);
   expect(highlights.length).toBeLessThanOrEqual(expected.length);
   expect(await page.locator('#page-profile .profile-history-row').evaluateAll(es=>es.map(e=>e.dataset.resultId)).then(ids=>ids.sort()))
@@ -60,10 +63,15 @@ test('年表は主な実績のみ表示し、下の大会履歴と累計グラ�
   await page.locator('[data-journey-mode="prize"]').click();
   await revealAll(page);
   expect(await ids(page)).toEqual(expected.filter(row=>cash(row)>0).map(row=>row.id));
+  await expect(page.locator('#journey-mode-note')).toContainText('全'+expected.filter(row=>cash(row)>0).length.toLocaleString('ja-JP')+'戦績を古い順');
+  await expect(page.locator('#journey-mode-note')).not.toContainText('賞金決勝の総合TOP3');
+  const duplicateLabels=await page.locator('#journey-list .tournament-tags, #profile-content .profile-history .tournament-tags').evaluateAll(groups=>groups.flatMap(group=>{const labels=[...group.querySelectorAll('.tournament-tag:not(.is-unknown)')].map(tag=>{const copy=tag.cloneNode(true);copy.querySelectorAll('.sr-only').forEach(n=>n.remove());return copy.textContent.trim();});return labels.filter((label,i)=>labels.indexOf(label)!==i);}));
+  expect(duplicateLabels).toEqual([]);
   await expect(page.locator('[data-journey-total]')).toHaveText(money(total(expected)));
   expect(await page.locator('#journey-chart svg').innerHTML()).toBe(chart);
   await page.locator('[data-journey-mode="highlights"]').click();
   await expect(page.locator('#profile-journey')).toContainText('全成績は下');
+  await expect(page.locator('#journey-mode-note')).toContainText('初賞金・賞金決勝');
   expect(errors).toEqual([]);
 });
 

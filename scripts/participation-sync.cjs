@@ -77,6 +77,11 @@ async function main(){
   return;
  }
  const found=discover(all,data.tournaments.catalog,{...config,toDate:nowJst()},Date.now());
+ // S44 Cate Meowdy uses NAE, not NAC. Add only these exact registered
+ // windows to the existing bounded participation scan.
+ const cateNae=discover(all,data.tournaments.catalog.filter(t=>t.id.startsWith('ch8s1-champion-cate-meowdy-fncs-')),{...config,regions:['NAE'],toDate:nowJst()},Date.now());
+ const seen=new Set(found.map(w=>w.key));
+ found.push(...cateNae.filter(w=>!seen.has(w.key)));
  const selected=chooseWindows(found,state,config,Date.now(),data.results);
  let remaining=Math.min(config.maxPagesPerRun,traffic.pageBudget),pagesScanned=0,invalid=0,empty=0,failed=0;
  let rateLimited=false,rateLimitRetryAfter=null;

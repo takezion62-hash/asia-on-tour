@@ -1,0 +1,67 @@
+/* Phase 5: clearer ranking hierarchy and chart controls. Values remain unchanged. */
+.performance-ranking .ranking-regions{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:none;gap:6px}
+.performance-ranking .ranking-regions button{min-height:44px;font-variant-numeric:tabular-nums}
+.performance-ranking .ranking-regions button:focus-visible,.performance-ranking .ranking-platforms button:focus-visible,.performance-ranking .earner:focus-visible{outline:2px solid #9ce5f0;outline-offset:2px}
+.performance-ranking .ranking-field{font-size:12px;color:#c5d0e6}
+.performance-ranking .ranking-field select{min-height:44px}
+.performance-ranking .ranking-scope{padding:11px 13px;border:1px solid #574970;border-radius:9px;background:#211e35;color:#e0d2ff}
+.performance-ranking .ranking-definition{min-height:0;margin:10px 0 14px}
+.performance-ranking .ranking-data-quality summary{min-height:44px}
+.performance-ranking .ranking-quality-item small,.performance-ranking .ranking-quality-item span,.performance-ranking .ranking-quality-caveat{font-size:11px;color:#becce2}
+.performance-ranking .ranking-results-head{gap:6px 14px}
+.performance-ranking .ranking-results-head p{font-size:12px}
+.performance-ranking .earner{grid-template-columns:56px minmax(0,1fr) minmax(80px,auto) minmax(80px,112px);gap:8px 12px;padding:12px 14px;align-items:baseline}
+.performance-ranking .earner .position{color:#c8b7f3;font-size:17px;overflow-wrap:anywhere}
+.performance-ranking .earner .earner-name{font-size:15px;line-height:1.5}
+.performance-ranking .earner .amount{color:#f0e7ff;font-size:clamp(17px,1.8vw,23px);white-space:normal;overflow-wrap:anywhere}
+.performance-ranking .earner[data-ranking-top="true"] .amount{color:#ffe0a0}
+.performance-ranking .earner-events{color:#b5c1d9;font-size:11px;overflow-wrap:anywhere}
+.performance-ranking .ranking-row-note{font-size:11px;line-height:1.65;border-top:1px solid #36405a;padding-top:7px;color:#b4c2dc}
+.performance-ranking .ranking-more{min-height:44px}
+.aot-pr-item{grid-template-columns:54px minmax(0,1fr) minmax(76px,auto);align-items:baseline;gap:10px 12px}
+.aot-pr-rank,.aot-pr-score{overflow-wrap:anywhere;white-space:normal}
+.aot-pr-name{font-size:15px;line-height:1.5}
+.aot-pr-facts,.aot-pr-status,.aot-pr-method{color:#b2c0db;font-size:11px}
+.aot-pr-regions button{min-height:44px}
+.growth-controls{gap:8px 12px}
+.growth-control-group button{min-height:44px;font-size:12px}
+.growth-period-button{min-height:46px}
+.growth-axis-value,.growth-axis-label{fill:#c0cee3}
+.growth-gridline{stroke:#62738d;opacity:.65}
+.growth-trend-line{stroke:#91e4f2;stroke-width:3.2}
+.growth-dot.is-selected{stroke:#fff0ff;stroke-width:2.5}
+.growth-detail small,.growth-detail span,.growth-footnote{color:#b2c3db;font-size:11px}
+.growth-data-details summary{min-height:44px;display:flex;align-items:center;font-size:12px}
+.growth-table-wrap tbody tr:nth-child(even){background:#ffffff06}
+.growth-table-wrap td{font-variant-numeric:tabular-nums}
+.style-overall-grid>div,.style-overall-axes>div{min-width:0}
+.style-overall-axes dt,.style-overall-axes small{overflow-wrap:anywhere}
+.style-overall-axes dd{overflow-wrap:anywhere}
+.style-overall-axes>div{padding:9px 10px}
+.style-overall-axes small{font-size:11px;line-height:1.5;color:#c1d0e6}
+.style-radar-grid{stroke:#8a9dbb;opacity:.68}
+.style-radar-label{fill:#f4f6ff}
+.style-radar-shape{stroke-width:3}
+.style-filters label{min-width:0}
+.style-filters select{width:100%;min-width:0;min-height:44px}
+.style-axis-card>small,.style-footnote{font-size:11px;color:#bdcce0}
+.style-axis-method summary,.style-overall-method summary{min-height:44px;display:flex;align-items:center}
+@media(max-width:900px){
+ .performance-ranking .ranking-regions{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ .performance-ranking .ranking-field select,.style-filters select{font-size:16px}
+ .performance-ranking .earner{grid-template-columns:38px minmax(0,1fr) minmax(0,auto);gap:6px 9px;padding:11px 10px}
+ .performance-ranking .earner .position{font-size:15px}
+ .performance-ranking .earner .earner-name{font-size:14px}
+ .performance-ranking .earner .amount{font-size:18px;max-width:110px}
+ .performance-ranking .ranking-row-note{grid-column:2/-1;font-size:11px}
+ .aot-pr-item{grid-template-columns:36px minmax(0,1fr) minmax(0,auto);gap:7px 8px}
+ .aot-pr-name{font-size:14px}
+ .aot-pr-score{font-size:16px;max-width:100px}
+ .growth-metrics button{flex:1 1 40%}
+ .growth-control-group button{font-size:12px;min-height:44px}
+ .style-overall-axes>div{padding:8px}
+ .style-overall-axes dt{font-size:12px}
+ .style-overall-axes dd{font-size:16px}
+}

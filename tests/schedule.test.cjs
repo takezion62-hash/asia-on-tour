@@ -7,6 +7,11 @@ const root=path.join(__dirname,'..');
 const data=JSON.parse(fs.readFileSync(path.join(root,'schedule.json'),'utf8'));
 const results=require('./production-results.cjs');
 const regions=['ME','EU','NAC','NAW','OCE','BR'];
+const cateCupIds=new Set([
+ 'S44_ChampionCateMeowdyFNCSCup',
+ 'S44_ChampionCateMeowdyFNCSCup_ZB',
+ 'S44_ChampionCateMeowdyFNCSCup_Mobile'
+]);
 const ids=new Set(data.sessions.map(x=>x.id));
 test('S44 schedule is a separate source-backed current snapshot and preserves results',()=>{
  assert.equal(data.version,1);
@@ -23,7 +28,8 @@ test('every session is a real official URL, overseas region and non-region-locke
  for(const x of data.sessions){
   assert.ok(['S43','S44'].includes(x.seasonId),x.id);
   assert.ok((x.seasonId==='S44'?[...regions,'NAE']:regions).includes(x.region),x.id);
-  assert.ok(!/\bfncs\b/i.test(x.name)||/FNCS\s+Division\s*1/i.test(x.name),x.id);
+  const cateCosmeticCup=x.series==='skin-cup'&&cateCupIds.has(x.eventId);
+  assert.ok(!/\bfncs\b/i.test(x.name)||/FNCS\s+Division\s*1/i.test(x.name)||cateCosmeticCup,x.id);
   assert.equal(x.url,'https://www.fortnite.com/competitive/events/'+x.eventId+'/?region='+x.region,x.id);
   assert.ok(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00Z$/.test(x.startUtc),x.id);
   const dt=new Date(x.startUtc);assert.equal(Number.isFinite(dt.getTime()),true,x.id);
@@ -153,3 +159,12 @@ test('Zero Build Squads Test Cup is a separate no-prize event with six exact ove
  assert.ok(data.sessions.some(s=>s.seasonId==='S43'&&s.region==='NAC'));
  assert.ok(current.every(s=>!('prize' in s)));
  });
+
+test('Champion Cate Meowdy allows exactly the three cosmetic events across six overseas regions',()=>{
+ const expected=['BR','EU','ME','NAE','NAW','OCE'];
+ for(const id of cateCupIds){
+  const rows=data.sessions.filter(x=>x.eventId===id);
+  assert.deepEqual(rows.map(x=>x.region).sort(),expected,id);
+  assert.ok(rows.every(x=>x.series==='skin-cup'&&x.seasonId==='S44'),id);
+ }
+});

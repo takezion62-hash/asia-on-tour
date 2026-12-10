@@ -148,3 +148,13 @@ test('mixed team observations survive the end of LIVE without granting canonical
  assert.equal(done.requestsThisRun,0);
  assert.equal(calls.length,6);
 });
+
+test('collector CLI accepts only explicitly confirmed owner workflow on main',()=>{
+ const {manualInvocationAllowed}=require('../scripts/live-tracker-sync.cjs');
+ const env={GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'takezion62-hash/asia-on-tour',GITHUB_ACTOR:'takezion62-hash',GITHUB_TRIGGERING_ACTOR:'takezion62-hash',AOT_LIVE_MANUAL_CONFIRMED:'true'};
+ assert.equal(manualInvocationAllowed(env),true);
+ for(const key of Object.keys(env)){
+  assert.equal(manualInvocationAllowed({...env,[key]:'other'}),false,key);
+  const missing={...env};delete missing[key];assert.equal(manualInvocationAllowed(missing),false,key);
+ }
+});
