@@ -2002,12 +2002,6 @@
         +'<div class="achievement-progress"><span>獲得したランク</span><div class="achievement-progress-track" aria-hidden="true">'
         +'<span style="width:'+(evolution.totalStages?Math.round(evolution.earnedStages/evolution.totalStages*100):0)+'%"></span></div>'
         +'<strong data-achievement-count>'+format(evolution.earnedStages)+' / '+format(evolution.totalStages)+'</strong></div>'
-        +'<details class="achievement-collection" data-achievement-collection>'
-        +'<summary class="achievement-toggle" role="button"><span class="achievement-toggle-mark" aria-hidden="true">✦</span>'
-        +'<span class="achievement-toggle-copy"><strong class="achievement-label-closed">すべての称号を見る</strong>'
-        +'<strong class="achievement-label-open">称号を折りたたむ</strong>'
-        +'<small>進化バッジ'+format(evolution.tracks.length)+'系統 · 特別称号 '+format(specials.earned)+' / '+format(specials.total)+' 獲得</small></span>'
-        +'<span class="achievement-toggle-chevron" aria-hidden="true">⌄</span></summary>'
         +'<div class="achievement-collection-body">'
         +'<div class="evo-grid" aria-label="進化バッジ一覧">'+tracks+'</div>'
         +'<section class="evo-special" id="profile-special-achievements" aria-labelledby="special-achievements-title">'
@@ -2015,7 +2009,7 @@
         +'<h3 id="special-achievements-title">特別称号<span>コレクション</span></h3>'
         +'<p>珍記録・大会結果・海外挑戦の組み合わせで獲得</p></div>'
         +'<div class="special-summary"><strong data-special-count>'+format(specials.earned)+' / '+format(specials.total)+'</strong><span>獲得済み</span></div></div>'
-        +'<div class="special-rarity-guide" aria-label="特別称号のレア度"><span data-rarity="rare">RARE</span><span data-rarity="epic">EPIC</span><span data-rarity="legendary">LEGENDARY</span></div>'
+        +'<div class="special-rarity-guide" aria-label="特別称号のレアリティ区分（凡例）"><strong class="special-rarity-label">レアリティ区分：</strong><span data-rarity="rare">RARE</span><span data-rarity="epic">EPIC</span><span data-rarity="legendary">LEGENDARY</span></div>'
         +'<div class="special-unlocked-grid" aria-label="獲得した特別称号">'
         +(earnedSpecial||'<p class="special-none">まだ獲得した特別称号はないよ · 新しい記録が掲載されると自動で判定されます</p>')
         +'</div>'
@@ -2023,7 +2017,7 @@
         +'<ul class="special-locked-list">'+missingSpecial+'</ul></details>':'')
         +'</section>'
         +secretSection
-        +'<p class="achievement-note">※ ASIA ON TOUR独自の非公式実績です。掲載された確認済み戦績のみで判定し、未確認や推測した別名義は加算しません。賞金は確認済みの個人現金受取額のみ。0・1キル称号はKILLSの数値が明記された場合だけです。KILLSとVRはチーム戦ではチーム合計、複数試合の大会戦績ではセッション合計であり、個人または1試合単位の達成とは限りません。スキンは獲得が明記された記録のみ。レア度はサイト独自の分類です。地域別スペシャリストと二刀流・三刀流・四刀流は全期間の掲載数／確認済み賞金獲得形式から自動進化します。ソロ累計キルの称号は、ソロ形式・本人のKILLSが確認できた戦績のみを対象とし、予選・決勝の掲載セッション合計を積み上げ、同一記録IDは重複計上しません。デュオ・トリオ・スクワッドのキル数は含めません。大会編成が不明な成績は形式数に含めません。追加の決勝・賞金・地域移動・Reload・Zero Build・FNCS称号も確認済みの掲載戦績から判定します。日付型称号は記録された開催日単位で集計し、同一大会の予選・決勝を別大会として二重に数えません。30日以内の賞金連鎖は両端の日付差30日以内、七日間の旅人は両端の日付差6日以内が条件です。シーズンを変えても全期間の実績が維持されます。</p></div></details></section>';
+        +'<p class="achievement-policy-brief">ASIA ON TOUR独自の非公式実績 · 全期間の確認済み戦績のみで判定</p><details class="achievement-rules"><summary>称号の判定ルール・集計基準を見る</summary><p class="achievement-note">※ ASIA ON TOUR独自の非公式実績です。掲載された確認済み戦績のみで判定し、未確認や推測した別名義は加算しません。賞金は確認済みの個人現金受取額のみ。0・1キル称号はKILLSの数値が明記された場合だけです。KILLSとVRはチーム戦ではチーム合計、複数試合の大会戦績ではセッション合計であり、個人または1試合単位の達成とは限りません。スキンは獲得が明記された記録のみ。レア度はサイト独自の分類です。地域別スペシャリストと二刀流・三刀流・四刀流は全期間の掲載数／確認済み賞金獲得形式から自動進化します。ソロ累計キルの称号は、ソロ形式・本人のKILLSが確認できた戦績のみを対象とし、予選・決勝の掲載セッション合計を積み上げ、同一記録IDは重複計上しません。デュオ・トリオ・スクワッドのキル数は含めません。大会編成が不明な成績は形式数に含めません。追加の決勝・賞金・地域移動・Reload・Zero Build・FNCS称号も確認済みの掲載戦績から判定します。日付型称号は記録された開催日単位で集計し、同一大会の予選・決勝を別大会として二重に数えません。30日以内の賞金連鎖は両端の日付差30日以内、七日間の旅人は両端の日付差6日以内が条件です。シーズンを変えても全期間の実績が維持されます。</p></details></div></section>';
     }
 
 

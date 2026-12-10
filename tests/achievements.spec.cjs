@@ -37,9 +37,10 @@ async function openAwards(page){
 }
 
 async function expandAchievements(page){
-  const gallery=page.locator('#profile-achievements .achievement-collection');
-  await gallery.locator('summary.achievement-toggle').click();
-  await expect(gallery).toHaveAttribute('open','');
+  const fold=page.locator('[data-analysis-fold="awards"]');
+  if(await fold.getAttribute('open')===null)await fold.locator(':scope > summary').click();
+  await expect(fold).toHaveAttribute('open','');
+  await expect(page.locator('#profile-achievements .evo-grid')).toBeVisible();
 }
 
 
@@ -58,15 +59,26 @@ test('既存プロフィールで獲得済みと未獲得の称号、代表称�
   await openAwards(page);
   const gallery=page.locator('#profile-achievements');
   await expect(gallery).toBeVisible();
-  const collection=gallery.locator('.achievement-collection');
-  await expect(collection).not.toHaveAttribute('open','');
-  await expect(gallery.locator('.evo-grid')).toBeHidden();
-  await expect(gallery.locator('.achievement-toggle')).toContainText('すべての称号を見る');
-  await expandAchievements(page);
+  const collection=page.locator('[data-analysis-fold="awards"]');
+  await expect(collection).toHaveAttribute('open','');
+  await expect(gallery.locator('.achievement-toggle')).toHaveCount(0);
   await expect(gallery.locator('.evo-grid')).toBeVisible();
-  await collection.locator('summary.achievement-toggle').click();
+  await collection.locator(':scope > summary').click();
   await expect(gallery.locator('.evo-grid')).toBeHidden();
   await expandAchievements(page);
+  const rules=gallery.locator('.achievement-rules');
+  await expect(rules).not.toHaveAttribute('open','');
+  await expect(rules.locator('.achievement-note')).toBeHidden();
+  await expect(gallery.locator('.achievement-policy-brief')).toBeVisible();
+  await rules.locator('summary').click();
+  await expect(rules.locator('.achievement-note')).toBeVisible();
+  await expect(rules.locator('.achievement-note')).toContainText('シーズンを変えても全期間の実績が維持されます');
+  await rules.locator('summary').click();
+  await expect(rules.locator('.achievement-note')).toBeHidden();
+  const legend=gallery.locator('.special-rarity-guide');
+  await expect(legend).toContainText('レアリティ区分：');
+  await expect(legend.locator('[data-rarity]')).toHaveText(['RARE','EPIC','LEGENDARY']);
+  await expect(legend.locator('button, [role="button"]')).toHaveCount(0);
   const independent=achievements.calculate(records,player,{catalog:data.tournaments.catalog});
   await expect(gallery.locator('[data-achievement-count]')).toHaveText(independent.evolution.earnedStages+' / '+independent.evolution.totalStages);
   await expect(gallery.locator('[data-achievement-title]')).toHaveText(independent.evolution.featured?.current?.title||'挑戦中');
@@ -287,7 +299,7 @@ test('ソロ累計キル称号は一覧を開いて確認でき、デュオの�
   await mockResults(page, rows);
   await page.goto('/?season=all#player='+encodeURIComponent(name));
   await openAwards(page);
-  await expect(page.locator('#profile-achievements .achievement-collection')).not.toHaveAttribute('open','');
+  await expect(page.locator('[data-analysis-fold="awards"]')).toHaveAttribute('open','');
   await expandAchievements(page);
   const card=page.locator('[data-special-id="solo-kill-mastery"][data-special-unlocked="true"]');
   await expect(card).toBeVisible();
@@ -327,8 +339,8 @@ test('12個の追加称号はPC・スマホの折りたたみプロフィール�
   await mockResults(page, rows);
   await page.goto('/?season=all#player='+encodeURIComponent(name));
   await openAwards(page);
-  const gallery=page.locator('#profile-achievements .achievement-collection');
-  await expect(gallery).not.toHaveAttribute('open','');
+  const gallery=page.locator('[data-analysis-fold="awards"]');
+  await expect(gallery).toHaveAttribute('open','');
   await expandAchievements(page);
   await expect(page.locator('[data-special-count]')).toHaveText(expected.earned+' / 31');
   for(const id of ['final-kill-tyrant','cash-windfall','same-day-cash','seven-day-traveler',
@@ -383,7 +395,7 @@ test('秘密の称号は未解放時に名前・条件を伏せ、通常8つの�
   await mockResults(page, [row]);
   await page.goto('/?season=all#player='+encodeURIComponent(name));
   await openAwards(page);
-  await expect(page.locator('#profile-achievements .achievement-collection')).not.toHaveAttribute('open','');
+  await expect(page.locator('[data-analysis-fold="awards"]')).toHaveAttribute('open','');
   await expandAchievements(page);
   const secret=page.locator('#profile-secret-achievements');
   await expect(secret).toBeVisible();
