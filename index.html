@@ -997,6 +997,32 @@
       #page-players #player-sort{grid-column:1/-1;width:100%;min-width:0;min-height:44px;font-size:16px}
       #page-players .favorite-only-toggle{grid-column:1/-1;min-height:44px}
     }
+    /* Tournament browse: keep common filters visible and advanced options on demand. */
+    #page-tournaments .tournament-primary-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #page-tournaments .tournament-advanced-filters{margin-top:14px;border-top:1px solid #3a435b;padding-top:8px}
+    #page-tournaments .tournament-advanced-filters>summary{cursor:pointer;min-height:44px;padding:10px 0;color:#d5c6fc;font-size:12px;font-weight:800}
+    #page-tournaments .tournament-advanced-filters>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+    #page-tournaments .tournament-advanced-filters[open]>.tournament-filter-grid{margin-top:8px}
+    #page-tournaments .tournament-filter-field input{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:9px 10px;background:#0e1525;color:#e5e9f8;border:1px solid #4a5877;border-radius:9px}
+    #page-tournaments #tournament-date-help{display:block;margin-top:5px;color:#aab6d1;font-size:11px;line-height:1.5}
+    #page-tournaments .tournament-list-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+    #page-tournaments .tournament-list-controls p{margin:0;color:#aab6d1;font-size:12px}
+    #page-tournaments #tournament-more{min-height:44px}
+    #page-tournaments #tournament-more[hidden]{display:none}
+    @media(max-width:640px){
+      .main:has(>#page-tournaments.active) .quick-find-launch{display:none}
+      #page-tournaments .tournament-search-panel{padding:14px 12px;margin-bottom:18px}
+      #page-tournaments .tournament-search-input{margin-bottom:12px}
+      #page-tournaments .tournament-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+      #page-tournaments .tournament-filter-field select,#page-tournaments .tournament-filter-field input{font-size:16px;min-height:44px;padding-inline:6px}
+      #page-tournaments .tournament-filter-field:has(#tournament-date),#page-tournaments .tournament-filter-field:has(#tournament-player),#page-tournaments .tournament-filter-field:has(#tournament-stage){grid-column:1/-1}
+      #page-tournaments .tournament-round-note{margin-top:10px;padding-top:9px}
+      #page-tournaments .tournament-list-controls{justify-content:center}
+      #page-tournaments #tournament-more{width:100%}
+    }
+    @media(max-width:360px){
+      #page-tournaments .tournament-primary-filters{grid-template-columns:minmax(0,1fr)}
+    }
   </style>
   <link rel="stylesheet" href="./aot-pr.css">
   <link rel="stylesheet" href="./calendar.css?v=official-art-rights-20261209">
@@ -1271,7 +1297,7 @@
   <script src="./live-tracker.js?v=s44-nae-20261206" defer></script>
   <script src="./team-chemistry.js?v=1" defer></script>
   <script src="./calendar-art-policy.js?v=4-post-malone-20261210" defer></script>
-  <script src="./app.js?v=player-directory-polish-20261210" defer></script>
+  <script src="./app.js?v=tournament-search-compact-20261210" defer></script>
   <script src="./auto-sync-ui.js?v=5-new-player-backfill" defer></script>
   <script src="./source-rules.js?v=post-malone-20261210" defer></script>
 </body>
