@@ -20,3 +20,10 @@ test('newly started, idle, network and provider errors are distinct',()=>{
  assert.equal(refreshHealth([session],snap([]),now,true).level,'error');
  for(const state of ['rate-limited','shared-cooldown-or-recovery','daily-budget','provider-error'])assert.equal(refreshHealth([session],snap([],state),now).level,'warning');
 });
+
+test('manual mode treats missing fresh data as waiting, not an automatic-update incident',()=>{
+ const h=refreshHealth([session],snap([]),now,false,true);
+ assert.equal(h.level,'pending');assert.match(h.message,/手動更新待ち/);
+ assert.equal(refreshHealth([session],snap([],'rate-limited'),now,false,true).level,'warning');
+ assert.equal(refreshHealth([session],snap([]),now,true,true).level,'error');
+});

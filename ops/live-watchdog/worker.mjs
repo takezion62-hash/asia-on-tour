@@ -1,7 +1,4 @@
-// Independent scheduler: never calls Osirion, writes data, or exposes an HTTP trigger.
-const REPO='takezion62-hash/asia-on-tour';
-const RAW='https://raw.githubusercontent.com/'+REPO+'/main/';
-const ACTION='https://api.github.com/repos/'+REPO+'/actions/workflows/live-tracker-sync.yml';
+// Manual-only mode: no automatic dispatch; pure due diagnostics retained.
 const MIN=60000,HOUR=60*MIN,REGIONS=new Set(['OCE','ME','EU','BR','NAC','NAW']);
 export function due(schedule,snapshot,now){
  if(!Array.isArray(schedule?.sessions)||snapshot?.version!==1||!Number.isFinite(now))throw Error('invalid watchdog input');
@@ -23,23 +20,6 @@ export function due(schedule,snapshot,now){
  const last=Date.parse(snapshot.checkedAt||'');
  return !Number.isFinite(last)||last>now||now-last>=14*MIN||active.some(s=>Date.parse(s.startUtc)>last);
 }
-async function json(fetcher,url,headers){
- const res=await fetcher(url,{headers,cache:'no-store',signal:AbortSignal.timeout(12000)});
- if(!res.ok)throw Error('Watchdog read failed: HTTP '+res.status);
- return res.json();
-}
-export async function tick(env,{fetcher=fetch,now=Date.now()}={}){
- if(!env?.GITHUB_ACTIONS_TOKEN)throw Error('GITHUB_ACTIONS_TOKEN is missing');
- const publicHeaders={'cache-control':'no-cache','accept':'application/json'};
- const [config,schedule,snapshot]=await Promise.all(['auto-sync-config.json','schedule.json','live-snapshot.json'].map(f=>json(fetcher,RAW+f,publicHeaders)));
- if(config?.enabled!==true||config.provider!=='osirion'||!due(schedule,snapshot,now))return 'not-due';
- const headers={accept:'application/vnd.github+json',authorization:'Bearer '+env.GITHUB_ACTIONS_TOKEN,'x-github-api-version':'2022-11-28','user-agent':'aot-live-watchdog','cache-control':'no-cache'};
- const runs=await json(fetcher,ACTION+'/runs?branch=main&per_page=30',headers);
- if(!Array.isArray(runs.workflow_runs))throw Error('invalid workflow runs');
- // Prevent extra queued jobs while any recent LIVE run is pending or running.
- if(runs.workflow_runs.some(r=>r.status!=='completed'||Date.parse(r.created_at)>now-9*MIN))return 'already-triggered';
- const response=await fetcher(ACTION+'/dispatches',{method:'POST',headers:{...headers,'content-type':'application/json'},body:JSON.stringify({ref:'main'}),signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Error('LIVE dispatch failed: HTTP '+response.status);
- return 'dispatched';
-}
+// Retain due() for diagnostics; manual mode must never dispatch or read tokens.
+export async function tick(){return 'manual-only';}
 export default {async scheduled(_event,env){console.log('AOT_LIVE_WATCHDOG '+await tick(env));}};
