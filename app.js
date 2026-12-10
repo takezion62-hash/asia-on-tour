@@ -809,16 +809,20 @@
       return policy?.enabled===true&&Array.isArray(policy.blockedEventIds)&&
         !policy.blockedEventIds.includes(id)&&Object.hasOwn(calendarOfficialArt,id);
     }
-    function calendarArtMarkup(id,detail=false){
+    function calendarSameOfficialEvent(id,link){
+      if(!id||!link)return false;
+      try{const u=new URL(link);return u.origin==='https://www.fortnite.com'&&u.pathname.replace(/\/$/,'')==='/competitive/events/'+encodeURIComponent(id)&&!u.hash&&[...u.searchParams.keys()].every(k=>k==='region');}catch{return false;}
+    }
+    function calendarArtMarkup(id,detail=false,sourceLink=null){
       if(!calendarArtAllowed(id)){
         // Link to the official page rather than embedding third-party likeness artwork.
         if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile'].includes(id))
-          return '<p class="calendar-art-credit">公式ポスター：<a href="https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
+          return '<p class="calendar-art-credit">公式ポスター：<a href="'+escape(sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/'))+'" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
         return '';
       }
       const img='<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
       if(!detail)return img;
-      const source='https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/';
+      const source=sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/');
       return img+'<p class="calendar-art-credit">画像出典：Epic Games / <a href="'+escape(source)+'" target="_blank" rel="noopener noreferrer">公式大会ページ</a></p>';
     }
     function calendarPreviews(items){
@@ -874,8 +878,11 @@
         const day=button.dataset.calendarDay,items=byDate.get(day)||[];
         const previews=calendarPreviews([...items,...(publishedByDate.get(day)||[])]);
         if(previews)button.insertAdjacentHTML('beforeend',previews);
-        if(!items.length)continue;
         const pastItems=items.filter(e=>!!e.sourceWindowId).length,upcomingItems=items.length-pastItems;
+        const resultCount=(publishedByDate.get(day)||[]).length;
+        const total=resultCount+pastItems+upcomingItems;
+        if(total)button.insertAdjacentHTML('beforeend','<span class="calendar-mobile-count" aria-hidden="true"><span class="calendar-mobile-total">'+format(total)+'</span><span class="calendar-mobile-dots">'+(resultCount?'<i class="is-result"></i>':'')+(pastItems?'<i class="is-history"></i>':'')+(upcomingItems?'<i class="is-upcoming"></i>':'')+'</span></span>');
+        if(!items.length)continue;
         button.classList.add('has-upcoming');
         button.insertAdjacentHTML('beforeend','<span class="calendar-day-upcoming-count">'+(pastItems?'履歴 '+format(pastItems):'')+(pastItems&&upcomingItems?' · ':'')+(upcomingItems?'予定 '+format(upcomingItems):'')+'</span>');
         button.setAttribute('aria-label',button.getAttribute('aria-label')+'、開催履歴'+pastItems+'枠、今季予定'+upcomingItems+'枠');
@@ -889,24 +896,30 @@
         const link=safeUrl(e.url),time=typeof e.timeJst==='string'?e.timeJst:'—';
         const timeLabel=e.timeConfirmed===false?'開始時刻未確認':'日本時間 '+time+' 開始';
         const linkLabel=e.evidenceType==='verified-result-date'?'大会結果・出典 ↗':'Epic大会ページ ↗';
+        const artId=calendarArtId(e),sameOfficial=calendarSameOfficialEvent(artId,link);
+        const art=calendarArtMarkup(artId,true,sameOfficial?link:null);
+        const combinedLink=sameOfficial&&art.includes('calendar-art-credit');
         return '<article class="calendar-upcoming-event'+(historic?' is-history':'')+'" data-scheduled-id="'+escape(e.id)+'">'
           +'<div class="calendar-event-top"><span class="calendar-event-tag '+(historic?'is-history':'is-upcoming')+'">'+status+'</span>'
           +'<span class="calendar-event-tag is-region">'+escape(e.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(e.stage)+'</span>'
           +(e.rewardType==='cosmetic'?'<span class="calendar-event-tag">コスメ報酬</span>':'')+'</div>'
-          +calendarArtMarkup(calendarArtId(e),true)
+          +art
           +'<h3>'+escape(e.name)+'</h3>'
           +'<p><strong>'+escape(timeLabel)+'</strong> · '+escape(e.round)+'</p>'
           +(e.tournamentId==='ch7s1-solo-series-finals'&&e.round==='Day 1 Finals'?'<p>2日間の大会・総合順位と賞金はDay 2終了日に1回だけ集計</p>':'')
-          +(link?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
+          +(link&&!combinedLink?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
           +'<p class="calendar-upcoming-note">'+(historic?(e.evidenceType==='verified-result-date'?'掲載済み戦績の出典から開催日・ラウンドを確認。開始時刻未確認':e.evidenceType==='verified-historical-window'?'個別の開催枠を出典から確認。':'過去の大会開催日をAPIで確認。ASIA選手の出場・戦績・賞金は未確認'):'開催日程のみ確認。出場・結果・賞金獲得は未確認')+'</p></article>';
       }).join('');
       list.insertAdjacentHTML('beforeend',cards);
       root.querySelector('.calendar-detail-head h2').textContent=filters.date.replace(/-/g,'/')+' の大会';
       root.querySelector('.calendar-detail-head p').textContent+=' · 開催履歴'+format(entries.filter(e=>!!e.sourceWindowId).length)+'枠 · 予定'+format(entries.filter(e=>!e.sourceWindowId).length)+'枠';
-      root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、過去の大会開催履歴と今シーズンの開催予定も確認できるよ。';
+      root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、過去の大会開催履歴と今シーズンの開催予定も確認できます。';
       root.querySelector('.calendar-note').textContent='※ 開催履歴はOsirion大会APIの終了済みウィンドウと出典確認済みの過去大会戦績（時刻未確認の場合あり）、開催予定は今季の日程（'+siteData.schedule.checkedAt+'時点）から取得。公式大会ID・開始日時を根拠とし、FNCS Division 1以外のFNCS予選は対象外。開催履歴・予定は戦績や獲得賞金・AOT PR・称号に加算しません。';
-      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カードは最大3大会のプレビュー。画像はEpic Games公式大会アート（非公式ファンサイト）。利用条件・権利を確認できない画像は文字表示。';
+      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カード（PC）は最大3大会のプレビュー。画像はEpic Games公式大会アート（非公式ファンサイト）。利用条件・権利を確認できない画像は文字表示。';
+      const legend=root.querySelector('.calendar-legend');
+      legend.insertAdjacentHTML('beforebegin','<div class="calendar-mobile-legend" aria-hidden="true"><span>数字：開催枠の合計</span><span><i class="is-result"></i>結果</span><span><i class="is-history"></i>履歴</span><span><i class="is-upcoming"></i>予定</span></div>');
+      root.append(legend);
       root.querySelector('.calendar-legend').insertAdjacentHTML('afterend','<aside class="calendar-art-legal" aria-label="大会画像の出典と権利">'+(window.AOTCalendarArtPolicy?.enabled===true?'':'<p>公式大会画像は利用条件の確認が完了するまで表示を停止しています。</p>')+"<p class=\"aot-legal-disclaimer\">使用されている素材の一部は、Epic Games, Inc. の商標ならびに著作物です。Epicは無断転用を禁じます。本素材はEpicの公式素材ではなく、Epicにより承認されていません。</p><p>大会画像出典：Epic Games / <a href=\"https://www.fortnite.com/competitive/\" target=\"_blank\" rel=\"noopener noreferrer\">Fortnite公式競技ページ</a> · <a href=\"https://legal.epicgames.com/epicgames/fan-art-policy?lang=ja\" target=\"_blank\" rel=\"noopener noreferrer\">ファンコンテンツに関するポリシー</a> · <a href=\"https://github.com/takezion62-hash/asia-on-tour/issues/new\" target=\"_blank\" rel=\"noopener noreferrer\">権利に関する連絡（公開Issue）</a></p>"+'</aside>');
     }
     function renderCalendar(){
@@ -975,7 +988,7 @@
           +'</article>';
       }).join('');
       $('#calendar-content').innerHTML='<header class="calendar-intro"><p class="calendar-kicker">ASIA OVERSEAS / TOURNAMENT CALENDAR</p><h1>大会<span>カレンダー</span></h1>'
-        +'<p>ASIA ON TOURに掲載された大会開催日を、地域・大会形式・ラウンドごとに確認。日付を選ぶとその日の記録を開けるよ。</p></header>'
+        +'<p>ASIA ON TOURに掲載された大会開催日を、地域・大会形式・ラウンドごとに確認。日付を選ぶとその日の記録を確認できます。</p></header>'
         +'<section class="calendar-filter-panel" aria-label="大会カレンダーの絞り込み"><div class="calendar-filter-grid">'+filterMarkup+'</div>'
         +'<p class="calendar-note">※ 登録済みの海外遠征成績から自動生成。今後の未開催大会や未登録の大会日程は表示しません。時刻情報は扱わず、登録済みの開催日をそのまま表示します。</p></section>'
         +'<section class="calendar-month-panel" aria-label="月別の大会カレンダー"><div class="calendar-month-head"><div><h2>'+year+'年 '+month+'月</h2>'
@@ -985,7 +998,7 @@
         +'<div class="calendar-grid">'+cells.join('')+'</div><p class="calendar-legend">各日付の「開催枠」は、同じ大会・地域・ラウンドに掲載された複数選手の戦績をまとめた数です。</p></section>'
         +'<section class="calendar-detail-panel" aria-label="選択した日の大会"><div class="calendar-detail-head"><h2>'+escape(filters.date.replace(/-/g,'/'))+' の掲載大会</h2>'
         +'<p>'+format(selected.length)+'開催枠 · '+format(selected.reduce((sum,item)=>sum+item.records.length,0))+'戦績</p></div>'
-        +'<div class="calendar-event-list">'+(eventsMarkup||'<div class="calendar-empty"><strong>この日の掲載成績はまだないよ</strong>別の日付を選ぶか、地域・シリーズの絞り込みを変えてみてね</div>')+'</div></section>';
+        +'<div class="calendar-event-list">'+(eventsMarkup||'<div class="calendar-empty"><strong>この日の掲載成績はありません</strong>別の日付を選択するか、地域・シリーズの絞り込みを変更してください</div>')+'</div></section>';
       renderUpcomingCalendar(filters,byDay);
     }
     function updateCalendarFilter(key,value){

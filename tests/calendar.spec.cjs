@@ -178,7 +178,8 @@ test('S43海外開催予定を結果と別に表示し、日本時間とEpic公�
  await expect(event).toContainText('開催日程のみ確認');
  await expect(event.locator('a')).toHaveAttribute('href',/fortnite\.com\/competitive\/events\/S43_ReloadZBDuosCashCup/);
  await expect(page.locator('.calendar-month-head small')).toContainText('予定');
- await expect(page.locator('.calendar-day-upcoming-count').first()).toBeVisible();
+ if(page.viewportSize().width<=640)await expect(page.locator('.calendar-mobile-count').first()).toBeVisible();
+  else await expect(page.locator('.calendar-day-upcoming-count').first()).toBeVisible();
  await expect(page.locator('.calendar-note')).toContainText('FNCS Division 1以外のFNCS');
  expect(errors).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
@@ -585,7 +586,20 @@ test('official event art previews deduplicate regions, preserve day details and 
   await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Solo Ranked Cup Battle Royale'})).toHaveCount(2);
   await expect(page.locator('.calendar-upcoming-event h3').filter({hasText:'Unknown fixture'})).toBeVisible();
   await expect(page.locator('.calendar-art-credit')).toHaveCount(2);
-  await expect(page.locator('.calendar-art-credit a').first()).toHaveAttribute('href','https://www.fortnite.com/competitive/events/S44_RankedCupSolo/');
+  await expect(page.locator('.calendar-art-credit a').first()).toHaveAttribute('href',/^https:\/\/www\.fortnite\.com\/competitive\/events\/S44_RankedCupSolo\/\?region=(ME|EU)$/);
+  await expect(page.locator('.calendar-upcoming-event').filter({hasText:'Solo Ranked Cup Battle Royale'}).first().locator('a[href*="fortnite.com/competitive/events/"]')).toHaveCount(1);
+  await expect(day.locator('.calendar-mobile-total')).toHaveText('3');
+  await expect(day.locator('.calendar-mobile-dots .is-upcoming')).toHaveCount(1);
+  if(page.viewportSize().width<=640){
+    await expect(day.locator('.calendar-mobile-count')).toBeVisible();
+    await expect(day.locator('.calendar-previews')).toBeHidden();
+    const rect=await day.boundingBox();
+    expect(rect.height).toBeLessThanOrEqual(Math.max(44,rect.width)+3);
+  }else{
+    await expect(day.locator('.calendar-previews')).toBeVisible();
+    await expect(day.locator('.calendar-mobile-count')).toBeHidden();
+  }
+  expect(await page.locator('.calendar-detail-panel').evaluate(el=>el.compareDocumentPosition(document.querySelector('.calendar-art-legal'))&Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
 });
 
