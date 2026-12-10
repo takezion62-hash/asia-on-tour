@@ -185,11 +185,13 @@
     // Season identity is explicit metadata, never inferred from dates or S-number arithmetic.
     const currentSeasonId=siteData.schedule?.seasonId||'S43';
     const unknownSeason=()=>({id:'unknown',seasonId:'unknown',chapter:null,season:null,label:'未確認'});
+    // Display aliases only: preserve the verified numeric schema and source IDs.
+    const seasonDisplayLabel=(id,fallback)=>id==='S35'?'CH6 MS1（GALACTIC BATTLE）':fallback;
     function buildSeasonMetadata(){
       const definitions=new Map(),conflicts=new Set();
       for(const row of [...tournamentCatalog,...Object.values(manifest.scopes).filter(s=>s.chapter!=null).map(s=>({...s,seasonId:s.id})),...rawAll()]){
         if(!/^S\d+$/.test(row.seasonId||'')||!Number.isInteger(row.chapter)||row.chapter<1||!Number.isInteger(row.season)||row.season<1)continue;
-        const item={id:row.seasonId,seasonId:row.seasonId,chapter:row.chapter,season:row.season,label:`CH${row.chapter} S${row.season}`};
+        const item={id:row.seasonId,seasonId:row.seasonId,chapter:row.chapter,season:row.season,label:seasonDisplayLabel(row.seasonId,`CH${row.chapter} S${row.season}`)};
         const previous=definitions.get(item.id);
         if(previous&&(previous.chapter!==item.chapter||previous.season!==item.season))conflicts.add(item.id);
         else definitions.set(item.id,item);
@@ -216,7 +218,10 @@
     let cachedSeasonOptions=null;
     function seasonOptions(){
       if(cachedSeasonOptions)return cachedSeasonOptions;
-      cachedSeasonOptions=[{id:'all',label:'全期間'},...manifest.seasonOrder.map(id=>manifest.scopes[id]).filter(Boolean).map(s=>({id:s.id,label:s.label,chapter:s.chapter,season:s.season}))];
+      cachedSeasonOptions=[{id:'all',label:'全期間'},...manifest.seasonOrder.map(id=>manifest.scopes[id]).filter(Boolean).map(s=>({id:s.id,label:seasonDisplayLabel(s.id,s.label),chapter:s.chapter,season:s.season}))];
+      // Mini-season followed S34; retain other manifest ordering.
+      const mini=cachedSeasonOptions.findIndex(s=>s.id==='S35'),lawless=cachedSeasonOptions.findIndex(s=>s.id==='S34');
+      if(mini>lawless&&lawless>=0)cachedSeasonOptions.splice(lawless,0,cachedSeasonOptions.splice(mini,1)[0]);
       return cachedSeasonOptions;
     }
     function defaultSeason(){return seasonOptions().some(s=>s.id===currentSeasonId)?currentSeasonId:'all'}
@@ -1029,7 +1034,7 @@
     function tournamentRecordCard(e){return `<article class="tournament-result${isPrizeWin(e)?' is-prize-win':''}" data-tournament-record="${escape(e.id)}"><div class="tournament-result-heading"><h4 class="tournament-result-player">${profileNameLinks(e)}</h4><span class="tournament-result-stage">${escape(displayStage(e))} · ${escape(verificationLabel(e))}</span></div><dl class="tournament-result-metrics"><div><dt>順位</dt><dd data-tournament-metric="rank"${Number.isInteger(e.rank)?'':' class="unknown"'}>${escape(rankLabel(e))}</dd></div><div><dt>PTS</dt><dd data-tournament-metric="points">${format(e.points)}</dd></div><div><dt>KILLS</dt><dd data-tournament-metric="kills">${format(e.kills)}</dd></div><div><dt>VR</dt><dd data-tournament-metric="vrs">${format(e.vrs)}</dd></div><div class="tournament-result-prize"><dt>賞金 / USD</dt><dd data-tournament-metric="prize">${archivePrize(e)}</dd></div></dl>${archiveDetails(e)}</article>`}
 
     function tournamentViewSeason(t){
-      if(t.chapter!=null&&t.season!=null)return `CH${t.chapter} · SEASON ${t.season}`;
+      if(t.chapter!=null&&t.season!=null)return seasonDisplayLabel(t.seasonId,`CH${t.chapter} · SEASON ${t.season}`);
       return t.seasonId||'シーズン未確認';
     }
     function tournamentViewStageOptions(){
@@ -2825,6 +2830,10 @@
         return;
       }if(e.target.dataset.calendarFilter&&currentView.page==='calendar'){updateCalendarFilter(e.target.dataset.calendarFilter,e.target.value);return}const rankingKey={'ranking-metric':'metric','ranking-mode':'mode','ranking-series':'series','ranking-final-kind':'finalKind'}[e.target.id];if(rankingKey&&currentView.page==='players'){updateRankingFilter(rankingKey,e.target.value);return}if(e.target.dataset.tournamentFilter)updateTournamentFilters(e.target.dataset.tournamentFilter,e.target.value)});
     window.AOTQuickFind?.bind({rows:()=>displayRows(),players:()=>playerRegistry(),aliases:()=>confirmedAliases,seasonLabel:()=>seasonScope(),tournament:classifyTournamentRecord,profileHref:profileHref,tournamentHref:id=>tournamentHref(id),onFavoritesChanged:()=>{playerListCache=null;if(currentView.page==='players')renderPlayers()}});
+    // Browser-only rendering stays outside the pure model's testable prefix.
+    const latestLoggedUpdate=updateEntries.map(e=>e.date).filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
+    const footerUpdate=$('#footer-update-date');
+    if(footerUpdate)footerUpdate.textContent=latestLoggedUpdate?latestLoggedUpdate.replaceAll('-','.'):'未確認';
      selectedSeason=seasonFromUrl();
      refresh();
      window.AOTLiveTracker?.bind();

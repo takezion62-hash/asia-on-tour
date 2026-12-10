@@ -459,3 +459,22 @@ test('大会カレンダーは証拠付き旧PlayStation・Cash Cup Round 1を�
   const finalAttendance=await look('S33','2025-02-03','Solo Cash Cup','賞金決勝','Event 6 · Round 2 / 賞金決勝');
   await expect(finalAttendance.locator('[data-open-tournament]').first()).toHaveAttribute('data-tournament-kind','賞金決勝');
 });
+
+test('S34 and S35 keep separate season IDs and the footer uses the latest recorded update',async({page})=>{
+ const updates={version:1,entries:[
+  {id:'footer-date-old',date:'2026-10-18',type:'records',title:'Older fixture',description:'Fixture',recordIds:[]},
+  {id:'footer-date-new',date:'2026-12-10',type:'records',title:'Newer fixture',description:'Fixture',recordIds:[]}
+ ]};
+ await page.route('**/updates.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(updates)}));
+ await page.goto('/?season=S35#results');
+ const select=page.locator('#season-select');
+ await expect(select).toHaveValue('S35');
+ await expect(select.locator('option[value="S34"]')).toHaveText('CH6 S2');
+ await expect(select.locator('option[value="S35"]')).toHaveText('CH6 MS1（GALACTIC BATTLE）');
+ expect(await select.locator('option').evaluateAll(options=>{const ids=options.map(o=>o.value);return ids.indexOf('S35')<ids.indexOf('S34');})).toBe(true);
+ await expect(page.locator('#season-scope')).toContainText('CH6 MS1');
+ await select.selectOption('S34');
+ await expect(page.locator('#season-scope')).toHaveText('集計対象：CH6 S2');
+ await expect(page.locator('#footer-update-date')).toHaveText('2026.12.10');
+ await expect(page.locator('footer.footer')).not.toContainText('SEASON DATA CHECKED');
+});
