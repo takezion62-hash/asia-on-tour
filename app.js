@@ -55,9 +55,6 @@
     // Every record includes the intended match-region in its source round ID; some official result URLs use a generic region query parameter.
     let builtIn=siteData.results;
     const updateEntries=siteData.updates?.entries||[];
-    const latestLoggedUpdate=updateEntries.map(e=>e.date).filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
-    const footerUpdate=document.getElementById('footer-update-date');
-    if(footerUpdate)footerUpdate.textContent=latestLoggedUpdate?latestLoggedUpdate.replaceAll('-','.'):'未確認';
     const candidates=siteData.players.candidates;
     const regions=['ME','EU','NAC','NAE', 'NAW','OCE','BR'];
     const discovery=window.AOTDiscovery;
@@ -2833,6 +2830,10 @@
         return;
       }if(e.target.dataset.calendarFilter&&currentView.page==='calendar'){updateCalendarFilter(e.target.dataset.calendarFilter,e.target.value);return}const rankingKey={'ranking-metric':'metric','ranking-mode':'mode','ranking-series':'series','ranking-final-kind':'finalKind'}[e.target.id];if(rankingKey&&currentView.page==='players'){updateRankingFilter(rankingKey,e.target.value);return}if(e.target.dataset.tournamentFilter)updateTournamentFilters(e.target.dataset.tournamentFilter,e.target.value)});
     window.AOTQuickFind?.bind({rows:()=>displayRows(),players:()=>playerRegistry(),aliases:()=>confirmedAliases,seasonLabel:()=>seasonScope(),tournament:classifyTournamentRecord,profileHref:profileHref,tournamentHref:id=>tournamentHref(id),onFavoritesChanged:()=>{playerListCache=null;if(currentView.page==='players')renderPlayers()}});
+    // Browser-only rendering stays outside the pure model's testable prefix.
+    const latestLoggedUpdate=updateEntries.map(e=>e.date).filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
+    const footerUpdate=document.getElementById('footer-update-date');
+    if(footerUpdate)footerUpdate.textContent=latestLoggedUpdate?latestLoggedUpdate.replaceAll('-','.'):'未確認';
      selectedSeason=seasonFromUrl();
      refresh();
      window.AOTLiveTracker?.bind();
