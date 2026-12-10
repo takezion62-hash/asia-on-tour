@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-10T06:51:51.447Z",
+  "checkedAt": "2026-12-10T11:23:56.753Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,17 +10,17 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 828,
-  "trackedWindows": 143,
-  "found": 2,
-  "skipped": 0,
+  "trackedWindows": 146,
+  "found": 11,
+  "skipped": 7,
   "imported": 0,
   "scannedPages": 30,
   "completedWindows": 125,
   "identityConflicts": 3,
-  "alreadyRegistered": 217,
+  "alreadyRegistered": 220,
   "autoApprovedTotal": 4384,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 2,
+  "manualReviewCandidates": 11,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
@@ -28,55 +28,30 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 3,
-  "skippedLeaderboards": [
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
-      "page": 0,
-      "attempt": 7,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU page=0]: totalPages=0",
-      "retryAfter": "2026-12-12T06:50:45.636Z"
-    },
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
-      "page": 0,
-      "attempt": 7,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME page=0]: totalPages=0",
-      "retryAfter": "2026-12-12T06:50:46.819Z"
-    },
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
-      "page": 0,
-      "attempt": 7,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE page=0]: totalPages=0",
-      "retryAfter": "2026-12-12T06:50:48.208Z"
-    }
-  ],
-  "reviewOnlyWindows": 131,
-  "reviewOnlyCandidates": 0,
+  "malformedFailures": 0,
+  "skippedLeaderboards": [],
+  "reviewOnlyWindows": 134,
+  "reviewOnlyCandidates": 9,
   "unmappedEvents": 0,
   "unmappedEventIds": [],
-  "message": "公式Epic ID・順位・開催枠を検証し3件を掲載。残り2件。未確認賞金を推定しない。",
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち11件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 5,
-    "reconciledAt": "2026-12-10T06:51:58.020Z"
+    "keptPending": 11,
+    "reconciledAt": "2026-12-10T11:24:06.128Z"
   },
   "coverage": {
-    "total": 143,
+    "total": 146,
     "completed": 125,
-    "notStarted": 4,
-    "partial": 8,
+    "notStarted": 5,
+    "partial": 10,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 18,
+    "remaining": 21,
     "retryCount": 6,
-    "completionPercent": 87.4,
+    "completionPercent": 85.6,
     "byRegion": {
       "EU": {
         "total": 28,
@@ -89,9 +64,9 @@
         "pending": 1
       },
       "OCE": {
-        "total": 21,
+        "total": 22,
         "completed": 20,
-        "pending": 1
+        "pending": 2
       },
       "ME": {
         "total": 21,
@@ -104,9 +79,9 @@
         "pending": 3
       },
       "NAW": {
-        "total": 22,
+        "total": 24,
         "completed": 19,
-        "pending": 3
+        "pending": 5
       },
       "NAE": {
         "total": 7,
@@ -116,9 +91,9 @@
     },
     "byYear": {
       "2026": {
-        "total": 143,
+        "total": 146,
         "completed": 125,
-        "pending": 18
+        "pending": 21
       }
     },
     "outsideScopeCheckpoints": 128,
@@ -195,7 +170,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 13,
+        "nextPage": 14,
         "totalPages": 68,
         "retryAfter": null,
         "errorCode": null
@@ -206,7 +181,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 61,
+        "nextPage": 64,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -217,7 +192,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 13,
+        "nextPage": 14,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -228,7 +203,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 8,
+        "nextPage": 9,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -239,7 +214,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 8,
+        "nextPage": 9,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -250,7 +225,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 38,
+        "nextPage": 39,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -284,8 +259,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 40,
-    "waitedMs": 11075,
+    "requests": 37,
+    "waitedMs": 16256,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -295,7 +270,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-10T06:50:44.422Z",
+    "observedAt": "2026-12-10T11:23:10.080Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -304,29 +279,29 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "081844847676ec7cee32f946",
-      "measuredAt": "2026-12-10T06:51:51.447Z",
+      "runId": "991ba7e7fb0c9ee9623bbd66",
+      "measuredAt": "2026-12-10T11:23:56.753Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
-      "newCandidates": 3,
-      "observedCandidates": 5,
+      "newCandidates": 9,
+      "observedCandidates": 11,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 2,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 3,
+      "newPendingAfter": 9,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
       "newCandidatePublicationRate": 0,
-      "pendingAtEnd": 5,
+      "pendingAtEnd": 11,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 30,
-      "providerRequests": 40,
+      "providerRequests": 37,
       "savedRecheck": null
     },
     "runs": [
@@ -2409,21 +2384,47 @@
         "scannedPages": 30,
         "providerRequests": 40,
         "savedRecheck": null
+      },
+      {
+        "runId": "991ba7e7fb0c9ee9623bbd66",
+        "measuredAt": "2026-12-10T11:23:56.753Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 9,
+        "observedCandidates": 11,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 9,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 11,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 37,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
         "pendingAtStart": 65,
-        "newCandidates": 35,
-        "observedCandidates": 100,
+        "newCandidates": 30,
+        "observedCandidates": 95,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 65,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 35,
+        "newPendingAfter": 30,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
@@ -2432,15 +2433,15 @@
       "last30Runs": {
         "runs": 30,
         "pendingAtStart": 142,
-        "newCandidates": 71,
-        "observedCandidates": 213,
+        "newCandidates": 80,
+        "observedCandidates": 222,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 142,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 71,
+        "newPendingAfter": 80,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
@@ -2449,6 +2450,36 @@
     }
   },
   "partialTeams": [
+    {
+      "id": "650dbb373342f75425a6ebd7",
+      "eventId": "S44_HotRanchCup",
+      "fullEventId": "epicgames_S44_HotRanchCup_NAW",
+      "windowId": "S44_HotRanchCup_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Battle Royale",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1796901836721,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 43,
+      "points": 518,
+      "teamSize": 2,
+      "players": [
+        "らず"
+      ],
+      "teammates": [
+        {
+          "epicId": "0d5764e7e9e3487ba975d466aa212050",
+          "name": "RGL ReinsamaGOTY"
+        }
+      ],
+      "matches": 9,
+      "kills": 80,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup/?region=NAW&round=S44_HotRanchCup_NAW"
+    },
     {
       "id": "61a485f46d1bab236ee380c4",
       "eventId": "S44_ReloadDuosCashCup",
