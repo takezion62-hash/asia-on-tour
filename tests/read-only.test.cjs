@@ -179,7 +179,13 @@ class Element {
   querySelector(selector) { return null; }
   set innerHTML(value) { this.markup = value; this.onHTML?.(value); }
   get innerHTML() { return this.markup; }
+  insertAdjacentHTML(position, markup) {
+    assert.equal(position, 'beforeend');
+    this.markup += markup;
+    this.onHTML?.(markup);
+  }
   closest(selector) {
+    if (selector.startsWith('#')) return this.id === selector.slice(1) ? this : this.parent?.closest(selector) || null;
     const attribute = selector.match(/^\[([\w-]+)\]$/)?.[1];
     return attribute && Object.hasOwn(this.attributes, attribute) ? this : this.parent?.closest(selector) || null;
   }
@@ -959,6 +965,27 @@ function tournamentCards(app) {
     .filter(([, attributes]) => /data-tournament-id=/.test(attributes))
     .map(([, attributes, content]) => ({ id: decode(attributes.match(/data-tournament-id="([^"]+)"/)[1]), content }));
 }
+function allTournamentCards(app, total) {
+  const more = app.get('tournament-more');
+  let cards = tournamentCards(app);
+  const report = count => `全${total.toLocaleString('ja-JP')}大会中 ${count.toLocaleString('ja-JP')}大会を表示`;
+  assert.equal(cards.length, Math.min(30, total), 'First page or changed filters should show at most 30 cards');
+  assert.equal(app.get('tournament-list-status').textContent, report(cards.length));
+  while (cards.length < total) {
+    assert.equal(more.hidden, false, 'Show-more is available while matching cards remain');
+    const expectedBatch = Math.min(30, total - cards.length);
+    assert.equal(more.textContent, `さらに${expectedBatch}大会を表示`);
+    app.click(more);
+    const expanded = tournamentCards(app);
+    assert.equal(expanded.length, cards.length + expectedBatch, 'Each click appends one batch');
+    assert.deepEqual(expanded.slice(0, cards.length).map(c => c.id), cards.map(c => c.id));
+    assert.equal(app.get('tournament-list-status').textContent, report(expanded.length));
+    cards = expanded;
+  }
+  assert.equal(more.hidden, true, 'Show-more is hidden when no matching cards remain');
+  assert.equal(new Set(cards.map(c => c.id)).size, cards.length, 'No tournament may appear twice');
+  return cards;
+}
 function tournamentRecordIds(app) {
   return [...app.get('tournament-detail-content').innerHTML.matchAll(/data-tournament-record="([^"]+)"/g)]
     .map(([, id]) => decode(id));
@@ -1014,9 +1041,9 @@ test('tournament catalog and detail routes retain all records once and separate 
   const app = boot(script, { hash: '#tournaments' });
   assert.deepEqual(activePage(app), ['page-tournaments']);
   assert.equal(app.get('tournament-query').attributes.type, 'search');
-  const catalog = tournamentCards(app);
-  assert.equal(catalog.length, new Set(records.map(row => tournamentKey(row, data))).size);
-  assert.equal(new Set(catalog.map(card => card.id)).size, catalog.length);
+  const expectedIds = new Set(records.map(row => tournamentKey(row, data)));
+  const catalog = allTournamentCards(app, expectedIds.size);
+  assert.deepEqual(new Set(catalog.map(card => card.id)), expectedIds);
   assert.equal(app.get('tournament-count').textContent, `${tournamentCards(app).length.toLocaleString('ja-JP')}大会 · ${records.length.toLocaleString('ja-JP')}戦績`);
   const allIds = [];
   const recordById = new Map(records.map(row => [row.id, row]));
@@ -1171,7 +1198,7 @@ test('all five tournament facets and free text use AND filtering with stage sepa
         (!filters.q || record.event.toLowerCase().includes(filters.q.toLowerCase()));
     });
     const expectedNames = [...new Map(expectedRecords.map(record => [tournamentKey(record, data), record.event])).values()].sort();
-    const shown = tournamentCards(app);
+    const shown = allTournamentCards(app, expectedNames.length);
     assert.deepEqual(shown.map(card => plain(card.content.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)[1])).sort(), expectedNames);
     assert.equal(app.get('tournament-count').textContent, `${expectedNames.length}大会 · ${expectedRecords.length.toLocaleString('ja-JP')}戦績`);
     const query = new URLSearchParams(app.window.location.hash.split('?')[1] || '');

@@ -532,7 +532,7 @@
       return validCalendarDate(dateFilter)?base+'?date='+encodeURIComponent(dateFilter):base;
     }
     function tournamentSearchHref(axis,value,context=currentView.page==='tournaments'){const base=context?{...currentView.filters}:tournamentDefaultFilters();base[axis]=base[axis]===value?'all':value;return tournamentSearchHash(base)}
-    function tournamentTags(e){const t=classifyTournamentRecord(e);return `<div class="tournament-tags" data-record-classification="${escape(e.id)}">${tournamentAxes.flatMap(axis=>tournamentAxisValues(t,axis.key).map(value=>`<a class="tournament-tag${value==='unknown'?' is-unknown':''}" data-axis="${escape(axis.key)}" data-tournament-tag="${escape(axis.key+':'+value)}" href="${escape(tournamentSearchHref(axis.key,value,false))}" title="${escape(axis.label+'：'+tournamentLabel(axis.key,value))}"><span class="sr-only">${escape(axis.label)}：</span>${escape(tournamentLabel(axis.key,value))}</a>`)).join('')}</div>`}
+    function tournamentTags(e,deduplicateLabels=false){const t=classifyTournamentRecord(e),seen=new Set();return `<div class="tournament-tags" data-record-classification="${escape(e.id)}">${tournamentAxes.flatMap(axis=>tournamentAxisValues(t,axis.key).filter(value=>{if(!deduplicateLabels||value==='unknown')return true;const label=tournamentLabel(axis.key,value);if(seen.has(label))return false;seen.add(label);return true}).map(value=>`<a class="tournament-tag${value==='unknown'?' is-unknown':''}" data-axis="${escape(axis.key)}" data-tournament-tag="${escape(axis.key+':'+value)}" href="${escape(tournamentSearchHref(axis.key,value,false))}" title="${escape(axis.label+'：'+tournamentLabel(axis.key,value))}"><span class="sr-only">${escape(axis.label)}：</span>${escape(tournamentLabel(axis.key,value))}</a>`)).join('')}</div>`}
     function tournamentRecordsMatch(e,filters,skipAxis){
       const t=classifyTournamentRecord(e);
       if(!tournamentAxes.every(axis=>axis.key===skipAxis||filters[axis.key]==='all'||tournamentAxisValues(t,axis.key).includes(filters[axis.key]))
@@ -1028,18 +1028,27 @@
       const selected=filters[axis.key]||'all';
       return `<div class="tournament-filter-field"><label for="tournament-${escape(axis.key)}">${escape(axis.label)}</label><select id="tournament-${escape(axis.key)}" data-tournament-filter="${escape(axis.key)}"><option value="all"${selected==='all'?' selected':''}>すべての${escape(axis.label)}</option>${axis.options.map(o=>`<option value="${escape(o.id)}"${selected===o.id?' selected':''}>${escape(o.label)}</option>`).join('')}</select></div>`;
     }
+    const TOURNAMENT_BATCH_SIZE=30;
+    let tournamentListRows=[],tournamentListLimit=TOURNAMENT_BATCH_SIZE,tournamentListSignature=null;
     function renderTournamentSearch(filters={}){
       const axes=[...tournamentAxes,{key:'stage',label:'大会ラウンド区分',options:tournamentViewStageOptions()}];
-      $('#tournament-content').innerHTML=`<header class="tournament-intro"><p class="tournament-kicker">TOURNAMENTS / ASIA OVERSEAS</p><h1>大会を<span>探す</span></h1><p>大会の形式から、ASIA勢の海外戦績を探す。</p></header><section class="tournament-search-panel" aria-label="大会の検索と絞り込み"><label class="tournament-search-input" for="tournament-query"><span>大会名・日付・地域・選手名をまとめて検索</span><input id="tournament-query" type="search" value="${escape(filters.q||'')}" placeholder="大会名を入力" aria-label="大会名で検索"></label><div class="tournament-filter-grid"><div class="tournament-filter-field"><label for="tournament-date">開催日</label><input id="tournament-date" type="date" value="${escape(filters.date||'')}" data-tournament-filter="date"></div><div class="tournament-filter-field"><label for="tournament-region">地域</label><select id="tournament-region" data-tournament-filter="region"><option value="all">すべての地域</option>${regions.map(r=>`<option value="${escape(r)}"${filters.region===r?' selected':''}>${escape(r)}</option>`).join('')}</select></div><div class="tournament-filter-field"><label for="tournament-player">選手名</label><input id="tournament-player" type="search" value="${escape(filters.player||'')}" placeholder="選手名・別名義" data-tournament-filter="player"></div>${axes.map(axis=>tournamentViewSelect(axis,filters)).join('')}</div><p class="tournament-round-note">ゲーム形式と予選・決勝は別々に絞り込めます。形式や機種条件を確認できない大会は「未確認」と表示します。</p></section><div class="tournament-browse-heading"><h2>掲載大会</h2><span class="tournament-count" id="tournament-count" aria-live="polite"></span><a class="tournament-reset" href="#tournaments" data-tournament-reset>条件をリセット</a></div><div class="tournament-active-filters" id="tournament-active-filters" aria-label="適用中の条件"></div><details class="tournament-facets"><summary>タグから絞り込む・掲載戦績数を見る</summary><p class="tournament-facet-caption">タグの数字は、ほかの絞り込み条件に一致する戦績の件数です。</p>${tournamentAxes.map(axis=>`<section class="tournament-facet"><h3>${escape(axis.label)}</h3><div class="tournament-facet-options" id="tournament-facet-${escape(axis.key)}"></div></section>`).join('')}</details><div class="tournament-list" id="tournament-list"></div>`;
+      const detailKeys=['date','player',...axes.filter(axis=>axis.key!=='series').map(axis=>axis.key)];
+      const advancedCount=detailKeys.filter(key=>filters[key]&&filters[key]!=='all').length;
+      const advancedOpen=advancedCount>0||$('#tournament-advanced-filters')?.open===true;
+      const seriesAxis=axes.find(axis=>axis.key==='series');
+      $('#tournament-content').innerHTML=`<header class="tournament-intro"><p class="tournament-kicker">TOURNAMENTS / ASIA OVERSEAS</p><h1>大会を<span>探す</span></h1><p>大会の形式から、ASIA勢の海外戦績を探す。</p></header><section class="tournament-search-panel" aria-label="大会の検索と絞り込み"><label class="tournament-search-input" for="tournament-query"><span>大会名・日付・地域・選手名をまとめて検索</span><input id="tournament-query" type="search" value="${escape(filters.q||'')}" placeholder="大会名・選手名・日付などを入力" aria-label="大会名・日付・地域・選手名で検索"></label><div class="tournament-filter-grid tournament-primary-filters"><div class="tournament-filter-field"><label for="tournament-region">地域</label><select id="tournament-region" data-tournament-filter="region"><option value="all">すべての地域</option>${regions.map(r=>`<option value="${escape(r)}"${filters.region===r?' selected':''}>${escape(r)}</option>`).join('')}</select></div>${seriesAxis?tournamentViewSelect(seriesAxis,filters):''}</div><details class="tournament-advanced-filters" id="tournament-advanced-filters"${advancedOpen?' open':''}><summary>詳細条件で絞り込む <span id="tournament-advanced-count">${advancedCount?`（${advancedCount}件適用中）`:''}</span></summary><div class="tournament-filter-grid"><div class="tournament-filter-field"><label for="tournament-date">開催日</label><input id="tournament-date" type="date" value="${escape(filters.date||'')}" data-tournament-filter="date" aria-describedby="tournament-date-help"><small id="tournament-date-help">${filters.date?'選択した開催日で絞り込み中':'日付を選択（未選択は全日程）'}</small></div><div class="tournament-filter-field"><label for="tournament-player">選手名</label><input id="tournament-player" type="search" value="${escape(filters.player||'')}" placeholder="選手名・別名義" data-tournament-filter="player"></div>${axes.filter(axis=>axis.key!=='series').map(axis=>tournamentViewSelect(axis,filters)).join('')}</div></details><p class="tournament-round-note">ゲーム形式と予選・決勝は別々に絞り込めます。形式や機種条件を確認できない大会は「未確認」と表示します。</p></section><div class="tournament-browse-heading"><h2>掲載大会</h2><span class="tournament-count" id="tournament-count" aria-live="polite"></span><a class="tournament-reset" href="#tournaments" data-tournament-reset>条件をリセット</a></div><div class="tournament-active-filters" id="tournament-active-filters" aria-label="適用中の条件"></div><details class="tournament-facets"><summary>タグから絞り込む・掲載戦績数を見る</summary><p class="tournament-facet-caption">タグの数字は、ほかの絞り込み条件に一致する戦績の件数です。</p>${tournamentAxes.map(axis=>`<section class="tournament-facet"><h3>${escape(axis.label)}</h3><div class="tournament-facet-options" id="tournament-facet-${escape(axis.key)}"></div></section>`).join('')}</details><div class="tournament-list" id="tournament-list"></div><div class="tournament-list-controls"><p id="tournament-list-status" role="status" aria-live="polite"></p><button class="btn sm ghost" type="button" id="tournament-more" hidden>さらに30大会を表示</button></div>`;
       renderTournamentList(filters);
     }
     function tournamentViewCard(t){
       const roster=new Set(t.records.flatMap(names));
       const visited=regions.filter(r=>t.records.some(e=>e.region===r));
-      return `<article class="tournament-card" data-tournament-id="${escape(t.id)}"><div class="tournament-card-top"><span class="tournament-season">${escape(tournamentViewSeason(t))}</span><span class="tournament-card-arrow" aria-hidden="true">↗</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(t.name)}</a></h3>${t.records.length?tournamentTags(t.records[0]):''}<div class="tournament-card-regions" aria-label="開催地域">${visited.map(regionPill).join('')}</div><dl class="tournament-card-stats"><div><dt>掲載戦績</dt><dd>${format(t.recordCount??t.records.length)}<small>件</small></dd></div><div><dt>開催枠</dt><dd>${format(t.sessions.length)}<small>枠</small></dd></div><div><dt>掲載選手</dt><dd>${format(roster.size)}<small>名</small></dd></div></dl><p class="tournament-card-latest">最新の掲載日 ${escape(friendlyDate(t.latestDate||''))}<br>地域・日付・ラウンド別の戦績を見る →</p></article>`;
+      return `<article class="tournament-card" data-tournament-id="${escape(t.id)}"><div class="tournament-card-top"><span class="tournament-season">${escape(tournamentViewSeason(t))}</span><span class="tournament-card-arrow" aria-hidden="true">↗</span></div><h3><a href="${escape(tournamentHref(t.id))}" data-open-tournament="${escape(t.id)}">${escape(t.name)}</a></h3>${t.records.length?tournamentTags(t.records[0],true):''}<div class="tournament-card-regions" aria-label="開催地域">${visited.map(regionPill).join('')}</div><dl class="tournament-card-stats"><div><dt>掲載戦績</dt><dd>${format(t.recordCount??t.records.length)}<small>件</small></dd></div><div><dt>開催枠</dt><dd>${format(t.sessions.length)}<small>枠</small></dd></div><div><dt>掲載選手</dt><dd>${format(roster.size)}<small>名</small></dd></div></dl><p class="tournament-card-latest">最新の掲載日 ${escape(friendlyDate(t.latestDate||''))}<br>地域・日付・ラウンド別の戦績を見る →</p></article>`;
     }
     function renderTournamentList(filters={}){
       const shown=tournamentSummaries(filters);
+      const signature=JSON.stringify([selectedSeason,filters]);
+      if(signature!==tournamentListSignature){tournamentListLimit=TOURNAMENT_BATCH_SIZE;tournamentListSignature=signature}
+      tournamentListRows=shown;
       const recordCount=shown.reduce((sum,t)=>sum+(t.recordCount??t.records.length),0);
       $('#tournament-count').textContent=`${format(shown.length)}大会 · ${format(recordCount)}戦績`;
       const active=[];
@@ -1055,7 +1064,23 @@
       if(filters.player)active.push(`選手：${filters.player}`);
       if(filters.q)active.push(`検索：${filters.q}`);
       $('#tournament-active-filters').innerHTML=active.map(value=>`<span class="tournament-active-filter">${escape(value)}</span>`).join('');
-      $('#tournament-list').innerHTML=shown.length?shown.map(tournamentViewCard).join(''):'<div class="empty"><div class="emoji">⌕</div><b>条件に合う大会がありません</b><p>大会名やタグの条件を変えるか、条件をリセットしてください。</p></div>';
+      const advancedCount=['date','player',...tournamentAxes.filter(a=>a.key!=='series').map(a=>a.key),'stage'].filter(key=>filters[key]&&filters[key]!=='all').length;
+      $('#tournament-advanced-count').textContent=advancedCount?'（'+advancedCount+'件適用中）':'';
+      $('#tournament-list').innerHTML=shown.length?shown.slice(0,tournamentListLimit).map(tournamentViewCard).join(''):'<div class="empty"><div class="emoji">⌕</div><b>条件に合う大会がありません</b><p>大会名やタグの条件を変えるか、条件をリセットしてください。</p></div>';
+      updateTournamentListControls();
+    }
+    function updateTournamentListControls(){
+      const total=tournamentListRows.length,shown=Math.min(total,tournamentListLimit);
+      $('#tournament-list-status').textContent=`全${format(total)}大会中 ${format(shown)}大会を表示`;
+      const more=$('#tournament-more');more.hidden=shown>=total;
+      if(!more.hidden)more.textContent=`さらに${format(Math.min(TOURNAMENT_BATCH_SIZE,total-shown))}大会を表示`;
+    }
+    function showMoreTournaments(){
+      const from=Math.min(tournamentListLimit,tournamentListRows.length);
+      if(from>=tournamentListRows.length)return;
+      tournamentListLimit=Math.min(from+TOURNAMENT_BATCH_SIZE,tournamentListRows.length);
+      $('#tournament-list').insertAdjacentHTML('beforeend',tournamentListRows.slice(from,tournamentListLimit).map(tournamentViewCard).join(''));
+      updateTournamentListControls();
     }
     function tournamentViewEvidence(info){
       const items=Array.isArray(info.evidence)?info.evidence:[];
@@ -2727,6 +2752,7 @@
       }
       if(e.target.closest('[data-tournament-back]')){tournamentBack();return}
       if(e.target.closest('[data-profile-back]')){profileBack();return}
+      if(e.target.closest('#tournament-more')&&currentView.page==='tournaments'){showMoreTournaments();return}
       const tournament=e.target.closest('[data-open-tournament]');
       const tag=e.target.closest('[data-tournament-tag]');
       const reset=e.target.closest('[data-tournament-reset]');
