@@ -38,6 +38,9 @@ function parseWorkflow(workflow){
   }else{
    if(tokens[0]==='scripts/fixed-publication-replay.cjs'){
     assert(tokens.length===2&&require('./fixed-publication-replay.cjs').allowed(tokens[1]),'unsafe fixed replay target: '+line.trim());
+   }else if(tokens[0]==='scripts/osirion-sync.cjs'){
+    // The network-enabled scanner is forbidden in rebuild rehearsal; only the exact offline route is allowed.
+    assert(tokens.length===3&&tokens[1]==='--history'&&tokens[2]==='--saved-only','unsafe offline rebuild argument: '+line.trim());
    }else assert(tokens.slice(1).every(arg=>allowedArgs.has(arg)),'unsafe rebuild argument: '+line.trim());
    assert(!tokens[0].split('/').includes('..'),'unsafe script path');
   }

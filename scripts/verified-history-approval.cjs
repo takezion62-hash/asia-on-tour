@@ -46,6 +46,8 @@ function qualificationEvidence(row,win,cp,data,now=Date.now()){
   require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],rule.team);
 }
 function decide(row,win,checkpoint,data,now=Date.now()){
+ const solo=require('./verified-s40-s41-solo.cjs');
+ if(solo.specs[row?.tournamentId])return solo.decide(RULES[row.tournamentId],row,win,checkpoint,data,now);
  if(row?.tournamentId==='ch7s1-reload-duos-victory')return require('./verified-s39-reload-dec.cjs').decide(row,win,checkpoint,data,now);
  if(s38Team.isS38(row?.tournamentId))return s38Team.decide(row,win,checkpoint,data,now);
  if(row?.reviewOnly===true||row?.kind==='参加確認'||win?.kind==='参加確認'||(win?.series&&win.series!=='victory-cup'))return decline('確認専用大会は自動承認不可');

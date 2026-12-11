@@ -673,6 +673,9 @@ function recheckBeforeProvider(config){
 }
 async function main(){
  const historical=process.argv.includes('--history');
+ const savedOnly=process.argv.includes('--saved-only');
+ if(savedOnly&&(!historical||process.argv.slice(2).join(' ')!=='--history --saved-only'))throw Error('Invalid offline review arguments');
+ if(process.env.AOT_REBUILD_PREFLIGHT==='1'&&!savedOnly)throw Error('Network scan forbidden in rebuild preflight');
  const prefix=historical?'history-sync':'auto-sync';
  const storedConfig=read(prefix+'-config.json');
  const config=historical?resolveHistoricalScope(storedConfig):storedConfig;
@@ -683,6 +686,7 @@ async function main(){
  if(!config.enabled||config.provider!=='osirion'){console.log('OSIRION_SYNC_DISABLED');return}
  if(config.mode!=='review')throw Error('Osirionの自動公開は安全性検証が完了するまで無効です');
  const savedRecheck=historical?recheckBeforeProvider(config):null;
+ if(savedOnly)return;
  // Jobs share GitHub concurrency. Their committed 429 cooldowns must be checked
  // BEFORE querying Osirion so scheduled runs cannot create another quota spike.
  const traffic=trafficPlan({historical,config,

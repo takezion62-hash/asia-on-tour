@@ -206,6 +206,8 @@ function validateRegistry(doc,tournaments){
      rule.prizePerVictory!==100||rule.finalWinPoints!==100||rule.autoApproval!==undefined||
      rule.source!=='https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-solo-victory-cups-chapter-7-season-1-official-rules'
    ))fail(id,'S39 Soloの公式開催枠・通過枠・試合数・VR賞金が不一致');
+   const soloSpec=require('./verified-s40-s41-solo.cjs').specs[id];
+   if(soloSpec&&(rule.seasonId!==soloSpec.seasonId||rule.team!=='solo'||t.mode!==soloSpec.mode||t.platform!==soloSpec.platform||JSON.stringify(rule.eventIds)!==JSON.stringify([soloSpec.event])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'予選':8,'賞金決勝':3})||Object.keys(rule.advance||{}).sort().join(',')!=='BR,EU,ME,NAC,NAW,OCE'||rule.advance.EU!==soloSpec.major||rule.advance.NAC!==soloSpec.nac||['OCE','ME','BR','NAW'].some(r=>rule.advance[r]!==soloSpec.minor)||rule.prizePerVictory!==100||rule.finalWinPoints!==100||rule.autoApproval!==undefined||rule.source!==soloSpec.source))fail(id,'S40/S41 Soloの公式規則不一致');
    if(rule.cosmeticRanks!==undefined)fail(id,'Victory Cupにスキン順位は登録不可');
    if(rule.prizePerVictory!==undefined&&(!positive(rule.prizePerVictory)||rule.prizePerVictory>10000))fail(id,'VR賞金単価が不正');
    const s38Spec={'ch6mini2-duos-victory-cash-cup':{team:'duo',event:'S38_DuosVictoryCup',size:2,major:400,minor:200},'ch6mini2-squads-victory-cash-cup':{team:'squad',event:'S38_SquadsVictoryCup',size:4,major:200,minor:100}}[id];

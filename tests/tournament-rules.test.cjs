@@ -12,7 +12,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 
 test('shared official tournament rules include review-only Solo Series Finals and approved types',()=>{
  assert.deepEqual(validateRegistry(registry,tournaments),[]);
- assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,50);
+ assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,53);
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
  assert.equal(current.length,17);
@@ -23,7 +23,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
   assert.equal(RULES[rule.id],undefined);
   if(rule.series==='skin-cup')assert.ok(CUT_OFFS[rule.id]);else assert.equal(CUT_OFFS[rule.id],undefined);
  }
- assert.equal(Object.keys(RULES).length,21);
+ assert.equal(Object.keys(RULES).length,24);
  const s39=RULES['ch7s1-solo-victory'];
  assert.ok(s39,'S39 Solo Victory Cup must be registered');
  assert.deepEqual(s39.eventIds,['S39_SoloVictoryCup']);
