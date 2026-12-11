@@ -683,6 +683,7 @@ async function main(){
  if(!config.enabled||config.provider!=='osirion'){console.log('OSIRION_SYNC_DISABLED');return}
  if(config.mode!=='review')throw Error('Osirionの自動公開は安全性検証が完了するまで無効です');
  const savedRecheck=historical?recheckBeforeProvider(config):null;
+ if(historical&&process.argv.includes('--saved-only'))return;
  // Jobs share GitHub concurrency. Their committed 429 cooldowns must be checked
  // BEFORE querying Osirion so scheduled runs cannot create another quota spike.
  const traffic=trafficPlan({historical,config,

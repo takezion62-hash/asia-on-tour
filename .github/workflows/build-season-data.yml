@@ -217,6 +217,7 @@ on:
       - scripts/validate-approvals.cjs
       - scripts/publish-post-malone-cosmetics.cjs
       - scripts/attendance-award-recheck.cjs
+      - scripts/verified-s40-s41-solo.cjs
       - tournament-rules.json
       - 'data/manual-approvals/*-cash-evidence.json'
       - 'data/manual-approvals/*-tracker.json'
@@ -435,6 +436,7 @@ jobs:
             node scripts/restore-s26-me-calendar-20261206.cjs
             node scripts/publish-post-malone-cosmetics.cjs --dry-run
             node scripts/publish-post-malone-cosmetics.cjs --apply
+            node scripts/osirion-sync.cjs --history --saved-only
             node scripts/validate-data.cjs
             node scripts/validate-approvals.cjs
             node scripts/validate-updates.cjs
