@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'tournaments.json'),'utf8')).catalog;
-const begin=app.indexOf('    function isQualifyingParticipation('),end=app.indexOf('    // Calendar-only result scope;',begin);
+const begin=app.indexOf('    function reloadSingleLabel('),end=app.indexOf('    // Calendar-only result scope;',begin);
 assert.ok(begin>=0&&end>begin);
 const {playStationDisplayStage:stage,playStationCalendarStage:calendar,canonicalTournamentRound:round,canonicalTournamentKind:kind}=vm.runInNewContext('(function(){'+app.slice(begin,end)+';return {playStationDisplayStage,playStationCalendarStage,canonicalTournamentRound,canonicalTournamentKind}})()',{tournamentCatalog:catalog,URL,all:()=>[],classifyTournamentRecord:r=>({id:r.tournamentId})});
 const src=(event,w,region='NAW')=>'https://www.fortnite.com/competitive/events/'+event+'/?region='+region+'&round='+w;

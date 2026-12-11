@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const ROOT=path.resolve(__dirname,'..');
 const app=fs.readFileSync(path.join(ROOT,'app.js'),'utf8');
 const catalog=JSON.parse(fs.readFileSync(path.join(ROOT,'tournaments.json'),'utf8')).catalog;
-const begin=app.indexOf('    function isQualifyingParticipation(');
+const begin=app.indexOf('    function reloadSingleLabel(');
 const end=app.indexOf('    // Calendar-only result scope;',begin);
 assert.ok(begin>=0&&end>begin);
 const {canonicalTournamentRound:round,canonicalTournamentKind:kind}=vm.runInNewContext(

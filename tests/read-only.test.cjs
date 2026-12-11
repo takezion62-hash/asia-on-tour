@@ -958,6 +958,20 @@ const displayedQualifierStage = (record, tournament = tournamentFor(record, data
   const series = tournament?.series;
   const label = String(record.round || '').trim();
   if (!series) return record.kind;
+  // The official S44 build-mode Reload Duos Round1 was a single session, not qualifying attendance.
+  if (tournament.id === 'ch8s1-reload-duos-cash-cup') {
+    let board;
+    try { board = new URL(record.source); } catch {}
+    if (board?.origin === 'https://www.fortnite.com'
+      && board.pathname === '/competitive/events/S44_ReloadDuosCashCup/'
+      && !board.username && !board.password && !board.hash) {
+      const region = board.searchParams.get('region');
+      const window = board.searchParams.get('round');
+      if (['OCE','ME','EU','BR','NAE','NAW','ASIA'].includes(region)
+        && new RegExp('^S44_ReloadDuosCashCup_Event[1-9][0-9]*_?Round1_' + region + '$').test(window))
+        return '単一ラウンド';
+    }
+  }
   if (/^Qualifier(?:\s+\d+)?\s*\/\s*参加確認$/iu.test(label)) return '予選';
   if (['cash-cup','victory-cup','performance-evaluation',
       'playstation-cup','console-champions-cup'].includes(series)

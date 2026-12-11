@@ -7,7 +7,7 @@ const {loadData,tournamentKey}=require('../scripts/data-checks.cjs');
 const ROOT=path.resolve(__dirname,'..');
 const data=loadData(ROOT).data,records=data.results;
 const app=fs.readFileSync(path.join(ROOT,'app.js'),'utf8');
-const begin=app.indexOf('    function isQualifyingParticipation(');
+const begin=app.indexOf('    function reloadSingleLabel(');
 const end=app.indexOf('    // Calendar-only result scope;',begin);
 assert.ok(begin>=0&&end>begin,'app qualifier classifier boundary changed');
 // Evaluate the actual client-side functions with known catalog data rather
