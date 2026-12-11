@@ -131,3 +131,13 @@ test('preflight allows only the exact original attendance record and ledger to b
  assert.equal(retainedOrExactHeldReversal(old,next,before,after,{held:[{
   id:'hold',candidate:{...proof.held[0].candidate,source:'https://example.com'}}]}),false);
 });
+
+test('rebuild permits exactly the offline historical recheck and refuses network scanner arguments',()=>{
+ const command='            node scripts/osirion-sync.cjs --history --saved-only';
+ const steps=parseWorkflow(workflow).map(x=>x.join(' '));
+ assert.ok(steps.includes('scripts/osirion-sync.cjs --history --saved-only'));
+ assert.ok(steps.indexOf('scripts/osirion-sync.cjs --history --saved-only')<steps.indexOf('scripts/validate-approvals.cjs'));
+ for(const bad of ['--history','--saved-only','--history --saved-only --apply','--apply','']){
+  assert.throws(()=>parseWorkflow(workflow.replace(command,'            node scripts/osirion-sync.cjs'+(bad?' '+bad:''))),/unsafe offline rebuild argument/);
+ }
+});
