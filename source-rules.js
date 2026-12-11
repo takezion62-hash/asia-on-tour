@@ -226,7 +226,7 @@
         :'<span class="source-rule-region is-unknown">'+esc(r)+'：対象外または未確認</span>').join('');
       out+='<div class="source-rule-fact"><span>スキン獲得対象順位</span><div class="source-rule-regions">'+values+'</div></div>';
       out+=fact('上位入賞のゲーム内報酬',rule.cosmeticPrizes.rankRewards.join(' / '));
-      out+=fact('ポイント報酬（スキンとは別）',(rule.cosmeticPrizes.backBling?rule.cosmeticPrizes.backBlingMinimumPoints+'pt：'+rule.cosmeticPrizes.backBling+' / ':'')+rule.cosmeticPrizes.minimumPoints+'pt：'+rule.cosmeticPrizes.spray);
+      out+=fact('ポイント報酬（スキンとは別）',(rule.cosmeticPrizes.backBling?rule.cosmeticPrizes.backBlingMinimumPoints+'pt：'+rule.cosmeticPrizes.backBling+' / ':'')+rule.cosmeticPrizes.minimumPoints+'pt：'+(rule.cosmeticPrizes.emoticon||rule.cosmeticPrizes.spray));
       out+=fact('開催部門',rule.team==='solo'?(rule.id.startsWith('ch8s1-post-malone-')?'Mobile / タッチ限定・Reload / ソロ':'Mobile / タッチ限定・Reload Zero Build / ソロ'):rule.team==='duo'?'デュオ':'トリオ');
       out+=fact('現金賞金','USD 0');
     }

@@ -89,3 +89,24 @@ test('unrelated broad evaluators cannot overwrite a victory hold; dual round pol
  assert.equal(result.reasons.get('squad'),'squads');
  assert.equal(result.reasons.get('r1'),'duo');assert.equal(result.reasons.get('r2'),'cash');
 });
+
+test('Kung Fu Panda three exact divisions use the cosmetic policy with independent cutoffs',()=>{
+ const {cutoffForWindow,decide}=require('../scripts/automatic-cosmetic-approval.cjs');
+ const schedule=require('../schedule.json').sessions;
+ const catalog=require('../tournaments.json').catalog;
+ const ids=["ch8s1-kung-fu-panda-cup-reload","ch8s1-kung-fu-panda-cup-zero-build-reload","ch8s1-kung-fu-panda-mobile-cup"];
+ for(const id of ids){
+  const rule=get(id),t=catalog.find(x=>x.id===id);
+  assert.deepEqual(P.policyIds(rule),['cosmetic']);
+  const sessions=schedule.filter(x=>x.tournamentId===id);
+  assert.equal(sessions.length,6);
+  for(const row of sessions){
+   const w=win(rule,'',row.region);
+   assert.equal(cutoffForWindow(w),rule.cosmeticRanks[row.region]);
+   assert.equal(cutoffForWindow({...w,windowId:w.windowId+'_wrong'}),null);
+   assert.equal(cutoffForWindow({...w,region:'NAC'}),null);
+   assert.equal(row.mode,t.mode);
+   assert.equal((Date.parse(row.endUtc)-Date.parse(row.startUtc))/60000,rule.sessionMinutes);
+  }
+ }
+});

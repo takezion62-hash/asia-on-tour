@@ -836,6 +836,9 @@
     // https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ASIA
     // https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ASIA
     const calendarOfficialArt=Object.freeze({
+  "S44_KungFuPandaCup": "https://cdn2.unrealengine.com/fneco-44-00-stringer-competetab-solotexture-800x800-800x800-2b8efb3efd10.jpg",
+  "S44_KungFuPandaCup_ZB": "https://cdn2.unrealengine.com/fneco-44-00-stringer-competetab-solotexture-800x800-800x800-2b8efb3efd10.jpg",
+  "S44_KungFuPandaCup_Mobile": "https://cdn2.unrealengine.com/fneco-44-00-stringer-competetab-solotexture-800x800-800x800-2b8efb3efd10.jpg",
   // Official Icon Series poster. Rights gate blocks third-party likeness until reviewed.
   "S44_HotRanchCup": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
   "S44_HotRanchCup_ZB": "https://cdn2.unrealengine.com/fnsp-44-00-hotranch-competitivecup-competetab-solotexture-800x800-800x800-5fb72e528742.jpg",
@@ -873,7 +876,7 @@
     function calendarArtMarkup(id,detail=false,sourceLink=null){
       if(!calendarArtAllowed(id)){
         // Link to the official page rather than embedding third-party likeness artwork.
-        if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile'].includes(id))
+        if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile','S44_KungFuPandaCup','S44_KungFuPandaCup_ZB','S44_KungFuPandaCup_Mobile'].includes(id))
           return '<p class="calendar-art-credit">公式ポスター：<a href="'+escape(sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/'))+'" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
         return '';
       }
