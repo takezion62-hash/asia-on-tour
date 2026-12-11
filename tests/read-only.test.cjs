@@ -23,6 +23,10 @@ function sourceStage(record,event){
 }
 function expectedDisplayStage(record){
   const id=tournamentKey(record,data),series=catalogById.get(id)?.series;
+  if(id==='ch8s1-reload-duos-cash-cup'){
+    const m=sourceStage(record,'S44_ReloadDuosCashCup').match(/^Event([1-9][0-9]*)_?Round1$/);
+    if(m)return {kind:record.kind,round:'Event '+Number(m[1])+' · 単一開催枠 / '+record.kind};
+  }
   if(id==='ch7s1-touch-only-test-cup'&&['EU','NAC'].includes(record.region)){
     const stage=sourceStage(record,'S39_MobileTestCup');
     if(/^(Round[1-4]|Final[2-4]?)$/.test(stage)){

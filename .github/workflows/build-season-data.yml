@@ -215,6 +215,9 @@ on:
       - data/manual-approvals/20240607-me-zb-duos-zero-finals.json
       - scripts/verified-s30-duos-cash-20240607.cjs
       - scripts/validate-approvals.cjs
+      - scripts/publish-post-malone-cosmetics.cjs
+      - scripts/attendance-award-recheck.cjs
+      - tournament-rules.json
       - 'data/manual-approvals/*-cash-evidence.json'
       - 'data/manual-approvals/*-tracker.json'
       - 'data/manual-approvals/*-squads-confirmed.json'
@@ -430,6 +433,8 @@ jobs:
             node scripts/publish-s33-naw-ps-seven-20261207.cjs --apply
             node scripts/restore-s26-me-calendar-20261206.cjs --dry-run
             node scripts/restore-s26-me-calendar-20261206.cjs
+            node scripts/publish-post-malone-cosmetics.cjs --dry-run
+            node scripts/publish-post-malone-cosmetics.cjs --apply
             node scripts/validate-data.cjs
             node scripts/validate-approvals.cjs
             node scripts/validate-updates.cjs
@@ -449,6 +454,7 @@ jobs:
             git add candidate-triage.json
             git add calendar-history.json calendar-history/2026-02.json calendar-history/2023-09.json
             if [ -f cash-promotion-history.json ]; then git add cash-promotion-history.json; fi
+            if [ -f attendance-award-recheck-history.json ]; then git add attendance-award-recheck-history.json; fi
             if git diff --cached --quiet; then
               echo "Season and candidate triage indexes are current"
               exit 0

@@ -326,8 +326,19 @@
     // does not establish promotion, change a verified result, or grant AOT PR.
     // Do not relabel Round 2, paid finals, FNCS Division 1 match days,
     // generic one-session events, or unsupported/ambiguous stage names.
+    function reloadSingleLabel(tournamentId,round,source=''){
+      if(tournamentId!=='ch8s1-reload-duos-cash-cup')return null;
+      let u;try{u=new URL(source)}catch{}
+      if(u&&u.origin==='https://www.fortnite.com'&&!u.username&&!u.password&&!u.hash&&u.pathname==='/competitive/events/S44_ReloadDuosCashCup/'){
+        const w=(u.searchParams.get('round')||'').match(/^S44_ReloadDuosCashCup_Event([1-9][0-9]*)_?Round1_(OCE|ME|EU|BR|NAE|NAW|ASIA)$/u);
+        if(w&&u.searchParams.get('region')===w[2])return 'Event '+Number(w[1])+' · 単一開催枠';
+      }
+      // Already normalized internal calendar/detail scopes have no source URL.
+      if(!source){const label=String(round||'').match(/^Event ([1-9][0-9]*) · 単一開催枠(?: \/ 単一ラウンド)?$/u);if(label)return 'Event '+Number(label[1])+' · 単一開催枠'}
+      return null;
+    }
     function isQualifyingParticipation(kind,tournamentId,round,source=''){
-      if(kind!=='参加確認')return false;
+      if(kind!=='参加確認'||reloadSingleLabel(tournamentId,round,source))return false;
       if(legacySoloQualifier(tournamentId,source))return true;
       if(playStationRecordStage(kind,tournamentId,source,round)?.kind==='予選')return true;
       if(touchOnlyDisplayStage(tournamentId,source)?.kind==='予選')return true;
@@ -452,6 +463,7 @@
       return ps&&ps.region===e.region?{...e,round:ps.round,stage:ps.kind==='予選'?'予選':'決勝'}:e;
     }
     function canonicalTournamentRound(round,kind,tournamentId,date,region,source=''){
+      const single=reloadSingleLabel(tournamentId,round,source);if(single)return single+' / 単一ラウンド';
       const ps=playStationRecordStage(kind,tournamentId,source,round);
       if(ps&&(!region||ps.region===region))return ps.round+' / '+ps.kind;
       const touch=touchOnlyDisplayStage(tournamentId,source);
@@ -505,6 +517,7 @@
       return label;
     }
     function canonicalTournamentKind(kind,tournamentId,round,source=''){
+      if(reloadSingleLabel(tournamentId,round,source))return '単一ラウンド';
       const ps=playStationRecordStage(kind,tournamentId,source,round);
       if(ps)return ps.kind;
       const touch=touchOnlyDisplayStage(tournamentId,source);
@@ -530,8 +543,8 @@
       if(e.kind!=='参加確認'&&!e.participationOnly)return null;
       if(qualifierDisplayCache.has(e))return qualifierDisplayCache.get(e);
       const id=classifyTournamentRecord(e).id;
-      const proven=e.participationOnly&&e.stage==='予選'
-        ||isQualifyingParticipation(e.kind,id,e.round,e.source);
+      const proven=!reloadSingleLabel(id,e.round,e.source)&&(e.participationOnly&&e.stage==='予選'
+        ||isQualifyingParticipation(e.kind,id,e.round,e.source));
       const result=proven?{
         kind:'予選',
         round:canonicalTournamentRound(e.round,e.kind,id,e.date,e.region,e.source)
@@ -540,7 +553,7 @@
       }:null;
       qualifierDisplayCache.set(e,result);return result;
     }
-    const touchDisplayRound=e=>{const q=qualifierParticipationDisplay(e);if(q)return q.round;const t=playStationRecordStage(e.kind,e.tournamentId,e.source,e.round)||touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
+    const touchDisplayRound=e=>{const single=reloadSingleLabel(classifyTournamentRecord(e).id,e.round,e.source);if(single)return single+' / '+e.kind;const q=qualifierParticipationDisplay(e);if(q)return q.round;const t=playStationRecordStage(e.kind,e.tournamentId,e.source,e.round)||touchOnlyDisplayStage(e.tournamentId,e.source);return t?t.round+' / '+t.kind:e.round};
     const touchDisplayKind=e=>qualifierParticipationDisplay(e)?.kind||playStationRecordStage(e.kind,e.tournamentId,e.source,e.round)?.kind||touchOnlyDisplayStage(e.tournamentId,e.source)?.kind||e.kind;
     // Calendar-only result scope; other tournament links remain full archive.
     function tournamentSessionScope(value,tournamentId=''){
@@ -795,6 +808,10 @@
       return [...(calendarHistoryCache.get(filters.month)||[]),...siteData.schedule.sessions].map(e=>{
         if(!e)return e;
         e=playStationCalendarStage(e);
+        if(e.tournamentId==='ch8s1-reload-duos-cash-cup'&&e.eventId==='S44_ReloadDuosCashCup'&&e.stage==='単一ラウンド'){
+          const label=reloadSingleLabel(e.tournamentId,e.round,e.url)||(/^Event [1-9][0-9]* · Round 1$/u.test(e.round)?e.round.replace('Round 1','単一開催枠'):null);
+          if(label)return {...e,round:label,stage:'単一ラウンド'};
+        }
         const soloDay=soloSeriesDay(e.tournamentId,e.url);
         if(soloDay)return {...e,round:'Day '+soloDay+' Finals',stage:'決勝'};
         const legacy=legacySoloQualifier(e.tournamentId,e.url);
@@ -923,7 +940,7 @@
       }
       const stage=root.querySelector('#calendar-stage');
       if(stage){
-        stage.insertAdjacentHTML('beforeend','<option value="単一ラウンド">単一ラウンド</option>');
+        if(!Array.from(stage.options).some(o=>o.value==='単一ラウンド'))stage.insertAdjacentHTML('beforeend','<option value="単一ラウンド">単一ラウンド</option>');
         stage.value=filters.stage;
       }
       root.querySelector('.calendar-filter-grid').insertAdjacentHTML('beforeend',

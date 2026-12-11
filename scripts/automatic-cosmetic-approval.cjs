@@ -12,7 +12,7 @@ function cutoffForWindow(win){
    ||win.eventId!==rule.eventId||win.windowId!==rule.eventId+'_'+win.region)return null;
  return Number.isSafeInteger(rule.ranks[win.region])?rule.ranks[win.region]:null;
 }
-function decide(row,win,checkpoint,data){
+function decide(row,win,checkpoint,data,now=Date.now()){
  if(!row?.reviewOnly||row.kind!=='参加確認'||row.prize!==null)return decline('スキン報酬判定の元データではありません');
  const cutoff=cutoffForWindow(win);
  if(cutoff===null)return decline('公式の順位条件を登録していない大会');
@@ -20,7 +20,7 @@ function decide(row,win,checkpoint,data){
  // eligibility without reading every lower-ranked team. Keep completion-only
  // semantics for any page whose order or scan provenance is uncertain.
  if(!Array.isArray(checkpoint?.proposals)||!checkpoint.proposals.some(x=>x.id===row.id)||
-    (!checkpoint.complete&&!verifiedPartialPage(row,win,checkpoint)))
+    (!checkpoint.complete&&!verifiedPartialPage(row,win,checkpoint,now)))
   return decline('対象順位表の安全な走査が完了していません');
  const catalog=data.tournaments.catalog.find(x=>x.id===row.tournamentId);
  if(!catalog||catalog.series!=='skin-cup'||catalog.seasonId!==win.seasonId||
@@ -39,9 +39,9 @@ function decide(row,win,checkpoint,data){
   return decline('公式試合数上限と一致しません');
  // Scott Pilgrim uses the shared evidence gate introduced in phases 1–5.
  // A cutoff-stopped scan may count only if it actually covers the reward line.
- if(row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')||row.tournamentId.startsWith('ch8s1-kung-fu-panda-')){
+ if(row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')||row.tournamentId.startsWith('ch8s1-kung-fu-panda-')||row.tournamentId.startsWith('ch8s1-post-malone-icon-')){
   const {leaderboardCoverage,candidateObserved,coversRankBoundary}=require('./verified-partial-page.cjs');
-  const coverage=leaderboardCoverage(row,win,checkpoint);
+  const coverage=leaderboardCoverage(row,win,checkpoint,now);
   if(!candidateObserved(row,checkpoint,{unique:true})||
      (coverage.kind!=='full'&&!coversRankBoundary(coverage,cutoff,{inclusive:true}))||
      !require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],catalog.team)||
