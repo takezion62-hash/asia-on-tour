@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-11T13:34:51.745Z",
+  "checkedAt": "2026-12-11T16:28:36.472Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,52 +10,61 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 828,
-  "trackedWindows": 156,
-  "found": 2,
+  "trackedWindows": 155,
+  "found": 3,
   "skipped": 0,
-  "imported": 0,
+  "imported": 7,
   "scannedPages": 30,
-  "completedWindows": 125,
+  "completedWindows": 127,
   "identityConflicts": 3,
-  "alreadyRegistered": 243,
-  "autoApprovedTotal": 4389,
+  "alreadyRegistered": 247,
+  "autoApprovedTotal": 4501,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 2,
-  "autoApprovedCosmeticThisRun": 0,
+  "manualReviewCandidates": 3,
+  "autoApprovedCosmeticThisRun": 7,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
   "autoApprovedUnrealThisRun": 0,
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 0,
-  "skippedLeaderboards": [],
-  "reviewOnlyWindows": 144,
-  "reviewOnlyCandidates": 0,
+  "malformedFailures": 1,
+  "skippedLeaderboards": [
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+      "page": 0,
+      "attempt": 7,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW page=0]: totalPages=0",
+      "retryAfter": "2026-12-13T16:27:51.002Z"
+    }
+  ],
+  "reviewOnlyWindows": 143,
+  "reviewOnlyCandidates": 1,
   "unmappedEvents": 0,
   "unmappedEventIds": [],
-  "message": "公式Epic ID・順位・開催枠を検証し4件を掲載。残り2件。未確認賞金を推定しない。",
+  "message": "最新版と安全統合：新規掲載7件、重複スキップ0件、要確認の競合0件、確認待ち3件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
-    "appended": 0,
+    "appended": 7,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 6,
-    "reconciledAt": "2026-12-11T13:34:59.465Z"
+    "keptPending": 3,
+    "reconciledAt": "2026-12-11T16:28:46.907Z"
   },
   "coverage": {
-    "total": 156,
-    "completed": 125,
-    "notStarted": 19,
+    "total": 155,
+    "completed": 127,
+    "notStarted": 16,
     "partial": 6,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 31,
+    "remaining": 28,
     "retryCount": 6,
-    "completionPercent": 80.1,
+    "completionPercent": 81.9,
     "byRegion": {
       "ME": {
-        "total": 24,
-        "completed": 19,
+        "total": 23,
+        "completed": 18,
         "pending": 5
       },
       "EU": {
@@ -80,35 +89,24 @@
       },
       "OCE": {
         "total": 23,
-        "completed": 20,
-        "pending": 3
+        "completed": 22,
+        "pending": 1
       },
       "NAE": {
         "total": 9,
-        "completed": 3,
-        "pending": 6
+        "completed": 4,
+        "pending": 5
       }
     },
     "byYear": {
       "2026": {
-        "total": 156,
-        "completed": 125,
-        "pending": 31
+        "total": 155,
+        "completed": 127,
+        "pending": 28
       }
     },
-    "outsideScopeCheckpoints": 136,
+    "outsideScopeCheckpoints": 137,
     "samples": [
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
-        "date": "2026-12-02",
-        "region": "NAW",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-11T14:59:21.719Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
         "date": "2026-12-02",
@@ -165,12 +163,23 @@
         "errorCode": "OSIRION_INVALID_LEADERBOARD"
       },
       {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
+        "date": "2026-12-02",
+        "region": "NAW",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-13T16:27:51.002Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
         "window": "epicgames_S44_TriosCashCup_BR/S44_TriosCashCup_Event1Round1_BR",
         "date": "2026-12-08",
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 29,
+        "nextPage": 39,
         "totalPages": 67,
         "retryAfter": null,
         "errorCode": null
@@ -181,7 +190,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 21,
+        "nextPage": 25,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -192,7 +201,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 15,
+        "nextPage": 16,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -203,7 +212,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 15,
+        "nextPage": 16,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -214,7 +223,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 62,
+        "nextPage": 72,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -225,7 +234,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 11,
+        "nextPage": 12,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -259,8 +268,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 37,
-    "waitedMs": 6856,
+    "requests": 38,
+    "waitedMs": 9068,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -270,7 +279,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-11T13:34:11.954Z",
+    "observedAt": "2026-12-11T16:27:49.834Z",
     "totalEvents": 0,
     "entries": [],
     "automaticPublicationAuthorized": false
@@ -279,29 +288,29 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "d401bf3dd2de633e3552d425",
-      "measuredAt": "2026-12-11T13:34:51.745Z",
+      "runId": "d3d393666b1c4a6b46060e18",
+      "measuredAt": "2026-12-11T16:28:36.472Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
-      "newCandidates": 4,
-      "observedCandidates": 6,
+      "newCandidates": 8,
+      "observedCandidates": 10,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 2,
       "oldOtherRemoved": 0,
-      "published": 0,
-      "newPublished": 0,
-      "newPendingAfter": 4,
+      "published": 7,
+      "newPublished": 7,
+      "newPendingAfter": 1,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
-      "autoPublicationRate": 0,
-      "newCandidatePublicationRate": 0,
-      "pendingAtEnd": 6,
+      "autoPublicationRate": 70,
+      "newCandidatePublicationRate": 87.5,
+      "pendingAtEnd": 3,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 30,
-      "providerRequests": 37,
+      "providerRequests": 38,
       "savedRecheck": null
     },
     "runs": [
@@ -2566,46 +2575,402 @@
         "scannedPages": 30,
         "providerRequests": 37,
         "savedRecheck": null
+      },
+      {
+        "runId": "d3d393666b1c4a6b46060e18",
+        "measuredAt": "2026-12-11T16:28:36.472Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 8,
+        "observedCandidates": 10,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 7,
+        "newPublished": 7,
+        "newPendingAfter": 1,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 70,
+        "newCandidatePublicationRate": 87.5,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 38,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
         "pendingAtStart": 36,
-        "newCandidates": 29,
-        "observedCandidates": 65,
+        "newCandidates": 28,
+        "observedCandidates": 64,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 36,
         "oldOtherRemoved": 0,
-        "published": 5,
-        "newPublished": 5,
-        "newPendingAfter": 24,
+        "published": 12,
+        "newPublished": 12,
+        "newPendingAfter": 16,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 7.69,
-        "newCandidatePublicationRate": 17.24
+        "autoPublicationRate": 18.75,
+        "newCandidatePublicationRate": 42.86
       },
       "last30Runs": {
         "runs": 30,
         "pendingAtStart": 164,
-        "newCandidates": 100,
-        "observedCandidates": 264,
+        "newCandidates": 108,
+        "observedCandidates": 272,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 164,
         "oldOtherRemoved": 0,
-        "published": 5,
-        "newPublished": 5,
-        "newPendingAfter": 95,
+        "published": 12,
+        "newPublished": 12,
+        "newPendingAfter": 96,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 1.89,
-        "newCandidatePublicationRate": 5
+        "autoPublicationRate": 4.41,
+        "newCandidatePublicationRate": 11.11
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "01f6804912e66913bfd96717",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 7,
+      "points": 565,
+      "teamSize": 2,
+      "players": [
+        "MushyGoose6356"
+      ],
+      "teammates": [
+        {
+          "epicId": "7b5aec6bf0b240d58e9da556e48cc6e9",
+          "name": "뽀뽀주세요뿔カエルʕºᴥºʔ"
+        }
+      ],
+      "matches": 11,
+      "kills": 71,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "4b274db00fafbf5ef82837f0",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 44,
+      "points": 502,
+      "teamSize": 2,
+      "players": [
+        "Nxthan 68"
+      ],
+      "teammates": [
+        {
+          "epicId": "1c7d07b8b5ca4927ae4b185d0f35992d",
+          "name": "yunseopplfg"
+        }
+      ],
+      "matches": 12,
+      "kills": 81,
+      "vrs": 4,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "664c37af48c9dee3429e5291",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 76,
+      "points": 485,
+      "teamSize": 2,
+      "players": [
+        "るかぽりん"
+      ],
+      "teammates": [
+        {
+          "epicId": "e9d2353d0a3c4c3c92b3cf9461c5abe4",
+          "name": "愛すテイで話を進めるなǃ"
+        }
+      ],
+      "matches": 12,
+      "kills": 92,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "6b39ebb7816f334e4d542227",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 8,
+      "points": 552,
+      "teamSize": 2,
+      "players": [
+        "Hakkun"
+      ],
+      "teammates": [
+        {
+          "epicId": "b1cb65392ff048d28ccaeb3f6a9ebb8b",
+          "name": "raruxz."
+        }
+      ],
+      "matches": 11,
+      "kills": 88,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "6f275d77c9073afd8e0a2b75",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 61,
+      "points": 493,
+      "teamSize": 2,
+      "players": [
+        "esdeathǃ"
+      ],
+      "teammates": [
+        {
+          "epicId": "3bf2bbe9e2784095be0e04994ebf9a42",
+          "name": "SyaazSerfort_-"
+        }
+      ],
+      "matches": 10,
+      "kills": 91,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "9773aadf0e4c7aa1c2fe98b1",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 60,
+      "points": 493,
+      "teamSize": 2,
+      "players": [
+        "twtr VishnyaFN"
+      ],
+      "teammates": [
+        {
+          "epicId": "2da965c610c54c0eb6dab963201d3b4c",
+          "name": "UN1Q TAKASTACHH"
+        }
+      ],
+      "matches": 12,
+      "kills": 76,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "9bb7e4eb16ae29d2633e0b04",
+      "eventId": "S44_KungFuPandaCup_ZB",
+      "fullEventId": "epicgames_S44_KungFuPandaCup_ZB_OCE",
+      "windowId": "S44_KungFuPandaCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Kung Fu Panda Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796972400000,
+      "end": 1796981400000,
+      "observedAt": 1797006515396,
+      "date": "2026-12-11",
+      "origin": "finished",
+      "rank": 59,
+      "points": 494,
+      "teamSize": 2,
+      "players": [
+        "xilit yumuにっきǃǃ"
+      ],
+      "teammates": [
+        {
+          "epicId": "33e6cec4cb7142b7819a2f32f10bfa33",
+          "name": "xilit猫にっきではありません"
+        }
+      ],
+      "matches": 12,
+      "kills": 67,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup_ZB/?region=OCE&round=S44_KungFuPandaCup_ZB_OCE"
+    },
+    {
+      "id": "4fc624493d6e4f8688ea09f0",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_OCE",
+      "windowId": "S44_HotRanchCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796886000000,
+      "end": 1796895000000,
+      "observedAt": 1797006472544,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 86,
+      "points": 471,
+      "teamSize": 2,
+      "players": [
+        "MushyGoose6356"
+      ],
+      "teammates": [
+        {
+          "epicId": "7b5aec6bf0b240d58e9da556e48cc6e9",
+          "name": "뽀뽀주세요뿔カエルʕºᴥºʔ"
+        }
+      ],
+      "matches": 11,
+      "kills": 59,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=OCE&round=S44_HotRanchCup_ZB_OCE"
+    },
+    {
+      "id": "6019d380b8118b5533421061",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_OCE",
+      "windowId": "S44_HotRanchCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796886000000,
+      "end": 1796895000000,
+      "observedAt": 1797006472544,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 34,
+      "points": 511,
+      "teamSize": 2,
+      "players": [
+        "hoimin"
+      ],
+      "teammates": [
+        {
+          "epicId": "aade6296ce334828afc8afb59327a342",
+          "name": "ftw toruko"
+        }
+      ],
+      "matches": 10,
+      "kills": 70,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=OCE&round=S44_HotRanchCup_ZB_OCE"
+    },
+    {
+      "id": "8db12545fa18ef20dc645ea8",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_OCE",
+      "windowId": "S44_HotRanchCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796886000000,
+      "end": 1796895000000,
+      "observedAt": 1797006472544,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 30,
+      "points": 513,
+      "teamSize": 2,
+      "players": [
+        "ぽいずん"
+      ],
+      "teammates": [
+        {
+          "epicId": "49079bfdd3d147f48c0e41426e305106",
+          "name": "ティルトしない"
+        }
+      ],
+      "matches": 10,
+      "kills": 81,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=OCE&round=S44_HotRanchCup_ZB_OCE"
+    },
+    {
+      "id": "b25627a6c21081fe538bbc64",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_OCE",
+      "windowId": "S44_HotRanchCup_ZB_OCE",
+      "region": "OCE",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796886000000,
+      "end": 1796895000000,
+      "observedAt": 1797006472544,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 62,
+      "points": 485,
+      "teamSize": 2,
+      "players": [
+        "Hakkun"
+      ],
+      "teammates": [
+        {
+          "epicId": "b1cb65392ff048d28ccaeb3f6a9ebb8b",
+          "name": "raruxz."
+        }
+      ],
+      "matches": 12,
+      "kills": 89,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=OCE&round=S44_HotRanchCup_ZB_OCE"
+    },
     {
       "id": "ffb606956ac1f787744882e6",
       "eventId": "S44_KungFuPandaCup",
