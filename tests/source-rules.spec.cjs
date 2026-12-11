@@ -239,7 +239,7 @@ test('Scott Pilgrimの公式3部門は順位とポイント報酬を分けて表
 });
 
 
-test('S44 rules display all fourteen registered cards and keep NAE and legacy rules separate',async({page})=>{
+test('S44 rules display all seventeen registered cards and keep NAE and legacy rules separate',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/?season=all#about');
  await expect(page.locator('#source-rule-overview')).toContainText('公式規則登録 '+officialRuleCount);
@@ -247,8 +247,9 @@ test('S44 rules display all fourteen registered cards and keep NAE and legacy ru
  const cards=page.locator('#source-rule-results .source-rule-card');
  await expect(cards).toHaveCount(12);
  await page.locator('#source-rule-more').click();
- await expect(cards).toHaveCount(14);
+ await expect(cards).toHaveCount(17);
  await expect(cards.filter({has:page.locator('h3',{hasText:'Post Malone Icon'})})).toHaveCount(3);
+ await expect(cards.filter({has:page.locator('h3',{hasText:'Kung Fu Panda'})})).toHaveCount(3);
  const perf=cards.filter({has:page.locator('h3',{hasText:'Fortnite Performance Evaluation'})});
  await expect(perf).toHaveCount(1);
  await page.locator('#source-rule-region').selectOption('NAE');

@@ -31,7 +31,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.deepEqual(s39.advance,{EU:4000,NAC:2000,NAW:800,OCE:800,ME:800,BR:800});
  assert.equal(s39.prizePerVictory,100);
  assert.equal(s39.finalWinPoints,100);
- assert.equal(Object.keys(CUT_OFFS).length,21);
+ assert.equal(Object.keys(CUT_OFFS).length,24);
  const mobile=registry.rules.find(x=>x.id==='ch7s4-mobile-reload-mini-venture-victory-cup');
  assert.ok(mobile,'S42 EU Mobile Mini Venture rule remains registered');
  assert.deepEqual(mobile.eventIds,['S42_MobileVictoryCup_ReloadminiV']);
