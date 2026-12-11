@@ -1055,19 +1055,25 @@ test('all published archive records and every player history expose the same fiv
   }
 });
 
-test('Override merges into skin and two Icon Cups are tagged by both series without doubling records',()=>{
+test('Override merges into skin and Icon Cups are tagged by both series without doubling records',()=>{
   const overridden=['Override Series: Mega Man Cup','Override Series: KINGDOM HEARTS Cup','Override Series: Persona 5 Royal Cup Reload'];
   const dual=['Inoxtag Icon Cup Battle Royale','Madison Beer Icon Cup Reload','PlayStation NickEh30 Icon Cup'];
   for(const name of overridden){const row=records.find(e=>e.event===name);assert.ok(row,name);assert.equal(tournamentFor(row,data).series,'skin-cup');}
   for(const name of dual){const row=records.find(e=>e.event===name);assert.ok(row,name);const t=tournamentFor(row,data);assert.equal(t.series,'icon-cup');assert.deepEqual(t.additionalSeries,['skin-cup']);}
   const app=boot(script,{hash:'#tournaments?series=skin-cup'});
-  for(const name of [...overridden,...dual])assert.ok(tournamentCards(app).some(card=>plain(card.content).includes(name)),name);
-  const skin=records.filter(e=>{const t=tournamentFor(e,data);return t?.series==='skin-cup'||t?.additionalSeries?.includes('skin-cup')}).length;
-  assert.equal(app.get('tournament-count').textContent,`${tournamentCards(app).length}大会 · ${skin}戦績`);
+  const skinRows=records.filter(e=>{const t=tournamentFor(e,data);return t?.series==='skin-cup'||t?.additionalSeries?.includes('skin-cup')});
+  const skinIds=new Set(skinRows.map(e=>tournamentKey(e,data)));
+  const skinCards=allTournamentCards(app,skinIds.size);
+  assert.deepEqual(new Set(skinCards.map(card=>card.id)),skinIds);
+  for(const name of [...overridden,...dual])assert.ok(skinCards.some(card=>plain(card.content).includes(name)),name);
+  assert.equal(app.get('tournament-count').textContent,`${skinIds.size.toLocaleString('ja-JP')}大会 · ${skinRows.length.toLocaleString('ja-JP')}戦績`);
   app.set('tournament-series','icon-cup','change');
-  for(const name of dual)assert.ok(tournamentCards(app).some(card=>plain(card.content).includes(name)),name);
-  const icons=records.filter(e=>tournamentFor(e,data)?.series==='icon-cup').length;
-  assert.equal(app.get('tournament-count').textContent,`${tournamentCards(app).length}大会 · ${icons}戦績`);
+  const iconRows=records.filter(e=>tournamentFor(e,data)?.series==='icon-cup');
+  const iconIds=new Set(iconRows.map(e=>tournamentKey(e,data)));
+  const iconCards=allTournamentCards(app,iconIds.size);
+  assert.deepEqual(new Set(iconCards.map(card=>card.id)),iconIds);
+  for(const name of dual)assert.ok(iconCards.some(card=>plain(card.content).includes(name)),name);
+  assert.equal(app.get('tournament-count').textContent,`${iconIds.size.toLocaleString('ja-JP')}大会 · ${iconRows.length.toLocaleString('ja-JP')}戦績`);
   const row=records.find(e=>e.event===dual[0]),view=boot();
   view.navigate('results');
   assert.deepEqual(tournamentTags(renderedArticles(view).find(e=>e.id===row.id).content).filter(t=>t.axis==='series').map(t=>t.value).sort(),['icon-cup','skin-cup']);
