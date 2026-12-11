@@ -11,7 +11,7 @@ test('Post Malone has distinct verified regional sessions and OCE ZB Reload sche
  const rules=registry.rules.filter(r=>r.eventIds.some(id=>ids.includes(id)));
  expect(rules).toHaveLength(3);
  for(const r of rules){
-  expect(r.autoApproval).toBe('review-only');
+  expect(r.autoApproval).toBe('verified-team-rank');
   expect(r.cosmeticRanks.NAE).toBe(r.team==='solo'?150:350);
   expect(r.cosmeticRanks.NAC).toBeUndefined();
   expect(catalog.catalog.some(t=>t.id===r.id)).toBe(true);

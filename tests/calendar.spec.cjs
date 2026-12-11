@@ -18,7 +18,7 @@ const forMonth = rows.filter(row => row.date.startsWith(month));
 const fs = require('node:fs');
 const vm = require('node:vm');
 const app = fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
-const begin = app.indexOf('    function isQualifyingParticipation(');
+const begin = app.indexOf('    function reloadSingleLabel(');
 const finish = app.indexOf('    // Calendar-only result scope;',begin);
 if(begin<0||finish<=begin)throw new Error('Calendar classifier boundary changed');
 const stageLogic = vm.runInNewContext('(function(){'+app.slice(begin,finish)+
@@ -38,6 +38,18 @@ const sessionKey = row => {
   const stage=stageFor(row);
   return JSON.stringify([row.date,row.region,stage.id,stage.round,stage.kind]);
 };
+
+test('S44 Reload single-session label requires an exact official round and leaves ZB unchanged',()=>{
+ const br='ch8s1-reload-duos-cash-cup',zb='ch8s1-reload-zb-duos-cash-cup';
+ const source='https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=EU&round=S44_ReloadDuosCashCup_Event1Round1_EU';
+ const round=(id,url)=>stageLogic.canonicalTournamentRound('Event 1 · Round 1','参加確認',id,'2026-12-11','EU',url);
+ const one='Event 1 · 単一開催枠 / 単一ラウンド';
+ expect(round(br,source)).toBe(one);
+ expect(stageLogic.canonicalTournamentKind('参加確認',br,'Event 1 · Round 1',source)).toBe('単一ラウンド');
+ expect(round(br,source.replace('region=EU','region=ME'))).not.toBe(one);
+ expect(round(br,source.replace('Round1','Round2'))).not.toBe(one);
+ expect(round(zb,source.replaceAll('ReloadDuosCashCup','ReloadZBDuosCashCup'))).not.toBe(one);
+});
 
 test('2025 PlayStation / Console qualifier participation shares one 予選 card and keeps cash finals separate',async({page})=>{
  const cases=[

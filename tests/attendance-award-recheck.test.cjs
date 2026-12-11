@@ -70,3 +70,23 @@ test('registered PlayStation final partial proof is frozen, but cannot authorize
  assert.equal(M.checkpointProof({...cp,lastSeenRank:25},old,'cash',rule,slot,now),null);
  assert.equal(M.checkpointProof(cp,old,'qualifier',rule,slot,now),null);
 });
+
+test('Post Malone attendance is eligible only in the official regional reward ranks',()=>{
+ const rules=read('tournament-rules.json').rules.filter(r=>r.id.startsWith('ch8s1-post-malone-icon-'));
+ for(const rule of rules)for(const [region,rank] of Object.entries(rule.cosmeticRanks)){
+  const row={tournamentId:rule.id,kind:'参加確認',round:'単一開催枠 / 参加確認',verified:true,prize:null,region,rank};
+  assert.equal(M.route(row)?.kind,'cosmetic');
+  assert.equal(M.route({...row,rank:rank+1}),null);
+  assert.equal(M.route({...row,verified:false}),null);
+ }
+});
+test('Post Malone correction accepts only mature exact saved evidence covering the reward boundary',()=>{
+ const rule=read('tournament-rules.json').rules.find(r=>r.id==='ch8s1-post-malone-icon-cup-reload');
+ const row={id:'test',kind:'参加確認',rank:12,region:'NAW',verified:true,prize:null};
+ const candidate={...row,reviewOnly:true};
+ const slot={endUtc:'2026-12-10T04:30:00Z'},now=Date.parse('2026-12-11T12:00:00Z');
+ const cp={complete:false,rankingOrderValid:true,pages:2,nextPage:2,totalPages:100,lastSeenRank:200,lastSuccessAt:'2026-12-10T10:00:00Z',proposals:[candidate]};
+ assert.ok(M.checkpointProof(cp,row,'cosmetic',rule,slot,now));
+ assert.equal(M.checkpointProof({...cp,lastSeenRank:99},row,'cosmetic',rule,slot,now),null);
+ assert.equal(M.checkpointProof({...cp,proposals:[{...candidate,rank:13}]},row,'cosmetic',rule,slot,now),null);
+});

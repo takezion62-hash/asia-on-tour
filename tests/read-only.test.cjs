@@ -23,6 +23,10 @@ function sourceStage(record,event){
 }
 function expectedDisplayStage(record){
   const id=tournamentKey(record,data),series=catalogById.get(id)?.series;
+  if(id==='ch8s1-reload-duos-cash-cup'){
+    const m=sourceStage(record,'S44_ReloadDuosCashCup').match(/^Event([1-9][0-9]*)_?Round1$/);
+    if(m)return {kind:record.kind,round:'Event '+Number(m[1])+' · 単一開催枠 / '+record.kind};
+  }
   if(id==='ch7s1-touch-only-test-cup'&&['EU','NAC'].includes(record.region)){
     const stage=sourceStage(record,'S39_MobileTestCup');
     if(/^(Round[1-4]|Final[2-4]?)$/.test(stage)){
@@ -954,6 +958,20 @@ const displayedQualifierStage = (record, tournament = tournamentFor(record, data
   const series = tournament?.series;
   const label = String(record.round || '').trim();
   if (!series) return record.kind;
+  // The official S44 build-mode Reload Duos Round1 was a single session, not qualifying attendance.
+  if (tournament.id === 'ch8s1-reload-duos-cash-cup') {
+    let board;
+    try { board = new URL(record.source); } catch {}
+    if (board?.origin === 'https://www.fortnite.com'
+      && board.pathname === '/competitive/events/S44_ReloadDuosCashCup/'
+      && !board.username && !board.password && !board.hash) {
+      const region = board.searchParams.get('region');
+      const window = board.searchParams.get('round');
+      if (['OCE','ME','EU','BR','NAE','NAW','ASIA'].includes(region)
+        && new RegExp('^S44_ReloadDuosCashCup_Event[1-9][0-9]*_?Round1_' + region + '$').test(window))
+        return '単一ラウンド';
+    }
+  }
   if (/^Qualifier(?:\s+\d+)?\s*\/\s*参加確認$/iu.test(label)) return '予選';
   if (['cash-cup','victory-cup','performance-evaluation',
       'playstation-cup','console-champions-cup'].includes(series)

@@ -9,6 +9,8 @@ const ps=require('./automatic-playstation-approval.cjs');
 const nv=require('./automatic-nvidia-approval.cjs');
 const cash=require('./automatic-cash-approval.cjs');
 const unreal=require('./automatic-unreal-approval.cjs');
+const cosmetic=require('./automatic-cosmetic-approval.cjs');
+const postMaloneRules=require('./tournament-approval-policy.cjs').selectRules('cosmetic');
 const {leaderboardCoverage,coversRankBoundary}=require('./verified-partial-page.cjs');
 const {individualRankPrize,teamRankPrize}=require('./tournament-rule-engine.cjs');
 const ROOT=path.resolve(__dirname,'..'),HISTORY='attendance-award-recheck-history.json';
@@ -19,6 +21,8 @@ const roster=r=>r.players||[r.player];
 const fields=['id','date','region','player','playerRaw','event','round','rank','points','kills','vrs','prize','kind','matches','seasonId','chapter','season','tournamentId','source','verified','players'];
 function route(row){
  if(row?.kind!=='参加確認'||row.prize!==null||row.verified!==true||row.reviewOnly===true)return null;
+ const skin=postMaloneRules[row.tournamentId];
+ if(row.tournamentId?.startsWith('ch8s1-post-malone-icon-')&&skin&&Number.isSafeInteger(row.rank)&&row.rank>=1&&row.rank<=skin.cosmeticRanks?.[row.region]&&row.round==='単一開催枠 / 参加確認')return {adapter:cosmetic,rule:skin,kind:'cosmetic'};
  const p=ps.RULES[row.tournamentId],n=nv.RULES[row.tournamentId],c=cash.RULES[row.tournamentId],u=unreal.RULES[row.tournamentId];
  if(p&&row.round==='Qualifier / 参加確認'&&Number.isSafeInteger(row.rank)&&row.rank>=1&&row.rank<=p.advance?.[row.region])return {adapter:ps,rule:p,kind:'qualifier'};
  if(p&&row.round==='Final / 参加確認'&&individualRankPrize(p,row.region,row.rank)>0)return {adapter:ps,rule:p,kind:'cash'};
@@ -70,7 +74,8 @@ function checkpointProof(cp,row,kind,rule,slot,now){
    round:row.round,kind:row.kind,end},cp,now);
  const qualifierCapped=coverage.kind==='cutoff-complete'&&kind==='qualifier'&&
   coversRankBoundary(coverage,rule.advance[row.region],{inclusive:true});
- if(!rankCashPrefix&&coverage.kind!=='full'&&!qualifierCapped)return null;
+ const cosmeticPrefix=kind==='cosmetic'&&coversRankBoundary(coverage,rule.cosmeticRanks?.[row.region],{inclusive:true});
+ if(!rankCashPrefix&&coverage.kind!=='full'&&!qualifierCapped&&!cosmeticPrefix)return null;
  return {...Object.fromEntries(['complete','rankingOrderValid','epicIdsRetained','nextPage','pages','totalPages','lastSeenRank','lastSuccessAt','emptyAttempts'].filter(k=>cp[k]!==undefined).map(k=>[k,cp[k]])),proposals:[hits[0]]};
 }
 function inspect(row,entry,context,proof,now){
@@ -80,7 +85,11 @@ function inspect(row,entry,context,proof,now){
  if(!place||proof.key!==place.key||!SCANS.includes(proof.file)||proof.ruleSha256!==hash(target.rule))return null;
  const cp=checkpointProof(proof.checkpoint,row,target.kind,target.rule,place.slot,now);
  if(!cp||json(cp)!==json(proof.checkpoint))return null;
- const candidate=cp.proposals[0],names=roster(candidate),ids=candidate.teamAccountIds;
+ const candidate=cp.proposals[0],names=roster(candidate);
+ // Legacy mobile candidates did not retain Epic IDs; reconstruct only from a unique confirmed identity and verify the original candidate hash below.
+ const ids=candidate.teamAccountIds??(target.kind==='cosmetic'&&target.rule.team==='solo'?names.map(name=>{
+  const matches=[...new Set(context.verifiedAccounts.filter(a=>a.confirmed===true&&a.player===name).map(a=>a.epicAccountId))];return matches.length===1?matches[0]:null;
+ }):null);
  if(!Array.isArray(ids)||ids.length!==names.length||new Set(ids).size!==ids.length||
   ids.some((id,i)=>context.verifiedAccounts.filter(a=>a.confirmed===true&&a.epicAccountId===id).length!==1||
    !context.verifiedAccounts.some(a=>a.confirmed===true&&a.epicAccountId===id&&a.player===names[i])))return null;
@@ -97,11 +106,11 @@ function inspect(row,entry,context,proof,now){
   schedule:{sessions:[place.slot]}},now);
  if(!verdict.approved)return null;
  const v=verdict.record;
- if(v.id!==row.id||(target.kind==='qualifier'?(v.kind!=='予選'||v.prize!==0):(v.kind!=='賞金決勝'||!(v.prize>0))))return null;
+ if(v.id!==row.id||(target.kind==='qualifier'?(v.kind!=='予選'||v.prize!==0):target.kind==='cosmetic'?(v.kind!=='スキン大会'||v.prize!==0):(v.kind!=='賞金決勝'||!(v.prize>0))))return null;
  const corrected={...row,kind:v.kind,round:v.round,prize:v.prize,
   ...(v.prizePerPlayer!==undefined?{prizePerPlayer:v.prizePerPlayer}:{}),note:v.note};
  if(!Number.isSafeInteger(corrected.prize)||corrected.prize<0||
-  (names.length>1&&corrected.prize!==corrected.prizePerPlayer*names.length))return null;
+  (names.length>1&&corrected.prize>0&&corrected.prize!==corrected.prizePerPlayer*names.length))return null;
  return corrected;
 }
 function loadContext(root=ROOT,{results,players,withScans=true}={}){
@@ -116,13 +125,15 @@ function loadContext(root=ROOT,{results,players,withScans=true}={}){
    return cache.get(month);
   },scanDocs:withScans?SCANS.map(file=>({file,doc:read(root,file)})):[]};
 }
-function plan(context,ledger,history={version:1,entries:[]},{now=Date.now()}={}){
+function plan(context,ledger,history={version:1,entries:[]},{now=Date.now(),onlyPostMalone=false}={}){
  if(ledger?.version!==1||!Array.isArray(ledger.entries)||history?.version!==1||!Array.isArray(history.entries))
   throw Error('ATTENDANCE_RECHECK invalid ledger or history');
  const byId=new Map(ledger.entries.map(e=>[e.recordId,e])),seen=new Set(history.entries.map(e=>e.id));
  const results=context.results.slice(),changes=[],held=[];
  for(let i=0;i<results.length;i++){
-  const row=results[i],target=route(row);
+  const row=results[i];
+  if(onlyPostMalone&&!row.tournamentId?.startsWith('ch8s1-post-malone-icon-'))continue;
+  const target=route(row);
   if(!target)continue;
   const entry=byId.get(row.id),place=officialSlot(row,target.rule,context);
   if(!approvedEntry(row,entry)||!place||seen.has(row.id)){held.push({id:row.id,reason:'元承認・公式日程・履歴不一致'});continue}
@@ -166,10 +177,10 @@ function verifyPromotion(row,entry,context,history){
   return !!expected&&json(expected)===json(replayRow);
  }catch{return false}
 }
-function run(root=ROOT,{dryRun=true,now=Date.now()}={}){
+function run(root=ROOT,{dryRun=true,now=Date.now(),onlyPostMalone=false}={}){
  const context=loadContext(root),ledger=read(root,'approval-history.json');
  const history=fs.existsSync(path.join(root,HISTORY))?read(root,HISTORY):{version:1,entries:[]};
- const output=plan(context,ledger,history,{now});
+ const output=plan(context,ledger,history,{now,onlyPostMalone});
  if(output.changes.length){
   const errors=validateData({results:output.results,players:context.players,tournaments:context.tournaments}).errors;
   if(errors.length)throw Error('ATTENDANCE_RECHECK invalid corrected data '+json(errors.slice(0,5)));
@@ -183,6 +194,7 @@ function run(root=ROOT,{dryRun=true,now=Date.now()}={}){
  }
  const byId=new Map(output.results.map(r=>[r.id,r]));
  console.log('ATTENDANCE_RECHECK '+json({dryRun,qualified:output.changes.filter(h=>byId.get(h.id).kind==='予選').length,
+  cosmetic:output.changes.filter(h=>byId.get(h.id).kind==='スキン大会').length,
   cash:output.changes.filter(h=>byId.get(h.id).kind==='賞金決勝').length,
   totalPrize:output.changes.reduce((n,h)=>n+byId.get(h.id).prize,0),changes:output.changes.map(h=>{const r=byId.get(h.id);return {id:r.id,player:r.player,rank:r.rank,kind:r.kind,region:r.region,prize:r.prize}}),held:output.held}));
  return output;
