@@ -39,7 +39,7 @@ function decide(row,win,checkpoint,data){
   return decline('公式試合数上限と一致しません');
  // Scott Pilgrim uses the shared evidence gate introduced in phases 1–5.
  // A cutoff-stopped scan may count only if it actually covers the reward line.
- if(row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')){
+ if(row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')||row.tournamentId.startsWith('ch8s1-kung-fu-panda-')){
   const {leaderboardCoverage,candidateObserved,coversRankBoundary}=require('./verified-partial-page.cjs');
   const coverage=leaderboardCoverage(row,win,checkpoint);
   if(!candidateObserved(row,checkpoint,{unique:true})||
