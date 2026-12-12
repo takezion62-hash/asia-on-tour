@@ -42,3 +42,26 @@ test('six exact S41 console qualifier proofs keep date, region, identity row and
   assert.equal(M.cutoffEvidence(row,w,{proposals:[row,{id:'conflict',rank:1001,points:points+1}]},coverage,1000),null);
  }
 });
+
+test('three additional ME qualifying boundaries are limited to exact historical windows and strict above-cutoff scores',()=>{
+ const entries=[
+ ['S40_SoloVictoryCup','Round1_Day1','ch7s2-solo-victory','2026-03-21',800,193,17],
+ ['S40_SoloVictoryCup','Round1_Day3','ch7s2-solo-victory','2026-04-06',800,172,16],
+ ['S41_ConsoleVCC_SolosZB','Event4Round1','ch7s3-console-zb-solo-victory','2026-07-26',1000,167,21]
+ ];
+ for(const [event,round,tournamentId,date,rank,points,page] of entries){
+  const windowId=event+'_'+round+'_ME',w={windowId,dateJst:date,region:'ME'};
+  const row={id:'test',tournamentId,kind:'予選',date,region:'ME',rank:rank-1,points:points+1};
+  const cp={proposals:[row]},coverage={kind:'partial'};
+  const proof=M.cutoffEvidence(row,w,cp,coverage,rank);
+  assert.equal(proof?.points,points);
+  assert.equal(proof?.source,'https://fortnitetracker.com/events/epicgames_'+event+'_ME?page='+page+'&window='+windowId);
+  for(const changed of [{...row,points},{...row,points:points-1},{...row,rank:rank+1},{...row,date:'2026-01-01'},{...row,region:'NAW'},{...row,kind:'賞金決勝'},{...row,tournamentId:'ch7s3-solo-victory-cup'}])
+   assert.equal(M.cutoffEvidence(changed,w,{proposals:[changed]},coverage,rank),null);
+  assert.equal(M.cutoffEvidence(row,{...w,windowId:windowId.replace('Round1','Round2')},cp,coverage,rank),null);
+  assert.equal(M.cutoffEvidence(row,w,cp,{kind:'invalid'},rank),null);
+  assert.equal(M.cutoffEvidence(row,w,cp,coverage,rank+1),null);
+  assert.equal(M.cutoffEvidence(row,w,{proposals:[row,row]},coverage,rank),null);
+  assert.equal(M.cutoffEvidence(row,w,{proposals:[row,{id:'conflict',rank:rank+1,points:points+1}]},coverage,rank),null);
+ }
+});
