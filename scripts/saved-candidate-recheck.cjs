@@ -8,6 +8,18 @@ const {runApprovals}=require('./tournament-approval-router.cjs');
 const {MANIFEST}=require('./generic-review-only-core.cjs');
 const {maximumMatches}=require('./auto-sync-core.cjs');
 const roster=r=>Array.isArray(r.players)&&r.players.length?r.players:[r.player];
+// Legacy solo rows can identify the exact original account by their deterministic
+// event/account hash, even after an owner-confirmed alternate account is added.
+// Do not guess team combinations or accept an unconfirmed/conflicting account.
+function legacySoloAccount(row,win,accounts,name){
+ if(!win?.eventId||!win?.windowId||typeof row?.seasonId!=='string'||typeof row?.id!=='string')return null;
+ const candidates=[...new Set(accounts.filter(a=>a.confirmed===true&&a.player===name&&
+  typeof a.epicAccountId==='string'&&/^[a-f0-9]{32}$/.test(a.epicAccountId)).map(a=>a.epicAccountId))];
+ const matches=candidates.filter(id=>'auto-'+row.seasonId.toLowerCase()+'-'+crypto.createHash('sha256')
+  .update(JSON.stringify([win.eventId+'/'+win.windowId,[id]])).digest('hex').slice(0,12)===row.id);
+ if(matches.length!==1||accounts.some(a=>a.confirmed===true&&a.epicAccountId===matches[0]&&a.player!==name))return null;
+ return matches[0];
+}
 function identityProof(row,win,accounts,team){
  const names=roster(row),size={solo:1,duo:2,trio:3,squad:4}[team];
  if(!size||names.length!==size||new Set(names).size!==size||names.join(' / ')!==row.player)return false;
@@ -19,9 +31,9 @@ function identityProof(row,win,accounts,team){
   if(!byName.has(a.player))byName.set(a.player,new Set());
   byName.get(a.player).add(a.epicAccountId);
  }
- // Legacy solo/team rows may lack the IDs. Reconstruct only if each name has
- // exactly one verified ID and the original deterministic candidate hash agrees.
- const ids=row.teamAccountIds??names.map(n=>byName.get(n)?.size===1?[...byName.get(n)][0]:null);
+ // Solo rows select only the account that matches the original hash. Legacy
+ // team rows still require a unique verified ID for every name, no combinations.
+ const ids=row.teamAccountIds??(team==='solo'?[legacySoloAccount(row,win,accounts,names[0])]:names.map(n=>byName.get(n)?.size===1?[...byName.get(n)][0]:null));
  if(!Array.isArray(ids)||ids.length!==size||new Set(ids).size!==size||
   ids.some((id,i)=>byId.get(id)?.size!==1||!byId.get(id).has(names[i])))return false;
  const hash=crypto.createHash('sha256').update(JSON.stringify([win.eventId+'/'+win.windowId,ids])).digest('hex').slice(0,12);
@@ -107,4 +119,4 @@ function recheckSaved({queue,checkpoints,windows,data,config,reviewedIds=[],othe
  const next=pending.filter(x=>!ids.has(x.id)).map(x=>reasons.has(x.id)&&reasons.get(x.id)!==x.reviewReason?{...x,reviewReason:reasons.get(x.id)}:x);
  return {approved,next,checked:eligible.length,held:held.length,reasonUpdates:next.filter(x=>reasons.has(x.id)&&pending.find(p=>p.id===x.id)?.reviewReason!==x.reviewReason).length};
 }
-module.exports={recheckSaved,identityProof,mature};
+module.exports={recheckSaved,identityProof,legacySoloAccount,mature};
