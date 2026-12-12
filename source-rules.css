@@ -71,3 +71,15 @@
 .source-rule-score-grid>div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #2c3c53;padding:5px 1px}
 .source-rule-score-grid strong{color:#dff5ff;font-size:11px}
 @media(max-width:600px){.source-rule-unreal-grid{grid-template-columns:1fr}.source-rule-score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Compact rulebook: payout cards contain registered tables only, not empty regions. */
+.source-rule-cash-grid{align-items:start}
+.source-rule-cash-unknown{margin:0;color:#acbfd0;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.source-rule-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.source-rule-spec-grid>.source-rule-fact{min-width:0;align-content:start;gap:4px;padding:9px 10px;border:1px solid #35445f;border-radius:8px;background:#172337;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .source-rule-cash-grid:not(.source-rule-unreal-grid){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .source-rule-cash-region{padding:8px}
+  .source-rule-cash-tier{gap:4px;flex-wrap:wrap}
+}
+@media(max-width:340px){.source-rule-cash-grid:not(.source-rule-unreal-grid){grid-template-columns:1fr}}
