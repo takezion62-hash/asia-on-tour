@@ -27,6 +27,14 @@
       :'<span class="source-rule-region is-unknown">'+esc(key)+'：未登録</span>').join('');
   };
 
+  // Render only registered payout tables as cards; retain every other region as a compact note.
+  function cashRegionMarkup(regions,tiersByRegion,unknownLabel,render,extraClass=''){
+    const available=regions.filter(region=>tiersByRegion?.[region]?.length);
+    const unknown=regions.filter(region=>!tiersByRegion?.[region]?.length);
+    return (available.length?'<div class="source-rule-cash-grid'+(extraClass?' '+extraClass:'')+'">'+available.map(render).join('')+'</div>':'')+
+      (unknown.length?'<p class="source-rule-cash-unknown">'+esc(unknownLabel)+'：'+unknown.map(esc).join(' / ')+'</p>':'');
+  }
+
   // Ranking thresholds are inclusive: 'Top #5' after '#3' applies to 4th–5th.
   // All amounts in this branch are per player, not full trio totals.
   function cashMarkup(rule){
@@ -37,9 +45,8 @@
         rule.cashPrizes?.basis==='per-player'&&rule.cashPrizes.currency==='USD'&&
         rule.matchCaps?.['賞金決勝']===6;
       const finalRegions=state.region==='all'?regionLabels:[state.region];
-      const finalSections=finalVerified?finalRegions.map(region=>{
+      const finalSections=finalVerified?cashRegionMarkup(finalRegions,rule.cashPrizes.tiers,'決勝賞金表未登録',region=>{
         const tiers=rule.cashPrizes.tiers?.[region];
-        if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown"><strong>'+esc(region)+'</strong><span>決勝賞金表未登録</span></div>';
         let last=0;
         const rows=tiers.map(tier=>{
           const first=last+1;
@@ -48,10 +55,10 @@
           return '<div class="source-rule-cash-tier"><span>'+esc(rank)+'</span><strong>$'+fmtNumber(tier.perPlayer)+'</strong></div>';
         }).join('');
         return '<div class="source-rule-cash-region"><h4>'+esc(region)+'</h4>'+rows+'</div>';
-      }).join(''):'';
+      }):'';
       const finalMarkup=finalVerified
         ?'<div class="source-rule-fact"><span>Round 2 決勝の個人賞金（USD・デュオ各選手）</span>'+
-          '<div class="source-rule-cash-grid">'+finalSections+'</div></div>'+
+          finalSections+'</div>'+
           '<div class="source-rule-fact"><span>Round 2 決勝</span><strong>最大'+
             fmtNumber(rule.matchCaps['賞金決勝'])+'試合 · デュオのチーム賞金は表示額の2倍 · 賞金圏外は$0</strong></div>'
         :'';
@@ -67,9 +74,8 @@
     }
     const award=rule.cashPrizes;
     const selected=state.region==='all'?regionLabels:[state.region];
-    const sections=selected.map(region=>{
+    const sections=cashRegionMarkup(selected,award?.tiers,'賞金表未登録',region=>{
       const tiers=award?.tiers?.[region];
-      if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown"><strong>'+esc(region)+'</strong><span>賞金表未登録</span></div>';
       let last=0;
       const rows=tiers.map(tier=>{
         const from=last+1;
@@ -78,7 +84,7 @@
         return '<div class="source-rule-cash-tier"><span>'+esc(label)+'</span><strong>$'+fmtNumber(tier.perPlayer)+'</strong></div>';
       }).join('');
       return '<div class="source-rule-cash-region"><h4>'+esc(region)+'</h4>'+rows+'</div>';
-    }).join('');
+    });
     const arenas=rule.team==='solo'&&rule.rankedEligibility?.mode==='arenas-boxfights';
     const eligible=arenas
       ?'Arenas Ranked '+esc(rule.rankedEligibility.minimumRank)+'以上（現行または前シーズン）'
@@ -94,7 +100,7 @@
     const members=rule.team==='solo'?1:rule.team==='duo'?2:rule.team==='trio'?3:4;
     const format=arenas?'Arenas Boxfights・ソロ':'通常BR・'+(members===3?'トリオ':'チーム');
     return '<div class="source-rule-fact"><span>個人賞金（USD・'+(arenas?'ソロ':'チーム'+members+'名それぞれ')+'）</span>'+
-      '<div class="source-rule-cash-grid">'+sections+'</div></div>'+
+      sections+'</div>'+
       '<div class="source-rule-fact"><span>開催形式</span><strong>'+esc(format)+' / 最大'+fmtNumber(rule.matchCaps?.['単一ラウンド'])+'試合</strong></div>'+
       '<div class="source-rule-fact"><span>参加ランク条件（'+(arenas?'Arenas':'BR')+'ランク）</span><strong>'+eligible+'</strong></div>'+
       scheduleHtml+
@@ -103,9 +109,8 @@
   // Verified S43 PlayStation Cup: separate BR and Zero Build cash/qualifiers.
   function playstationMarkup(rule){
     const regions=state.region==='all'?[...regionLabels,'ASIA']:[state.region];
-    const cashRows=regions.map(region=>{
+    const cashRows=cashRegionMarkup(regions,rule.cashPrizes?.tiers,'決勝賞金未確認',region=>{
       const tiers=rule.cashPrizes?.tiers?.[region];
-      if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown">'+esc(region)+'：決勝賞金未確認</div>';
       let prev=0;
       const rows=tiers.map(tier=>{
         const first=prev+1;prev=tier.through;
@@ -113,12 +118,12 @@
         return '<div class="source-rule-cash-tier"><span>'+esc(rank)+'</span><strong>USD '+fmtNumber(tier.perPlayer)+'</strong></div>';
       }).join('');
       return '<div class="source-rule-cash-region"><h4>'+esc(region)+'</h4>'+rows+'</div>';
-    }).join('');
+    });
     const mode=rule.mode==='zero-build'?'Zero Build':'Battle Royale';
     return '<div class="source-rule-fact"><span>開催モードと資格</span><strong>PlayStation Cup '+esc(mode)+' / ソロ / PS4・PS5</strong></div>'+
       '<div class="source-rule-fact"><span>予選</span><strong>最大'+fmtNumber(rule.matchCaps['予選'])+'試合・約'+fmtNumber(rule.sessionMinutes)+'分・各地域上位80名が決勝進出・現金賞金USD 0</strong></div>'+
       '<div class="source-rule-fact"><span>決勝</span><strong>最大'+fmtNumber(rule.matchCaps['賞金決勝'])+'試合・約'+fmtNumber(rule.finalSessionMinutes)+'分・最終順位の個人賞金（VR回数とは独立）</strong></div>'+
-      '<div class="source-rule-fact"><span>地域別決勝個人賞金</span><div class="source-rule-cash-grid">'+cashRows+'</div></div>'+
+      '<div class="source-rule-fact"><span>地域別決勝個人賞金</span>'+cashRows+'</div>'+
       '<div class="source-rule-fact"><span>予選のコスメ条件</span><strong>8pt以上：'+esc(rule.cosmeticPrizes.spray)+'（現金賞金とは別）</strong></div>'+
       '<div class="source-rule-fact"><span>同点処理</span><strong>総ポイント → VR数 → 平均キル → 平均順位 → 生存時間</strong></div>'+
       '<p class="source-rule-warning">※ BRとZero Buildは別々のEpic大会ID。上位80位のみ決勝進出。81位以下は本人・開催枠を検証できた場合のみ参加記録とし、予選の賞金はUSD 0。決勝賞金はVRではなく地域別最終順位で判定します。参加資格・賞金支払・コスメ配布の完了は別途確認が必要です。</p>';
@@ -128,9 +133,8 @@
   function unrealMarkup(rule){
     const award=rule.cashPrizes;
     const regions=state.region==='all'?['EU','NAC','NAW','BR','ME','ASIA','OCE']:[state.region];
-    const sections=regions.map(region=>{
+    const sections=cashRegionMarkup(regions,award?.tiers,'賞金表未登録',region=>{
       const tiers=award?.tiers?.[region];
-      if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown"><strong>'+esc(region)+'</strong> 賞金表未登録</div>';
       let previous=0;
       const rows=tiers.map(tier=>{
         const from=previous+1;previous=tier.through;
@@ -140,11 +144,11 @@
           '<div><strong>チーム $'+fmtNumber(tier.perTeam)+'</strong><small>1人 $'+fmtNumber(each)+'</small></div></div>';
       }).join('');
       return '<div class="source-rule-cash-region"><h4>'+esc(region)+' · 上位'+fmtNumber(tiers.at(-1).through)+'組</h4>'+rows+'</div>';
-    }).join('');
+    },'source-rule-unreal-grid');
     const scores=(rule.scoring?.placementPoints||[]).map((points,index)=>
       '<div><span>'+fmtNumber(index+1)+'位</span><strong>'+fmtNumber(points)+'pt</strong></div>').join('');
     return '<div class="source-rule-fact"><span>地域別賞金表（USD・チーム合計 / 個人）</span>'+
-      '<div class="source-rule-cash-grid source-rule-unreal-grid">'+sections+'</div></div>'+
+      sections+'</div>'+
       '<div class="source-rule-fact"><span>参加条件</span><strong>デュオ / 通常BRランク・アンリアル / 13歳以上 / 2段階認証 / Epicアカウントレベル350以上</strong></div>'+
       '<div class="source-rule-fact"><span>開催形式</span><strong>地域別1セッション約'+fmtNumber(rule.sessionMinutes)+
       '分 / 最大'+fmtNumber(rule.matchCaps['単一ラウンド'])+'試合 / 予選なし / クロスプラットフォーム</strong></div>'+
@@ -162,9 +166,8 @@
 
   function nvidiaMarkup(rule){
     const regions=state.region==='all'?['OCE','ASIA','ME','EU','BR','NAC','NAW']:[state.region];
-    const sections=regions.map(region=>{
+    const sections=cashRegionMarkup(regions,rule.cashPrizes?.tiers,'賞金表未登録',region=>{
       const tiers=rule.cashPrizes?.tiers?.[region];
-      if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown"><strong>'+esc(region)+'</strong> 賞金表未登録</div>';
       let previous=0;
       const rows=tiers.map(tier=>{
         const from=previous+1;previous=tier.through;
@@ -173,13 +176,13 @@
           '<div><strong>1人 $'+fmtNumber(tier.perPlayer)+'</strong></div></div>';
       }).join('');
       return '<div class="source-rule-cash-region"><h4>'+esc(region)+' · 上位'+fmtNumber(tiers.at(-1).through)+'名</h4>'+rows+'</div>';
-    }).join('');
+    },'source-rule-unreal-grid');
     const hardware=regions.map(region=>{
       const cutoff=rule.hardwarePrizes?.rankCutoffs?.[region];
       return '<div class="source-rule-cash-tier"><span>'+esc(region)+'</span><strong>'+fmtNumber(cutoff)+'位以内</strong></div>';
     }).join('');
     return '<div class="source-rule-fact"><span>地域別賞金表（USD・選手1人あたり）</span>'+
-      '<div class="source-rule-cash-grid source-rule-unreal-grid">'+sections+'</div></div>'+
+      sections+'</div>'+
       '<div class="source-rule-fact"><span>RTX 5080 現物賞品</span>'+
       '<div class="source-rule-cash-grid source-rule-unreal-grid">'+hardware+'</div></div>'+
       '<div class="source-rule-fact"><span>コスメ報酬</span><strong>'+esc(rule.cosmeticPrizes.item)+
@@ -196,7 +199,7 @@
       '全順位表・本人Epic ID・開催地域・開催回・順位の完全照合が取れた場合のみ自動承認します。'+
       '賞金・賞品の実際の受給資格と支払・配布は別途審査が必要です。</p>';
   }
-  function s44ReviewMarkup(rule){
+  function s44ReviewMarkup(rule,matchCaps){
     const fact=(label,value)=>'<div class="source-rule-fact"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';
     const regions=state.region==='all'?['OCE','ASIA','ME','EU','BR','NAE','NAW']:[state.region];
     let out=fact('大会概要',rule.note);
@@ -208,16 +211,15 @@
     }
     if(Number.isFinite(rule.prizePerVictory))out+=fact('決勝1VR賞金','個人 USD '+fmtNumber(rule.prizePerVictory)+' / チーム USD '+fmtNumber(rule.teamPrizePerVictory));
     if(rule.cashPrizes){
-      const rows=regions.map(r=>{
+      const rows=cashRegionMarkup(regions,rule.cashPrizes.tiers,'対象外・未確認地域',r=>{
         const tiers=rule.cashPrizes.tiers?.[r];
-        if(!tiers?.length)return '<div class="source-rule-cash-region is-unknown">'+esc(r)+'：対象外または未確認</div>';
         let prev=0;
         return '<div class="source-rule-cash-region"><h4>'+esc(r)+'</h4>'+tiers.map(t=>{
           const first=prev+1;prev=t.through;
           return '<div class="source-rule-cash-tier"><span>'+esc(first===t.through?first+'位':first+'〜'+t.through+'位')+'</span><strong>USD '+fmtNumber(t.perPlayer)+'</strong></div>';
         }).join('')+'</div>';
-      }).join('');
-      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance?'決勝':'最終順位')+'）</span><div class="source-rule-cash-grid">'+rows+'</div></div>';
+      });
+      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance?'決勝':'最終順位')+'）</span>'+rows+'</div>';
     }
     if(rule.cosmeticPrizes?.items)out+=fact('公式報酬候補',rule.cosmeticPrizes.items.join(' / '));
     if(rule.cosmeticRanks&&rule.cosmeticPrizes?.rankRewards){
@@ -227,10 +229,15 @@
       out+='<div class="source-rule-fact"><span>スキン獲得対象順位</span><div class="source-rule-regions">'+values+'</div></div>';
       out+=fact('上位入賞のゲーム内報酬',rule.cosmeticPrizes.rankRewards.join(' / '));
       out+=fact('ポイント報酬（スキンとは別）',(rule.cosmeticPrizes.backBling?rule.cosmeticPrizes.backBlingMinimumPoints+'pt：'+rule.cosmeticPrizes.backBling+' / ':'')+rule.cosmeticPrizes.minimumPoints+'pt：'+(rule.cosmeticPrizes.emoticon||rule.cosmeticPrizes.spray));
-      out+=fact('開催部門',rule.team==='solo'?(rule.id.startsWith('ch8s1-post-malone-')?'Mobile / タッチ限定・Reload / ソロ':'Mobile / タッチ限定・Reload Zero Build / ソロ'):rule.team==='duo'?'デュオ':'トリオ');
-      out+=fact('現金賞金','USD 0');
     }
-    if(rule.sessionMinutes)out+=fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':''));
+    const specs=[];
+    if(rule.cosmeticRanks&&rule.cosmeticPrizes?.rankRewards){
+      specs.push(fact('開催部門',rule.team==='solo'?(rule.id.startsWith('ch8s1-post-malone-')?'Mobile / タッチ限定・Reload / ソロ':'Mobile / タッチ限定・Reload Zero Build / ソロ'):rule.team==='duo'?'デュオ':'トリオ'));
+      specs.push(fact('現金賞金','USD 0'));
+    }
+    if(rule.sessionMinutes)specs.push(fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':'')));
+    specs.push(fact('試合数の上限',matchCaps||'未登録'));
+    out+='<div class="source-rule-spec-grid">'+specs.join('')+'</div>';
     const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));
     if(sessions.length)out+='<details class="source-rule-dates"><summary>登録済み開催日程（日本時間）</summary><div>'+sessions.map(s=>'<p><strong>'+esc(s.region)+'</strong> '+esc(s.round)+' · '+esc(s.dateJst)+' '+esc(s.timeJst)+'</p>').join('')+'</div></details>';
     if(rule.cosmeticRanks&&rule.autoApproval==='review-only')return out+'<p class="source-rule-warning">※ 公式規則登録済み。新大会の自動承認は保留し、本人Epic ID・順位表・報酬条件を手動で確認します。</p>';
@@ -275,10 +282,10 @@
       esc(rule.team==='solo'?'Mobile / タッチ操作限定・Reload Zero Build / ソロ':entry.mode==='zero-build'?'Zero Build / デュオ':'Battle Royale / デュオ')+
       (Number.isSafeInteger(rule.sessionMinutes)?' / 約'+fmtNumber(rule.sessionMinutes)+'分':'')+'</strong></div>'+
       '<p class="source-rule-warning">※ 各部門は別の大会ID・形式・報酬圏。現金賞金は$0。衣装等の実際の配布・受給資格は別途確認が必要です。本人Epic IDと保存済み順位表を照合した場合に限り順位報酬として掲載します。ポイント報酬は順位賞とは別の獲得条件です。</p>':'';
-    const matchCaps=Object.entries(rule?.matchCaps||{}).map(([stage,limit])=>esc(stage)+' 最大'+fmtNumber(limit)+'試合').join(' / ');
+    const matchCaps=Object.entries(rule?.matchCaps||{}).map(([stage,limit])=>stage+' 最大'+fmtNumber(limit)+'試合').join(' / ');
     const details=present?
-      '<div class="source-rule-facts">'+(rule.seasonId==='S44'?s44ReviewMarkup(rule):conditions+cash+evalNote+squadsNote+cosmeticDetail)+
-      '<div class="source-rule-fact"><span>試合数の上限</span><strong>'+esc(matchCaps||'未登録')+'</strong></div></div>'
+      '<div class="source-rule-facts">'+(rule.seasonId==='S44'?s44ReviewMarkup(rule,matchCaps):conditions+cash+evalNote+squadsNote+cosmeticDetail+
+      '<div class="source-rule-fact"><span>試合数の上限</span><strong>'+esc(matchCaps||'未登録')+'</strong></div>')+'</div>'
       :'<div class="source-rule-facts"><div class="source-rule-fact"><span>現在の調査状況</span>'+
         '<strong>'+(researchLinks.length?'Epic公式資料の参照先あり · 条件の登録待ち':'公式条件の調査待ち')+'</strong></div>'+
         '<p class="source-rule-warning">大会の名称・形式は大会カタログに登録済みですが、地域別通過・賞金・スキン獲得条件はルールマスター未登録です。'+
@@ -310,7 +317,7 @@
     });
     const items=matches.slice(0,state.visible);
     $('#source-rule-results').innerHTML=items.length?items.map(ruleMarkup).join(''):
-      '<p class="source-rule-empty">条件に合う大会がないょ。検索や絞り込みを変えてみてね。</p>';
+      '<p class="source-rule-empty">条件に合う大会がありません。検索条件や絞り込みを変更してください。</p>';
     $('#source-rule-status').textContent='表示 '+fmtNumber(items.length)+' / '+fmtNumber(matches.length)+'大会 · 公式ルール登録済み '+fmtNumber(state.rules.size)+'大会';
     $('#source-rule-more').hidden=items.length>=matches.length;
     $('#source-rule-more').textContent='さらに12大会を見る（残り'+fmtNumber(matches.length-items.length)+'件）';
