@@ -28,6 +28,7 @@ function evidenceReason(row,win,cp,config){
  // More pages cannot create a missing regional cutoff or a new approval rule.
  if(row.kind==='予選'&&!Number.isSafeInteger(rule.advance?.[row.region]))return false;
  if(row.reviewReason===REVIEW_REASON)return routes.includes('verified')&&row.kind!=='参加確認';
+ if(routes.includes('verified')&&require('./verified-s40-s41-solo.cjs').specs[row.tournamentId]&&row.reviewReason==='確定順位表または通過境界未確認')return row.kind==='予選'||row.kind==='賞金決勝';
  if(rule.autoApproval==='verified-s38-team-vr'&&routes.includes('verified')&&row.reviewReason==='成熟した連続順位表の取得が完了していません')return true;
  return routes.some(id=>evidenceReasons[id]?.has(row.reviewReason));
 }

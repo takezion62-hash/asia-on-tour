@@ -116,3 +116,16 @@ test('recovery schedule remains stable under shuffled candidates and can never c
  assert.equal(b.row.prize,null);
  assert.equal(REVIEW_REASON,'順位表の取得が完了していません');
 });
+
+test('S40/S41 held rank boundary evidence becomes eligible for recovery without changing approvals',()=>{
+ const eventId='S40_SoloVictoryCup',windowId=eventId+'_Round1_Day3_ME',key='epicgames_'+eventId+'_ME/'+windowId;
+ const window={key,windowId,eventId,seasonId:'S40',region:'ME',dateJst:'2026-04-06',tournamentId:'ch7s2-solo-victory',series:'victory-cup',kind:'予選',round:'Day 3 · Round 1 / 予選',end:Date.parse('2026-04-06T12:00:00Z')};
+ const row={id:'auto-s40-fixture',seasonId:'S40',region:'ME',date:window.dateJst,tournamentId:window.tournamentId,kind:window.kind,round:window.round,verified:true,reviewReason:'確定順位表または通過境界未確認',source:'https://www.fortnite.com/competitive/events/'+eventId+'/?region=ME&round='+windowId,rank:60,points:250,kills:12,vrs:1,matches:8,prize:0,player:'A',playerRaw:'A'};
+ const cp=checkpoint([row],{nextPage:2,totalPages:90});cp.epicIdsRetained=true;
+ const state={windows:{[key]:cp}};
+ assert.equal(recoveryShortlist([window],state,[row],[],{now,config:{autoApproveVerified:true}}).length,1);
+ assert.equal(recoveryShortlist([window],state,[row],[],{now,config:{autoApproveVerified:false}}).length,0);
+ assert.equal(recoveryShortlist([window],state,[{...row,rank:61}],[],{now,config:{autoApproveVerified:true}}).length,0);
+ assert.equal(recoveryShortlist([window],state,[{...row,reviewReason:'本人Epic ID・候補ハッシュ未確認'}],[],{now,config:{autoApproveVerified:true}}).length,0);
+ assert.equal(row.prize,0);
+});

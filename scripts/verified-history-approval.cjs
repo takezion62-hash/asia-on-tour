@@ -31,6 +31,8 @@ function legacyNacQualifier(row,win,rule){
   w.dateJst===row.date&&w.dateJst===win.dateJst&&w.windowId===win.windowId);
 }
 function qualificationEvidence(row,win,cp,data,now=Date.now()){
+ const solo=require('./verified-s40-s41-solo.cjs');
+ if(solo.specs[row?.tournamentId])return row.kind==='予選'&&solo.decide(RULES[row.tournamentId],row,win,cp,data,now).approved===true;
  if(s38Team.isS38(row?.tournamentId))return s38Team.qualificationEvidence(row,win,cp,data,now);
  const rule=RULES[row?.tournamentId];
  if(!rule||!['solo','squad'].includes(rule.team)||rule.id==='ch7s5-squads-victory-cup'||
