@@ -1,7 +1,7 @@
 'use strict';
 // The watchdog schedules existing workflows only; no provider calls, file
-// writes, publishing, retries of executed failed jobs or cancellation of queued work.
-// Only a scheduled history startup failure with no jobs may get one fresh dispatch.
+// writes, publishing or cancellation of queued work. Only an unexecuted startup
+// failure or an explicitly marked transient history merge failure may recover once.
 const MIN=60000,HOUR=60*MIN;
 const TARGETS=Object.freeze([
  {file:'live-tracker-sync.yml',name:'AOT LIVE TRACKER bounded refresh',interval:30*MIN},
@@ -22,7 +22,7 @@ function startupRecovery(entries,now){
  const sorted=[...entries].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
  const latest=sorted[0];
  const scheduledSlot=slot(target,now+GRACE);
- if(!latest||latest.conclusion!=='startup_failure'||latest.event!=='schedule'||
+ if(!latest||!['startup_failure','failure'].includes(latest.conclusion)||latest.event!=='schedule'||
     latest.run_attempt!==1||!Number.isSafeInteger(latest.id))return null;
  const created=Date.parse(latest.created_at),ended=Date.parse(latest.updated_at);
  // At most one extra attempt in a native slot, only after a cool-off.
@@ -32,7 +32,7 @@ function startupRecovery(entries,now){
     scheduledSlot+target.interval-now<GRACE)return null;
  if(sorted.some(r=>r.id!==latest.id&&Date.parse(r.created_at)>=scheduledSlot&&
      (r.event==='workflow_dispatch'||r.conclusion==='startup_failure')))return null;
- return {action:'dispatch',target:target.file,recoveryRunId:latest.id};
+ return {action:'dispatch',target:target.file,recoveryRunId:latest.id,...(latest.conclusion==='failure'?{recoveryKind:'transient-merge'}:{})};
 }
 function plan({now,runs,active=[],enabled,liveDue=false,cooldown=false,recovering=false}){
  if(!Number.isFinite(now)||!runs||!Array.isArray(active)||!enabled)throw Error('Invalid watchdog inputs');
@@ -121,19 +121,31 @@ async function inspect({fetcher=fetch,token,repo,now=Date.now(),enabled,liveDue,
  const newer=await busyRuns();
  if(newer.length)return plan({now,runs:{},active:newer,enabled,liveDue,cooldown});
  if(result.recoveryRunId){
-  // Fail closed unless GitHub proves that no job ever started. No provider
-  // requests, partial publishing or validation failure may be retried here.
-  const jobsResponse=await fetcher(base+'runs/'+result.recoveryRunId+'/jobs?filter=all&per_page=1',{
+  // For an executed failure, require the exact trusted workflow's success
+  // marker and successful scan/validation/snapshot steps. Unknown failures stay held.
+  const jobsResponse=await fetcher(base+'runs/'+result.recoveryRunId+'/jobs?filter=all&per_page=2',{
    headers,signal:AbortSignal.timeout(12000)});
   if(!jobsResponse.ok)throw Error('Startup recovery job check failed: HTTP '+jobsResponse.status);
   const jobs=await jobsResponse.json();
-  if(jobs.total_count!==0||!Array.isArray(jobs.jobs)||jobs.jobs.length!==0||
-     /rel="next"/.test(jobsResponse.headers.get('link')||''))
-   return {action:'startup-recovery-held',target:null};
+  const transient=result.recoveryKind==='transient-merge';
+  const held={action:transient?'execution-recovery-held':'startup-recovery-held',target:null};
+  if(!Array.isArray(jobs.jobs)||/rel="next"/.test(jobsResponse.headers.get('link')||''))return held;
+  if(transient){
+   if(jobs.total_count!==1||jobs.jobs.length!==1)return held;
+   const job=jobs.jobs[0],steps=job.steps||[];
+   const exact=(name,conclusion)=>steps.filter(s=>s.name===name).length===1&&steps.some(s=>s.name===name&&s.status==='completed'&&s.conclusion===conclusion);
+   if(job.name!=='review-history'||job.status!=='completed'||job.conclusion!=='failure'||
+    !exact('Scan historical Osirion tournaments and approve verified results','success')||
+    !exact('Validate unchanged public data and tests','success')||
+    !exact('Preserve the verified scan output before refreshing main','success')||
+    !exact('Reconcile and commit verified history onto newest main (conflict-safe)','failure')||
+    !exact('History recovery eligible after transient Git failure','success')||
+    steps.filter(s=>s.conclusion==='failure').length!==1)return held;
+  }else if(jobs.total_count!==0||jobs.jobs.length!==0)return held;
   const latest=await get('workflows/'+result.target+'/runs?branch=main&per_page=30');
   if(latest.total_count>0&&!latest.workflow_runs.length)throw Error('Missing recovery history');
   const check=plan({now,runs:{...runs,[result.target]:latest.workflow_runs},enabled,liveDue,cooldown,recovering});
-  if(check.recoveryRunId!==result.recoveryRunId)return {action:'startup-recovery-held',target:null};
+  if(check.recoveryRunId!==result.recoveryRunId||check.recoveryKind!==result.recoveryKind)return held;
   const finalBusy=await busyRuns();
   if(finalBusy.length)return plan({now,runs:{},active:finalBusy,enabled,liveDue,cooldown});
  }
