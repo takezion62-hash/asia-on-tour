@@ -31,9 +31,11 @@ function identityProof(row,win,accounts,team){
   if(!byName.has(a.player))byName.set(a.player,new Set());
   byName.get(a.player).add(a.epicAccountId);
  }
- // Solo rows select only the account that matches the original hash. Legacy
- // team rows still require a unique verified ID for every name, no combinations.
- const ids=row.teamAccountIds??(team==='solo'?[legacySoloAccount(row,win,accounts,names[0])]:names.map(n=>byName.get(n)?.size===1?[...byName.get(n)][0]:null));
+ // Only the explicitly supported legacy mobile cosmetic adapter may resolve
+ // multiple accounts by hash. Other historical approval policies stay unchanged.
+ const legacyMobile=team==='solo'&&win.series==='skin-cup'&&row.kind==='参加確認'&&
+  require('./cosmetic-rank-rules.cjs').CUT_OFFS[row.tournamentId]?.team==='solo';
+ const ids=row.teamAccountIds??(legacyMobile?[legacySoloAccount(row,win,accounts,names[0])]:names.map(n=>byName.get(n)?.size===1?[...byName.get(n)][0]:null));
  if(!Array.isArray(ids)||ids.length!==size||new Set(ids).size!==size||
   ids.some((id,i)=>byId.get(id)?.size!==1||!byId.get(id).has(names[i])))return false;
  const hash=crypto.createHash('sha256').update(JSON.stringify([win.eventId+'/'+win.windowId,ids])).digest('hex').slice(0,12);
