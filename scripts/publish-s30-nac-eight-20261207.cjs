@@ -271,6 +271,16 @@ function validRow(r,e){
   e.policy===POLICY&&e.source===r.source&&e.rule===RULE&&e.originalHash===hash(p)&&e.recordHash===hash(r)&&
   JSON.stringify(r)===JSON.stringify(project(p));
 }
+// One exact qualifier was also independently reviewed on Nov 28. If that
+// earlier publisher wins, accept its immutable proof rather than rewriting it.
+function validPriorPublication(r,e){
+ if(validRow(r,e))return true;
+ if(r?.id!=='auto-s30-2f5f953cb570')return false;
+ const p=PROOF.find(x=>x.row.id===r.id),V=require('./verified-pending-20261128.cjs');
+ if(!p||!proofValid(p)||!V.verifyPublished(r,e)||p.row.rank>CUTOFF)return false;
+ const projected=project(p);
+ return Object.keys(projected).filter(k=>k!=='note').every(k=>JSON.stringify(r[k])===JSON.stringify(projected[k]));
+}
 function apply(dry){
  must(PROOF.length===8&&new Set(PROOF.map(x=>x.row.id)).size===8&&PROOF.every(proofValid)&&
   PROOF.filter(x=>x.row.rank<=CUTOFF).length===1,'locked proof invalid');
@@ -288,7 +298,7 @@ function apply(dry){
   const pending=db.reviews.history.proposals.filter(x=>x.id===s.id);
   if(old.length){
    const entry=db.ledger.entries.filter(e=>e.recordId===s.id);
-   must(entry.length===1&&validRow(old[0],entry[0]),'prior publication differs '+s.id);
+   must(entry.length===1&&validPriorPublication(old[0],entry[0]),'prior publication differs '+s.id);
    if(pending.length){must(pending.length===1&&sameScannedCandidate(pending[0],s),'stale candidate differs');remove.add(s.id)}
    present.push(s.id);continue;
   }
@@ -339,5 +349,5 @@ function apply(dry){
  const out={dry,added:added.length,present:present.length,held,advanced:added.filter(x=>x.rank<=CUTOFF).length,prize:0,remaining:db.reviews.history.proposals.length};
  console.log('S30_NAC_EIGHT '+JSON.stringify(out));return out;
 }
-module.exports={validRow,apply};
+module.exports={validRow,validPriorPublication,apply};
 if(require.main===module){must(process.argv.length===3&&['--dry-run','--apply'].includes(process.argv[2]),'usage');apply(process.argv[2]==='--dry-run')}
