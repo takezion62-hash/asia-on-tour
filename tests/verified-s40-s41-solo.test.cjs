@@ -65,3 +65,24 @@ test('three additional ME qualifying boundaries are limited to exact historical 
   assert.equal(M.cutoffEvidence(row,w,{proposals:[row,{id:'conflict',rank:rank+1,points:points+1}]},coverage,rank),null);
  }
 });
+
+test('17 independently observed final cutoffs use the exact season, region and window, never equal scores',()=>{
+ const entries=[['S40','NAW',1,'2026-03-23',800,197,1],['S40','NAW',2,'2026-03-30',800,187,0],['S40','NAW',3,'2026-04-06',800,176,2],['S40','NAW',4,'2026-04-13',800,183,110],['S40','ME',4,'2026-04-13',800,182,60],['S40','NAC',1,'2026-03-23',2000,199,null],['S40','NAC',2,'2026-03-30',2000,188,null],['S40','NAC',4,'2026-04-13',2000,184,1],['S41','NAC',1,'2026-06-14',2000,183,0],['S41','NAC',2,'2026-06-21',2000,164,0],['S41','NAC',4,'2026-07-26',2000,172,21],['C','ME',3,'2026-07-19',1000,162,8],['C','OCE',1,'2026-06-14',1000,129,38],['C','OCE',4,'2026-07-26',1000,143,4],['C','OCE',6,'2026-08-09',1000,150,1],['C','EU',3,'2026-07-19',2000,176,72],['C','EU',5,'2026-08-02',2000,182,79]];
+ for(const [type,region,n,date,rank,points,page] of entries){
+  const event=type==='C'?'S41_ConsoleVCC_SolosZB':type+'_SoloVictoryCup';
+  const tournamentId=type==='C'?'ch7s3-console-zb-solo-victory':type==='S40'?'ch7s2-solo-victory':'ch7s3-solo-victory-cup';
+  const windowId=event+'_'+(type==='C'?'Event'+n+'Round1':'Round1_Day'+n)+'_'+region;
+  const w={windowId,dateJst:date,region},row={id:'test',tournamentId,kind:'予選',date,region,rank:rank-1,points:points+1};
+  const cp={proposals:[row]},coverage={kind:'partial'};
+  const proof=M.cutoffEvidence(row,w,cp,coverage,rank);
+  assert.equal(proof?.points,points,windowId);
+  assert.equal(proof?.source,'https://fortnitetracker.com/events/epicgames_'+event+'_'+region+'?'+(page===null?'':'page='+page+'&')+'window='+windowId);
+  for(const changed of [{...row,points},{...row,points:points-1},{...row,rank:rank+1},{...row,date:'2026-01-01'},{...row,region:'ASIA'},{...row,kind:'賞金決勝'},{...row,tournamentId:'unrelated'}])
+   assert.equal(M.cutoffEvidence(changed,w,{proposals:[changed]},coverage,rank),null);
+  assert.equal(M.cutoffEvidence(row,{...w,windowId:windowId.replace('Round1','Round2')},cp,coverage,rank),null);
+  assert.equal(M.cutoffEvidence(row,w,cp,{kind:'invalid'},rank),null);
+  assert.equal(M.cutoffEvidence(row,w,cp,coverage,rank+1),null);
+  assert.equal(M.cutoffEvidence(row,w,{proposals:[row,row]},coverage,rank),null);
+  assert.equal(M.cutoffEvidence(row,w,{proposals:[row,{id:'conflict',rank:rank+1,points:points+1}]},coverage,rank),null);
+ }
+});
