@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-11T16:28:36.472Z",
+  "checkedAt": "2026-12-12T01:21:05.960Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,87 +10,80 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 828,
-  "trackedWindows": 155,
-  "found": 2,
+  "trackedWindows": 152,
+  "found": 4,
   "skipped": 0,
-  "imported": 7,
+  "imported": 3,
   "scannedPages": 30,
-  "completedWindows": 127,
+  "completedWindows": 118,
   "identityConflicts": 3,
   "alreadyRegistered": 247,
-  "autoApprovedTotal": 4501,
+  "autoApprovedTotal": 4504,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 2,
-  "autoApprovedCosmeticThisRun": 7,
+  "manualReviewCandidates": 4,
+  "autoApprovedCosmeticThisRun": 3,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
   "autoApprovedUnrealThisRun": 0,
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 1,
-  "skippedLeaderboards": [
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
-      "page": 0,
-      "attempt": 7,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW page=0]: totalPages=0",
-      "retryAfter": "2026-12-13T16:27:51.002Z"
-    }
+  "malformedFailures": 0,
+  "skippedLeaderboards": [],
+  "reviewOnlyWindows": 140,
+  "reviewOnlyCandidates": 2,
+  "unmappedEvents": 1,
+  "unmappedEventIds": [
+    "S44_MobileTestCup"
   ],
-  "reviewOnlyWindows": 143,
-  "reviewOnlyCandidates": 0,
-  "unmappedEvents": 0,
-  "unmappedEventIds": [],
-  "message": "最新版と安全統合：新規掲載7件、重複スキップ0件、要確認の競合0件、確認待ち3件。既存の戦績・賞金は保持。",
+  "message": "最新版と安全統合：新規掲載3件、重複スキップ0件、要確認の競合0件、確認待ち4件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
-    "appended": 7,
+    "appended": 3,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 3,
-    "reconciledAt": "2026-12-11T16:28:46.907Z"
+    "keptPending": 4,
+    "reconciledAt": "2026-12-12T01:21:16.453Z"
   },
   "coverage": {
-    "total": 155,
-    "completed": 127,
-    "notStarted": 16,
-    "partial": 6,
+    "total": 152,
+    "completed": 118,
+    "notStarted": 21,
+    "partial": 7,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 28,
+    "remaining": 34,
     "retryCount": 6,
-    "completionPercent": 81.9,
+    "completionPercent": 77.6,
     "byRegion": {
-      "ME": {
-        "total": 23,
-        "completed": 18,
-        "pending": 5
-      },
-      "EU": {
-        "total": 31,
-        "completed": 24,
-        "pending": 7
-      },
-      "BR": {
-        "total": 24,
-        "completed": 18,
-        "pending": 6
-      },
-      "NAC": {
-        "total": 21,
-        "completed": 20,
-        "pending": 1
-      },
       "NAW": {
         "total": 24,
-        "completed": 21,
-        "pending": 3
+        "completed": 22,
+        "pending": 2
+      },
+      "NAC": {
+        "total": 20,
+        "completed": 19,
+        "pending": 1
       },
       "OCE": {
         "total": 23,
         "completed": 22,
         "pending": 1
+      },
+      "ME": {
+        "total": 23,
+        "completed": 15,
+        "pending": 8
+      },
+      "EU": {
+        "total": 30,
+        "completed": 20,
+        "pending": 10
+      },
+      "BR": {
+        "total": 23,
+        "completed": 16,
+        "pending": 7
       },
       "NAE": {
         "total": 9,
@@ -100,12 +93,12 @@
     },
     "byYear": {
       "2026": {
-        "total": 155,
-        "completed": 127,
-        "pending": 28
+        "total": 152,
+        "completed": 118,
+        "pending": 34
       }
     },
-    "outsideScopeCheckpoints": 137,
+    "outsideScopeCheckpoints": 149,
     "samples": [
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
@@ -179,7 +172,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 39,
+        "nextPage": 49,
         "totalPages": 67,
         "retryAfter": null,
         "errorCode": null
@@ -190,7 +183,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 25,
+        "nextPage": 27,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -201,7 +194,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 16,
+        "nextPage": 17,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -212,7 +205,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 16,
+        "nextPage": 17,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -223,7 +216,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 72,
+        "nextPage": 82,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -234,7 +227,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 12,
+        "nextPage": 13,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -268,8 +261,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 38,
-    "waitedMs": 9068,
+    "requests": 37,
+    "waitedMs": 8386,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -279,38 +272,123 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-11T16:27:49.834Z",
-    "totalEvents": 0,
-    "entries": [],
+    "observedAt": "2026-12-12T01:20:19.951Z",
+    "totalEvents": 1,
+    "entries": [
+      {
+        "eventId": "S44_MobileTestCup",
+        "seasonId": "S44",
+        "titles": [
+          "Mobile Test Cup"
+        ],
+        "observedRegions": [
+          "ME",
+          "EU",
+          "NAW",
+          "OCE",
+          "BR"
+        ],
+        "firstDateJst": "2026-12-13",
+        "lastDateJst": "2026-12-14",
+        "windowCount": 5,
+        "observationCount": 5,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_MobileTestCup_ME",
+            "windowId": "S44_MobileTestCup_Event1_ME",
+            "region": "ME",
+            "startUtc": "2026-12-13T10:00:00.000Z",
+            "endUtc": "2026-12-13T11:15:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_MobileTestCup_EU",
+            "windowId": "S44_MobileTestCup_Event1_EU",
+            "region": "EU",
+            "startUtc": "2026-12-13T12:00:00.000Z",
+            "endUtc": "2026-12-13T13:15:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_MobileTestCup_NAW",
+            "windowId": "S44_MobileTestCup_Event1_NAW",
+            "region": "NAW",
+            "startUtc": "2026-12-13T21:00:00.000Z",
+            "endUtc": "2026-12-13T22:15:00.000Z",
+            "dateJst": "2026-12-14"
+          },
+          {
+            "fullEventId": "epicgames_S44_MobileTestCup_OCE",
+            "windowId": "S44_MobileTestCup_Event1_OCE",
+            "region": "OCE",
+            "startUtc": "2026-12-13T02:00:00.000Z",
+            "endUtc": "2026-12-13T03:15:00.000Z",
+            "dateJst": "2026-12-13"
+          },
+          {
+            "fullEventId": "epicgames_S44_MobileTestCup_BR",
+            "windowId": "S44_MobileTestCup_Event1_BR",
+            "region": "BR",
+            "startUtc": "2026-12-13T16:00:00.000Z",
+            "endUtc": "2026-12-13T17:15:00.000Z",
+            "dateJst": "2026-12-14"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_MobileTestCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
+      }
+    ],
     "automaticPublicationAuthorized": false
   },
   "automationMetrics": {
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "d3d393666b1c4a6b46060e18",
-      "measuredAt": "2026-12-11T16:28:36.472Z",
+      "runId": "8efed12ddbb0e4952576d455",
+      "measuredAt": "2026-12-12T01:21:05.960Z",
       "mode": "provider-scan",
       "pendingAtStart": 2,
-      "newCandidates": 8,
-      "observedCandidates": 10,
+      "newCandidates": 5,
+      "observedCandidates": 7,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 2,
       "oldOtherRemoved": 0,
-      "published": 7,
-      "newPublished": 7,
-      "newPendingAfter": 1,
+      "published": 3,
+      "newPublished": 3,
+      "newPendingAfter": 2,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
-      "autoPublicationRate": 70,
-      "newCandidatePublicationRate": 87.5,
-      "pendingAtEnd": 3,
+      "autoPublicationRate": 42.86,
+      "newCandidatePublicationRate": 60,
+      "pendingAtEnd": 4,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 30,
-      "providerRequests": 38,
+      "providerRequests": 37,
       "savedRecheck": null
     },
     "runs": [
@@ -2601,46 +2679,312 @@
         "scannedPages": 30,
         "providerRequests": 38,
         "savedRecheck": null
+      },
+      {
+        "runId": "8efed12ddbb0e4952576d455",
+        "measuredAt": "2026-12-12T01:21:05.960Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 2,
+        "newCandidates": 5,
+        "observedCandidates": 7,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 2,
+        "oldOtherRemoved": 0,
+        "published": 3,
+        "newPublished": 3,
+        "newPendingAfter": 2,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 42.86,
+        "newCandidatePublicationRate": 60,
+        "pendingAtEnd": 4,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 37,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 36,
-        "newCandidates": 28,
-        "observedCandidates": 64,
+        "pendingAtStart": 27,
+        "newCandidates": 30,
+        "observedCandidates": 57,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 36,
+        "oldPendingAfter": 27,
         "oldOtherRemoved": 0,
-        "published": 12,
-        "newPublished": 12,
-        "newPendingAfter": 16,
+        "published": 15,
+        "newPublished": 15,
+        "newPendingAfter": 15,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 18.75,
-        "newCandidatePublicationRate": 42.86
+        "autoPublicationRate": 26.32,
+        "newCandidatePublicationRate": 50
       },
       "last30Runs": {
         "runs": 30,
         "pendingAtStart": 164,
-        "newCandidates": 108,
-        "observedCandidates": 272,
+        "newCandidates": 113,
+        "observedCandidates": 277,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 164,
         "oldOtherRemoved": 0,
-        "published": 12,
-        "newPublished": 12,
-        "newPendingAfter": 96,
+        "published": 15,
+        "newPublished": 15,
+        "newPendingAfter": 98,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 4.41,
-        "newCandidatePublicationRate": 11.11
+        "autoPublicationRate": 5.42,
+        "newCandidatePublicationRate": 13.27
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "752908f538ddf73c9eb00220",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038422970,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 168,
+      "points": 515,
+      "teamSize": 2,
+      "players": [
+        "SH助けて勝つシューター"
+      ],
+      "teammates": [
+        {
+          "epicId": "c9b92d3b344d41eab929466c47eb3a06",
+          "name": "brnw ryukunfn5"
+        }
+      ],
+      "matches": 10,
+      "kills": 102,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "ae4731f57b290c9327796aa0",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038422970,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 147,
+      "points": 517,
+      "teamSize": 2,
+      "players": [
+        "Hakkun"
+      ],
+      "teammates": [
+        {
+          "epicId": "cf5ec5e1450a412aa075361e9e4b12f2",
+          "name": "FTW CLUTCHあーる"
+        }
+      ],
+      "matches": 12,
+      "kills": 76,
+      "vrs": 4,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "ec0f7cd7ef53a3825fd9557d",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038422970,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 186,
+      "points": 513,
+      "teamSize": 2,
+      "players": [
+        "tomyache"
+      ],
+      "teammates": [
+        {
+          "epicId": "7af31b2bab224c4ca7bb485634e8cd7f",
+          "name": "VRS you_のがっちのなく頃"
+        }
+      ],
+      "matches": 12,
+      "kills": 54,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "fb1e75a91c732e7d689930ee",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038422970,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 167,
+      "points": 515,
+      "teamSize": 2,
+      "players": [
+        "676767zzz"
+      ],
+      "teammates": [
+        {
+          "epicId": "90fd6bd2a6e6435aaf617bd8c7dc8cff",
+          "name": "ryle ay лол"
+        }
+      ],
+      "matches": 12,
+      "kills": 76,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "08776d555a37758db564f93f",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038421818,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 1,
+      "points": 629,
+      "teamSize": 2,
+      "players": [
+        "ふぁにーぶろ"
+      ],
+      "teammates": [
+        {
+          "epicId": "bd62edc2f54d4cffb96ac0be0acf8e21",
+          "name": "GZ M1ICHQN"
+        }
+      ],
+      "matches": 11,
+      "kills": 122,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "0cd56bb3e443f368959e96e0",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038421818,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 39,
+      "points": 551,
+      "teamSize": 2,
+      "players": [
+        "Nxthan 68"
+      ],
+      "teammates": [
+        {
+          "epicId": "3b09f578056c4079a666771465b3a943",
+          "name": "RAPSTAR2026"
+        }
+      ],
+      "matches": 11,
+      "kills": 125,
+      "vrs": 5,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "5aa2a8238c14fce776f7086e",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038421818,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 6,
+      "points": 590,
+      "teamSize": 2,
+      "players": [
+        "vurаdd0"
+      ],
+      "teammates": [
+        {
+          "epicId": "12a4392bbf46425490be528c361bbb75",
+          "name": "pаtrick janе"
+        }
+      ],
+      "matches": 11,
+      "kills": 108,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
+    {
+      "id": "5c042cb5e9c393fdd3e9841c",
+      "eventId": "S44_HotRanchCup_ZB",
+      "fullEventId": "epicgames_S44_HotRanchCup_ZB_NAW",
+      "windowId": "S44_HotRanchCup_ZB_NAW",
+      "region": "NAW",
+      "name": "Post Malone Icon Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "start": 1796868000000,
+      "end": 1796877000000,
+      "observedAt": 1797038421818,
+      "date": "2026-12-10",
+      "origin": "finished",
+      "rank": 60,
+      "points": 541,
+      "teamSize": 2,
+      "players": [
+        "めるんやけん"
+      ],
+      "teammates": [
+        {
+          "epicId": "1c7d07b8b5ca4927ae4b185d0f35992d",
+          "name": "yunseopplfg"
+        }
+      ],
+      "matches": 11,
+      "kills": 70,
+      "vrs": 3,
+      "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup_ZB/?region=NAW&round=S44_HotRanchCup_ZB_NAW"
+    },
     {
       "id": "01f6804912e66913bfd96717",
       "eventId": "S44_KungFuPandaCup_ZB",
