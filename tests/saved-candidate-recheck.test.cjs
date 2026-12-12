@@ -74,9 +74,9 @@ test('offline saved Trios positive cash uses the same official mature payout pre
 });
 
 test('legacy solo account is selected by original event hash, never by guessing an alternate',()=>{
- const player='Confirmed solo',a='a'.repeat(32),b='b'.repeat(32),win={eventId:'S44_HotRanchCup_Mobile',windowId:'S44_HotRanchCup_Mobile_OCE'};
+ const player='Confirmed solo',a='a'.repeat(32),b='b'.repeat(32),win={series:'skin-cup',eventId:'S44_HotRanchCup_Mobile',windowId:'S44_HotRanchCup_Mobile_OCE'};
  const makeId=ids=>'auto-s44-'+crypto.createHash('sha256').update(JSON.stringify([win.eventId+'/'+win.windowId,ids])).digest('hex').slice(0,12);
- const row={id:makeId([a]),seasonId:'S44',player};
+ const row={id:makeId([a]),seasonId:'S44',player,kind:'参加確認',tournamentId:'ch8s1-post-malone-icon-mobile-cup'};
  const accounts=[{player,epicAccountId:a,confirmed:true},{player,epicAccountId:b,confirmed:true}];
  assert.equal(identityProof(row,win,accounts,'solo'),true);
  assert.equal(identityProof({...row,id:makeId([b])},win,accounts,'solo'),true);
@@ -86,4 +86,5 @@ test('legacy solo account is selected by original event hash, never by guessing 
  assert.equal(identityProof(row,{...win,windowId:win.windowId.replace('OCE','NAE')},accounts,'solo'),false);
  assert.equal(identityProof({...row,id:'auto-s44-000000000000'},win,accounts,'solo'),false);
  assert.equal(identityProof({...row,teamAccountIds:[b]},win,accounts,'solo'),false);
+ assert.equal(identityProof({...row,kind:'予選',tournamentId:'ch5s3-zb-solo-victory'},{...win,series:'victory-cup'},accounts,'solo'),false);
 });
