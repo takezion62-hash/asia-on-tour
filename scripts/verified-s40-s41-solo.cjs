@@ -4,14 +4,20 @@ const specs=Object.freeze(Object.fromEntries(Object.entries({"ch7s2-solo-victory
 const {leaderboardCoverage,candidateObserved,coversRankBoundary}=require('./verified-partial-page.cjs');
 const decline=reason=>({approved:false,reason});
 // Exact independently observed FINAL cutoff, not a general relaxation of the rank boundary.
-// Fortnite Tracker page explicitly states Top 800 qualify / Final Cutoff 192Pts.
+// Each Fortnite Tracker page explicitly states its own final cutoff and qualifying rank.
 // Points equal to the cutoff are intentionally excluded (tie breakers).
 const trackerProof=Object.freeze({
- 'S40_SoloVictoryCup_Round1_Day2_ME':Object.freeze({date:'2026-03-30',region:'ME',rank:800,points:192,source:'https://fortnitetracker.com/events/epicgames_S40_SoloVictoryCup_ME?window=S40_SoloVictoryCup_Round1_Day2_ME'})
+ 'S40_SoloVictoryCup_Round1_Day2_ME':Object.freeze({tournamentId:'ch7s2-solo-victory',date:'2026-03-30',region:'ME',rank:800,points:192,source:'https://fortnitetracker.com/events/epicgames_S40_SoloVictoryCup_ME?window=S40_SoloVictoryCup_Round1_Day2_ME'}),
+ 'S41_ConsoleVCC_SolosZB_Event1Round1_ME':Object.freeze({tournamentId:'ch7s3-console-zb-solo-victory',date:'2026-06-14',region:'ME',rank:1000,points:166,source:'https://fortnitetracker.com/events/epicgames_S41_ConsoleVCC_SolosZB_ME?window=S41_ConsoleVCC_SolosZB_Event1Round1_ME'}),
+ 'S41_ConsoleVCC_SolosZB_Event2Round1_ME':Object.freeze({tournamentId:'ch7s3-console-zb-solo-victory',date:'2026-06-21',region:'ME',rank:1000,points:166,source:'https://fortnitetracker.com/events/epicgames_S41_ConsoleVCC_SolosZB_ME?window=S41_ConsoleVCC_SolosZB_Event2Round1_ME'}),
+ 'S41_ConsoleVCC_SolosZB_Event5Round1_ME':Object.freeze({tournamentId:'ch7s3-console-zb-solo-victory',date:'2026-08-02',region:'ME',rank:1000,points:170,source:'https://fortnitetracker.com/events/epicgames_S41_ConsoleVCC_SolosZB_ME?window=S41_ConsoleVCC_SolosZB_Event5Round1_ME'}),
+ 'S41_ConsoleVCC_SolosZB_Event2Round1_OCE':Object.freeze({tournamentId:'ch7s3-console-zb-solo-victory',date:'2026-06-21',region:'OCE',rank:1000,points:134,source:'https://fortnitetracker.com/events/epicgames_S41_ConsoleVCC_SolosZB_OCE?window=S41_ConsoleVCC_SolosZB_Event2Round1_OCE'}),
+ 'S41_ConsoleVCC_SolosZB_Event3Round1_OCE':Object.freeze({tournamentId:'ch7s3-console-zb-solo-victory',date:'2026-07-19',region:'OCE',rank:1000,points:139,source:'https://fortnitetracker.com/events/epicgames_S41_ConsoleVCC_SolosZB_OCE?window=S41_ConsoleVCC_SolosZB_Event3Round1_OCE'}),
+ 'S41_ConsoleVCC_SolosZB_Event5Round1_OCE':Object.freeze({tournamentId:'ch7s3-console-zb-solo-victory',date:'2026-08-02',region:'OCE',rank:1000,points:145,source:'https://fortnitetracker.com/events/epicgames_S41_ConsoleVCC_SolosZB_OCE?window=S41_ConsoleVCC_SolosZB_Event5Round1_OCE'})
 });
 function cutoffEvidence(row,win,cp,coverage,cutoff){
  const proof=trackerProof[win?.windowId];
- if(!proof||row.tournamentId!=='ch7s2-solo-victory'||row.kind!=='予選'||row.date!==proof.date||win.dateJst!==proof.date||row.region!==proof.region||win.region!==proof.region||cutoff!==proof.rank||row.rank>cutoff||!Number.isSafeInteger(row.points)||row.points<=proof.points||coverage.kind!=='partial'||!candidateObserved(row,cp,{unique:true}))return null;
+ if(!proof||row.tournamentId!==proof.tournamentId||row.kind!=='予選'||row.date!==proof.date||win.dateJst!==proof.date||row.region!==proof.region||win.region!==proof.region||cutoff!==proof.rank||row.rank>cutoff||!Number.isSafeInteger(row.points)||row.points<=proof.points||coverage.kind!=='partial'||!candidateObserved(row,cp,{unique:true}))return null;
  // A scan inconsistent with the independently observed cutoff cannot use it.
  if(cp.proposals.some(r=>Number.isSafeInteger(r.rank)&&Number.isSafeInteger(r.points)&&((r.rank<=cutoff&&r.points<proof.points)||(r.rank>cutoff&&r.points>proof.points))))return null;
  return proof;
