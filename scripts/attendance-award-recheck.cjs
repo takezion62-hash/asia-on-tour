@@ -86,10 +86,11 @@ function inspect(row,entry,context,proof,now){
  const cp=checkpointProof(proof.checkpoint,row,target.kind,target.rule,place.slot,now);
  if(!cp||json(cp)!==json(proof.checkpoint))return null;
  const candidate=cp.proposals[0],names=roster(candidate);
- // Legacy mobile candidates did not retain Epic IDs; reconstruct only from a unique confirmed identity and verify the original candidate hash below.
- const ids=candidate.teamAccountIds??(target.kind==='cosmetic'&&target.rule.team==='solo'?names.map(name=>{
-  const matches=[...new Set(context.verifiedAccounts.filter(a=>a.confirmed===true&&a.player===name).map(a=>a.epicAccountId))];return matches.length===1?matches[0]:null;
- }):null);
+ // Legacy mobile candidates did not retain Epic IDs. Match the original
+ // deterministic candidate hash to exactly one confirmed account; do not
+ // invalidate old evidence merely because a verified alternate was added.
+ const ids=candidate.teamAccountIds??(target.kind==='cosmetic'&&target.rule.team==='solo'?
+  names.map(name=>require('./saved-candidate-recheck.cjs').legacySoloAccount(row,place,context.verifiedAccounts,name)):null);
  if(!Array.isArray(ids)||ids.length!==names.length||new Set(ids).size!==ids.length||
   ids.some((id,i)=>context.verifiedAccounts.filter(a=>a.confirmed===true&&a.epicAccountId===id).length!==1||
    !context.verifiedAccounts.some(a=>a.confirmed===true&&a.epicAccountId===id&&a.player===names[i])))return null;
