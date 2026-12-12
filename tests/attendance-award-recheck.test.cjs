@@ -90,3 +90,14 @@ test('Post Malone correction accepts only mature exact saved evidence covering t
  assert.equal(M.checkpointProof({...cp,lastSeenRank:99},row,'cosmetic',rule,slot,now),null);
  assert.equal(M.checkpointProof({...cp,proposals:[{...candidate,rank:13}]},row,'cosmetic',rule,slot,now),null);
 });
+
+test('original Post Malone OCE mobile reward remains verifiable after Rimuta secondary account is registered',()=>{
+ const id='auto-s44-140d2ca2d089',context=M.loadContext(ROOT,{withScans:false});
+ const history=read(M.HISTORY),entry=read('approval-history.json').entries.find(e=>e.recordId===id),row=context.results.find(r=>r.id===id);
+ assert.ok(row&&entry&&history.entries.some(x=>x.id===id));
+ assert.equal(M.verifyPromotion(row,entry,context,history),true);
+ const alt='1033d7e21d6c40dcaa68884afdace41e';
+ const accounts=context.verifiedAccounts.filter(a=>a.epicAccountId!==alt);
+ assert.equal(M.verifyPromotion(row,entry,{...context,verifiedAccounts:[...accounts,{player:'りむた',epicAccountId:alt,confirmed:true}]},history),true);
+ assert.equal(M.verifyPromotion(row,entry,{...context,verifiedAccounts:[...accounts.filter(a=>a.player!=='りむた'),{player:'りむた',epicAccountId:alt,confirmed:true}]},history),false);
+});
