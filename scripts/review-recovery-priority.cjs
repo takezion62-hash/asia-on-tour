@@ -40,7 +40,7 @@ function sourceWindow(row){
    url.username||url.password||url.hash)return null;
   const event=url.pathname.match(/^\/competitive\/events\/(S[1-9]\d*_[A-Za-z0-9_]+)\/$/);
   const region=url.searchParams.get('region'),round=url.searchParams.get('round');
-  if(!event||!['ME','EU','NAC','NAW','OCE','BR'].includes(region)||
+  if(!event||!['ME','EU','NAC','NAE','NAW','OCE','BR'].includes(region)||
    row.region!==region||!round||!round.startsWith(row.seasonId+'_')||
    !round.endsWith('_'+region)||[...url.searchParams.keys()].sort().join(',')!=='region,round'||
    url.searchParams.size!==2)return null;
