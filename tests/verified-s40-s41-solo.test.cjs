@@ -45,9 +45,9 @@ test('six exact S41 console qualifier proofs keep date, region, identity row and
 
 test('three additional ME qualifying boundaries are limited to exact historical windows and strict above-cutoff scores',()=>{
  const entries=[
- ['S40_SoloVictoryCup','Round1_Day1','ch7s2-solo-victory','2026-03-21',800,193,17],
- ['S40_SoloVictoryCup','Round1_Day3','ch7s2-solo-victory','2026-04-06',800,172,16],
- ['S41_ConsoleVCC_SolosZB','Event4Round1','ch7s3-console-zb-solo-victory','2026-07-26',1000,167,21]
+ ['S40_SoloVictoryCup','Round1_Day1','ch7s2-solo-victory','2026-03-21',800,192,41],
+ ['S40_SoloVictoryCup','Round1_Day3','ch7s2-solo-victory','2026-04-06',800,172,77],
+ ['S41_ConsoleVCC_SolosZB','Event4Round1','ch7s3-console-zb-solo-victory','2026-07-26',1000,167,26]
  ];
  for(const [event,round,tournamentId,date,rank,points,page] of entries){
   const windowId=event+'_'+round+'_ME',w={windowId,dateJst:date,region:'ME'};
