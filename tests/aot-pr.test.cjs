@@ -755,3 +755,45 @@ test('NAE does not inherit NAC or other historical regional qualification cutoff
   assert.equal(score([q],t).ranked[0].qualificationBonus,0);
   assert.equal(PR.officialQualificationCutoff({...q,region:'NAC'},t),800);
 });
+
+test('review-only rows never earn PR, regardless of round or archive status',()=>{
+  for(const kind of ['予選','賞金決勝','決勝','Practice決勝','Performance決勝','参加確認','スキン大会','コスメ大会','Test Cup']){
+    const row=event({kind,reviewOnly:true,rank:1,kills:25,vrs:1,prize:100});
+    const result=score([row]);
+    assert.equal(result.playerCount,0,kind);
+    assert.equal(result.recordCount,0,kind);
+    assert.equal(result.ignored,1,kind);
+  }
+  const archived=event({kind:'予選',reviewOnly:true,participationOnly:true,
+    prEligiblePlayers:['P1'],qualification:'unverified',prize:null});
+  assert.equal(score([archived]).playerCount,0);
+});
+test('review-only duplicate rows cannot displace a verified published result',()=>{
+  const row=event({rank:4,kills:10,prize:0});
+  const baseline=score([row]);
+  const sameId={...row,reviewOnly:true,rank:1};
+  const otherId={...row,id:'held-copy',reviewOnly:true};
+  for(const rows of [[sameId,otherId,row],[row,otherId,sameId]]){
+    const report=score(rows);
+    assert.equal(report.recordCount,1);
+    assert.equal(report.ignored,2);
+    assert.equal(report.conflictingDuplicateCount,0);
+    approx(report.ranked[0].score,baseline.ranked[0].score);
+  }
+});
+test('review-only outside-cutoff row cannot block independently verified final evidence',()=>{
+  const c=catalog({id:'ch7s4-solo-victory-cup',series:'victory-cup',seasonId:'S42',
+    sourceEventIds:['S42_SoloVictoryCup'],mode:'battle-royale'});
+  const fin=event({kind:'賞金決勝',seasonId:'S42',rank:20,prize:0,
+    round:'Event 2 Round 2',
+    source:'https://fortnitetracker.com/events/epicgames_S42_SoloVictoryCup_NAW?window=S42_SoloVictoryCup_Event2Round2_NAW'});
+  const held=event({kind:'予選',seasonId:'S42',rank:900,prize:0,reviewOnly:true,
+    qualification:'outside-cutoff',round:'Event 2 Round 1',
+    source:'https://fortnitetracker.com/events/epicgames_S42_SoloVictoryCup_NAW?window=S42_SoloVictoryCup_Event2Round1_NAW'});
+  const baseline=score([fin],c).ranked[0];
+  approx(baseline.qualificationBonus,10);
+  const report=score([held,fin],c);
+  assert.equal(report.recordCount,1);
+  approx(report.ranked[0].score,baseline.score);
+  approx(report.ranked[0].qualificationBonus,10);
+});
