@@ -1015,7 +1015,9 @@
     .operations>summary,.update-entry summary{cursor:pointer;padding:14px 0;font-weight:700;color:#cbbaff;font-size:14px}
     .update-entry .update-entry-description,.growth-scroll-help,.source-card p{font-size:14px;line-height:1.7;color:#bbc7df}
     #page-players .player-earnings strong{font-size:22px}
-    #page-players .player-blurb{display:none}
+    #page-players .player-blurb{display:block;margin:8px 0;min-height:0}
+    #page-players .player-blurb .player-bio-preview{-webkit-line-clamp:2}
+    @media(max-width:640px){#page-players .player-blurb .player-bio-preview{-webkit-line-clamp:1}}
     #page-home .hero-visual{top:50%;transform:translateY(-50%);right:0}
     #page-home .planet::after{left:0;right:0;text-align:center}
     @media(max-width:800px){
@@ -1328,7 +1330,7 @@
   <script src="./live-tracker.js?v=20261213-archive" defer></script>
   <script src="./team-chemistry.js?v=1" defer></script>
   <script src="./calendar-art-policy.js?v=kung-fu-panda-20261211" defer></script>
-  <script src="./app.js?v=20261213-archive" defer></script>
+  <script src="./app.js?v=20261213-archive-reconcile" defer></script>
   <script src="./auto-sync-ui.js?v=5-new-player-backfill" defer></script>
   <script src="./source-rules.js?v=compact-rulebook-20261212" defer></script>
 </body>
