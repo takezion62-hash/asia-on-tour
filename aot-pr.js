@@ -354,7 +354,10 @@
     }
     const region = Object.hasOwn(REGIONS, options.region) ? options.region : 'all';
     const input = Array.isArray(records) ? records : [];
-    const unique = uniqueRecords(input, options.names, options.classify);
+    // Review-only rows are not published evidence: exclude them before
+    // deduplication and qualification/attendance selection, not only scoring.
+    const eligibleInput = input.filter(record => record?.reviewOnly !== true);
+    const unique = uniqueRecords(eligibleInput, options.names, options.classify);
     const players = new Map();
     const seenEntries = new Set();
     const awardedBonusUnits = new Map();
@@ -422,7 +425,7 @@
       }
     }
     let included=0,participationIncluded=0,archivedParticipationIncluded=0,publishedParticipationIncluded=0;
-    let unknownModeKills=0,missingRanks=0,missingKills=0,ignored=0;
+    let unknownModeKills=0,missingRanks=0,missingKills=0,ignored=input.length-eligibleInput.length;
     const slot=(row,t,name)=>stable([name,t.id,row.date,row.region,sessionKey(row)]);
     const regularSlots=new Set(),attendanceWinner=new Map();
     // Full published performance wins over attendance-only for that session.
@@ -445,8 +448,8 @@
     }
 
     for(const record of unique.records){
-      if(!record||record.verified!==true||
-        (record.participationOnly===true&&(record.reviewOnly===true||record.prize!==null||
+      if(!record||record.verified!==true||record.reviewOnly===true||
+        (record.participationOnly===true&&(record.prize!==null||
           record.kind!=='参加確認'&&record.kind!=='予選'||
           !['unverified','outside-cutoff'].includes(record.qualification)))||
         !(record.kind in STAGES)||!Object.hasOwn(REGIONS,record.region)||
