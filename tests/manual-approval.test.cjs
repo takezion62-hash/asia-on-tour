@@ -124,3 +124,23 @@ test('既存の公式ルールで確認済みのS41ソロ予選通過だけを�
  assert.equal(planned.next.results[0].prize,0);
  assert.match(planned.next.results[0].round,/予選突破/);
 });
+
+test('conflicting recent/history candidate stays held without blocking an unrelated exact approval',()=>{
+ const {candidatesFor}=require('../scripts/manual-approval-core.cjs');
+ const held=makeRow({id:otherId,player:'B',playerRaw:'B',rank:114});
+ const db=fixture([makeRow(),held]);
+ db.reviews.auto.proposals=[{...held,rank:115}];
+ const before=JSON.stringify(db),index=candidatesFor(db);
+ assert.deepEqual([...index.keys()],[id]);
+ assert.throws(()=>index.get(otherId),/内容が衝突/);
+ assert.throws(()=>index.has(otherId),/内容が衝突/);
+ assert.throws(()=>apply(db,input([otherId])),/内容が衝突/);
+ const out=apply(db,input());
+ assert.equal(out.changes.length,1);
+ assert.equal(out.next.reviews.auto.proposals[0].rank,115);
+ assert.equal(out.next.reviews.history.proposals[0].rank,114);
+ assert.equal(JSON.stringify(db),before);
+ const ids=fixture([makeRow(),{...held,teamAccountIds:['a'.repeat(32)]}]);
+ ids.reviews.auto.proposals=[{...held,teamAccountIds:['b'.repeat(32)]}];
+ assert.throws(()=>candidatesFor(ids).get(otherId),/内容が衝突/);
+});

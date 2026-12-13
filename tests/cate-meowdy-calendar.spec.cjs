@@ -9,8 +9,9 @@ test('Cate cosmetic cup has 18 distinct overseas sessions and appears with offic
  expect(rows.every(e=>e.series==='skin-cup'&&e.rewardType==='cosmetic')).toBe(true);
  await page.route('https://cdn2.unrealengine.com/**',r=>r.abort());
  await page.goto('/?season=all#calendar?month=2026-12&date=2026-12-12&scope=scheduled');
- const cards=page.locator('.calendar-upcoming-event[data-scheduled-id*="championcatemeowdy"]');
+ const cards=page.locator('.calendar-upcoming-event[data-calendar-event-id*="ChampionCateMeowdy"]');
  await expect(cards).toHaveCount(4);
+ await expect(cards.filter({has:page.locator('img.calendar-official-art')})).toHaveCount(4);
  await expect(cards.locator('img.calendar-official-art')).toHaveCount(4);
  await expect(cards.locator('.calendar-art-credit a')).toHaveCount(4);
  await page.locator('[data-calendar-day="2026-12-13"]').click();

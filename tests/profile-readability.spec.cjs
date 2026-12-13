@@ -17,7 +17,9 @@ test('all four profile tabs fit and preserve overview and history',async({page})
  const nav=page.locator('#profile-section-nav'),tabs=nav.getByRole('tab');
  await expect(tabs).toHaveCount(4);
  await expect(page.locator('[data-profile="total"]')).toBeVisible();
- await expect(page.locator('[data-profile="lifetime-total"]')).toBeVisible();
+ // The all-season total already is the lifetime total; avoid duplicate display.
+ await expect(page.locator('[data-profile="lifetime-total"]')).toBeHidden();
+ await expect(page.locator('[data-profile="lifetime-total"]')).toHaveText(await page.locator('[data-profile="total"]').innerText());
  await expect(page.locator('#profile-panel-overview .profile-stat')).toHaveCount(4);
  if(page.viewportSize().width<=640){
    await expect(nav).toHaveCSS('top','71px');
@@ -38,4 +40,11 @@ test('all four profile tabs fit and preserve overview and history',async({page})
  await expect(page.locator('#profile-panel-analysis')).toBeVisible();
  await page.locator('[data-analysis-fold="awards"]>summary').click();
  await expect(page.locator('#profile-achievements')).toBeVisible();
+});
+
+test('specific season keeps the separate lifetime earnings visible',async({page})=>{
+ await page.goto('/?season=S43#player=Shiroka');
+ await expect(page.locator('#profile-title')).toHaveText('Shiroka');
+ await expect(page.locator('[data-profile="total"]')).toBeVisible();
+ await expect(page.locator('[data-profile="lifetime-total"]')).toBeVisible();
 });

@@ -38,14 +38,21 @@ function reviewBatch(db,{limit=100,ids=null,runId='local-1',timestamp=new Date()
   throw Error('BATCH_REVIEW unsafe run ID');
  const all=entryList(db);
  const byId=new Map(all.map(r=>[r.id,r]));
- let selected=all;
+ // Preserve both source rows. Conflicts are known pending IDs, but must
+ // never enter checkpoint verification, duplicate resolution or publication.
+ const conflicts=candidatesFor(db).conflicts;
+ let selection=[...byId.keys(),...conflicts];
  if(ids!==null){
   if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length)
    throw Error('BATCH_REVIEW invalid selected candidate IDs');
-  for(const id of ids)if(!byId.has(id))throw Error('BATCH_REVIEW candidate no longer pending: '+id);
-  selected=ids.map(id=>byId.get(id));
+  for(const id of ids)if(!byId.has(id)&&!conflicts.has(id))throw Error('BATCH_REVIEW candidate no longer pending: '+id);
+  selection=ids;
  }
- selected=selected.slice(0,limit);
+ selection=selection.slice(0,limit);
+ const selected=selection.filter(id=>!conflicts.has(id)).map(id=>byId.get(id));
+ const conflictingHeld=selection.filter(id=>conflicts.has(id)).map(id=>({
+  id,player:'',reason:'直近と過去の同じIDで内容が衝突: '+id
+ }));
  const groups=groupCandidates(selected),cpIndex=checkpointIndex(db.scans);
  const recordIds=new Set(db.results.map(r=>r.id));
  const ledgerIds=new Set(db.ledger.entries.map(x=>x.id));
@@ -54,7 +61,7 @@ function reviewBatch(db,{limit=100,ids=null,runId='local-1',timestamp=new Date()
  const existing=collisionIndex(db.results,collisionKey,collision,db.players.confirmedAliases||{});
  const accepted=collisionIndex([],collisionKey,collision,db.players.confirmedAliases||{});
  const allowed={ 'attendance-only':[], 'verified-rule':[] };
- const duplicates=[],held=[],checked=[];
+ const duplicates=[],held=[...conflictingHeld],checked=[];
  stats.indexMs=elapsed(begin);
  const evidenceStart=performance.now();
  let duplicateMs=0;
@@ -191,13 +198,13 @@ function reviewBatch(db,{limit=100,ids=null,runId='local-1',timestamp=new Date()
  const uniqueHeld=held.filter(x=>!reallyDone.has(x.id)&&!deduped.some(d=>d.id===x.id)&&
    !seenHeld.has(x.id)&&(seenHeld.add(x.id),true));
  stats.totalMs=elapsed(begin);
- return {next:current,selected:selected.length,windowGroups:groups.length,published,
+ return {next:current,selected:selection.length,windowGroups:groups.length,published,
   duplicates:deduped,held:uniqueHeld,
   preview:{sourceResults:db.results.length,nextResults:current.results.length,
-   beforePending:all.length,selected:selected.length,
+   beforePending:all.length+conflicts.size,selected:selection.length,
    resolved:published.length+deduped.length,
    remainingPending:current.reviews.auto.proposals.length+current.reviews.history.proposals.length,
-   nextUnreviewed:Math.max(0,all.length-selected.length)},
+   nextUnreviewed:Math.max(0,all.length+conflicts.size-selection.length)},
   metrics:stats};
 }
 module.exports={entryList,strictDuplicate,reviewBatch};
