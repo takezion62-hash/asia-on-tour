@@ -11,7 +11,7 @@ const catalog = (other={})=>({id:'s42-reload-vc', series:'victory-cup', subtype:
 const score=(records, cat=catalog(),options={})=>PR.calculate(records,{names:e=>e.players?.length?e.players:[e.player],classify:()=>cat,...options});
 const approx=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
 
-test('All six regional travel multipliers apply to the full score',()=>{
+test('All seven historical regional travel multipliers apply to the full score',()=>{
   for(const [region,multiplier] of Object.entries(PR.REGIONS)) {
     const row=event({region,source:`https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_${region}?window=S42_ReloadSoloVictoryCup_Event5_Round2_${region}`,kills:10,rank:4});
     approx(score([row]).ranked[0].score,(10+50+7)*multiplier);
@@ -715,4 +715,43 @@ test('officially matched Tracker window on verified published attendance counts,
   assert.equal(PR.verifiedPublishedAttendance(row,publishedAttendanceCatalog),true);
   approx(score([row],publishedAttendanceCatalog).byName.get('P1').attendance,10);
   assert.equal(PR.verifiedPublishedAttendance({...row,source:row.source.replace('NAW?window','EU?window')},publishedAttendanceCatalog),false);
+});
+
+test('NAE and NAC use the same 1.2 multiplier but remain separate regional rankings',()=>{
+  assert.equal(PR.REGIONS.NAE,1.2);
+  assert.equal(PR.REGIONS.NAC,1.2);
+  const c=catalog({series:'skin-cup',mode:'reload-zero-build',team:'duo'});
+  const make=region=>event({region,kind:'スキン大会',rank:115,kills:81,vrs:3,matches:11,points:556,prize:0,
+    player:'A / B',players:['A','B'],source:'https://fortnitetracker.com/events/epicgames_S44_KungFuPandaCup_ZB_'+region+'?window=S44_KungFuPandaCup_ZB_'+region});
+  const a=make('NAE'),n=make('NAC'),rows=[a,n];
+  const east=score(rows,c,{region:'NAE'}),central=score(rows,c,{region:'NAC'}),all=score(rows,c);
+  assert.equal(east.recordCount,1);assert.equal(central.recordCount,1);assert.equal(all.recordCount,2);
+  assert.equal(east.playerCount,2);assert.equal(central.playerCount,2);
+  approx(east.ranked[0].score,central.ranked[0].score);
+  approx(all.ranked[0].score,2*east.ranked[0].score);
+  assert.equal(east.ranked[0].rows[0].regionMultiplier,1.2);
+  assert.equal(east.ranked[0].rows[0].region,'NAE');
+  assert.equal(central.ranked[0].rows[0].region,'NAC');
+  assert.equal(east.ranked[0].bonus,0);
+});
+test('NAE verified attendance is counted without inventing advancement or cash',()=>{
+  const t=catalog({id:'ch8s1-example',name:'Example Cup',seasonId:'S44',series:'cash-cup',
+    sourceEventIds:['S44_ExampleCup'],team:'solo'});
+  const row=event({region:'NAE',seasonId:'S44',tournamentId:t.id,event:t.name,date:'2026-12-12',
+    kind:'参加確認',round:'Event 1 · Round 1 / 参加確認',rank:15,kills:4,matches:5,vrs:0,prize:null,
+    source:'https://fortnitetracker.com/events/epicgames_S44_ExampleCup_NAE?window=S44_ExampleCup_Event1_Round1_NAE'});
+  const p=score([row],t,{region:'NAE'}).ranked[0];
+  assert.ok(p.score>0);assert.equal(p.qualificationBonus,0);assert.equal(p.bonus,0);
+  assert.equal(p.rows[0].regionMultiplier,1.2);
+  assert.equal(score([{...row,source:row.source.replace(/NAE/g,'NAC')}],t).ranked.length,0);
+  assert.equal(score([{...row,reviewOnly:true}],t).ranked.length,0);
+});
+test('NAE does not inherit NAC or other historical regional qualification cutoffs',()=>{
+  const t=catalog({id:'ch7s4-solo-reload-victory-cup',name:'Solo Reload Victory Cup',seasonId:'S42',
+    sourceEventIds:['S42_ReloadSoloVictoryCup']});
+  const q=event({region:'NAE',seasonId:'S42',kind:'予選',rank:1,prize:0,round:'Event 4 · Round 1 / 予選',
+    source:'https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_NAE?window=S42_ReloadSoloVictoryCup_Event4_Round1_NAE'});
+  assert.equal(PR.officialQualificationCutoff(q,t),null);
+  assert.equal(score([q],t).ranked[0].qualificationBonus,0);
+  assert.equal(PR.officialQualificationCutoff({...q,region:'NAC'},t),800);
 });
