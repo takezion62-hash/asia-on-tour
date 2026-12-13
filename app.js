@@ -830,7 +830,7 @@
           (p.endUtc&&e.endUtc&&Date.parse(p.endUtc)!==Date.parse(e.endUtc)))return {...e,historic:true};
         consumed.add(p);
         return {...e,historic:true,rewardType:e.rewardType||p.rewardType,
-          round:e.round==='ラウンド詳細未確認'&&p.round?p.round:e.round};
+          displayRound:e.round==='ラウンド詳細未確認'&&p.round?p.round:undefined};
       });
       return [...archived,...schedule.filter(e=>!consumed.has(e))].map(e=>{
         if(!e)return e;
@@ -1009,7 +1009,7 @@
           +(e.rewardType==='cosmetic'?'<span class="calendar-event-tag">コスメ報酬</span>':'')+'</div>'
           +art
           +'<h3>'+escape(e.name)+'</h3>'
-          +'<p><strong>'+escape(timeLabel)+'</strong> · '+escape(e.round)+'</p>'
+          +'<p><strong>'+escape(timeLabel)+'</strong> · '+escape(e.displayRound||e.round)+'</p>'
           +(e.tournamentId==='ch7s1-solo-series-finals'&&e.round==='Day 1 Finals'?'<p>2日間の大会・総合順位と賞金はDay 2終了日に1回だけ集計</p>':'')
           +(link&&!combinedLink?'<p><a href="'+escape(link)+'" target="_blank" rel="noopener noreferrer">'+linkLabel+'</a></p>':'')
           +'<p class="calendar-upcoming-note">'+(historic?(e.evidenceType==='verified-result-date'?'掲載済み戦績の出典から開催日・ラウンドを確認。開始時刻未確認':e.evidenceType==='verified-historical-window'?'個別の開催枠を出典から確認。':'過去の大会開催日をAPIで確認。ASIA選手の出場・戦績・賞金は未確認'):'開催日程のみ確認。出場・結果・賞金獲得は未確認')+'</p></article>';
