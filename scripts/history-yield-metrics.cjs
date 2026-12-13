@@ -49,7 +49,7 @@ function measure({scope,base,scanned,latest,review,appended,reviewedIds=new Set(
   const exact=new Set((cp.proposals||[]).filter(r=>sourceWindow(r)===w.key&&r.tournamentId===w.tournamentId&&r.region===w.region&&r.seasonId===w.seasonId).map(r=>r.id));
   const fresh=new Set();
   for(const id of w.candidateIds){
-   if(!exact.has(id))throw Error('Historical yield candidate outside checkpoint');
+   if(!exact.has(id))throw Error('Historical yield candidate outside checkpoint: '+w.key+' / '+String(id));
    if(!known.has(id)&&!beforePublished.has(id)&&!seenNew.has(id)){
     fresh.add(id);seenNew.add(id);
    }

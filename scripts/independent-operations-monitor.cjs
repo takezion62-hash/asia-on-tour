@@ -80,6 +80,7 @@ function incidentCodes(roles,flows,fresh,history) {
  for(const [key,r] of Object.entries(flows))if(!['ok','running','not-required','disabled'].includes(r.code))out.push('workflow:'+key+':'+r.code);
  if(fresh.code==='stale-due'||fresh.code==='read-error')out.push('live:'+fresh.code);
  if(history.code==='stale'||history.code==='unverified'||history.code==='read-error')out.push('history:'+history.code);
+ if(history.code!=='disabled'&&history.yieldState==='degraded')out.push('history:yield-degraded');
  return [...new Set(out)].sort();
 }
 function previousState(body) {
@@ -128,7 +129,7 @@ async function main(){
   // Manual mode is intentional: lack of a recent snapshot is not an outage.
   fresh={code:'manual-mode',due:false,checked:iso(Date.parse(snapshot.checkedAt))};
   const h=Date.parse(hs.checkedAt);
-  history={checked:iso(h),code:!historyEnabled?'disabled':!Number.isFinite(h)||h>now+5*M?'unverified':now-h>6*H?'stale':'ok'};
+  history={checked:iso(h),yieldState:hs.historyYieldHealth?.state,code:!historyEnabled?'disabled':!Number.isFinite(h)||h>now+5*M?'unverified':now-h>6*H?'stale':'ok'};
  }catch(e){console.warn('::warning::Unable to evaluate snapshot freshness');}
  const specs=[
   ['live','live-tracker-sync.yml',{enabled:liveEnabled,required:fresh.due,staleAfter:90*M}],
@@ -156,7 +157,7 @@ async function main(){
   '', '| Workflow | State | Last success (UTC) | Latest run |','|---|---|---|---|',
   ...Object.entries(flows).sort().map(([k,v])=>'| '+[k,v.code,v.success,v.latest?'[run '+v.latest+'](https://github.com/'+REPO+'/actions/runs/'+v.latest+')':'unknown'].join(' | ')+' |'),
   '', 'LIVE snapshot: '+fresh.code+'; checked '+fresh.checked,
-  'Historical status: '+history.code+'; checked '+history.checked,
+  'Historical status: '+history.code+'; checked '+history.checked+'; yield telemetry '+(history.yieldState||'unknown'),
   'These are main-branch data checks, not proof of public-site rendering or leaderboard freshness.',
   '', 'Active findings: '+(incidents.join(', ')||'none'),
   'New findings: '+(delta.added.join(', ')||'none'),

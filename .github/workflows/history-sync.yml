@@ -446,6 +446,7 @@ jobs:
       - name: Preserve the verified scan output before refreshing main
         run: node scripts/safe-sync-merge.cjs snapshot history "$RUNNER_TEMP/aot-history-scanned.json"
       - name: Reconcile and commit verified history onto newest main (conflict-safe)
+        id: history_merge
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -453,9 +454,22 @@ jobs:
           # No git pull --rebase for generated JSON: each attempt starts from the
           # latest main and safely replays only this scan's verified additions.
           fresh_source_retries=0
+          retryable=false
+          # Only a known temporary Git transport failure may authorize a new run.
+          temporary_git_failure() {
+            grep -Eiq 'returned error: (502|503|504)|connection (reset|timed out)|operation timed out|could not resolve host: github\.com|failed to connect to github\.com|remote end hung up unexpectedly|non-fast-forward|\(fetch first\)' "$RUNNER_TEMP/aot-history-git.log"
+          }
           for attempt in 1 2 3 4 5 6; do
             echo "SAFE_HISTORY_MERGE attempt ${attempt}/6 (fresh-source rescans: ${fresh_source_retries})"
-            git fetch origin main
+            retryable=false
+            if ! git fetch origin main >"$RUNNER_TEMP/aot-history-git.log" 2>&1; then
+              cat "$RUNNER_TEMP/aot-history-git.log"
+              if ! temporary_git_failure; then exit 1; fi
+              retryable=true
+              sleep $((attempt * 3))
+              continue
+            fi
+            cat "$RUNNER_TEMP/aot-history-git.log"
             git reset --hard origin/main
             # Reject stale identity or prize rules before replaying provider results.
             # A changed input is NOT a merge conflict: re-run the provider scan
@@ -495,15 +509,23 @@ jobs:
               exit 0
             fi
             git commit -m "data: safely merge historical AOT sync into newest main"
-            if git push origin HEAD:main; then
+            if git push origin HEAD:main >"$RUNNER_TEMP/aot-history-git.log" 2>&1; then
+              cat "$RUNNER_TEMP/aot-history-git.log"
               echo "SAFE_HISTORY_MERGE published with existing history preserved"
               exit 0
             fi
-            echo "Main moved during historical sync; replay changes onto newest main"
+            cat "$RUNNER_TEMP/aot-history-git.log"
+            if temporary_git_failure; then retryable=true; fi
+            echo "Main moved or Git transport failed; replay changes onto newest main"
             sleep $((attempt * 3))
           done
-          echo "SAFE_HISTORY_MERGE failed after 5 conflict-safe attempts"
+          echo "SAFE_HISTORY_MERGE failed after 6 conflict-safe attempts"
+          if [ "$retryable" = true ]; then echo "recoverable=true" >> "$GITHUB_OUTPUT"; fi
           exit 1
+
+      - name: History recovery eligible after transient Git failure
+        if: failure() && steps.history_merge.outputs.recoverable == 'true'
+        run: echo 'A fresh verified scan may be dispatched once after cooldown; never force-push.'
 
       - name: Register source-confirmed new ASIA players on newest main
         run: |

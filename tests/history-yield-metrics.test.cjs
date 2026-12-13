@@ -42,3 +42,15 @@ test('rolling history is bounded, rates use aggregate denominators and zero page
  const empty={...r.latest.windows[0],attemptedPages:0,scannedPages:0,newCandidates:0,newPublished:0};
  assert.equal(aggregate([empty],w=>w.tournamentId)[0].candidatesPerAttempt,null);
 });
+
+test('NAE observed candidates count normally using exact regional checkpoint',()=>{
+ const x=JSON.parse(JSON.stringify(fixture()).replace(/NAW/g,'NAE'));
+ x.reviewedIds=new Set(['held']);
+ const r=measure(x);
+ assert.equal(r.latest.windows[0].region,'NAE');
+ assert.equal(r.latest.windows[0].newCandidates,2);
+ assert.equal(r.latest.windows[0].newPublished,1);
+ assert.equal(r.rolling.byRegion[0].key,'NAE');
+ x.scanned.docs[k].windows[Object.keys(x.scanned.docs[k].windows)[0]].proposals.find(r=>r.id==='new').region='NAC';
+ assert.throws(()=>measure(x),/outside checkpoint/);
+});

@@ -129,3 +129,12 @@ test('S40/S41 held rank boundary evidence becomes eligible for recovery without 
  assert.equal(recoveryShortlist([window],state,[{...row,reviewReason:'本人Epic ID・候補ハッシュ未確認'}],[],{now,config:{autoApproveVerified:true}}).length,0);
  assert.equal(row.prize,0);
 });
+
+test('NAE official exact window is recognized without broadening source validation',()=>{
+ const {row,window}=fixture('nae',{region:'NAE'});
+ assert.equal(sourceWindow(row),window.key);
+ assert.equal(sourceWindow({...row,region:'NAC'}),null);
+ assert.equal(sourceWindow({...row,source:row.source.replace(/NAE/g,'ASIA'),region:'ASIA'}),null);
+ assert.equal(sourceWindow({...row,source:row.source+'&round='+window.windowId}),null);
+ assert.equal(sourceWindow({...row,source:row.source.replace('www.fortnite.com','example.com')}),null);
+});

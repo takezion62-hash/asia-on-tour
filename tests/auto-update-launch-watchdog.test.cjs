@@ -102,7 +102,7 @@ test('history recovery is limited to one unexecuted scheduled startup failure in
   event:'schedule',run_attempt:1,updated_at:new Date(now-55*min).toISOString()};
  runs[history]=[failed];
  assert.deepEqual(choose({runs}),{action:'dispatch',target:history,recoveryRunId:80});
- for(const variant of [{conclusion:'failure'},{conclusion:'timed_out'},{conclusion:'cancelled'},
+ for(const variant of [{conclusion:'timed_out'},{conclusion:'cancelled'},
   {conclusion:'skipped'},{event:'workflow_dispatch'},{run_attempt:2},{run_attempt:undefined},
   {updated_at:new Date(now-10*min).toISOString()}]){
   assert.equal(choose({runs:{...runs,[history]:[{...failed,...variant}]}}).action,'not-due');
@@ -136,4 +136,43 @@ test('startup recovery requires an empty job list and rechecks run history befor
   const m=mock(opts);assert.equal((await inspect({...args,fetcher:m.fetcher})).action,'startup-recovery-held');assert.equal(m.posts(),0);
  }
  const denied=mock({status:403});await assert.rejects(inspect({...args,fetcher:denied.fetcher}),/job check failed/);assert.equal(denied.posts(),0);
+});
+
+test('executed history failure recovers only with a trusted transient merge marker and successful validation',async()=>{
+ const runs=fresh();
+ const failed={...run(history,now-60*min,'completed','failure',80),event:'schedule',run_attempt:1,updated_at:new Date(now-55*min).toISOString()};
+ runs[history]=[failed];
+ assert.deepEqual(choose({runs}),{action:'dispatch',target:history,recoveryRunId:80,recoveryKind:'transient-merge'});
+ const names=['Scan historical Osirion tournaments and approve verified results','Validate unchanged public data and tests',
+  'Preserve the verified scan output before refreshing main','Reconcile and commit verified history onto newest main (conflict-safe)',
+  'History recovery eligible after transient Git failure'];
+ const jobs=[{name:'review-history',status:'completed',conclusion:'failure',steps:names.map((name,i)=>({name,status:'completed',conclusion:i===3?'failure':'success'}))}];
+ const args={token:'fixture-token',repo:'takezion62-hash/asia-on-tour',now,enabled,liveDue:false,cooldown:false};
+ function mock({jobList=jobs,race=false,pagination=false}={}){
+  let posts=0,historyReads=0;
+  return {posts:()=>posts,fetcher:async(url,opts)=>{
+   if(opts.method==='POST'){posts++;return new Response(null,{status:204})}
+   if(url.includes('/runs/80/jobs?'))return Response.json({total_count:jobList.length,jobs:jobList},{headers:pagination?{link:'<https://api.github.com/example?page=2>; rel="next"'}:{}});
+   if(url.includes('/actions/runs?'))return Response.json({total_count:0,workflow_runs:[]});
+   const t=TARGETS.find(t=>url.includes('/workflows/'+t.file+'/runs?'));
+   if(!t)throw Error('unexpected endpoint');
+   const entries=t.file===history&&++historyReads>1&&race?[run(history,now-min)]:runs[t.file];
+   return Response.json({total_count:entries.length,workflow_runs:entries});
+  }};
+ }
+ const good=mock();assert.equal((await inspect({...args,fetcher:good.fetcher})).action,'dispatched');assert.equal(good.posts(),1);
+ for(const i of [0,1,2,4]){
+  const copy=structuredClone(jobs);copy[0].steps[i].conclusion='skipped';
+  const m=mock({jobList:copy});assert.equal((await inspect({...args,fetcher:m.fetcher})).action,'execution-recovery-held');assert.equal(m.posts(),0);
+ }
+ for(const options of [{jobList:[]},{jobList:[...jobs,...jobs]},{race:true},{pagination:true}]){
+  const m=mock(options);assert.equal((await inspect({...args,fetcher:m.fetcher})).action,'execution-recovery-held');assert.equal(m.posts(),0);
+ }
+ for(const opts of [{cooldown:true},{recovering:true},{liveDue:true},{enabled:{...enabled,[history]:false}}]){
+  assert.notEqual(choose({runs,...opts}).recoveryRunId,80);
+ }
+ const manual={...failed,event:'workflow_dispatch'};
+ assert.equal(choose({runs:{...runs,[history]:[manual]}}).action,'not-due');
+ const recovered={...run(history,now-40*min,'completed','failure',81),event:'workflow_dispatch'};
+ assert.equal(choose({runs:{...runs,[history]:[failed,recovered]}}).action,'not-due');
 });

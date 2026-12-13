@@ -330,9 +330,23 @@ function mergeSnapshots(scope,base,scanned,latest,reviewed={version:1,entries:[]
  if(metrics!==undefined)status.automationMetrics=metrics;
  else delete status.automationMetrics;
  if(scope==='history'){
-  const yieldMetrics=measureHistoryYield({scope,base,scanned,latest,review,appended,reviewedIds});
-  if(yieldMetrics!==undefined)status.historyYield=yieldMetrics;
-  else delete status.historyYield;
+  // Yield telemetry is advisory only. Keep strict result/checkpoint/source
+  // validation outside this boundary. Never persist a partially measured run.
+  try{
+   const yieldMetrics=measureHistoryYield({scope,base,scanned,latest,review,appended,reviewedIds});
+   if(yieldMetrics!==undefined)status.historyYield=yieldMetrics;
+   else delete status.historyYield;
+   if(yieldMetrics!==undefined&&yieldMetrics!==latestStatus.historyYield)
+    status.historyYieldHealth={state:'ok',measuredAt:yieldMetrics.latest.measuredAt};
+   else if(latestStatus.historyYieldHealth)status.historyYieldHealth=latestStatus.historyYieldHealth;
+   else delete status.historyYieldHealth;
+  }catch(error){
+   if(latestStatus.historyYield!==undefined)status.historyYield=latestStatus.historyYield;
+   else delete status.historyYield;
+   status.historyYieldHealth={state:'degraded',measuredAt:c[cFile].checkedAt,
+    message:String(error?.message||error).replace(/[\r\n]/g,' ').slice(0,500)};
+   console.warn('AOT_HISTORY_YIELD_DEGRADED '+JSON.stringify(status.historyYieldHealth));
+  }
   delete status.historyYieldObservation;
   // Discovery uses the same serialized provider queue. Do not overwrite a newer ledger on a replay.
   const found=scanStatus.playerDiscovery,prior=latestStatus.playerDiscovery;

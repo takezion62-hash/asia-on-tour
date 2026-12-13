@@ -45,3 +45,10 @@ test('alerts track changes, not repeated incidents',()=>{
  assert.deepEqual(changes(a,[]),{added:[],resolved:a});
  assert.deepEqual(previousState('<!-- AOT-STATE {"incidents":["ai:operations:unfinished"],"liveDue":true} -->'),{incidents:a,liveDue:true});
 });
+
+test('history telemetry degradation is reported independently of successful data freshness',()=>{
+ assert.deepEqual(incidentCodes([],{}, {code:'manual-mode'}, {code:'ok',yieldState:'degraded'}),['history:yield-degraded']);
+ assert.deepEqual(incidentCodes([],{}, {code:'manual-mode'}, {code:'stale',yieldState:'degraded'}),['history:stale','history:yield-degraded']);
+ assert.deepEqual(incidentCodes([],{}, {code:'manual-mode'}, {code:'ok',yieldState:'ok'}),[]);
+ assert.deepEqual(incidentCodes([],{}, {code:'manual-mode'}, {code:'disabled',yieldState:'degraded'}),[]);
+});
