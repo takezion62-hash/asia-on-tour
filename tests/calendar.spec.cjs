@@ -172,12 +172,12 @@ test('シーズンを切り替えると対象期間の最新掲載月へ移動�
 });
 
 
-test('S43海外開催予定を結果と別に表示し、日本時間とEpic公式リンクを確認できる',async({page})=>{
+test('S43の予定と開催履歴を重複せず表示し、日本時間とEpic公式リンクを確認できる',async({page})=>{
  // Preserve the S43 regression as a season-specific fixture after rollover.
  const previous=JSON.parse(fs.readFileSync(path.join(__dirname,'..','schedule.json'),'utf8'));
  await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...previous,seasonId:'S43',seasonLabel:'CH7 S5',sessions:previous.sessions.filter(s=>s.seasonId==='S43')})}));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/?season=all#calendar?month=2026-11&date=2026-11-08&region=ME&series=cash-cup&mode=reload-zero-build&stage=予選');
+ await page.goto('/?season=all#calendar?month=2026-11&date=2026-11-08&region=ME&series=cash-cup&mode=reload-zero-build&stage=予選&scope=scheduled');
  await expect(page.locator('#page-calendar')).toBeVisible();
  await expect(page.locator('#calendar-series')).toHaveValue('cash-cup');
  await expect(page.locator('#calendar-mode')).toHaveValue('reload-zero-build');
@@ -187,7 +187,8 @@ test('S43海外開催予定を結果と別に表示し、日本時間とEpic公�
  const event=page.locator('.calendar-upcoming-event');
  await expect(event).toContainText('Reload ZB Duos Cash Cup');
  await expect(event).toContainText('日本時間 20:00');
- await expect(event).toContainText('開催日程のみ確認');
+ await expect(event).toHaveAttribute('data-calendar-origin','history');
+ await expect(event).toContainText('開催履歴');
  await expect(event.locator('a')).toHaveAttribute('href',/fortnite\.com\/competitive\/events\/S43_ReloadZBDuosCashCup/);
  await expect(page.locator('.calendar-month-head small')).toContainText('予定');
  if(page.viewportSize().width<=640)await expect(page.locator('.calendar-mobile-count').first()).toBeVisible();
