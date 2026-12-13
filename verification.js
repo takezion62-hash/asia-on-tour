@@ -355,6 +355,9 @@
   $('audit-refresh').addEventListener('click',refresh);
   $('audit-copy-ids').addEventListener('click',copyIds);
   const hash=location.hash.slice(1);
-  if(Object.prototype.hasOwnProperty.call(labels,hash))state.tab=hash;
+  if(Object.prototype.hasOwnProperty.call(labels,hash)){
+    state.tab=hash;
+    $('audit-details').open=true;
+  }
   refresh();
 })();

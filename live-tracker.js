@@ -411,7 +411,19 @@
   document.getElementById('live-active-count').textContent=String(active.length);
   document.getElementById('live-upcoming-count').textContent=String(upcoming.length);
   document.getElementById('live-clock').textContent=stamp(now)+' JST';
-  document.getElementById('live-schedule-source').textContent='大会予定取得日時：'+(Number.isFinite(parse(state.schedule.checkedAt))?stamp(parse(state.schedule.checkedAt))+' JST':'不明')+(state.historyIncomplete?' / 開催枠詳細の一部が未取得':'');
+  const possibleCount=unknown.filter(r=>now-r.start<4*HOUR).length;
+  document.getElementById('live-now-count').textContent=
+   `計${active.length+unknown.length}件 · 予定上は開催中 ${active.length}件 / 進行中の可能性 ${possibleCount}件 / 終了時刻不明 ${unknown.length-possibleCount}件`;
+  // A date-only snapshot has no known fetch time. Compare calendar days in JST.
+  const source=document.getElementById('live-schedule-source');
+  const checked=state.schedule.checkedAt,ms=parse(checked);
+  const day=Number.isFinite(ms)?dateJst(ms):null;
+  const age=day?(parse(dateJst(now))-parse(day))/(24*HOUR):null;
+  const when=!day?'不明':checked===day?day+'（時刻未記録）':day+' '+stamp(ms).split(' ').pop()+' JST';
+  source.dataset.stale=String(age===null||age>=1);
+  source.textContent='大会予定取得日時：'+when+
+   (age>0?` · ${age}日前の取得。最新の日程と異なる可能性があります。`:age===0?' · 本日取得':' · 鮮度不明')+
+   ' / 予定は手動更新'+(state.historyIncomplete?' / 開催枠詳細の一部が未取得':'');
   for(const [id,list] of [['live-current-list',[...active,...unknown]],['live-upcoming-list',upcoming]]){
    const target=document.getElementById(id);target.replaceChildren();
    if(!list.length){target.append(el('p','live-empty',id==='live-current-list'?'開催予定時刻に該当する大会は見つかりません。開催中の大会がないと確定したわけではありません。':'今後48時間の掲載予定はありません。'));continue;}

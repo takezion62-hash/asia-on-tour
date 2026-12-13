@@ -88,6 +88,7 @@
       ' <span>'+count+'件</span></h2></div><div class="quickfind-result-grid">'+
       (html||'<p class="quickfind-no-match">'+empty+'</p>')+'</div></section>';
   }
+  var playerLimit=12,lastSearch='';
   function renderSearch(){
     if(!bridge)return;
     var input=$('#quickfind-query'),host=$('#quickfind-results');
@@ -118,7 +119,9 @@
       if(row.date>item.date){item.date=row.date;item.region=row.region;}
     }
     found.sort(function(a,b){return b.row.date.localeCompare(a.row.date)||(a.row.rank||Infinity)-(b.row.rank||Infinity);});
-    var ranked=core.matchingPlayers(found.map(function(item){return item.row;}),roster,favorites,12);
+    var signature=JSON.stringify([q,date,region,bridge.seasonLabel()]);
+    if(signature!==lastSearch){lastSearch=signature;playerLimit=12;}
+    var ranked=core.matchingPlayers(found.map(function(item){return item.row;}),roster,favorites,roster.length);
     // Also match registry names even when there is no result this season.
     if(q&&!date&&(region==='all'||!region)){
       var needle=core.text(q);
@@ -132,9 +135,10 @@
     var tournamentHits=[...tournaments.values()].sort(function(a,b){return b.date.localeCompare(a.date)||b.count-a.count;});
     var notice=$('#quickfind-counts');
     if(notice)notice.textContent=ranked.length+'選手 · '+tournamentHits.length+'大会 · '+found.length+'戦績';
-    host.innerHTML=group('選手',ranked.length,ranked.slice(0,10).map(function(x){
+    host.innerHTML=group('選手',ranked.length,ranked.slice(0,playerLimit).map(function(x){
       return hitPlayer(byName.get(x.name)||{name:x.name},x.records);
     }).join(''),'一致する選手は見つからなかったよ')+
+      (ranked.length>playerLimit?'<button class="btn" type="button" id="more-players">'+playerLimit+'名表示中 · 続きの'+Math.min(12,ranked.length-playerLimit)+'名を見る</button>':'')+
       group('大会',tournamentHits.length,tournamentHits.slice(0,12).map(hitTournament).join(''),'一致する大会は見つからなかったよ')+
       group('遠征戦績',found.length,found.slice(0,12).map(function(x){return hitRecord(x.row,x.tournament);}).join(''),'一致する戦績は見つからなかったよ')+
       (found.length>12?'<p class="quickfind-overflow">表示は最新12件まで。詳しくは「遠征結果」の検索から確認できるよ</p>':'');
@@ -166,6 +170,7 @@
       renderSearch();$('#quickfind-query').focus();
     });
     document.addEventListener('click',function(ev){
+      if(ev.target.closest('#more-players')){playerLimit+=12;renderSearch();return;}
       var favorite=ev.target.closest('[data-favorite-player]');
       if(favorite){ev.preventDefault();ev.stopPropagation();updateFavorites(favorite.dataset.favoritePlayer);return;}
       var example=ev.target.closest('[data-quick-example]');

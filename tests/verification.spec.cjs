@@ -3,11 +3,15 @@ const {test,expect}=require('@playwright/test');
 test('ナビゲーションから専用ページへ移動し6つの確認タブを利用',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/?season=all#updates');
+ if(page.viewportSize().width<=640)await page.locator('#nav-more').click();
  await page.locator('.nav a.audit-nav').click();
  await expect(page).toHaveURL(/verification\.html/);
  await expect(page.locator('h1')).toContainText('データ検証センター');
  await expect(page.locator('.side nav a[aria-current] span')).toBeVisible();
  await expect(page.locator('#metric-queue')).not.toHaveText('—',{timeout:20000});
+ await expect(page.locator('.approval-guide')).toBeHidden();
+ await page.locator('details:has(.approval-guide)>summary').click();
+ await page.locator('#audit-details>summary').click();
  await expect(page.locator('.approval-guide')).toBeVisible();
  await expect(page.locator('.approval-guide a[href*="reviewed-candidate-publication.yml"]')).toBeVisible();
  await expect(page.locator('#audit-copy-ids')).toBeDisabled();

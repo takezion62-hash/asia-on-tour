@@ -57,6 +57,7 @@ test('home defers full update-feed DOM until the updates page is visited',async(
  await expect(page.locator('#home-new-registrations [data-registration-id]').first()).toBeVisible();
  await expect(page.locator('#home-update-preview .update-preview-line')).toHaveCount(3);
  expect(await page.locator('#updates-feed [data-update-id]').count()).toBe(0);
+ if(page.viewportSize().width<=640)await page.locator('#nav-more').click();
  await page.getByRole('button',{name:'更新履歴',exact:true}).click();
  await expect(page.locator('#page-updates')).toBeVisible();
  await expect(page.locator('#updates-feed [data-update-id]').first()).toBeVisible();

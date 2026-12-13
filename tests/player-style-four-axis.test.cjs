@@ -99,7 +99,7 @@ test('少数記録や形式混在の実力点数は作らず、スマホ向け4�
  assert.equal(report.axes.format.leader,null);
  const html=view.profile(report);
  assert.equal((html.match(/data-style-axis="/g)||[]).length,4);
- for(const word of ['得意地域','ソロ・デュオ適性','決勝での強さ','成長傾向','信頼度 低','集計条件','信頼度・比較条件の説明'])
+ for(const word of ['得意地域','ソロ・デュオ適性','決勝での強さ','成長傾向','データ充実度 低','集計条件','データ充実度と比較条件'])
   if(word!=='集計条件')assert.ok(html.includes(word),word);
  assert.match(html,/4軸の数値比較/);
  assert.doesNotMatch(html,/NaN|undefined/);

@@ -77,7 +77,7 @@
       node.textContent='出場記録 '+fmt(index.total)+'件 / 照合ID '+fmt(status.linkedPlayers)+' / 取得ページ '+fmt(status.pagesScanned)+' / 部分調査で終了 '+fmt(status.partialWindows)+'開催枠 / 最終確認 '+checked;
     }catch{node.textContent='調査状況を読み込めません'}
   }
-  let prRows=[],prLoaded=false;
+  let prRows=[],prLoaded=false,prFailed=false;
   const prSubscribers=new Set();
   const subscribePR=callback=>{
     if(typeof callback!=='function')return ()=>{};
@@ -102,11 +102,14 @@
       for(const callback of prSubscribers)callback(prRows);
     }catch(error){
       console.warn('AOT PR participation could not be loaded; verified results remain available:',error);
+      prFailed=true;
+      const pending=document.getElementById('home-pr-pending');
+      if(pending)pending.textContent='参加記録を取得できず、PRは未集計です。再読み込みしてください。';
       const target=document.getElementById('unified-participation-status');
       if(target)target.textContent='参加記録を取得できませんでした。通常の掲載戦績は表示しています。再読み込みしてください。';
     }
   }
-  window.AOTParticipation={renderProfile,subscribePR,getPRRecords};
+  window.AOTParticipation={renderProfile,subscribePR,getPRRecords,get prFailed(){return prFailed}};
   const initialize=()=>{loadStatus();loadForPR()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});
   else initialize()

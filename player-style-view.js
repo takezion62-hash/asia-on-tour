@@ -108,6 +108,7 @@
    const level=insight.progress||0;
    const traits=(insight.tags||[]).map(t=>
      '<span class="style-trait" title="'+esc(t.detail||'')+'">'+esc(t.label)+'</span>').join('');
+   const seasonName=id=>opts.seasons?.find(item=>item.id===id)?.label||id;
    const scope=report.recommendedScope;
    const differentScope=scope&&['season','team','mode','series'].some(k=>scope[k]!==f[k]);
    const scopeButton=differentScope?'<button type="button" class="style-preset" data-style-scope-pick'
@@ -115,7 +116,7 @@
      +' data-style-scope-team="'+esc(scope.team)+'"'
      +' data-style-scope-mode="'+esc(scope.mode)+'"'
      +' data-style-scope-series="'+esc(scope.series)+'">'
-     +'<span class="style-preset-kicker">おすすめの分析条件</span><span>記録が最も多い形式（'+esc(scope.season)+'・'+esc(({solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'})[scope.team]||scope.team)
+     +'<span class="style-preset-kicker">おすすめの分析条件</span><span>記録が最も多い形式（'+esc(seasonName(scope.season))+'・'+esc(({solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'})[scope.team]||scope.team)
      +'）で詳しく見る <span aria-hidden="true">↗</span></span><small>ゲーム形式・大会シリーズも合わせて絞り込みます。</small></button>':'';
    const insightHtml='<section class="style-overview" aria-label="少量データ対応の基本分析">'
      +'<div class="style-overview-top"><div><small>EVIDENCE-BASED SCOUT · v2.0</small>'
@@ -181,7 +182,7 @@
    const conf=x=>x?.label||'低';
    const card4=(key,label,value,detail,grade)=>{
      return '<article class="style-axis-card" data-style-axis="'+esc(key)+'" data-axis-confidence="'+esc(grade?.level||'low')+'">'
-       +'<div class="style-axis-head"><h4>'+esc(label)+'</h4><span>信頼度 '+esc(conf(grade))+'</span></div>'
+       +'<div class="style-axis-head"><h4>'+esc(label)+'</h4><span>データ充実度 '+esc(conf(grade))+'</span></div>'
        +'<strong>'+esc(value)+'</strong><p>'+esc(detail)+'</p><small>'+esc(grade?.note||'確認済みの対象なし')+'</small></article>';
    };
    const duoStats=Array.isArray(fa.teams)?fa.teams:[];
@@ -220,9 +221,9 @@
      +'<div class="style-four-axis-title"><div><small>FOUR-AXIS EVIDENCE</small>'
      +'<h3>📊 4軸の数値比較</h3></div><p>根拠が少ない項目は判定しません。</p></div>'
      +(visibleAxes.length?'<div class="style-four-axis-grid">'+visibleAxes.map(x=>x.html).join('')+'</div>':'<p class="style-note">現在の条件では4軸の比較を保留しています。確認済みの実績は上に表示しています。</p>')
-     +'<details class="style-axis-method"><summary>信頼度・比較条件の説明</summary>'
-     +'<p>信頼度 高：5開催枠・30試合以上、入力80%以上。中：3開催枠・15試合以上、入力75%以上。それ未満は低。'
-     +'信頼度はデータの充実度であり、選手の実力スコアや統計的な信頼区間ではありません。</p>'
+     +'<details class="style-axis-method"><summary>データ充実度と比較条件</summary>'
+     +'<p>データ充実度 高：5開催枠・30試合以上、入力80%以上。中：3開催枠・15試合以上、入力75%以上。それ未満は低。'
+     +'試合数と入力率に基づく目安です。</p>'
      +'<p>地域点数は本人の同条件の地域間相対値。ソロ個人キルとデュオのチームキルは直接比較せず、VR率だけを並べます。'
      +'決勝は決勝セッションのみ、成長は新旧3〜5開催枠ずつの同条件の差を比較します。</p>'
      +'<p>'+esc(axes.caveat||'出典確認済みの掲載戦績のみを使用します。')+'</p>'
@@ -315,7 +316,7 @@
      +'<span class="style-fold-desc">攻撃・勝利・得意地域の詳しい分析</span></span>'
      +'<span class="style-fold-action" aria-hidden="true"><span class="style-fold-closed">詳細を見る ⌄</span><span class="style-fold-opened">閉じる ⌃</span></span></summary>'
      +'<div class="style-fold-body">'
-     +insightHtml+filterMarkup+(f.season==='all'&&report.recommendedSeason?'<div class="style-season-help"><span>🌱 シーズンをそろえると地域別の得意傾向をより正確に比較できます。</span><button type="button" data-style-season-pick="'+esc(report.recommendedSeason)+'">記録が充実した '+esc(report.recommendedSeason)+' に絞る ↗</button></div>':'')+summary+qualityHtml+regionFacts+observedPanel+axesHtml+scoutHtml
+     +insightHtml+filterMarkup+(f.season==='all'&&report.recommendedSeason?'<div class="style-season-help"><span>🌱 シーズンをそろえると地域別の得意傾向をより正確に比較できます。</span><button type="button" data-style-season-pick="'+esc(report.recommendedSeason)+'">記録が充実した '+esc(seasonName(report.recommendedSeason))+' に絞る ↗</button></div>':'')+summary+qualityHtml+regionFacts+observedPanel+axesHtml+scoutHtml
      +(compact&&report.style.key==='unrated'?'':style)
      +(compact&&!eligible.region?'':affinity)
      +(compact&&!specials.attack&&!specials.victory&&!snapshotRegion?'':specialtyHtml)
@@ -372,9 +373,12 @@
      +selected.map(r=>'<th scope="col">'+esc(r.player)+'</th>').join('')
      +'</tr></thead><tbody>'
      +fourMetrics.map(([label,format,grade],i)=>'<tr data-style-compare-axis="'+i+'"><th scope="row">'+esc(label)+'</th>'
-       +selected.map(r=>'<td><strong>'+esc(format(r))+'</strong><small>信頼度 '+esc(grade(r)?.label||'低')
-       +' · '+esc(grade(r)?.note||'同条件の観測が不足')+'</small></td>').join('')+'</tr>').join('')
-     +'</tbody></table><p class="style-note">信頼度はデータ量。地域の100点は本人内の相対値であり、選手同士の実力点数ではありません</p></div>';
+       +selected.map(r=>{
+         const pending=(i===3&&!r.axes?.growth?.ready)||(i===0&&!r.axes?.regional?.leader);
+         const note=pending?'判定保留':'データ充実度 '+(grade(r)?.label||'低')+' · '+(grade(r)?.note||'同条件の観測が不足');
+         return '<td><strong>'+esc(format(r))+'</strong><small>'+esc(note)+'</small></td>';
+       }).join('')+'</tr>').join('')
+     +'</tbody></table><p class="style-note">データ充実度は試合数や入力率の目安です。地域の100点は本人内の相対値であり、選手同士の実力点数ではありません</p></div>';
    const regionMatrix='<div class="style-evidence-scroll style-region-matrix" tabindex="0" aria-label="同条件・地域別の攻撃効率と勝率の比較表">'
      +'<table class="style-matrix"><thead><tr><th scope="col">地域</th>'
      +selected.map(r=>'<th scope="col">'+esc(r.player)+'</th>').join('')+'</tr></thead><tbody>'
@@ -400,7 +404,7 @@
      +'<div class="style-fold-body">'
      +'<div class="style-filters"><label>チーム形式<select id="compare-style-team" aria-label="プレイスタイル比較 チーム形式">'+opts+'</select></label></div>'
      +'<div class="style-compare-row">'+cards+'</div>'
-     +'<h3 class="style-region-title">📊 4軸の数値・信頼度比較</h3>'+axesMatrix
+     +'<h3 class="style-region-title">📊 4軸の数値とデータ充実度</h3>'+axesMatrix
      +'<h3 class="style-region-title">🌍 同条件の地域別実測比較</h3>'+regionMatrix
      +'<p class="style-footnote">試合数がわからない記録は率に含めません。チーム戦はチームキル・チームVR。得意地域候補は厳密に同じ条件で比較可能な地域が複数ある場合にのみ表示します。</p></div></details></section>';
  }

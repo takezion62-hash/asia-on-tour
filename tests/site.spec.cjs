@@ -64,7 +64,7 @@ test('遠征結果の検索・複合フィルター・詳細・CSVが同じ戦�
   await page.locator('#search-results').fill(search);
   await page.locator('#region-filter').selectOption(sample.region);
   await page.locator('#stage-filter').selectOption(sample.kind);
-  const expected = unifiedRows.filter(r => r.region === sample.region && r.kind === sample.kind && [r.player, ...roster(r), r.playerRaw, r.event, r.region, r.round, r.note].some(x => String(x || '').toLowerCase().includes(search.toLowerCase())));
+  const expected = unifiedRows.filter(r => r.region === sample.region && r.kind === sample.kind && [r.player, ...roster(r), ...roster(r).flatMap(name=>data.players.confirmedAliases[name]||[]), r.playerRaw, r.event, r.region, r.round, r.note].some(x => String(x || '').toLowerCase().includes(search.toLowerCase())));
   await expect(page.locator('#result-count')).toHaveText(expected.length.toLocaleString('ja-JP') + '件');
   expect((await resultIDs(page)).sort()).toEqual(expected.map(r => r.id).sort());
   // Participation shortcuts can also contain <details> before the results list.
@@ -117,6 +117,7 @@ test('プロフィール・地域グラフ・別名義・同名別人・共有UR
 const tournamentModeCases=[...new Set(unifiedRows.map(r=>tournamentFor(r,data)?.mode||'unknown'))];
 const tournamentIds=[...new Set(unifiedRows.map(r=>tournamentKey(r,data)))];
 async function openTournamentCatalogForTest(page){
+  if(page.viewportSize().width<=640)await page.locator('#nav-more').click();
   await page.getByRole('button',{name:'大会を探す',exact:true}).click();
   await expect(page.locator('#unified-participation-status')).toContainText('同じ一覧',{timeout:20000});
   await expect(page.locator('#tournament-count')).toHaveText(tournamentIds.length.toLocaleString('ja-JP')+'大会 · '+unifiedRows.length.toLocaleString('ja-JP')+'戦績');
@@ -228,6 +229,7 @@ seasonChecks.forEach((group,index)=>{
 test('主要画面で横はみ出しと閲覧者向け編集機能の復活がない', async ({ page }) => {
   test.slow(); // Render all data-heavy views before checking layout and read-only controls.
   for (const button of ['ダッシュボード', '遠征結果', 'プレイヤー名鑑', '大会を探す', '大会カレンダー', '参照ソース']) {
+    if(page.viewportSize().width<=640 && ['大会を探す','大会カレンダー','参照ソース'].includes(button))await page.locator('#nav-more').click();
     await page.getByRole('button', { name: button, exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), button + 'の横はみ出し').toBe(true);
     await expect(page.locator('input[type="file"], form, [contenteditable="true"], [data-add], [data-delete]')).toHaveCount(0);
@@ -266,10 +268,11 @@ test('低いPC・タブレット画面ではメニューだけが縦スクロー
     x:getComputedStyle(element).overflowX,
     y:getComputedStyle(element).overflowY
   }));
-  expect(mobile.x,'スマホは従来の横スクロール').toBe('auto');
+  expect(mobile.x,'スマホでは横スクロール不要').toBe('visible');
   expect(mobile.y).not.toBe('auto');
   await page.getByRole('button',{name:'ダッシュボード',exact:true}).click();
   await expect(page.locator('#page-home')).toBeVisible();
+  if(page.viewportSize().width<=640)await page.locator('#nav-more').click();
   await page.getByRole('button',{name:'参照ソース',exact:true}).click();
   await expect(page.locator('#page-about')).toBeVisible();
 });
@@ -285,6 +288,7 @@ test('更新履歴と新着登録がPC・スマホで閲覧できる', async ({ 
   const log = JSON.parse(await fs.readFile(path.join(__dirname, '..', 'updates.json'), 'utf8'));
   const expected = log.entries.filter(e => e.type === 'records').flatMap(e => e.recordIds);
   await expect(page.locator('#home-new-registrations [data-registration-id]')).toHaveCount(Math.min(expected.length, 4));
+  if(page.viewportSize().width<=640)await page.locator('#nav-more').click();
   await page.getByRole('button', { name: '更新履歴', exact: true }).click();
   await expect(page).toHaveURL(/#updates$/);
   await expect(page.locator('#updates-feed [data-update-id]')).toHaveCount(log.entries.length);
@@ -297,7 +301,7 @@ test('更新履歴と新着登録がPC・スマホで閲覧できる', async ({ 
   const meta = page.locator('#new-entries-list .registration-meta').first();
   await expect(meta).toContainText('登録日');
   await expect(meta).toContainText('大会開催日');
-  const details = page.locator('#updates-feed details').first();
+  const details = page.locator('#updates-feed details').filter({has:page.locator('[data-open-profile]')}).first();
   await details.locator('summary').click();
   await expect(details.locator('[data-open-profile]').first()).toBeVisible();
   await details.locator('[data-open-profile]').first().click();

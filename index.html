@@ -66,7 +66,6 @@
     @keyframes show{from{opacity:.6;transform:translateY(7px)}to{opacity:1;transform:none}}
     .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0 31px}
     .stat{background:linear-gradient(140deg,#161a2b,#111522);border:1px solid #2c3248;border-radius:17px;padding:20px 20px 18px;min-height:116px;position:relative;overflow:hidden}
-    .stat::before{content:'';position:absolute;right:-30px;bottom:-65px;width:140px;height:140px;border-radius:100%;background:radial-gradient(circle,#8f68dc20,transparent 70%)}
     .stat .name{color:#959ebc;letter-spacing:1px;font-size:11px;font-weight:750}
     .stat .value{font-family:'Barlow Condensed',Inter,sans-serif;font-size:43px;font-weight:800;line-height:1.25;letter-spacing:.4px;margin-top:7px}
     .stat .suffix{color:#979eb9;font-family:Inter,sans-serif;font-size:13px;margin-left:4px}
@@ -831,7 +830,7 @@
     @media(max-width:1050px){.tournament-highlights{grid-template-columns:1fr}.tournament-phase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tournament-linked-progress li{grid-template-columns:1fr}}
     @media(max-width:640px){.tournament-progress{padding:17px 13px;border-radius:15px}.tournament-phase-grid{gap:8px}.tournament-phase-card{padding:12px 10px}.tournament-phase-card>strong{font-size:27px}.tournament-phase-card>span{font-size:11px}.tournament-highlight-block{padding:15px 13px}.tournament-progress-totals{font-size:10px}}
     /* Sidebar navigation owns vertical overflow, even as future menu items are added.
-       Preserve the horizontal navigation pattern on phones (<=640px). */
+       Phones use a six-column menu below. */
     @media(min-width:641px){
       .sidebar{overflow:hidden}
       .sidebar .brand,.sidebar .nav-caption,.sidebar .side-bottom{flex-shrink:0}
@@ -914,7 +913,6 @@
       #page-home .stats{margin-top:10px}
     }
     /* Dashboard polish: preserve existing navigation, data hooks and desktop layout. */
-    .mobile-nav-hint{display:none}
     #page-home .stat .value{white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0}
     #page-home .stat .suffix{white-space:nowrap}
     #page-home #home-earnings-title span{white-space:nowrap;display:inline-block}
@@ -928,11 +926,8 @@
     #page-home .home-earnings-link{margin-top:8px}
     #page-home .quick-find-home .home-search-copy{min-width:0}
     @media(max-width:640px){
-      .mobile-nav-hint{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:9px;color:#aab6d1;line-height:1.2;white-space:nowrap;pointer-events:none}
-      .mobile-nav-hint b{font-size:18px;line-height:1;color:var(--cyan)}
       .sidebar .nav{scroll-padding-inline:4px}
       .main:has(>#page-home.active) .quick-find-launch{display:none}
-      #page-home .hero-visual{opacity:.25;right:-270px}
       #page-home .planet::after{display:none}
       #page-home .stats{gap:10px}
       #page-home .stat{padding:14px 12px;min-width:0}
@@ -959,13 +954,6 @@
       .registration-item .result-card .rank.rank-five-digit{font-size:23px}
       #page-home .home-showcase-head h2{display:inline-block;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;letter-spacing:0}
       #page-home .home-showcase-head h2 span{display:inline;white-space:nowrap}
-      .sidebar .nav{padding-inline-end:20px;scroll-padding-inline-end:20px}
-      .sidebar .mobile-nav-hint{position:relative}
-      .sidebar .mobile-nav-hint::before{
-        content:'';position:absolute;inset-block:-8px;right:100%;width:24px;
-        background:linear-gradient(to right,transparent,#0b0e1d);
-        pointer-events:none;
-      }
     }
     @media(max-width:360px){
       #page-home .registration-item .result-card,#page-updates .registration-item .result-card{column-gap:12px}
@@ -1023,6 +1011,37 @@
     @media(max-width:360px){
       #page-tournaments .tournament-primary-filters{grid-template-columns:minmax(0,1fr)}
     }
+    .operations{margin:16px 0;border:1px solid #393d59;border-radius:14px;padding:0 16px;background:#131728}
+    .operations>summary,.update-entry summary{cursor:pointer;padding:14px 0;font-weight:700;color:#cbbaff;font-size:14px}
+    .update-entry .update-entry-description,.growth-scroll-help,.source-card p{font-size:14px;line-height:1.7;color:#bbc7df}
+    #page-players .player-earnings strong{font-size:22px}
+    #page-players .player-blurb{display:none}
+    #page-home .hero-visual{top:50%;transform:translateY(-50%);right:0}
+    #page-home .planet::after{left:0;right:0;text-align:center}
+    @media(max-width:800px){
+      #page-home .hero-visual{right:-160px;opacity:.55;transform:translateY(-50%) scale(.66)}
+      #page-home .hero-copy{width:80%}
+    }
+    @media(max-width:480px){
+      #page-home .hero-visual{right:-206px;opacity:.4;transform:translateY(-50%) scale(.5)}
+      #page-home .hero-copy{width:100%}
+    }
+    #nav-more{display:none}
+    #nav-secondary{display:contents}
+    .match-reason{display:block;font-size:12px;color:#cdb6ff;margin-top:4px}
+    @media(max-width:640px){
+      .sidebar .brand{display:none}
+      .layout .sidebar .nav{display:grid;width:100%;max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));padding:0;gap:2px;overflow:visible}
+      .sidebar .nav button[data-short],#nav-more{min-width:0;padding:5px 0;justify-content:center;gap:4px;font-size:11px}
+      .sidebar .nav button[data-short] span{display:none}
+      .sidebar .nav button[data-short]::after{content:attr(data-short)}
+      #nav-more{display:flex}
+      #nav-more::before{content:"•••";color:#b99fff}
+      #nav-secondary{display:none}
+      #nav-more[aria-expanded=true]+#nav-secondary{display:grid;grid-template-columns:1fr 1fr;position:absolute;inset:100% 0 auto;background:#111522;padding:10px;box-shadow:0 14px 24px #0007;max-height:70vh;overflow:auto}
+      .sidebar #nav-secondary :is(button,a){flex-direction:row;justify-content:flex-start}
+      .sidebar #nav-secondary :is(button,a) span{font-size:12px}
+    }
   </style>
   <link rel="stylesheet" href="./aot-pr.css">
   <link rel="stylesheet" href="./calendar.css?v=compact-month-20261210">
@@ -1035,8 +1054,8 @@
   <link rel="stylesheet" href="./auto-sync-ui.css?v=2-new-player-backfill">
   <link rel="stylesheet" href="./participation.css?v=journey-mobile-20261210">
   <link rel="stylesheet" href="./source-rules.css?v=compact-rulebook-20261212">
-  <link rel="stylesheet" href="./discovery-ui.css?v=1">
-  <link rel="stylesheet" href="./live-tracker.css?v=compact-20261210">
+  <link rel="stylesheet" href="./discovery-ui.css?v=20261213-archive">
+  <link rel="stylesheet" href="./live-tracker.css?v=20261213-archive">
   <link rel="stylesheet" href="./results-readability.css?v=2-archive-mobile-20261210">
   <link rel="stylesheet" href="./ranking-chart-readability.css?v=1">
 </head>
@@ -1049,19 +1068,21 @@
       </div>
       <div class="nav-caption">EXPLORE</div>
       <nav class="nav" aria-label="メインナビゲーション">
-        <button type="button" data-page="home" class="active" aria-label="ダッシュボード"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>ダッシュボード</span></button>
-        <button type="button" data-page="results" aria-label="遠征結果"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4v16h16M7 15l5-5 4 3 4-7"/></svg><span>遠征結果</span></button>
-        <button type="button" data-page="search" aria-label="大会・選手をまとめて検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg><span>まとめて検索<small>SEARCH</small></span></button>
-        <button type="button" data-page="players" aria-label="プレイヤー名鑑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M2 21v-2c0-4 3-6 7-6s7 2 7 6v2M16 5a3 3 0 0 1 0 6M17 14c3 0 5 2 5 5v2"/></svg><span>プレイヤー名鑑</span></button>
-        <button type="button" data-page="compare" aria-label="選手比較"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M3 7h18"/><path d="M5 7 2 14h6L5 7ZM19 7l-3 7h6l-3-7Z"/></svg><span>選手比較<small>COMPARE</small></span></button>
+        <button type="button" data-short="ホーム" data-page="home" class="active" aria-label="ダッシュボード"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>ダッシュボード</span></button>
+        <button type="button" data-short="結果" data-page="results" aria-label="遠征結果"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4v16h16M7 15l5-5 4 3 4-7"/></svg><span>遠征結果</span></button>
+        <button type="button" data-short="検索" data-page="search" aria-label="大会・選手をまとめて検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg><span>まとめて検索<small>SEARCH</small></span></button>
+        <button type="button" data-short="名鑑" data-page="players" aria-label="プレイヤー名鑑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M2 21v-2c0-4 3-6 7-6s7 2 7 6v2M16 5a3 3 0 0 1 0 6M17 14c3 0 5 2 5 5v2"/></svg><span>プレイヤー名鑑</span></button>
+        <button type="button" data-short="比較" data-page="compare" aria-label="選手比較"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M3 7h18"/><path d="M5 7 2 14h6L5 7ZM19 7l-3 7h6l-3-7Z"/></svg><span>選手比較<small>COMPARE</small></span></button>
+        <button type="button" id="nav-more" aria-controls="nav-secondary" aria-expanded="false">その他</button>
+        <div id="nav-secondary">
         <button type="button" data-page="tournaments" aria-label="大会を探す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2c0 3 2 4 5 4M16 5h4v2c0 3-2 4-5 4M12 12v6M8 21h8M9 18h6v3"/></svg><span>大会を探す<small>TOURNAMENTS</small></span></button>
         <button type="button" data-page="live" aria-label="LIVE TRACKER"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><span>ライブトラッカー<small>LIVE TRACKER</small></span></button>
         <button type="button" data-page="calendar" aria-label="大会カレンダー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg><span>大会カレンダー<small>CALENDAR</small></span></button>
         <button type="button" data-page="updates" aria-label="更新履歴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5M12 7v5l4 2"/></svg><span>更新履歴<small>UPDATES</small></span></button>
         <a class="audit-nav" href="./verification.html" aria-label="データ検証センター"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m8 12 2.7 2.7L16.8 9"/></svg><span>データ検証センター<small>VERIFY</small></span></a>
         <button type="button" data-page="about" aria-label="参照ソース"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.3"/></svg><span>参照ソース</span></button>
+        </div>
       </nav>
-      <span class="mobile-nav-hint" aria-hidden="true"><b>↔</b>横へ</span>
       <div class="side-bottom"><div class="disclaimer">UNOFFICIAL FAN PROJECT<br>Epic Gamesとは無関係の非公式サイトです</div></div>
     </aside>
     <main class="main" id="top">
@@ -1069,11 +1090,11 @@
       <section class="section active" id="page-home">
         <div class="hero"><div class="hero-copy"><div class="mini-label"><span class="live-dot"></span> <span id="home-season-label">CH7 S5 · OVERSEAS ARCHIVE</span></div><h1>ASIA <span class="tour">ON<br>TOUR.</span></h1><p>日本・ASIA勢は、世界でどこまで戦えるのか<br><span id="home-season-description">CH7 S5の海外サーバー挑戦を記録する</span></p><small>FROM ASIA. ACROSS EVERY REGION.</small></div><div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="orbit two"></div><div class="orbit three"></div><div class="planet"></div><span class="spot a"></span><span class="spot b"></span><span class="spot c"></span></div></div>
         <button type="button" class="quick-find-home" data-page="search" aria-label="大会・選手・日付・地域をまとめて検索">⌕ 選手名・大会名から検索 <small>日付・地域でも探せます →</small></button>
-        <header class="home-group-heading" id="home-overview-heading"><p class="home-group-kicker">SEASON OVERVIEW</p><h2>遠征の概要</h2><p class="home-group-description">上部で選択した集計期間の掲載データ</p></header>
-        <div class="stats"><div class="stat"><div class="name">掲載中の遠征結果</div><div class="value"><span id="stat-results">34</span><span class="suffix">件</span></div><div class="sub">出典確認分と一部詳細未確認分</div></div><div class="stat"><div class="name">戦績掲載プレイヤー</div><div class="value"><span id="stat-players">21</span><span class="suffix">名</span></div><div class="sub">確認済みの結果がある選手</div></div><div class="stat"><div class="name">記録のある遠征先</div><div class="value"><span id="stat-regions">3</span><span class="suffix">地域</span></div><div class="sub">選択期間内で記録のある地域</div></div><div class="stat"><div class="name">大会・予選のトップ10</div><div class="value"><span id="stat-top10">3</span><span class="suffix">件</span></div><div class="sub">掲載データ内の集計（デュオは1戦績）</div></div></div>
+        <header class="home-group-heading" id="home-overview-heading"><p class="home-group-kicker">SEASON OVERVIEW</p><h2>遠征の概要</h2><p class="home-group-description">ホームで全体を把握 · 遠征結果で戦績を確認 · まとめて検索で大会と選手を横断検索 · 名鑑で個人成績を比較</p></header>
+        <div class="stats"><div class="stat"><div class="name">掲載中の遠征結果</div><div class="value"><span id="stat-results">34</span><span class="suffix">件</span></div><div class="sub">別枠の出場アーカイブを除く</div></div><div class="stat"><div class="name">戦績掲載プレイヤー</div><div class="value"><span id="stat-players">21</span><span class="suffix">名</span></div><div class="sub">確認済みの結果がある選手</div></div><div class="stat"><div class="name">記録のある遠征先</div><div class="value"><span id="stat-regions">3</span><span class="suffix">地域</span></div><div class="sub">選択期間内で記録のある地域</div></div><div class="stat"><div class="name">大会・予選のトップ10</div><div class="value"><span id="stat-top10">3</span><span class="suffix">件</span></div><div class="sub">掲載データ内の集計（デュオは1戦績）</div></div></div>
         <header class="home-group-heading" id="home-recent-heading"><p class="home-group-kicker">RECENT COMPETITION</p><h2>最近の遠征</h2><p class="home-group-description">大会開催日を基準に、直近の戦績と遠征地域を確認</p></header>
         <div class="dashboard-cols"><div class="panel"><div class="panel-header"><div><h2>最近の大会結果 <span>OVERSEAS RESULTS</span></h2><p class="home-panel-context">大会開催日が新しい順 · 掲載済みの最新3戦績</p></div><button type="button" data-page="results" class="text-link">すべて見る ↗</button></div><div class="result-list" id="latest-results"></div></div><div class="panel"><div class="panel-header"><div><h2>遠征先 <span>REGIONS</span></h2><p class="home-panel-context">地域別の掲載戦績数</p></div></div><div id="region-breakdown"></div><div class="footnote">※サイト内に登録済みの戦績のみを集計しています</div><p class="home-region-note">現行の海外競技地域は6地域（NAEを含む）。旧地域NACも含め、歴代7地域を表示しています。</p></div></div>
-        <header class="home-group-heading" id="home-performance-heading"><p class="home-group-kicker">PERFORMANCE</p><h2>選手と競技成績</h2><p class="home-group-description">個人賞金・独自PR・海外VR・注目の記録</p></header>
+        <header class="home-group-heading" id="home-performance-heading"><p class="home-group-kicker">PERFORMANCE</p><h2>選手と競技成績</h2><p class="home-group-description">AOT PRは順位・キルなどを基にした独自得点（本人確認済みの出場記録も対象）。開催枠は地域・日付・ラウンド別の大会単位。VRは掲載戦績で確認した勝利数。</p></header>
         <section class="home-showcase" aria-labelledby="home-showcase-heading">
           <div class="home-showcase-head"><div><p class="home-showcase-kicker">PLAYER FOCUS / ASIA OVERSEAS</p><h2 id="home-showcase-heading">注目の<span>プレイヤー</span></h2><p>この集計期間の確認済み個人賞金・AOT独自PR・確認済み海外VRからピックアップ</p></div><button type="button" class="text-link" data-page="players">ランキングで比較 ↗</button></div>
           <div class="home-showcase-grid" id="home-showcase-players" aria-live="polite"></div>
@@ -1108,7 +1129,7 @@
         <div id="quickfind-favorites" class="quickfind-favorites"></div>
         <div id="quickfind-results"></div>
       </section>
-      <section class="section" id="page-results"><div class="page-label">ARCHIVE / 01</div><h1 class="big-title">OVERSEAS RESULTS</h1><p class="explainer" id="archive-season-description">CH8 S1の海外大会アーカイブ。</p><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-results" type="search" placeholder="選手名・大会名を検索" aria-label="選手名や大会名で検索"></div><select id="region-filter" aria-label="遠征先で絞り込み"><option value="all">すべての地域</option><option>ME</option><option>EU</option><option>NAC</option><option>NAE</option><option>NAW</option><option>OCE</option><option>BR</option></select><select id="stage-filter" aria-label="大会区分で絞り込み"><option value="all">すべての区分</option><option value="賞金決勝">賞金決勝</option><option value="決勝">決勝</option><option value="予選">予選</option><option value="Practice決勝">Practice決勝</option><option value="Performance決勝">Performance決勝</option><option value="スキン大会">スキン大会</option><option value="参加確認">参加確認</option></select><select id="sort-results" aria-label="並び替え"><option value="date">新しい順</option><option value="oldest">古い順</option><option value="rank">順位が高い順</option><option value="kills">キル数順</option><option value="vrs">ビクロイ数が多い順</option><option value="prize">賞金額が多い順</option><option value="points">ポイントが高い順</option><option value="registered">登録が新しい順</option></select><label class="toggle"><input type="checkbox" id="prize-only"> 🏆 賞金獲得のみ</label></div><div class="panel-header"><h2>遠征結果 <span id="result-count">0件</span></h2></div><p class="prize-row-note">🏆 <strong>金色の行＝賞金獲得確定</strong>　·　「賞金決勝」は賞金獲得を意味しないため、賞金なし・未確認の戦績は別の表示にしています。</p><p class="footnote archive-count-context">ダッシュボードは掲載戦績を集計し、この一覧は重複を除いた本人ID確認済み参加記録も含めます。絞り込み条件によっても件数は異なります。</p><p class="footnote" id="unified-participation-status" aria-live="polite">本人ID確認済みの参加記録を読み込み中…</p><div id="result-pagination-top"></div><div id="result-table"></div><div id="result-pagination-bottom"></div><div class="export-tools"><button type="button" class="btn sm ghost" id="export-csv">↓ CSVを書き出し</button></div><p class="footnote">CSVには選択期間・絞り込み条件に一致する全件を出力します（表示ページに依存しません）。chapter・season・seasonId列で対象シーズンを確認できます。デュオ戦績はチーム単位で1行、賞金はチーム合計、prizePerPlayer列は各選手の金額です。本サイトは閲覧専用です。</p>
+      <section class="section" id="page-results"><div class="page-label">ARCHIVE / 01</div><h1 class="big-title">OVERSEAS RESULTS</h1><p class="explainer" id="archive-season-description">CH8 S1の海外大会アーカイブ。</p><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-results" type="search" placeholder="選手名・大会名・メモを検索" aria-label="選手名や大会名で検索"></div><select id="region-filter" aria-label="遠征先で絞り込み"><option value="all">すべての地域</option><option>ME</option><option>EU</option><option>NAC</option><option>NAE</option><option>NAW</option><option>OCE</option><option>BR</option></select><select id="stage-filter" aria-label="大会区分で絞り込み"><option value="all">すべての区分</option><option value="賞金決勝">賞金決勝</option><option value="決勝">決勝</option><option value="予選">予選</option><option value="Practice決勝">Practice決勝</option><option value="Performance決勝">Performance決勝</option><option value="スキン大会">スキン大会</option><option value="参加確認">参加確認</option></select><select id="sort-results" aria-label="並び替え"><option value="date">新しい順</option><option value="oldest">古い順</option><option value="rank">順位が高い順</option><option value="kills">キル数順</option><option value="vrs">ビクロイ数が多い順</option><option value="prize">賞金額が多い順</option><option value="points">ポイントが高い順</option><option value="registered">登録が新しい順</option></select><label class="toggle"><input type="checkbox" id="prize-only"> 🏆 賞金獲得のみ</label></div><div class="panel-header"><h2>遠征結果 <span id="result-count">0件</span></h2><small id="result-breakdown"></small></div><p class="prize-row-note">🏆 <strong>金色の行＝賞金獲得確定</strong>　·　「賞金決勝」は賞金獲得を意味しないため、賞金なし・未確認の戦績は別の表示にしています。</p><p class="footnote archive-count-context">ダッシュボードは掲載戦績を集計し、この一覧は重複を除いた本人ID確認済み参加記録も含めます。絞り込み条件によっても件数は異なります。</p><p class="footnote" id="unified-participation-status" aria-live="polite">本人ID確認済みの参加記録を読み込み中…</p><div id="result-pagination-top"></div><div id="result-table"></div><div id="result-pagination-bottom"></div><div class="export-tools"><button type="button" class="btn sm ghost" id="export-csv">↓ CSVを書き出し</button></div><p class="footnote">CSVには選択期間・絞り込み条件に一致する全件を出力します（表示ページに依存しません）。chapter・season・seasonId列で対象シーズンを確認できます。デュオ戦績はチーム単位で1行、賞金はチーム合計、prizePerPlayer列は各選手の金額です。本サイトは閲覧専用です。</p>
 
       </section>
       <section class="section" id="page-players"><div class="page-label">DATABASE / 02</div><h1 class="big-title">ASIA PLAYERS</h1><p class="explainer" id="players-season-description">選択期間の掲載選手。</p><nav class="player-section-nav" aria-label="プレイヤー名鑑のページ内移動"><button type="button" data-player-section-jump="aot-pr-title">AOT PR ↓</button><button type="button" data-player-section-jump="ranking-title">実績・賞金ランキング ↓</button><button type="button" data-player-section-jump="player-directory-title">選手カード一覧 ↓</button></nav><p class="player-count-note">AOT PRは加点対象の戦績、実績別ランキングは選択項目に対応する掲載戦績、選手名鑑は追跡対象も含む選手一覧です。集計対象が異なるため、人数・戦績数は一致しない場合があります。</p><section class="aot-pr-section" id="aot-pr-section" aria-labelledby="aot-pr-title">
@@ -1148,12 +1169,12 @@
   <div class="ranking-results"><div class="ranking-results-head"><h3 id="ranking-metric-title">個人獲得賞金</h3><p id="ranking-count" aria-live="polite" aria-atomic="true"></p></div><div class="player-prize-list" id="player-earnings-leaders" role="list" aria-labelledby="ranking-metric-title"></div><details id="ranking-unknown" class="ranking-unknown" hidden></details></div>
   <button id="ranking-more" class="btn sm ghost ranking-more" type="button" data-ranking-more hidden>さらに30名表示</button><p id="ranking-integrity" class="ranking-integrity" hidden></p>
   <p class="earnings-explainer" id="ranking-completeness">このランキングは、ASIA ON TOURに掲載されている海外大会戦績をもとに集計しています。未掲載の大会があるため、選手の実際の全成績とは異なる場合があります。公式ランキングではありません。</p>
-</section><header class="player-directory-head"><h2 id="player-directory-title" tabindex="-1">選手カード一覧</h2><p>紹介文の続きは各選手の詳細プロフィールで確認できます。</p></header><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-players" type="search" placeholder="プレイヤー名を検索" aria-label="プレイヤー名検索"></div><select id="player-sort" aria-label="プレイヤーの並び順"><option value="prize">獲得賞金順</option><option value="name">選手名順</option><option value="events">戦績件数順</option><option value="favorite">★ お気に入り優先</option></select><label class="favorite-only-toggle"><input id="favorites-only" type="checkbox"> ★ お気に入りのみ</label></div><div class="players" id="all-players"></div><div class="player-list-controls"><p id="player-list-status" class="player-list-status" role="status" aria-live="polite"></p><button id="player-more" class="btn sm ghost" type="button" hidden>さらに60名表示</button></div></section>
+</section><header class="player-directory-head"><h2 id="player-directory-title" tabindex="-1">選手カード一覧</h2><p>バッジの分数は全期間の獲得済み段階数 / 全段階数です。</p></header><div class="filterbar"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-players" type="search" placeholder="プレイヤー名を検索" aria-label="プレイヤー名検索"></div><select id="player-sort" aria-label="プレイヤーの並び順"><option value="prize">獲得賞金順</option><option value="name">選手名順</option><option value="events">戦績件数順</option><option value="favorite">★ お気に入り優先</option></select><label class="favorite-only-toggle"><input id="favorites-only" type="checkbox"> ★ お気に入りのみ</label></div><div class="players" id="all-players"></div><div class="player-list-controls"><p id="player-list-status" class="player-list-status" role="status" aria-live="polite"></p><button id="player-more" class="btn sm ghost" type="button" hidden>さらに60名表示</button></div></section>
       <section class="section" id="page-live" aria-labelledby="live-title">
         <div class="live-hero"><p class="live-kicker">ASIA ON TOUR / LIVE TRACKER · PREVIEW</p><h1 class="big-title" id="live-title">LIVE TRACKER</h1><p class="live-copy">海外大会を地域別に追跡する観戦ページ。上部の集計シーズンに関係なく、現在の大会予定を日本時間で表示します。</p><p class="live-notice">手動更新：順位表APIは管理者の操作時のみ取得（先頭最大5ページ・開催時間内・取得上限あり）。表示済みデータはページ内で読み直します。未取得の成績・賞金・参加人数を0件とは扱いません。</p></div>
+        <p class="live-source" id="live-schedule-source"></p>
         <div class="live-stats"><div class="live-stat"><span>予定上は開催中</span><strong id="live-active-count">—</strong></div><div class="live-stat"><span>今後48時間の予定</span><strong id="live-upcoming-count">—</strong></div><div class="live-stat"><span title="取得済みのASIA選手分のみ集計">ASIA勢 暫定賞金</span><strong id="live-prize-total">未取得</strong></div></div>
         <div class="live-controls"><label for="live-region-filter">地域<select id="live-region-filter"><option value="all">全海外地域</option><option>OCE</option><option>ME</option><option>EU</option><option>BR</option><option>NAC</option><option>NAE</option><option>NAW</option></select></label><span class="live-source" id="live-clock"></span></div>
-        <p class="live-source" id="live-schedule-source"></p><div class="live-controls"><a class="btn ghost" href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/live-tracker-sync.yml" target="_blank" rel="noopener noreferrer">管理者：最新順位表を取得 ↗</a><span class="live-source">GitHubで Run workflow → 確認チェック → Run workflow。取得上限・待機時間あり。</span></div>
         <div class="panel live-panel" id="live-watch-panel"><h2>お気に入り・LIVE通知 <span>WATCHLIST</span></h2>
           <p class="live-timing">名鑑から選手を登録すると、暫定順位表で優先表示。取得範囲内での参加確認・VR増加・暫定賞金の新高値をこのページで通知します。初回取得は参加確認のみ。ページを開いている間の観測であり、プッシュ通知・確定賞金ではありません。</p>
           <div class="live-watch-controls"><label for="live-watch-input">選手名</label><input id="live-watch-input" list="live-watch-names" autocomplete="off" placeholder="名鑑の選手名"><datalist id="live-watch-names"></datalist><button type="button" class="btn sm" id="live-watch-add">★ 追加</button></div>
@@ -1162,9 +1183,12 @@
         </div>
         <div class="panel live-panel"><h2>暫定賞金・キルランキング <span>LIVE LEADERS</span></h2><div id="live-leader-list"></div></div>
         <div class="panel live-panel"><h2>暫定順位表 <span>LIVE SNAPSHOT</span></h2><p id="live-refresh-health" class="live-refresh-health" role="status">更新状況を確認中…</p><p id="live-snapshot-status" class="live-source" aria-live="polite">未取得</p><div id="live-snapshot-list" class="live-list"></div></div>
-        <div class="panel live-panel"><h2>部分確認チーム・新規選手候補 <span>IDENTITY DISCOVERY</span></h2><div id="live-partial-teams" class="live-list"></div></div>
-        <div class="panel live-panel"><h2>現在の大会 <span>NOW</span></h2><div class="live-list" id="live-current-list" aria-live="polite"></div></div>
+        <div class="panel live-panel"><h2>開始済みの予定 <span>NOW</span></h2><p id="live-now-count"></p><p class="live-timing">予定上は開催中＝開始から終了予定まで。終了時刻の情報がない場合、開始から4時間未満は「進行中の可能性」、4〜6時間は「終了時刻不明」と表示します。実際の進行は未確認です。</p><div class="live-list" id="live-current-list" aria-live="polite"></div></div>
         <div class="panel live-panel"><h2>開催予定 <span>NEXT 48H</span></h2><div class="live-list" id="live-upcoming-list" aria-live="polite"></div></div>
+        <details class="operations"><summary>運営・検証 · 順位表の更新と参加候補</summary>
+        <div class="live-controls"><a class="btn ghost" href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/live-tracker-sync.yml" target="_blank" rel="noopener noreferrer">管理者：最新順位表を取得 ↗</a><span class="live-source">GitHubで Run workflow → 確認チェック → Run workflow。取得上限・待機時間あり。</span></div>
+        <div class="panel live-panel"><h2>部分確認チーム・新規選手候補 <span>IDENTITY DISCOVERY</span></h2><div id="live-partial-teams" class="live-list"></div></div>
+        </details>
         <p class="live-copy">開始・終了は保存済み大会予定に基づく表示で、実際の開催状況を保証しません。正式戦績、ランキング、称号とは分離しています。</p>
         <button type="button" class="btn ghost" data-page="calendar">大会カレンダーへ →</button>
       </section>
@@ -1178,6 +1202,8 @@
         <h1 class="big-title" id="updates-title">UPDATES<span>.</span></h1>
         <p class="explainer">新しく登録された海外戦績とサイトの改善履歴。登録日と大会開催日は異なります。</p>
 
+        <p class="explainer">大会の自動調査後、確認できた成績を掲載します。未確認の賞金は集計対象外です。</p>
+        <details class="operations"><summary>運営・検証 · 自動調査の状況と確認候補</summary>
         <section class="auto-sync-control" aria-labelledby="auto-sync-heading">
           <h2 id="auto-sync-heading">成績の自動更新 <span>AUTO SYNC</span></h2>
           <p>登録済み選手の海外大会成績を追跡する仕組みです。確認済みEpic IDと大会ウィンドウだけを対象とし、未確認の賞金は推測しません。</p>
@@ -1223,6 +1249,7 @@
           </div>
           <p class="auto-sync-warning">※ 大会データの自動取得・確認は稼働中です。未確認の賞金や予選結果は自動公開しません。公開サイトの閲覧者はGitHubへ書き込めません。</p>
         </section>
+        </details>
         <section class="updates-list-section" aria-labelledby="registration-list-title">
           <div class="section-head"><div><h2 class="section-title" id="registration-list-title">新着 <span>REGISTERED RESULTS</span></h2><p id="new-registration-count" aria-live="polite"></p></div></div>
           <div class="registration-results" id="new-entries-list"></div>
@@ -1233,24 +1260,28 @@
       </section>
       <section class="section" id="page-about" aria-labelledby="sources-title">
         <div class="page-label">REFERENCE / 03</div>
-        <div class="sources-heading"><div><h1 class="big-title" id="sources-title">SOURCES<span>.</span></h1><p>参照するソース</p></div><div class="sources-actions"><span class="sources-count" aria-hidden="true">03 LINKS + RULEBOOK</span><button type="button" id="source-rule-jump" class="source-rule-jump">🏆 大会ルールを見る ↓</button></div></div>
+        <div class="sources-heading"><div><h1 class="big-title" id="sources-title">SOURCES<span>.</span></h1><p>参照するソース</p></div><div class="sources-actions"><span class="sources-count" aria-hidden="true">04 SOURCES + RULEBOOK</span><button type="button" id="source-rule-jump" class="source-rule-jump">🏆 大会ルールを見る ↓</button></div></div>
         <div class="sources-list">
           <a class="source-card official" href="https://www.fortnite.com/competitive" target="_blank" rel="noopener noreferrer">
             <span class="source-number" aria-hidden="true">01</span>
-            <div class="source-copy"><div class="source-meta"><span class="source-category">OFFICIAL</span><span class="source-domain">fortnite.com</span></div><h2>Fortnite Competitive</h2><p>公式大会情報</p></div>
+            <div class="source-copy"><div class="source-meta"><span class="source-category">OFFICIAL</span><span class="source-domain">fortnite.com</span></div><h2>Fortnite Competitive</h2><p>公式の大会日程・規則・順位表を確認</p></div>
             <span class="source-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
           </a>
           <a class="source-card events" href="https://fortnitetracker.com/events?region=ASIA" target="_blank" rel="noopener noreferrer">
             <span class="source-number" aria-hidden="true">02</span>
-            <div class="source-copy"><div class="source-meta"><span class="source-category">EVENTS</span><span class="source-domain">fortnitetracker.com</span></div><h2>Fortnite Tracker</h2><p>ASIA大会一覧</p></div>
+            <div class="source-copy"><div class="source-meta"><span class="source-category">EVENTS</span><span class="source-domain">fortnitetracker.com</span></div><h2>Fortnite Tracker</h2><p>大会結果と選手プロフィールを照合</p></div>
             <span class="source-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
           </a>
           <a class="source-card rankings" href="https://fortnitetracker.com/events/powerrankings?country=JP&platform=pc&region=ASIA&time=year" target="_blank" rel="noopener noreferrer">
             <span class="source-number" aria-hidden="true">03</span>
-            <div class="source-copy"><div class="source-meta"><span class="source-category">RANKINGS</span><span class="source-domain">fortnitetracker.com</span></div><h2>Fortnite Tracker</h2><p>ASIAパワーランキング</p></div>
+            <div class="source-copy"><div class="source-meta"><span class="source-category">RANKINGS</span><span class="source-domain">fortnitetracker.com</span></div><h2>Fortnite Tracker</h2><p>ASIAの活動状況を調べる参考資料。AOT PRは当サイト独自の集計です。</p></div>
             <span class="source-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
           </a>
         </div>
+        <article class="source-card events" style="margin-top:14px">
+          <span class="source-number" aria-hidden="true">04</span>
+          <div class="source-copy"><div class="source-meta"><span class="source-category">API</span></div><h2>Osirion</h2><p>過去の開催枠と順位表の収集、LIVEの暫定成績に使用。取得範囲外の結果や賞金は未確認です。</p></div>
+        </article>
         <section class="source-rules" id="source-rules" aria-labelledby="source-rules-title">
           <div class="source-rules-header">
             <div>
@@ -1287,17 +1318,17 @@
   <script src="./achievements.js?v=8-dual-world-triple-vr-20261107" defer></script>
   <script src="./growth.js?v=axis-picker-20261210" defer></script>
   <script src="./player-style.js?v=all-time-five-axis-20261209" defer></script>
-  <script src="./player-style-view.js?v=evidence-first-20261210" defer></script>
+  <script src="./player-style-view.js?v=20261213-archive" defer></script>
   <script src="./compare.js?v=s44-nae-20261206" defer></script>
   <script src="./tracker-summary.js?v=tracker-basics-v1-20261110" defer></script>
-  <script src="./participation-ui.js?v=journey-mobile-20261210" defer></script>
+  <script src="./participation-ui.js?v=20261213-archive" defer></script>
   <script src="./profile-layout.js?v=profile-stats-clarity-20261210" defer></script>
-  <script src="./discovery.js?v=s44-nae-20261206" defer></script>
-  <script src="./discovery-ui.js?v=1" defer></script>
-  <script src="./live-tracker.js?v=compact-manual-20261210" defer></script>
+  <script src="./discovery.js?v=20261213-archive" defer></script>
+  <script src="./discovery-ui.js?v=20261213-archive" defer></script>
+  <script src="./live-tracker.js?v=20261213-archive" defer></script>
   <script src="./team-chemistry.js?v=1" defer></script>
   <script src="./calendar-art-policy.js?v=kung-fu-panda-20261211" defer></script>
-  <script src="./app.js?v=post-malone-reload-single-20261211" defer></script>
+  <script src="./app.js?v=20261213-archive" defer></script>
   <script src="./auto-sync-ui.js?v=5-new-player-backfill" defer></script>
   <script src="./source-rules.js?v=compact-rulebook-20261212" defer></script>
 </body>

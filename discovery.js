@@ -52,7 +52,7 @@
     const saved=new Set(favorites);
     return [...counts].map(([name,records])=>({name,records,favorite:saved.has(name)}))
       .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||b.records-a.records||a.name.localeCompare(b.name,'ja'))
-      .slice(0,Math.max(0,Math.min(30,Number.isSafeInteger(limit)?limit:12)));
+      .slice(0,Math.max(0,Math.min(allowed.size,Number.isSafeInteger(limit)?limit:12)));
   }
   function sanitizeFavorites(value,known){
     const allowed=new Set((known||[]).map(x=>typeof x==='string'?x:x?.name).filter(Boolean));

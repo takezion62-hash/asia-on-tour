@@ -16,7 +16,7 @@ test('verification computes integrity results once per refresh; tab/search/page 
   replaceChildren(...nodes){this.children=nodes}
   fire(type,value){const handler=this.listeners.get(type);assert.ok(handler,this.id+' '+type);handler({target:{value}})}
  }
- for(const id of ['audit-last-check','audit-data-date','audit-items','audit-summary','audit-pagination',
+ for(const id of ['audit-details','audit-last-check','audit-data-date','audit-items','audit-summary','audit-pagination',
    'audit-prev','audit-next','audit-selected-count','audit-copy-ids','audit-refresh','audit-loading',
    'audit-search','audit-region','audit-year','audit-tournament','audit-triage','audit-groups',...['queue','duplicate','error','unmapped'].map(x=>'metric-'+x)])pageElements.set(id,new Element(id));
  for(const key of ['queue','duplicates','errors','unmapped','coverage','history']){

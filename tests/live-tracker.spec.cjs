@@ -31,6 +31,7 @@ test('LIVE TRACKER deep link, region filter, truthful empty data and navigation'
  await expect(page.locator('.live-compact-panel').filter({has:page.locator('#live-snapshot-list')})).toBeVisible();
  await expect(page.locator('#live-current-list')).toContainText('未取得');
  await expect(page.locator('#live-active-count')).toHaveText('0');
+ await expect(page.locator('#live-now-count')).toContainText('計2件 · 予定上は開催中 0件 / 進行中の可能性 1件 / 終了時刻不明 1件');
  await page.locator('#live-region-filter').selectOption('EU');
  await expect(page.locator('#live-upcoming-count')).toHaveText('1');
  await expect(page.locator('#live-upcoming-list')).not.toContainText('OCE Preview Cup');
@@ -38,6 +39,7 @@ test('LIVE TRACKER deep link, region filter, truthful empty data and navigation'
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await page.locator('.nav [data-page="home"]').click();
  await expect(page.locator('#page-home')).toBeVisible();
+ if(page.viewportSize().width<=640)await page.locator('#nav-more').click();
  await page.locator('.nav [data-page="live"]').click();
  await expect(page.locator('#page-live')).toBeVisible();
  expect(providerRequests).toEqual([]);expect(errors).toEqual([]);
@@ -131,6 +133,7 @@ test('one verified ASIA player displays two unconfirmed teammates and separate p
  await page.goto('/#live');
  await expect(page.locator('#live-snapshot-list')).toContainText('1/3人確認');
  await expect(page.locator('#live-snapshot-list')).toContainText('Unconfirmed B');
+ await page.locator('#page-live .operations>summary').click();
  const panel=page.locator('#live-partial-teams');
  await expect(panel).toContainText('Finished Mixed Fixture');
  await panel.locator('details').filter({hasText:'Finished Mixed Fixture'}).locator('summary').click();
