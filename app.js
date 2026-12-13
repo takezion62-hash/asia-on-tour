@@ -808,8 +808,31 @@
       // ISO representations with and without milliseconds can denote the same instant.
       const history=calendarHistoryCache.get(filters.month)||[];
       const slot=e=>JSON.stringify([e.eventId,e.region,Date.parse(e.startUtc)]);
-      const knownStarts=new Set(history.filter(e=>e.eventId&&Number.isFinite(Date.parse(e.startUtc))).map(slot));
-      return [...history.map(e=>({...e,historic:true})),...siteData.schedule.sessions].map(e=>{
+      // Only reconcile an unambiguous event/region/start match. Keep the
+      // archived window ID and official URL; use schedule display metadata
+      // to fill gaps, not to overwrite confirmed historical stages.
+      const schedule=siteData.schedule.sessions;
+      const groups=list=>{
+        const map=new Map();
+        for(const e of list){
+          if(!e?.eventId||!Number.isFinite(Date.parse(e.startUtc))||e.timeConfirmed===false)continue;
+          const key=slot(e);if(!map.has(key))map.set(key,[]);map.get(key).push(e);
+        }
+        return map;
+      };
+      const historyByStart=groups(history),scheduleByStart=groups(schedule),consumed=new Set();
+      const archived=history.map(e=>{
+        const key=slot(e),matches=scheduleByStart.get(key)||[];
+        const p=matches.length===1&&historyByStart.get(key)?.length===1?matches[0]:null;
+        if(!p||p.seasonId!==e.seasonId||p.dateJst!==e.dateJst||
+          (p.tournamentId&&e.tournamentId&&p.tournamentId!==e.tournamentId)||
+          (p.sourceWindowId&&e.sourceWindowId&&p.sourceWindowId!==e.sourceWindowId)||
+          (p.endUtc&&e.endUtc&&Date.parse(p.endUtc)!==Date.parse(e.endUtc)))return {...e,historic:true};
+        consumed.add(p);
+        return {...e,historic:true,rewardType:e.rewardType||p.rewardType,
+          round:e.round==='ラウンド詳細未確認'&&p.round?p.round:e.round};
+      });
+      return [...archived,...schedule.filter(e=>!consumed.has(e))].map(e=>{
         if(!e)return e;
         e=playStationCalendarStage(e);
         if(e.tournamentId==='ch8s1-reload-duos-cash-cup'&&e.eventId==='S44_ReloadDuosCashCup'&&e.stage==='単一ラウンド'){
@@ -824,7 +847,6 @@
         if(!e||!validCalendarDate(e.dateJst)||!e.dateJst.startsWith(filters.month+'-'))return false;
         const historic=e.historic;
         if(!historic&&e.seasonId!==siteData.schedule.seasonId)return false;
-        if(!historic&&knownStarts.has(slot(e)))return false;
         const cateCosmeticCup=e.series==='skin-cup'&&['S44_ChampionCateMeowdyFNCSCup','S44_ChampionCateMeowdyFNCSCup_ZB','S44_ChampionCateMeowdyFNCSCup_Mobile'].includes(e.eventId);
         if(!regions.includes(e.region)||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
         if((filters.region!=='all'&&e.region!==filters.region)
@@ -980,7 +1002,7 @@
         const artId=calendarArtId(e),sameOfficial=calendarSameOfficialEvent(artId,link);
         const art=calendarArtMarkup(artId,true,sameOfficial?link:null);
         const combinedLink=sameOfficial&&art.includes('calendar-art-credit');
-        return '<article class="calendar-upcoming-event'+(historic?' is-history':'')+'" data-scheduled-id="'+escape(e.id)+'">'
+        return '<article class="calendar-upcoming-event'+(historic?' is-history':'')+'" data-scheduled-id="'+escape(e.id)+'" data-calendar-event-id="'+escape(e.eventId||'')+'" data-calendar-origin="'+(historic?'history':'schedule')+'">'
           +'<div class="calendar-event-top"><span class="calendar-event-tag '+(historic?'is-history':'is-upcoming')+'">'+status+'</span>'
           +'<span class="calendar-event-tag is-region">'+escape(e.region)+'</span>'
           +'<span class="calendar-event-tag">'+escape(e.stage)+'</span>'
