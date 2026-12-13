@@ -327,3 +327,29 @@ test('saved-only recheck is measured without inheriting old provider traffic',()
  assert.equal(v.mode,'saved-recheck');assert.equal(v.oldPublished,1);assert.equal(v.providerRequests,null);
  assert.equal(v.scannedPages,null);assert.equal(v.savedRecheck.checked,1);
 });
+
+test('invalid optional history yield does not discard verified scan additions or checkpoints',()=>{
+ const x=scenario('history'),s='history-sync-status.json',k='history-sync-scan.json';
+ const prior={version:1,scope:'regular-history-leaderboards',runs:[]};
+ x.latest.docs[s].historyYield=prior;
+ x.scanned.docs[s].historyYieldObservation={measuredAt:x.scanned.docs[k].checkedAt,windows:[{
+  key:'e/w',tournamentId:'s43-solo-vc',region:'NAC',series:'victory-cup',seasonId:'S43',attempted:1,scanned:1,candidateIds:['missing']
+ }]};
+ const out=mergeSnapshots('history',x.base,x.scanned,x.latest);
+ assert.equal(out.report.appended,1);
+ assert.deepEqual(out.docs['results.json'].at(-1),x.row);
+ assert.equal(out.docs[k].windows['e/w'].nextPage,2);
+ assert.deepEqual(out.docs[s].historyYield,prior);
+ assert.equal(out.docs[s].historyYieldHealth.state,'degraded');
+ assert.match(out.docs[s].historyYieldHealth.message,/outside checkpoint/);
+ assert.equal(out.docs[s].historyYieldObservation,undefined);
+ // Mandatory source guard must still reject a changed approval input.
+ const bad=clone(x.scanned);bad.sources.rules='changed';
+ assert.throws(()=>mergeSnapshots('history',x.base,bad,x.latest));
+ // A subsequent actual valid observation clears the advisory error.
+ const next=clone(x.scanned),latest=clone(x.latest);
+ latest.docs[s].historyYieldHealth=out.docs[s].historyYieldHealth;
+ next.docs[s].historyYieldObservation.windows[0].candidateIds=[];
+ const recovered=mergeSnapshots('history',x.base,next,latest);
+ assert.equal(recovered.docs[s].historyYieldHealth.state,'ok');
+});
