@@ -100,18 +100,32 @@ function validateOriginal(row,checkpoint,window,catalog,players){
     window.region!==row.region||window.tournamentId!==row.tournamentId||window.seasonId!==row.seasonId)throw Error('大会カレンダーの公式開催枠と一致しません: '+row.id);
   return {eventId,windowId,source:row.source};
 }
+// Cross-feed differences are evidence conflicts, not a reason to stop
+// unrelated approvals. Keep both original queues intact; direct selection
+// of any conflicting ID still fails closed. Iteration yields safe IDs only.
+class ReviewCandidateMap extends Map{
+  constructor(entries,conflicts){super(entries);this.conflicts=conflicts;}
+  assertAvailable(id){if(this.conflicts.has(id))throw Error('直近と過去の同じIDで内容が衝突: '+id);}
+  get(id){this.assertAvailable(id);return super.get(id);}
+  has(id){this.assertAvailable(id);return super.has(id);}
+}
 function candidatesFor(db){
-  const out=new Map();
+  const out=new Map(),conflicts=new Set();
   for(const origin of ['auto','history']){
     const data=db.reviews?.[origin];
     if(!Array.isArray(data?.proposals))throw Error(origin+'確認待ちファイルが不正です');
     for(const item of data.proposals){
       if(!item?.id)throw Error('候補IDが未設定');
-      if(out.has(item.id)&&!equalCandidate(out.get(item.id).row,item))throw Error('直近と過去の同じIDで内容が衝突: '+item.id);
+      if(conflicts.has(item.id))continue;
+      if(out.has(item.id)&&(!equalCandidate(out.get(item.id).row,item)||
+          !exactArray(out.get(item.id).row.teamAccountIds,item.teamAccountIds))){
+        conflicts.add(item.id);out.delete(item.id);continue;
+      }
       if(!out.has(item.id))out.set(item.id,{origin,row:item});
     }
   }
-  return out;
+  if(conflicts.size)console.warn('AOT_REVIEW_EVIDENCE_CONFLICT '+JSON.stringify([...conflicts].sort()));
+  return new ReviewCandidateMap(out,conflicts);
 }
 
 function apply(db,input){
