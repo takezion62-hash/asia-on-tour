@@ -126,3 +126,28 @@ test('bounded selection, different statuses and exact reviewed IDs are enforced'
  assert.equal(p.selected,1);assert.equal(p.published.length,1);
  assert.equal(p.next.reviews.auto.proposals.length,1);
 });
+
+test('explicit batch includes cross-feed conflict as held, not missing or publishable',()=>{
+ const db=fixture(),id='auto-s42-aaaaaaaaaaaa',other='auto-s42-bbbbbbbbbbbb';
+ db.reviews.history.proposals.push({...db.reviews.auto.proposals[0],rank:59});
+ const before=JSON.stringify(db);
+ const p=reviewBatch(db,{ids:[id,other],runId:'conflict-isolated',timestamp:at});
+ assert.equal(p.selected,2);
+ assert.equal(p.published.length,1);
+ assert.equal(p.published[0].id,other);
+ assert.equal(p.held.length,1);
+ assert.equal(p.held[0].id,id);
+ assert.match(p.held[0].reason,/内容が衝突/);
+ assert.equal(p.next.reviews.auto.proposals.find(x=>x.id===id).rank,60);
+ assert.equal(p.next.reviews.history.proposals.find(x=>x.id===id).rank,59);
+ assert.equal(p.next.reviewed.entries.some(x=>x.id===id),false);
+ assert.equal(JSON.stringify(db),before);
+ const only=reviewBatch(db,{ids:[id],runId:'conflict-only',timestamp:at});
+ assert.equal(only.selected,1);assert.equal(only.published.length,0);
+ assert.equal(only.held.length,1);
+ assert.throws(()=>reviewBatch(db,{ids:[id,'missing']}),/no longer pending/);
+ const auto=reviewBatch(db,{runId:'conflict-auto',timestamp:at});
+ assert.equal(auto.selected,5);
+ assert.ok(auto.held.some(x=>x.id===id));
+ assert.equal(auto.published.some(x=>x.id===id),false);
+});
