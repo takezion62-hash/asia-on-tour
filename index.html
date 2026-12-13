@@ -1135,20 +1135,21 @@
 
       </section>
       <section class="section" id="page-players"><div class="page-label">DATABASE / 02</div><h1 class="big-title">ASIA PLAYERS</h1><p class="explainer" id="players-season-description">選択期間の掲載選手。</p><nav class="player-section-nav" aria-label="プレイヤー名鑑のページ内移動"><button type="button" data-player-section-jump="aot-pr-title">AOT PR ↓</button><button type="button" data-player-section-jump="ranking-title">実績・賞金ランキング ↓</button><button type="button" data-player-section-jump="player-directory-title">選手カード一覧 ↓</button></nav><p class="player-count-note">AOT PRは加点対象の戦績、実績別ランキングは選択項目に対応する掲載戦績、選手名鑑は追跡対象も含む選手一覧です。集計対象が異なるため、人数・戦績数は一致しない場合があります。</p><section class="aot-pr-section" id="aot-pr-section" aria-labelledby="aot-pr-title">
-  <header class="aot-pr-head"><div><p class="aot-pr-kicker">ASIA ON TOUR / AOT PR v1.12</p><h2 id="aot-pr-title" tabindex="-1">海外遠征 POWER RANKING</h2></div></header>
+  <header class="aot-pr-head"><div><p class="aot-pr-kicker">ASIA ON TOUR / AOT PR v1.13</p><h2 id="aot-pr-title" tabindex="-1">海外遠征 POWER RANKING</h2></div></header>
   <p class="aot-pr-note">海外大会への挑戦・順位・キル・明記された予選突破・確認済み賞金獲得に加え、承認掲載された参加確認と出場アーカイブの本人確認済み参加・順位・キルを安全に合算するサイト独自のポイントです。公式の実力順位ではありません。</p>
   <div class="aot-pr-regions" role="group" aria-label="AOT PR開催地域">
     <button type="button" data-aot-pr-region="all" aria-pressed="true">ALL</button>
     <button type="button" data-aot-pr-region="ME" aria-pressed="false">ME</button>
     <button type="button" data-aot-pr-region="EU" aria-pressed="false">EU</button>
     <button type="button" data-aot-pr-region="NAC" aria-pressed="false">NAC</button>
+    <button type="button" data-aot-pr-region="NAE" aria-pressed="false">NAE</button>
     <button type="button" data-aot-pr-region="NAW" aria-pressed="false">NAW</button>
     <button type="button" data-aot-pr-region="OCE" aria-pressed="false">OCE</button>
     <button type="button" data-aot-pr-region="BR" aria-pressed="false">BR</button>
   </div>
   <p class="aot-pr-status" id="aot-pr-status" aria-live="polite"></p>
   <ol class="aot-pr-list" id="aot-pr-leaders"></ol>
-  <details class="player-pr-rules"><summary>計算式・集計ルール</summary><p class="aot-pr-method">計算：参加10pt＋順位100/√順位＋形式別キル加点（上限25pt）＋予選突破ボーナス（確認済み1開催枠につき10pt）＋確認済み賞金獲得ボーナス。通常ポイントは大会・ラウンド・地域倍率、予選突破・賞金ボーナスは地域倍率のみ適用。予選・決勝を別々に評価し、参加pt・突破ボーナスは同じ開催枠で重複させません。予選突破ボーナスは確認済みの突破・通過明記、公式の通過順位以内のRound 1、確認済み決勝進出記録、または出典を検証した決勝ラウンド実績が対象です。異なる日付の予選と決勝でも同じ開催枠なら重複加算しません。承認掲載された参加確認・出場アーカイブの出場確認・通過圏外は基本PRのみ（未確定ラウンドは保守的な0.35倍）、突破・賞金・スキン報酬のボーナスなし。同一選手・大会・開催枠の正式掲載戦績がある場合はアーカイブ側を重複加点しません。</p></details>
+  <details class="player-pr-rules"><summary>計算式・集計ルール</summary><p class="aot-pr-method">計算：参加10pt＋順位100/√順位＋形式別キル加点（上限25pt）＋予選突破ボーナス（確認済み1開催枠につき10pt）＋確認済み賞金獲得ボーナス。通常ポイントは大会・ラウンド・地域倍率、予選突破・賞金ボーナスは地域倍率のみ適用。地域倍率：EU 1.4、BR 1.3、NAC・NAE 1.2、ME・OCE 1.1、NAW 1.0。NACとNAEの戦績は別地域として集計します。予選・決勝を別々に評価し、参加pt・突破ボーナスは同じ開催枠で重複させません。予選突破ボーナスは確認済みの突破・通過明記、公式の通過順位以内のRound 1、確認済み決勝進出記録、または出典を検証した決勝ラウンド実績が対象です。異なる日付の予選と決勝でも同じ開催枠なら重複加算しません。承認掲載された参加確認・出場アーカイブの出場確認・通過圏外は基本PRのみ（未確定ラウンドは保守的な0.35倍）、突破・賞金・スキン報酬のボーナスなし。同一選手・大会・開催枠の正式掲載戦績がある場合はアーカイブ側を重複加点しません。</p></details>
 </section><section class="earnings-feature performance-ranking" aria-labelledby="ranking-title">
   <div class="earnings-head"><div><h2 id="ranking-title" tabindex="-1">地域別・実績別ランキング</h2><p id="ranking-season-description"></p></div><div class="earnings-total"><small>条件内の確認済み個人賞金</small><span id="player-earnings-sum">$0</span></div></div>
   <div class="ranking-platforms" role="group" aria-label="大会プラットフォーム部門">
@@ -1315,7 +1316,7 @@
   </div>
 
   <script src="./rankings.js?v=s44-nae-20261206" defer></script>
-  <script src="./aot-pr.js?v=1.12.0" defer></script>
+  <script src="./aot-pr.js?v=1.13.0" defer></script>
   <script src="./participation-pr.js?v=s44-nae-20261206" defer></script>
   <script src="./achievements.js?v=8-dual-world-triple-vr-20261107" defer></script>
   <script src="./growth.js?v=axis-picker-20261210" defer></script>
