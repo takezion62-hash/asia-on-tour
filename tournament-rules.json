@@ -4891,5 +4891,159 @@
         }
       ]
     }
-  ]
+  ],
+  "aotPrEvidence": {
+    "version": "1.0.0",
+    "description": "既存AOT PR v1.13.4の証拠認定範囲。通常の自動承認ルールとは別の明示的許可リスト。advanceFromOfficial は同一大会の rules.advance を参照。新規大会への自動適用なし。",
+    "policies": {
+      "ch7s3-solo-victory-cup": {
+        "season": "S41",
+        "legacyCutoffSeasons": [
+          "S41",
+          "S42"
+        ],
+        "finalProof": null,
+        "advanceFromOfficial": true
+      },
+      "ch7s4-solo-victory-cup": {
+        "season": "S42",
+        "legacyCutoffSeasons": [
+          "S41",
+          "S42"
+        ],
+        "finalProof": "round-two",
+        "advanceFromOfficial": true
+      },
+      "ch7s3-solo-reload-victory-cup": {
+        "season": "S41",
+        "legacyCutoffSeasons": [
+          "S41",
+          "S42"
+        ],
+        "finalProof": "reload-day",
+        "advanceFromOfficial": true
+      },
+      "ch7s4-solo-reload-victory-cup": {
+        "season": "S42",
+        "legacyCutoffSeasons": [
+          "S41",
+          "S42"
+        ],
+        "finalProof": "round-two",
+        "advanceFromOfficial": true
+      },
+      "ch7s4-console-zero-build-solo-victory-cup": {
+        "season": "S42",
+        "finalProof": "round-two",
+        "advanceFromOfficial": true
+      },
+      "ch7s4-reload-duos-victory-cup": {
+        "season": "S42",
+        "finalProof": "round-two",
+        "advanceFromOfficial": true
+      },
+      "ch7s4-reload-zero-build-duos-cash-cup": {
+        "season": "S42",
+        "advance": {
+          "EU": 20,
+          "NAC": 20,
+          "NAW": 20,
+          "ME": 20,
+          "OCE": 20,
+          "BR": 20
+        },
+        "finalProof": "round-two",
+        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-zero-build-reload-cash-cups-chapter-7-season-4-official-rules"
+      },
+      "ch7s4-fncs-division-1-practice": {
+        "season": "S42",
+        "advance": {
+          "EU": 50,
+          "NAC": 50,
+          "NAW": 50,
+          "ME": 50,
+          "OCE": 50,
+          "BR": 50
+        },
+        "finalProof": "fncs-week",
+        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fncs-practice-cups-chapter-7-season-4-official-rules"
+      },
+      "ch7s4-performance-evaluation": {
+        "season": "S42",
+        "advance": {
+          "EU": 50,
+          "NAC": 50,
+          "NAW": 50,
+          "ME": 50,
+          "OCE": 50,
+          "BR": 50
+        },
+        "finalProof": "round-two",
+        "source": "https://www.fortnite.com/competitive/events/S42_PerformanceEvaluation/"
+      },
+      "ch7s4-performance-evaluation-trios": {
+        "season": "S42",
+        "advance": {
+          "EU": 33,
+          "NAC": 33,
+          "NAW": 33,
+          "ME": 33,
+          "OCE": 33,
+          "BR": 33
+        },
+        "finalProof": "round-two",
+        "source": "https://www.fortnite.com/competitive/events/S42_PerformanceEvaluationTrios/"
+      },
+      "ch7s4-playstation-nickeh30-icon-cup": {
+        "season": "S42",
+        "advance": {
+          "EU": 100,
+          "NAC": 100,
+          "NAW": 100,
+          "ME": 100,
+          "OCE": 100,
+          "BR": 100
+        },
+        "finalProof": "mixed",
+        "mixed": {
+          "season": "S42",
+          "root": "S42_PSNickEh30",
+          "rates": {
+            "EU": 1500,
+            "NAC": 1000,
+            "NAW": 500,
+            "BR": 500,
+            "ME": 250,
+            "OCE": 250
+          }
+        },
+        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/playstation-nick-eh-30-cup"
+      },
+      "ch7s2-playstation-clix-cup-br": {
+        "season": "S40",
+        "advance": {
+          "EU": 100,
+          "NAC": 100,
+          "NAW": 100,
+          "ME": 100,
+          "OCE": 100,
+          "BR": 100
+        },
+        "finalProof": "mixed",
+        "mixed": {
+          "season": "S40",
+          "root": "S40_PlayStationCupClix",
+          "rates": {
+            "EU": 750,
+            "NAC": 750,
+            "NAW": 250,
+            "BR": 250,
+            "ME": 250,
+            "OCE": 250
+          }
+        },
+        "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/playstation-clix-cup-official-rules"
+      }
+    }
+  }
 }

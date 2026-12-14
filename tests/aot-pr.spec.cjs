@@ -314,3 +314,38 @@ test('第7段階：独立した効率ランキング・判明枠のみの決勝�
   await expect(page.locator('.aot-efficiency-profile')).toContainText('対象予選 3枠');
   await noOverflow(page);
 });
+
+test('第9段階：調査対象順位表の地域・シーズン・シリーズ別カバレッジ', async ({page})=>{
+  await fixture(page,[record('coverage-fixture')]);
+  const bucket=(total,completed)=>({total,completed,pending:total-completed});
+  const coverage={total:10,completed:4,notStarted:3,partial:2,retryWaiting:1,retryDue:0,remaining:6,
+    byRegion:{NAE:bucket(3,1),NAW:bucket(7,3)},
+    bySeason:{S44:bucket(3,1),S42:bucket(7,3)},
+    bySeries:{'victory-cup':bucket(5,3),'icon-cup':bucket(5,1)}};
+  await page.route('**/history-sync-status.json',route=>route.fulfill({json:{version:1,scope:'history',checkedAt:'2026-12-14T10:00:00Z',fromDate:'2023-01-01',toDate:'2026-12-14',coverage}}));
+  await page.route('**/history-sync-review.json',route=>route.fulfill({json:{version:1,proposals:[]}}));
+  await open(page);
+  const panel=page.locator('#aot-coverage');
+  await panel.locator(':scope > summary').click();
+  await expect(panel.locator('.aot-coverage-summary')).toHaveText('4 / 10枠 · 40.0%');
+  for(const [label,name,value] of [['地域別','NAE','1 / 3枠 · 33.3%'],['シーズン別','S42','3 / 7枠 · 42.9%'],['大会シリーズ別','Victory Cup','3 / 5枠 · 60.0%']]){
+    const box=panel.locator('details').filter({has:page.getByText(label,{exact:true})});
+    await box.locator('summary').click();
+    await expect(box.locator('.aot-coverage-row').filter({hasText:name})).toContainText(value);
+  }
+  await expect(panel).toContainText('全戦績を網羅した割合ではありません');
+  await noOverflow(page);
+});
+test('第9段階：旧調査スナップショットの不足する内訳は推測しない',async({page})=>{
+  await fixture(page,[record('old-coverage-fixture')]);
+  await page.route('**/history-sync-status.json',route=>route.fulfill({json:{version:1,scope:'history',coverage:{total:10,completed:4,byRegion:{NAW:{total:10,completed:4,pending:6}}}}}));
+  await page.route('**/history-sync-review.json',route=>route.fulfill({json:{version:1,proposals:[]}}));
+  await open(page);
+  const panel=page.locator('#aot-coverage');
+  await panel.locator(':scope > summary').click();
+  await expect(panel.locator('.aot-coverage-summary')).toContainText('40.0%');
+  const season=panel.locator('details').filter({has:page.getByText('シーズン別',{exact:true})});
+  await season.locator('summary').click();
+  await expect(season).toContainText('内訳未確認');
+  await expect(season.locator('progress')).toHaveCount(0);
+});

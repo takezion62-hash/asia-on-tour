@@ -1061,3 +1061,22 @@ test('Stage 8 rule registry preserves approved regional cutoffs and official mas
   assert.deepEqual(rules.get('ch7s4-playstation-nickeh30-icon-cup').mixed.rates,{EU:1500,NAC:1000,NAW:500,BR:500,ME:250,OCE:250});
   assert.deepEqual(rules.get('ch7s2-playstation-clix-cup-br').mixed.rates,{EU:750,NAC:750,NAW:250,BR:250,ME:250,OCE:250});
 });
+
+test('Stage 8B canonical rule master generates exact PR snapshot without extending evidence scope',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const generator=require('../scripts/build-aot-pr-rules.cjs');
+  const master=require('../tournament-rules.json');
+  const snapshot=require('../aot-pr-rules.js');
+  assert.equal(Object.values(master.aotPrEvidence.policies).filter(p=>p.advanceFromOfficial===true).length,6);
+  assert.deepEqual(generator.resolvePolicies(master),snapshot.policies);
+  assert.equal(generator.build(master),fs.readFileSync(path.join(__dirname,'../aot-pr-rules.js'),'utf8'));
+  const modified=JSON.parse(JSON.stringify(master));
+  const policy=modified.aotPrEvidence.policies['ch7s4-solo-reload-victory-cup'];
+  const rule=modified.rules.find(r=>r.id==='ch7s4-solo-reload-victory-cup');
+  assert.equal(policy.advance,undefined);
+  rule.advance.NAW=321;
+  assert.equal(generator.resolvePolicies(modified)['ch7s4-solo-reload-victory-cup'].advance.NAW,321);
+  delete rule.advance.NAW;
+  assert.throws(()=>generator.resolvePolicies(modified),/Invalid PR evidence/);
+  assert.equal(snapshot.get('ch8s1-performance-evaluation-trios'),null);
+});

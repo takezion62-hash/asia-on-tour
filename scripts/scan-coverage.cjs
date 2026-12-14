@@ -8,14 +8,16 @@ function classifyWindow(w,cp={},now=Date.now()){
 }
 function scanCoverage(windows,state,now=Date.now()){
  if(!Array.isArray(windows)||!state||!state.windows||typeof state.windows!=='object')throw Error('Invalid scan coverage input');
- const counts={completed:0,notStarted:0,partial:0,retryWaiting:0,retryDue:0},byRegion={},byYear={};
+ const counts={completed:0,notStarted:0,partial:0,retryWaiting:0,retryDue:0},byRegion={},byYear={},bySeason={},bySeries={};
  const keys=new Set(),missing=[];
  for(const w of windows){
   if(!w?.key||keys.has(w.key))throw Error('Duplicate/missing discovered scan window');
   keys.add(w.key);
   const cp=state.windows[w.key]||{},status=classifyWindow(w,cp,now);
   counts[status]++;
-  for(const [map,key] of [[byRegion,w.region||'unknown'],[byYear,String(w.dateJst||'unknown').slice(0,4)]]){
+  const season=/^S\d+$/.test(w.seasonId||'')?w.seasonId:'unknown';
+  const series=typeof w.series==='string'&&/^[a-z0-9-]+$/.test(w.series)?w.series:'unknown';
+  for(const [map,key] of [[byRegion,w.region||'unknown'],[byYear,String(w.dateJst||'unknown').slice(0,4)],[bySeason,season],[bySeries,series]]){
    const bucket=map[key]||(map[key]={total:0,completed:0,pending:0});
    bucket.total++;bucket[status==='completed'?'completed':'pending']++;
   }
@@ -32,7 +34,7 @@ function scanCoverage(windows,state,now=Date.now()){
  return {total:windows.length,...counts,remaining:windows.length-counts.completed,
   retryCount:counts.retryWaiting+counts.retryDue,
   completionPercent:windows.length?Math.round(counts.completed*1000/windows.length)/10:100,
-  byRegion,byYear,outsideScopeCheckpoints:Object.keys(state.windows).filter(k=>!keys.has(k)).length,
+  byRegion,byYear,bySeason,bySeries,outsideScopeCheckpoints:Object.keys(state.windows).filter(k=>!keys.has(k)).length,
   samples:missing.slice(0,12)};
 }
 module.exports={classifyWindow,scanCoverage};

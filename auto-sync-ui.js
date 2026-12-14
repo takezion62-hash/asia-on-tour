@@ -28,6 +28,47 @@
     note.textContent='未調査のページと、公式ルール・本人確認が必要な候補を区別して表示しているょ';
     box.append(note);root.append(box);
   }
+  const seriesLabels={'victory-cup':'Victory Cup','cash-cup':'Cash Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','skin-cup':'スキン大会','icon-cup':'Icon Cup','override-series':'Override','unreal-cup':'Unreal Cup','playstation-cup':'PlayStation Cup','test-cup':'Test Cup','ranked-cup':'Ranked Cup','mobile-series':'Mobile Series','unknown':'分類未確認'};
+  const countOk=n=>Number.isSafeInteger(n)&&n>=0;
+  const validCoverage=x=>x&&countOk(x.total)&&countOk(x.completed)&&x.completed<=x.total;
+  const coverageRatio=x=>x.total>0?(100*x.completed/x.total).toFixed(1)+'%':'対象なし';
+  const coverageText=x=>fmt(x.completed)+' / '+fmt(x.total)+'枠 · '+coverageRatio(x);
+  const coverageNode=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=value;return e};
+  function renderRankingCoverage(status){
+    const target=document.getElementById('aot-coverage-content');
+    if(!target)return;
+    const c=status?.coverage;
+    if(!validCoverage(c)){target.textContent='調査カバレッジは未確認です。';return;}
+    target.replaceChildren(coverageNode('p','aot-coverage-summary',coverageText(c)));
+    const checked=typeof status.checkedAt==='string'&&Number.isFinite(Date.parse(status.checkedAt))?
+      new Date(status.checkedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未確認';
+    target.append(coverageNode('p','aot-coverage-muted','最終確認 '+checked+'（JST） · 未完了 '+fmt(c.total-c.completed)+'枠 · 期間 '+(status.fromDate||'—')+' ～ '+(status.toDate||'—')));
+    const states=[['未着手',c.notStarted],['途中',c.partial],['再試行待機',c.retryWaiting],['再試行可能',c.retryDue]];
+    if(states.every(([,n])=>countOk(n))&&states.reduce((n,[,x])=>n+x,0)===c.total-c.completed)
+      target.append(coverageNode('p','aot-coverage-muted',states.map(([label,n])=>label+' '+fmt(n)).join(' · ')));
+    for(const [label,groups,axis] of [['地域別',c.byRegion,'region'],['シーズン別',c.bySeason,'season'],['大会シリーズ別',c.bySeries,'series']]){
+      const box=coverageNode('details','aot-coverage-detail');
+      box.append(coverageNode('summary',null,label));
+      const entries=groups&&typeof groups==='object'&&!Array.isArray(groups)?Object.entries(groups):[];
+      if(!entries.length||!entries.every(([,x])=>validCoverage(x))||
+        entries.reduce((n,[,x])=>n+x.total,0)!==c.total||
+        entries.reduce((n,[,x])=>n+x.completed,0)!==c.completed){
+        box.append(coverageNode('p','aot-coverage-muted','内訳未確認。対応した次回の調査スナップショットで表示します。'));
+      }else{
+        entries.sort(([a],[b])=>axis==='season'?(Number(b.slice(1))||0)-(Number(a.slice(1))||0)||a.localeCompare(b):a.localeCompare(b));
+        for(const [key,x] of entries){
+          const name=axis==='series'?(seriesLabels[key]||key):key==='unknown'?'未確認':key;
+          const row=coverageNode('div','aot-coverage-row');
+          row.append(coverageNode('span',null,name),coverageNode('strong',null,coverageText(x)));
+          if(x.total>0){
+            const bar=document.createElement('progress');bar.max=x.total;bar.value=x.completed;bar.setAttribute('aria-label',name+' '+coverageText(x));row.append(bar);
+          }
+          box.append(row);
+        }
+      }
+      target.append(box);
+    }
+  }
   function appendCoverage(root,c){
     if(!c||!Number.isFinite(c.total))return;
     for(const [label,value] of [
@@ -41,7 +82,7 @@
     const heading=document.createElement('strong');heading.textContent='未完了の開催枠（抜粋）';box.append(heading);
     const note=document.createElement('p');note.textContent='対象は発見済み大会の順位表。選手の調査完了率ではありません';box.append(note);
     // Window coverage is not a player win rate.
-    for(const [label,groups] of [['地域別',c.byRegion],['年別',c.byYear]]){
+    for(const [label,groups] of [['地域別',c.byRegion],['年別',c.byYear],['シーズン別',c.bySeason],['大会シリーズ別',c.bySeries]]){
       if(!groups||typeof groups!=='object')continue;
       const line=document.createElement('p');
       line.textContent=label+'：'+Object.entries(groups).sort(([a],[b])=>a.localeCompare(b)).map(
@@ -144,12 +185,14 @@
     if(deltaBtn)deltaBtn.disabled=true;
     historyArea.textContent='過去大会の調査状況を確認中…';
     if(deltaArea)deltaArea.textContent='差分調査の状況を確認中…';
+    let coverageLoaded=false;
     try{
       const response=await fetch(new URL('history-sync-status.json',base),{cache:'no-store'});
       if(!response.ok)throw Error('history status HTTP '+response.status);
       const status=await response.json();
       if(status.version!==1||status.scope!=='history')throw Error('unknown history status');
       renderNewPlayerBackfill(status);
+      renderRankingCoverage(status);coverageLoaded=true;
       const checked=status.checkedAt?new Date(status.checkedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未実行';
       historyArea.replaceChildren(
         field('対象期間',(status.fromDate||'—')+' ～ '+(status.toDate||'—')),
@@ -187,6 +230,7 @@
         }
       }
     }catch{
+      if(!coverageLoaded)renderRankingCoverage(null);
       historyArea.textContent='過去大会の調査状況を取得できません。';
       historyCandidates.textContent='—';
       if(deltaArea)deltaArea.textContent='差分調査の情報を取得できませんでした。';
