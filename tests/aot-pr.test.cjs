@@ -916,6 +916,8 @@ test('NickEh30 official qualifier/final pair shares attendance at the maximum fa
   const both=score([q,fin],c),reverse=score([fin,q],c);
   assert.deepEqual(both.ranked,reverse.ranked);
   const p=both.ranked[0];assert.equal(p.appearances,1);assert.equal(p.roundRecords,2);
+  assert.equal(p.efficiency.trips,1);approx(p.efficiency.averagePR,p.score);
+  assert.equal(p.efficiency.qualification.known,1);assert.equal(p.efficiency.qualification.rate,1);
   approx(p.attendance,12);approx(p.qualificationBonus,10);approx(p.bonus,0);
   approx(score([q],c).ranked[0].attendance,5);
   approx(score([fin],c).ranked[0].attendance,12);
@@ -963,4 +965,48 @@ test('only the reviewed Clix no-window screenshot row receives legacy final evid
     const blocked=score([{...row,...change}],c).ranked[0];
     approx(blocked.bonus,0);approx(blocked.qualificationBonus,0);
   }
+});
+
+test('Stage 7 counts documented qualifier outcomes, not missing finals or unverified results',()=>{
+  const c=catalog({id:'ch7s4-solo-reload-victory-cup',seasonId:'S42',sourceEventIds:['S42_ReloadSoloVictoryCup']});
+  const q=(n,date,rank,other={})=>event({seasonId:'S42',kind:'予選',date,rank,
+    round:'Event '+n+' · Round 1 / 予選',
+    source:'https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_NAW?window=S42_ReloadSoloVictoryCup_Event'+n+'_Round1_NAW',...other});
+  const success=q(5,'2026-10-24',100);
+  const fin=event({seasonId:'S42',rank:4});
+  const failure=q(6,'2026-10-25',321);
+  const unknown=q(7,'2026-10-26',null);
+  const onlyFinal=event({seasonId:'S42',date:'2026-10-27',round:'Event 8 · Round 2 / 賞金決勝',rank:4,
+    source:'https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_NAW?window=S42_ReloadSoloVictoryCup_Event8_Round2_NAW'});
+  const review=q(9,'2026-10-28',1,{reviewOnly:true});
+  const input=[success,fin,failure,unknown,onlyFinal,review,{...success}];
+  const report=score(input,c),p=report.byName.get('P1');
+  assert.equal(p.appearances,4);assert.equal(p.efficiency.trips,4);
+  approx(p.efficiency.averagePR,p.score/4);
+  assert.deepEqual(p.efficiency.qualification,{attempts:3,successes:1,failures:1,unknown:1,known:2,rate:.5});
+  assert.deepEqual(report.ranked,score(input.slice().reverse(),c).ranked);
+  assert.equal(PR.rankEfficiency(report).length,0);
+  assert.equal(PR.rankEfficiency(report,'averagePR',1)[0].name,'P1');
+  assert.equal(PR.rankEfficiency(report,'finalRate',2)[0].value,.5);
+  assert.equal(PR.rankEfficiency(report,'finalRate',3).length,0);
+  assert.equal(score([onlyFinal],c).byName.get('P1').efficiency.qualification.rate,null);
+  const contradiction={...success,rank:321};
+  assert.deepEqual(score([contradiction,fin],c).byName.get('P1').efficiency.qualification,
+    {attempts:1,successes:0,failures:0,unknown:1,known:0,rate:null});
+  const unknownNAE={...success,region:'NAE',source:success.source.replaceAll('NAW','NAE')};
+  assert.equal(score([unknownNAE],c).byName.get('P1').efficiency.qualification.unknown,1);
+});
+test('Stage 7 efficiency is independent of cumulative ranking and preserves ties/sample limits',()=>{
+  const report=score([
+    event({player:'A',players:['A'],rank:4,kills:10}),
+    event({player:'A',players:['A'],rank:4,kills:10,date:'2026-10-25'}),
+    event({player:'B',players:['B'],rank:1,kills:0}),
+    event({player:'C',players:['C'],rank:1,kills:0})
+  ]);
+  assert.equal(report.ranked[0].name,'A');
+  const ranked=PR.rankEfficiency(report,'averagePR',1);
+  assert.deepEqual(ranked.map(p=>[p.name,p.rank]),[['B',1],['C',1],['A',3]]);
+  assert.equal(PR.rankEfficiency(report,'averagePR',2)[0].name,'A');
+  assert.equal(PR.rankEfficiency(report,'finalRate',1).length,0);
+  assert.equal(report.byName.get('B').score,110);
 });
