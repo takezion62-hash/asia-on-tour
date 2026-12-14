@@ -185,13 +185,14 @@
     if(deltaBtn)deltaBtn.disabled=true;
     historyArea.textContent='過去大会の調査状況を確認中…';
     if(deltaArea)deltaArea.textContent='差分調査の状況を確認中…';
+    let coverageLoaded=false;
     try{
       const response=await fetch(new URL('history-sync-status.json',base),{cache:'no-store'});
       if(!response.ok)throw Error('history status HTTP '+response.status);
       const status=await response.json();
       if(status.version!==1||status.scope!=='history')throw Error('unknown history status');
       renderNewPlayerBackfill(status);
-      renderRankingCoverage(status);
+      renderRankingCoverage(status);coverageLoaded=true;
       const checked=status.checkedAt?new Date(status.checkedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'未実行';
       historyArea.replaceChildren(
         field('対象期間',(status.fromDate||'—')+' ～ '+(status.toDate||'—')),
@@ -229,6 +230,7 @@
         }
       }
     }catch{
+      if(!coverageLoaded)renderRankingCoverage(null);
       historyArea.textContent='過去大会の調査状況を取得できません。';
       historyCandidates.textContent='—';
       if(deltaArea)deltaArea.textContent='差分調査の情報を取得できませんでした。';
