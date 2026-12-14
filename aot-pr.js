@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.5';
+  const VERSION = '1.13.6';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -255,6 +255,44 @@
       /^S42_PerformanceEvaluation_Event\d+Round2_/.test(id));
     return officialRoundRoot && ROUND_REGION_PATTERNS.roundTwo.test(id)
       ? 'verified-final' : null;
+  }
+
+
+  // Cross-date suppression requires an exact, catalog-backed leaderboard
+  // window, not a display label or an assumed timezone conversion.
+  function officialWindowIdentity(row,t) {
+    if(!row||!t||!t.id||!t.seasonId||!Object.hasOwn(REGIONS,row.region)||
+      (row.seasonId!=null&&row.seasonId!==t.seasonId)||
+      !Array.isArray(t.sourceEventIds)||typeof row.date!=='string'||
+      !/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!Number.isFinite(Date.parse(row.date))||
+      new Date(row.date).toISOString().slice(0,10)!==row.date)return null;
+    try{
+      const u=new URL(row.source);
+      if(u.protocol!=='https:'||u.username||u.password)return null;
+      const epic=['fortnite.com','www.fortnite.com'].includes(u.hostname)&&
+        u.pathname.match(/^\/competitive\/events\/([^/]+)\/?$/);
+      const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&
+        u.pathname.match(ROUND_REGION_PATTERNS.trackerEvent);
+      const event=epic?decodeURIComponent(epic[1]):tracker?tracker[1]:null;
+      const round=epic?u.searchParams.get('round'):tracker?u.searchParams.get('window'):null;
+      if(!t.sourceEventIds.includes(event)||!round||!round.startsWith(t.seasonId+'_')||
+        !round.endsWith('_'+row.region)||(tracker&&tracker[2]!==row.region)||
+        (epic&&u.searchParams.has('region')&&u.searchParams.get('region')!==row.region))return null;
+      return stable([event,round]);
+    }catch{return null}
+  }
+  // A small indexed lookup shared by both PR and the participation bridge.
+  // Keep each actual date; do not merge a chain of dates transitively.
+  function createWindowIndex() {
+    const entries=new Set();
+    function key(row,t,name,offset=0) {
+      const window=officialWindowIdentity(row,t);
+      return window===null?null:stable([name,t.id,row.region,window,Date.parse(row.date)/86400000+offset]);
+    }
+    return {
+      add(row,t,name){const k=key(row,t,name);if(k!==null)entries.add(k)},
+      has(row,t,name){return [-1,0,1].some(offset=>{const k=key(row,t,name,offset);return k!==null&&entries.has(k)})}
+    };
   }
 
   function sessionKey(record) {
@@ -597,6 +635,8 @@
     let unknownModeKills=0,missingRanks=0,missingKills=0,ignored=input.length-eligibleInput.length;
     const slot=(row,t,name)=>stable([name,t.id,row.date,row.region,sessionKey(row)]);
     const regularSlots=new Set(),attendanceWinner=new Map(),archiveWinner=new Map();
+    const regularWindows=createWindowIndex(),attendanceWindows=createWindowIndex(),archiveWindows=createWindowIndex();
+    const attendanceCandidates=[],archiveCandidates=[];
     // Full published performance wins over attendance-only for that session.
     // Published attendance also wins over an archive copy. The bridge's
     // whitelist is necessary but not sufficient to prevent stale double credit.
@@ -615,13 +655,26 @@
       if(row.kind==='参加確認'&&row.participationOnly!==true&&!attendance)continue;
       for(const name of cleanPeople(row,options.names)){
         const key=slot(row,t,name);
-        if(attendance){
-          const prior=attendanceWinner.get(key);
-          if(!prior||String(row.id||'').localeCompare(String(prior.id||''))<0)
-            attendanceWinner.set(key,row);
-        }else if(row.participationOnly!==true)regularSlots.add(key);
-        else if(!archiveWinner.has(key))archiveWinner.set(key,row);
+        if(attendance)attendanceCandidates.push({row,t,name,key});
+        else if(row.participationOnly!==true){
+          regularSlots.add(key);
+          if(!row.reported&&!row.partial)regularWindows.add(row,t,name);
+        }else archiveCandidates.push({row,t,name,key});
       }
+    }
+
+    // Published performances win first, then approved attendance, then archive.
+    // Preserve deterministic ID priority for approved attendance.
+    attendanceCandidates.sort((a,b)=>String(a.row.id||'').localeCompare(String(b.row.id||''))||recordOrder(a.row,b.row));
+    for(const {row,t,name,key} of attendanceCandidates){
+      if(regularSlots.has(key)||regularWindows.has(row,t,name)||
+        attendanceWinner.has(key)||attendanceWindows.has(row,t,name))continue;
+      attendanceWinner.set(key,row);attendanceWindows.add(row,t,name);
+    }
+    for(const {row,t,name,key} of archiveCandidates){
+      if(regularSlots.has(key)||regularWindows.has(row,t,name)||attendanceWinner.has(key)||
+        attendanceWindows.has(row,t,name)||archiveWinner.has(key)||archiveWindows.has(row,t,name))continue;
+      archiveWinner.set(key,row);archiveWindows.add(row,t,name);
     }
 
     // Within a dated slot award attendance once at its highest eligible
@@ -733,5 +786,5 @@
 
   return Object.freeze({ VERSION, RULES_VERSION:rules.VERSION, EFFICIENCY_VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier, rankEfficiency,
     officialQualificationCutoff, verifiedQualificationSource, verifiedScreenshotQualification,
-    verifiedFinalEvidence, qualificationEvidence, verifiedPublishedAttendance, sessionKey, calculate });
+    verifiedFinalEvidence, qualificationEvidence, verifiedPublishedAttendance, sessionKey, officialWindowIdentity, createWindowIndex, calculate });
 });
