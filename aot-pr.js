@@ -474,6 +474,67 @@
     return linked;
   }
 
+  // Independent Stage 7 metrics. Reuse scored attendance keys, never award PR.
+  // For the rate, limit the sample to documented qualifying attempts in
+  // catalogs with verified progression to a final. Finals-only records are
+  // deliberately not a denominator: missing qualifiers must not inflate a rate.
+  const EFFICIENCY_VERSION = '1.0';
+  function efficiencyEvidence(record,tournament) {
+    if (!FINAL_PROOF_EVENTS.has(tournament.id) ||
+      (record.seasonId!=null&&record.seasonId!==tournament.seasonId)) return null;
+    const final=!!verifiedFinalEvidence(record,tournament);
+    const source=verifiedQualificationSource(record,tournament);
+    const qualifier=record.kind==='予選'||(record.kind==='参加確認'&&source);
+    if(!final&&!qualifier)return null;
+    const cutoff=officialQualificationCutoff(record,tournament);
+    const success=qualifier&&!!qualificationEvidence(record,tournament);
+    const failure=qualifier&&record.partial!==true&&record.reported!==true&&source&&
+      ((record.qualification==='outside-cutoff'||record.status==='通過圏外')||
+       (cutoff!==null&&Number.isSafeInteger(record.rank)&&record.rank>cutoff));
+    return {qualifier,final,success,failure,
+      cycle:stable([tournament.id,record.region,qualificationSessionKey(record,tournament)]),
+      identified:qualificationSessionKey(record,tournament)!=='unspecified',date:record.date};
+  }
+  function efficiencySummary(player, evidence) {
+    const attempts=new Map(), finals=[];
+    for(const e of evidence||[]){
+      if(e.final)finals.push(e);
+      if(!e.qualifier)continue;
+      if(!attempts.has(e.key))attempts.set(e.key,[]);
+      attempts.get(e.key).push(e);
+    }
+    let successes=0,failures=0,unknown=0;
+    for(const [key,rows] of attempts){
+      const success=rows.some(e=>e.success)||finals.some(e=>e.key===key);
+      const failure=rows.some(e=>e.failure);
+      // Conflicting verified finals must not be classified as failed even
+      // when the current attendance rules conservatively keep dates separate.
+      const conflictingFinal=failure&&finals.some(f=>rows.some(q=>q.identified&&f.identified&&
+        f.cycle===q.cycle&&Number.isFinite(Date.parse(f.date))&&Number.isFinite(Date.parse(q.date))&&
+        Date.parse(f.date)>=Date.parse(q.date)&&Date.parse(f.date)-Date.parse(q.date)<=14*86400000));
+      if((success&&failure)||conflictingFinal)unknown++;
+      else if(success)successes++;
+      else if(failure)failures++;
+      else unknown++;
+    }
+    const known=successes+failures;
+    return {trips:player.appearances,averagePR:player.appearances>0?player.score/player.appearances:null,
+      qualification:{attempts:attempts.size,successes,failures,unknown,known,
+        rate:known>0?successes/known:null}};
+  }
+  function rankEfficiency(report, metric='averagePR', minimum=5) {
+    const rate=metric==='finalRate';
+    const threshold=Number.isSafeInteger(minimum)&&minimum>0?minimum:5;
+    const value=e=>rate?e.qualification.rate:e.averagePR;
+    const sample=e=>rate?e.qualification.known:e.trips;
+    const rows=(report?.ranked||[]).filter(p=>p.efficiency&&sample(p.efficiency)>=threshold&&
+      Number.isFinite(value(p.efficiency))).map(p=>({name:p.name,score:p.score,efficiency:p.efficiency,
+        value:value(p.efficiency),sample:sample(p.efficiency)}));
+    rows.sort((a,b)=>b.value-a.value||b.sample-a.sample||a.name.localeCompare(b.name,'ja'));
+    let rank=0;
+    return rows.map((row,i)=>{if(!i||Math.abs(row.value-rows[i-1].value)>1e-8)rank=i+1;return {...row,rank};});
+  }
+
   function calculate(records, options = {}) {
     if (typeof options.names !== 'function' || typeof options.classify !== 'function') {
       throw new TypeError('AotPR.calculate requires names(record) and classify(record) helpers');
@@ -486,6 +547,7 @@
     const unique = uniqueRecords(eligibleInput, options.names, options.classify, options.individualPrize);
     const linkedSlots=linkedAttendance(unique.records,options.names,options.classify);
     const players = new Map();
+    const efficiencyByPlayer = new Map();
     const seenEntries = new Set();
     const awardedBonusUnits = new Map();
     // Explicit, source-backed advances are counted once per player and dated session,
@@ -615,6 +677,7 @@
       const hasKills = Number.isInteger(record.kills) && record.kills >= 0;
       const teamSize = TEAM_SIZES[tournament.team] || people.length;
       const mode = tournament.mode;
+      const progressEvidence=efficiencyEvidence(record,tournament);
       const killCoefficient = ['reload', 'reload-zero-build'].includes(mode) ? 0.7 :
         ['battle-royale', 'zero-build'].includes(mode) ? 1.5 : null;
       const rankBase = hasRank ? 100 / Math.sqrt(record.rank) * eventFactor * stageFactor : 0;
@@ -631,6 +694,10 @@
         // the original dated key for prize bonuses and every round's stats.
         const attendanceKey=linkedSlots.has(record)
           ?stable([name,'linked-attendance',linkedSlots.get(record)]):appearanceKey;
+        if(progressEvidence){
+          if(!efficiencyByPlayer.has(name))efficiencyByPlayer.set(name,[]);
+          efficiencyByPlayer.get(name).push({...progressEvidence,key:attendanceKey});
+        }
         const newAppearance = !seenEntries.has(attendanceKey);
         seenEntries.add(attendanceKey);
         const attendance = (newAppearance ? 10 * eventFactor : 0) * regionFactor;
@@ -676,6 +743,7 @@
     const ranked = ordered.map((player, index) => {
       if (!index || Math.abs(player.score - ordered[index - 1].score) > 1e-8) placement = index + 1;
       return { ...player, rank: placement, regions: [...player.regions],
+        efficiency:efficiencySummary(player,efficiencyByPlayer.get(player.name)),
         rows: player.rows.slice().sort((a, b) => b.total - a.total || b.date.localeCompare(a.date)) };
     });
     return { version: VERSION, region, ranked, byName: new Map(ranked.map(player => [player.name, player])),
@@ -683,7 +751,7 @@
       conflictingDuplicateCount: unique.conflictingCount, missingRanks, missingKills, unknownModeKills };
   }
 
-  return Object.freeze({ VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier,
+  return Object.freeze({ VERSION, EFFICIENCY_VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier, rankEfficiency,
     officialQualificationCutoff, verifiedQualificationSource, verifiedScreenshotQualification,
     verifiedFinalEvidence, qualificationEvidence, verifiedPublishedAttendance, sessionKey, calculate });
 });
