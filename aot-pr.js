@@ -7,7 +7,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '1.13.1';
+  const VERSION = '1.13.2';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -336,7 +336,14 @@
     }catch{return false}
   }
 
-  function uniqueRecords(records, names, classify) {
+  // Stable ordering for evidence selection and point attribution. IDs are
+  // unique after conflict rejection; anonymous ties use canonical content.
+  function recordOrder(a,b) {
+    return String(a.date||'').localeCompare(String(b.date||'')) ||
+      String(a.id||'').localeCompare(String(b.id||'')) ||
+      stable(a).localeCompare(stable(b));
+  }
+  function uniqueRecords(records, names, classify, individualPrize) {
     const byId = new Map(), anonymous = [], conflicts = new Set();
     for (const record of records) {
       if (!record || typeof record !== 'object') continue;
@@ -351,7 +358,15 @@
       } else { chosen.push(group[0]); duplicateCount += group.length - 1; }
     }
     // Collapse a repeated imported result only when a verified source-round ID is available.
-    const seen = new Set(), out = [];
+    const seen = new Map(), out = [];
+    chosen.sort(recordOrder);
+    // Identical standings with different imports should retain stronger
+    // already-confirmed evidence, not whichever file was loaded first.
+    const evidenceStrength = (row,t,people) =>
+      (row.participationOnly===true?0:8) +
+      (confirmedCash(row,people,individualPrize)?4:0) +
+      (qualificationEvidence(row,t)?2:0) +
+      (row.reported!==true&&row.partial!==true?1:0);
     for (const record of chosen) {
       const round = sourceRound(record), tournament = classify(record) || {};
       const people = cleanPeople(record, names);
@@ -359,10 +374,14 @@
         tournament.id, record.date, record.region, round, sessionKey(record), people.slice().sort(), record.kind,
         record.rank, record.points, record.kills, record.vrs
       ]) : null;
-      if (key && seen.has(key)) duplicateCount++;
-      else { if (key) seen.add(key); out.push(record); }
+      if (key && seen.has(key)) {
+        duplicateCount++;
+        const prior=seen.get(key);
+        if(evidenceStrength(record,tournament,people)>
+          evidenceStrength(out[prior],tournament,cleanPeople(out[prior],names)))out[prior]=record;
+      } else { if (key) seen.set(key,out.length); out.push(record); }
     }
-    return { records: out, duplicateCount, conflictingCount };
+    return { records: out.sort(recordOrder), duplicateCount, conflictingCount };
   }
 
   function calculate(records, options = {}) {
@@ -374,7 +393,7 @@
     // Review-only rows are not published evidence: exclude them before
     // deduplication and qualification/attendance selection, not only scoring.
     const eligibleInput = input.filter(record => record?.reviewOnly !== true);
-    const unique = uniqueRecords(eligibleInput, options.names, options.classify);
+    const unique = uniqueRecords(eligibleInput, options.names, options.classify, options.individualPrize);
     const players = new Map();
     const seenEntries = new Set();
     const awardedBonusUnits = new Map();
@@ -444,16 +463,23 @@
     let included=0,participationIncluded=0,archivedParticipationIncluded=0,publishedParticipationIncluded=0;
     let unknownModeKills=0,missingRanks=0,missingKills=0,ignored=input.length-eligibleInput.length;
     const slot=(row,t,name)=>stable([name,t.id,row.date,row.region,sessionKey(row)]);
-    const regularSlots=new Set(),attendanceWinner=new Map();
+    const regularSlots=new Set(),attendanceWinner=new Map(),archiveWinner=new Map();
     // Full published performance wins over attendance-only for that session.
-    // Conflicting attendance imports select a stable ID winner, not row order.
+    // Published attendance also wins over an archive copy. The bridge's
+    // whitelist is necessary but not sufficient to prevent stale double credit.
+    const validArchive=row=>row.participationOnly===true&&row.prize===null&&
+      ['参加確認','予選'].includes(row.kind)&&['unverified','outside-cutoff'].includes(row.qualification);
+    const validScoringRow=row=>row&&row.verified===true&&row.reviewOnly!==true&&
+      (row.participationOnly!==true||validArchive(row))&&
+      Object.hasOwn(STAGES,row.kind)&&Object.hasOwn(REGIONS,row.region)&&
+      typeof row.date==='string'&&!!row.date&&
+      (region==='all'||region===row.region);
     for(const row of unique.records){
-      if(!row||row.verified!==true||row.reviewOnly===true||
-        !(row.kind in STAGES)||!Object.hasOwn(REGIONS,row.region))continue;
+      if(!validScoringRow(row))continue;
       const t=options.classify(row)||{};
       if(eventMultiplier(row,t)===null)continue;
       const attendance=verifiedPublishedAttendance(row,t);
-      if(row.kind==='参加確認'&&!attendance)continue;
+      if(row.kind==='参加確認'&&row.participationOnly!==true&&!attendance)continue;
       for(const name of cleanPeople(row,options.names)){
         const key=slot(row,t,name);
         if(attendance){
@@ -461,16 +487,18 @@
           if(!prior||String(row.id||'').localeCompare(String(prior.id||''))<0)
             attendanceWinner.set(key,row);
         }else if(row.participationOnly!==true)regularSlots.add(key);
+        else if(!archiveWinner.has(key))archiveWinner.set(key,row);
       }
     }
 
-    for(const record of unique.records){
-      if(!record||record.verified!==true||record.reviewOnly===true||
-        (record.participationOnly===true&&(record.prize!==null||
-          record.kind!=='参加確認'&&record.kind!=='予選'||
-          !['unverified','outside-cutoff'].includes(record.qualification)))||
-        !(record.kind in STAGES)||!Object.hasOwn(REGIONS,record.region)||
-        (region!=='all'&&region!==record.region)){ignored++;continue}
+    // Within a dated slot award attendance once at its highest eligible
+    // tournament multiplier (e.g. mixed-reward final 1.20 vs qualifier 0.50).
+    // Keep qualification evidence selection chronological and independent.
+    const scoringRows=unique.records.map(record=>({record,
+      factor:eventMultiplier(record,options.classify(record)||{})??-1}))
+      .sort((a,b)=>b.factor-a.factor||recordOrder(a.record,b.record));
+    for(const {record} of scoringRows){
+      if(!validScoringRow(record)){ignored++;continue}
       const tournament=options.classify(record)||{};
       const publishedAttendance=record.kind==='参加確認'&&record.participationOnly!==true;
       if(publishedAttendance&&!verifiedPublishedAttendance(record,tournament)){ignored++;continue}
@@ -480,6 +508,10 @@
       if(publishedAttendance)people=people.filter(name=>{
         const key=slot(record,tournament,name);
         return !regularSlots.has(key)&&attendanceWinner.get(key)===record;
+      });
+      if(record.participationOnly===true)people=people.filter(name=>{
+        const key=slot(record,tournament,name);
+        return !regularSlots.has(key)&&!attendanceWinner.has(key)&&archiveWinner.get(key)===record;
       });
       if(!people.length||typeof record.date!=='string'||!record.date){ignored++;continue}
       const attendanceOnly=publishedAttendance||record.participationOnly===true;
