@@ -85,8 +85,8 @@ test('PlayStation NickEh30 dual-tag Icon Cup scores cosmetic qualifiers x0.50, c
   approx(q.qualificationBonus,10);approx(f.qualificationBonus,10);
   const paid={...fin,id:'paid-final',vrs:1,prize:500};
   const paidResult=score([paid],t).ranked[0];
-  approx(paidResult.bonus,0); // No Icon Cup prize bonus policy yet.
-  approx(paidResult.score,(10+50+15)*1.20+10);
+  approx(paidResult.bonus,20); // Official paid final uses Victory Cup rate.
+  approx(paidResult.score,(10+50+15)*1.20+10+20);
   const both=score([qual,fin],t).ranked[0];
   assert.equal(both.roundRecords,2);
   approx(both.bonus,0);approx(both.qualificationBonus,10);
@@ -920,4 +920,47 @@ test('NickEh30 official qualifier/final pair shares attendance at the maximum fa
   approx(score([q],c).ranked[0].attendance,5);
   approx(score([fin],c).ranked[0].attendance,12);
   assert.equal(score([{...q,rank:101},fin],c).ranked[0].appearances,2);
+});
+
+test('mixed official BR finals reward verified paid VRs and infer no missing prize',()=>{
+  for(const [id,season,root,subtype,rate] of [
+    ['ch7s4-playstation-nickeh30-icon-cup','S42','S42_PSNickEh30','nickeh30-icon-cup',500],
+    ['ch7s2-playstation-clix-cup-br','S40','S40_PlayStationCupClix','playstation-clix-cup-battle-royale',250]
+  ]){
+    const c=catalog({id,seasonId:season,series:'icon-cup',subtype,additionalSeries:['skin-cup'],
+      team:'solo',mode:'battle-royale',sourceEventIds:[root]});
+    const src='https://fortnitetracker.com/events/epicgames_'+root+'_NAW?window='+root;
+    const fin=event({id:'mixed-final',seasonId:season,kind:'賞金決勝',round:'Final / 決勝',
+      rank:4,vrs:2,prize:2*rate,source:src+'_Final_NAW'});
+    const q=event({id:'mixed-qual',seasonId:season,kind:'予選',round:'Qualifier / 予選',
+      date:'2026-10-20',rank:100,vrs:1,prize:null,source:src+'_Qualifier_NAW'});
+    const both=score([q,fin],c).ranked[0];
+    approx(both.bonus,40);approx(both.qualificationBonus,10);
+    approx(score([fin],c).ranked[0].qualificationBonus,10);
+    approx(score([q],c).ranked[0].qualificationBonus,10);
+    approx(score([{...q,rank:101}],c).ranked[0].qualificationBonus,0);
+    for(const change of [{prize:null},{prize:0},{prize:rate},{vrs:0},{partial:true},{reported:true},
+      {source:src+'_Qualifier_NAW'},{source:src+'_Final_EU'},{source:null}]){
+      approx(score([{...fin,...change}],c).ranked[0].bonus,0);
+    }
+    const second={...fin,id:'other-export',date:'2026-10-25',rank:5,round:'Session 1 / 決勝'};
+    approx(score([fin,second],c).ranked[0].bonus,40);
+    approx(score([second,fin],c).ranked[0].bonus,40);
+    const ordinary={...c,id:'unverified-icon'};
+    approx(score([fin],ordinary).ranked[0].bonus,0);
+  }
+});
+test('only the reviewed Clix no-window screenshot row receives legacy final evidence',()=>{
+  const c=catalog({id:'ch7s2-playstation-clix-cup-br',seasonId:'S40',series:'icon-cup',
+    subtype:'playstation-clix-cup-battle-royale',additionalSeries:['skin-cup'],team:'solo',
+    mode:'battle-royale',sourceEventIds:['S40_PlayStationCupClix']});
+  const row=event({id:'s40-naw-playstation-clix-cup-final-20260503-meiru',seasonId:'S40',
+    date:'2026-05-03',region:'NAW',player:'めいる',players:['めいる'],kind:'賞金決勝',
+    round:'Session 1 · Round 2 / 賞金決勝',rank:4,points:100,kills:9,vrs:1,prize:250,
+    source:'https://fortnitetracker.com/events/epicgames_S40_PlayStationCupClix_NAW'});
+  const p=score([row],c).ranked[0];approx(p.bonus,20);approx(p.qualificationBonus,10);
+  for(const change of [{id:'fake-copy'},{rank:5},{player:'other',players:['other']},{source:row.source+'?window=wrong'}]){
+    const blocked=score([{...row,...change}],c).ranked[0];
+    approx(blocked.bonus,0);approx(blocked.qualificationBonus,0);
+  }
 });
