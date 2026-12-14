@@ -119,3 +119,32 @@ test('archive records alone never modify formal prize totals or verified achieve
  assert.equal(JSON.stringify(published),frozen);
  assert.equal(merged.records[0],published[0]);
 });
+
+test('exact official round suppresses a duplicate attendance with a one-day date difference, not another window',()=>{
+ const item=row();
+ const same=pub({date:'2026-10-24',kind:'予選',round:'Event 8 · Round 1 / 予選',
+   source:'https://fortnitetracker.com/events/epicgames_S42_ConsoleVCC_SolosZB_NAW?window=S42_ConsoleVCC_SolosZB_Event8Round1_NAW'});
+ for(const date of ['2026-10-24','2026-10-26']){
+   const merged=prepare([{...same,date}],[item]);
+   assert.equal(merged.creditedRows,0);assert.equal(merged.skippedPublished,1);
+ }
+ for(const change of [
+   {date:'2026-10-23'}, {date:'2026-10-27'}, {verified:false}, {reviewOnly:true},
+   {partial:true},{reported:true},
+   {source:same.source.replace('Event8Round1','Event9Round1')},
+   {source:same.source.replace('epicgames_S42_ConsoleVCC_SolosZB','epicgames_S42_Other')},
+   {source:same.source.replace('fortnitetracker.com','example.com')},
+   {region:'EU'}
+ ]) assert.equal(prepare([{...same,...change}],[item]).creditedRows,1,JSON.stringify(change));
+ for(const change of [{verified:false},{reviewOnly:true}]){
+   assert.equal(prepare([{...same,...change,date:item.date}],[item]).creditedRows,1);
+ }
+});
+test('archive-only exact-window adjacent dates deduplicate deterministically, distinct windows stay separate',()=>{
+ const a=row(),b=row({id:'participation-bbbbbbbbbbbbbbbbbbbb',date:'2026-10-26'});
+ const c=row({id:'participation-cccccccccccccccccccc',date:'2026-10-26',
+   round:'Event 9 · Round 1 / 予選',source:official(meta,'S42_ConsoleVCC_SolosZB_Event9Round1_NAW')});
+ const one=prepare([],[a,b,c]),two=prepare([],[c,b,a]);
+ assert.equal(one.creditedRows,2);assert.equal(one.skippedDuplicate,1);
+ assert.deepEqual(one.records,two.records);
+});
