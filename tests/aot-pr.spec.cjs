@@ -284,3 +284,33 @@ test('第6段階：計算ガイドと個人内訳の透明性を改善しても�
   await expect(page.locator('.aot-pr-breakdown')).toContainText('適用倍率：大会 ×1 / ラウンド ×1（順位・キルのみ） / 地域 ×1');
   await noOverflow(page);
 });
+
+test('第7段階：独立した効率ランキング・判明枠のみの決勝進出率・個人内訳', async ({ page }) => {
+  const qualifier=(id,eventNo,date,rank)=>record(id,{
+    player:'Efficiency Player',kind:'予選',date,rank,
+    round:'Event '+eventNo+' · Round 1 / 予選',
+    source:'https://fortnitetracker.com/events/epicgames_'+reload.sourceEventIds[0]+'_NAW?window='+reload.sourceEventIds[0]+'_Event'+eventNo+'_Round1_NAW'
+  });
+  await fixture(page,[qualifier('eff-q1',5,'2026-10-24',100),qualifier('eff-q2',6,'2026-10-25',321),qualifier('eff-q3',7,'2026-10-26',null)]);
+  await open(page);
+  const row=playerRow(page,'Efficiency Player');
+  const original=await row.locator('.aot-pr-score').innerText();
+  const panel=page.locator('#aot-efficiency');
+  await expect(panel).not.toHaveAttribute('open','');
+  await panel.locator('summary').click();
+  await expect(panel.locator('#aot-efficiency-leaders')).toContainText('最低サンプル数');
+  await panel.locator('[data-efficiency-min="1"]').click();
+  await expect(panel.locator('#aot-efficiency-leaders')).toContainText('遠征 3枠');
+  await panel.locator('[data-efficiency-metric="finalRate"]').click();
+  await expect(panel.locator('#aot-efficiency-leaders')).toContainText('50.0%');
+  await expect(panel.locator('#aot-efficiency-leaders')).toContainText('結果判明 2枠');
+  await expect(panel.locator('#aot-efficiency-leaders')).toContainText('不明 1');
+  expect(await row.locator('.aot-pr-score').innerText()).toBe(original);
+  await noOverflow(page);
+  await panel.locator('#aot-efficiency-leaders a').click();
+  await page.locator('[data-profile-tab="season"]').click();
+  await expect(page.locator('.aot-efficiency-profile')).toBeVisible();
+  await expect(page.locator('.aot-efficiency-profile')).toContainText('50.0%');
+  await expect(page.locator('.aot-efficiency-profile')).toContainText('対象予選 3枠');
+  await noOverflow(page);
+});
