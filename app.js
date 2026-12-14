@@ -101,7 +101,7 @@
 
     // Only explicitly verified cash payouts are counted. A duo payout MUST have
     // a known per-player share, otherwise it is not assigned to individuals.
-    const isPrizeWin=e=>typeof e.prize==='number'&&e.prize>0&&e.verified===true&&!['予選','コスメ大会','スキン大会','Test Cup'].includes(e.kind);
+    const isPrizeWin=e=>typeof e.prize==='number'&&Number.isFinite(e.prize)&&e.prize>0&&e.verified===true&&!e.reported&&!e.partial&&e.reviewOnly!==true&&!['予選','コスメ大会','スキン大会','Test Cup'].includes(e.kind);
     const individualPrize=e=>{
       if(!isPrizeWin(e))return 0;
       const roster=names(e);
@@ -233,7 +233,7 @@
     function seasonStamp(e){return `<span class="record-season" data-record-season="${escape(recordSeason(e).id)}">${escape(recordSeason(e).label)}</span>`}
     function confirmedSkinReward(e){return e.verified===true&&['スキン大会','コスメ大会'].includes(e.kind)&&String(e.round||'').split(/[\/／·・|｜]/u).some(part=>/^(?:スキン|スキン報酬)獲得(?:済み)?$/.test(part.trim()))}
     function confirmedPrizeFinalRank(e){
-      if(e.verified!==true||e.kind!=='賞金決勝'||!Number.isInteger(e.rank)||e.rank<1)return null;
+      if(e.verified!==true||e.reported||e.partial||e.reviewOnly===true||e.kind!=='賞金決勝'||!Number.isInteger(e.rank)||e.rank<1)return null;
       const t=classifyTournamentRecord(e);
       return /practice/i.test(t.subtype||'')||t.series==='skin-cup'?null:e.rank;
     }

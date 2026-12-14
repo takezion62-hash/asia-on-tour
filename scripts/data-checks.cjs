@@ -47,7 +47,7 @@ function tournamentKey(record, data) {
 // An independent test oracle. No aliases, display-name similarity, VR or cosmetic
 // rewards participate in cash aggregation. Integer cents avoid rounding drift.
 function personalCents(e) {
-  if (e.verified !== true || !money(e.prize) || e.prize <= 0 || ['予選', 'スキン大会', 'コスメ大会', 'Test Cup'].includes(e.kind)) return 0;
+  if (e.verified !== true || e.reported || e.partial || e.reviewOnly === true || !money(e.prize) || e.prize <= 0 || ['予選', 'スキン大会', 'コスメ大会', 'Test Cup'].includes(e.kind)) return 0;
   const people = roster(e);
   if (new Set(people).size !== people.length) return 0;
   const total = Math.round(e.prize * 100);

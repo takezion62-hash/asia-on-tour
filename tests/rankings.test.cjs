@@ -131,6 +131,27 @@ test('予選・スキン・コスメ・未確認現金は賞金額と賞金獲�
   }
 });
 
+test('verified flag alone cannot award cash or confirmed podiums for incomplete or review-only rows', () => {
+  const confirmed = record('confirmed-cash', { player: 'Confirmed', rank: 1, prize: 125 });
+  const incomplete = [
+    record('partial-cash', { player: 'Partial', partial: true, rank: 1, prize: 500 }),
+    record('reported-cash', { player: 'Reported', reported: true, rank: 2, prize: 600 }),
+    record('review-cash', { player: 'Review', reviewOnly: true, rank: 3, prize: 700 })
+  ];
+  const rows = [confirmed, ...incomplete];
+  const h = helpers();
+  for (const row of incomplete) {
+    assert.equal(h.individualPrize(row), 0);
+    assert.equal(h.confirmedPrizeFinalRank(row), null);
+  }
+  assert.deepEqual(values(build(rows)), { Confirmed: 125 });
+  assert.equal(build(rows).totalPrize, 125);
+  assert.deepEqual(values(build(rows, { metric: 'prizeCount' })), { Confirmed: 1 });
+  assert.deepEqual(values(build(rows, { metric: 'wins' })), { Confirmed: 1 });
+  assert.deepEqual(values(build(rows, { metric: 'podiums' })), { Confirmed: 1 });
+  assert.equal(summarize({ ...published, results: rows }, 'all').total, 125);
+});
+
 test('決勝出場は掲載済みの実戦績を数え、賞金・Practice・Performance・その他を分離する', () => {
   const inputs = [record('cash-final', { prize: 0 }),
     record('practice-final', { kind: 'Practice決勝', prize: 0 }, 'practice'),
