@@ -7,7 +7,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '1.13.3';
+  const VERSION = '1.13.4';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -79,7 +79,44 @@
       record.prizePerPlayer * people.length <= record.prize + 0.001;
   }
 
-  function bonusPolicy(tournament) {
+  // Official rules: these two BR Icon Cups give cosmetics in qualifiers,
+  // but cash per VR in finals. Reuse the established Victory Cup 20pt/VR.
+  // Payout tables validate already-recorded prize data; never create it.
+  const MIXED_PAID_RULES=Object.freeze({
+    'ch7s4-playstation-nickeh30-icon-cup':{
+      season:'S42',root:'S42_PSNickEh30',
+      rates:{EU:1500,NAC:1000,NAW:500,BR:500,ME:250,OCE:250}},
+    'ch7s2-playstation-clix-cup-br':{
+      season:'S40',root:'S40_PlayStationCupClix',
+      rates:{EU:750,NAC:750,NAW:250,BR:250,ME:250,OCE:250}}
+  });
+  function mixedPaidRule(t){
+    const r=Object.hasOwn(MIXED_PAID_RULES,t?.id)?MIXED_PAID_RULES[t.id]:null;
+    return r&&t.seasonId===r.season&&t.series==='icon-cup'&&
+      t.team==='solo'&&Array.isArray(t.sourceEventIds)&&t.sourceEventIds.includes(r.root)?r:null;
+  }
+  // The catalog records an independently reviewed Clix final screenshot
+  // for exactly this row, whose original Tracker URL lacks a round query.
+  function verifiedClixScreenshot(row,t){
+    return t?.id==='ch7s2-playstation-clix-cup-br'&&row.id==='s40-naw-playstation-clix-cup-final-20260503-meiru'&&
+      row.seasonId==='S40'&&row.region==='NAW'&&row.date==='2026-05-03'&&row.player==='めいる'&&
+      row.kind==='賞金決勝'&&row.round==='Session 1 · Round 2 / 賞金決勝'&&
+      row.rank===4&&row.points===100&&row.kills===9&&row.vrs===1&&row.prize===250&&
+      row.source==='https://fortnitetracker.com/events/epicgames_S40_PlayStationCupClix_NAW';
+  }
+  function mixedOfficialRound(row,t,final){
+    const rule=mixedPaidRule(t);
+    if(!rule||!Object.hasOwn(rule.rates,row.region)||
+      (row.seasonId!=null&&row.seasonId!==rule.season))return false;
+    if(final&&verifiedClixScreenshot(row,t))return true;
+    return sourceRound(row)===rule.root+'_'+(final?'Final':'Qualifier')+'_'+row.region&&
+      verifiedQualificationSource(row,t,false);
+  }
+  function bonusPolicy(tournament,record) {
+    if(mixedPaidRule(tournament)){
+      return CASH_FINALS.has(record.kind)&&mixedOfficialRound(record,tournament,true)
+        ?{mode:'vr',base:20,mixed:true}:null;
+    }
     if (tournament.series === 'fncs') return {
       mode: 'event', base: ['fncs-division-1', 'fncs-division-1-practice'].includes(tournament.subtype) ? 60 : 80
     };
@@ -112,7 +149,7 @@
     // Equal PR multipliers do not imply equal official tournament cutoffs.
     if (!HISTORICAL_CUTOFF_REGIONS.has(record.region)) return null;
     const id=tournament.id;
-    if (id==='ch7s4-playstation-nickeh30-icon-cup' && tournament.seasonId==='S42') return 100;
+    if (mixedPaidRule(tournament)) return 100;
     if (id==='ch7s4-fncs-division-1-practice' && tournament.seasonId==='S42') return 50;
     if (id==='ch7s4-performance-evaluation' && tournament.seasonId==='S42') return 50;
     if (id==='ch7s4-performance-evaluation-trios' && tournament.seasonId==='S42') return 33;
@@ -138,8 +175,9 @@
     if (!id || !Array.isArray(tournament?.sourceEventIds)) return false;
     const fncsWindow=id.match(ROUND_REGION_PATTERNS.fncsQualifier);
     const fncsWeek=String(record.round||'').match(/Week\s*(\d+)/i);
-    const qualifier=tournament.id==='ch7s4-playstation-nickeh30-icon-cup'
-      ? ROUND_REGION_PATTERNS.iconQualifier.test(id)
+    const mixed=mixedPaidRule(tournament);
+    const qualifier=mixed
+      ? id===mixed.root+'_Qualifier_'+record.region
       : tournament.id==='ch7s4-fncs-division-1-practice'
         ? !!fncsWindow && !!fncsWeek && fncsWindow[1]===fncsWeek[1] && /Round\s*1/u.test(record.round)
         : ROUND_REGION_PATTERNS.roundOne.test(id);
@@ -222,21 +260,19 @@
     'ch7s4-solo-reload-victory-cup','ch7s4-console-zero-build-solo-victory-cup',
     'ch7s4-reload-duos-victory-cup','ch7s4-reload-zero-build-duos-cash-cup',
     'ch7s4-fncs-division-1-practice','ch7s4-performance-evaluation',
-    'ch7s4-performance-evaluation-trios','ch7s4-playstation-nickeh30-icon-cup'
+    'ch7s4-performance-evaluation-trios','ch7s4-playstation-nickeh30-icon-cup','ch7s2-playstation-clix-cup-br'
   ]);
   function verifiedFinalEvidence(record,tournament) {
     if (!record || !tournament || !FINAL_PROOF_EVENTS.has(tournament.id) ||
       record.verified!==true || record.participationOnly===true ||
       record.partial===true || record.reported===true || record.reviewOnly===true ||
       !CASH_FINALS.has(record.kind) || !Number.isInteger(record.rank) || record.rank<1 ||
-      officialQualificationCutoff(record,tournament)===null ||
-      !verifiedQualificationSource(record,tournament,false)) return null;
+      officialQualificationCutoff(record,tournament)===null) return null;
+    if(mixedPaidRule(tournament))return mixedOfficialRound(record,tournament,true)?'verified-final':null;
+    if(!verifiedQualificationSource(record,tournament,false))return null;
     const id=sourceRound(record),region=record.region;
     if (!id || !id.endsWith('_'+region)) return null;
     const exact=tournament.sourceEventIds?.some(base=>id.startsWith(base+'_'));
-    if (tournament.id==='ch7s4-playstation-nickeh30-icon-cup') {
-      return exact && id==='S42_PSNickEh30_Final_'+region ? 'verified-final' : null;
-    }
     if (tournament.id==='ch7s4-fncs-division-1-practice') {
       const week=id.match(ROUND_REGION_PATTERNS.fncsFinal);
       const label=String(record.round||'').match(/Week\s*(\d+)/i);
@@ -270,6 +306,10 @@
   // Week3Final. Both refer to the same competition week. Preserve the
   // ordinary session key for all other events and attendance calculation.
   function qualificationSessionKey(record,tournament) {
+    // Both official windows identify the same one-off event even when
+    // the display label contains no Event/Session/Week/Day number.
+    if(mixedOfficialRound(record,tournament,record.kind!=='予選'&&record.kind!=='参加確認'))
+      return 'official-single-cycle';
     if(tournament?.id==='ch7s4-fncs-division-1-practice'){
       const label=String(record.round||'').match(/Week\s*(\d+)/i);
       if(label)return 'week-'+Number(label[1]);
@@ -598,13 +638,17 @@
         const elimination = killsBase * regionFactor;
         // A single final standing may summarize multiple paid VRs. Repeated exports
         // for that session use the maximum *confirmed* paid VR count, never a sum.
-        const policy = bonusPolicy(tournament);
-        const cashConfirmed = policy && confirmedCash(record, people, options.individualPrize);
+        const policy = bonusPolicy(tournament,record);
+        const cashConfirmed = policy && confirmedCash(record, people, options.individualPrize)&&
+          (!policy.mixed||(Number.isSafeInteger(record.vrs)&&record.vrs>0&&
+            record.prize===record.vrs*mixedPaidRule(tournament).rates[record.region]));
+        const cashKey=policy?.mixed
+          ?stable([name,tournament.id,record.region,'official-single-cycle']):appearanceKey;
         const candidateUnits = cashConfirmed && (policy.mode === 'event' || (Number.isInteger(record.vrs) && record.vrs > 0))
           ? (policy.mode === 'event' ? 1 : record.vrs) : 0;
-        const alreadyAwarded = awardedBonusUnits.get(appearanceKey) || 0;
+        const alreadyAwarded = awardedBonusUnits.get(cashKey) || 0;
         const bonusUnits = Math.max(0, candidateUnits - alreadyAwarded);
-        if (bonusUnits) awardedBonusUnits.set(appearanceKey, candidateUnits);
+        if (bonusUnits) awardedBonusUnits.set(cashKey, candidateUnits);
         const bonus = bonusUnits * (policy?.base || 0) * regionFactor;
         const chosenQualification=qualifyingRows.get(qualificationKey(record,tournament,name));
         const qualificationBonus=chosenQualification?.record===record ? QUALIFICATION_BASE*regionFactor : 0;
