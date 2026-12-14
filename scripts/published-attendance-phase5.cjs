@@ -121,7 +121,8 @@ function run(root=ROOT,{apply=false,now=Date.now()}={}){
  const errors=[...check.errors,...validateUpdateLog(corrections.results,updates)];
  if(errors.length)throw Error('Phase 5 validation failed '+JSON.stringify(errors.slice(0,5)));
  const manualChanges=corrections.changes.map(h=>{const r=correctedById.get(h.id);return {id:h.id,player:r.player,source:r.source,kind:r.kind,round:r.round,prize:r.prize,prizePerPlayer:r.prizePerPlayer}});
- const report={...preview,dryRun:!apply,manualChanges,manualHeld:corrections.held,totalChanges:count,
+ const evidenceInventory=require('./published-attendance-evidence.cjs').inventory(s,read(root,'tournament-rules.json').rules);
+ const report={...preview,dryRun:!apply,manualChanges,manualHeld:corrections.held,totalChanges:count,evidenceInventory,
   publishedBefore:s.data.results.length,publishedAfter:corrections.results.length,additionalProviderRequests:0};
  if(apply&&count){
   publishResults(root,corrections.results);
