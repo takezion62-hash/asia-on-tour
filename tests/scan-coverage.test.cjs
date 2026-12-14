@@ -27,3 +27,29 @@ test('empty scope has zero missing windows and duplicate identities are refused'
  const a=w('same','NAC','2026-11-07');
  assert.throws(()=>scanCoverage([a,a],{windows:{}},now),/Duplicate/);
 });
+
+test('Stage 9 region, season and primary series partition the same discovered windows',()=>{
+ const wins=[
+  {...w('a','NAW','2026-10-01','victory-cup'),seasonId:'S42'},
+  {...w('b','NAW','2026-10-01','victory-cup'),seasonId:'S42'},
+  {...w('c','EU','2026-10-01','skin-cup'),seasonId:'S42'},
+  {...w('d','EU','2026-10-01','icon-cup'),seasonId:'S43',additionalSeries:['skin-cup']},
+  {...w('e','NAE','2026-12-01','cash-cup'),seasonId:'S44'},
+  {...w('f','NAE','2026-12-01','unreal-cup'),seasonId:'S44'},
+  {...w('g','ME','2026-12-01','unknown'),seasonId:null}
+ ];
+ const state={windows:{a:{complete:true},c:{complete:true},d:{nextPage:1},e:{retryAfter:'2026-12-15T00:00:00Z'},f:{complete:true,nextPage:3},extra:{complete:true}}};
+ const c=scanCoverage(wins,state,now);
+ assert.deepEqual(c.bySeason.S42,{total:3,completed:2,pending:1});
+ assert.deepEqual(c.bySeason.S44,{total:2,completed:0,pending:2});
+ assert.deepEqual(c.bySeason.unknown,{total:1,completed:0,pending:1});
+ assert.deepEqual(c.bySeries['victory-cup'],{total:2,completed:1,pending:1});
+ assert.deepEqual(c.bySeries['icon-cup'],{total:1,completed:0,pending:1});
+ assert.deepEqual(c.bySeries['skin-cup'],{total:1,completed:1,pending:0});
+ assert.equal(c.outsideScopeCheckpoints,1);
+ for(const groups of [c.byRegion,c.byYear,c.bySeason,c.bySeries]){
+  assert.equal(Object.values(groups).reduce((n,x)=>n+x.total,0),c.total);
+  assert.equal(Object.values(groups).reduce((n,x)=>n+x.completed,0),c.completed);
+  assert.equal(Object.values(groups).reduce((n,x)=>n+x.pending,0),c.remaining);
+ }
+});
