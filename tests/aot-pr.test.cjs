@@ -797,3 +797,37 @@ test('review-only outside-cutoff row cannot block independently verified final e
   approx(report.ranked[0].score,baseline.score);
   approx(report.ranked[0].qualificationBonus,10);
 });
+
+test('all supported PR regions share qualifier and published attendance URL recognition',()=>{
+  const t=catalog({id:'ch7s4-solo-reload-victory-cup',name:'Solo Reload Victory Cup',
+    seasonId:'S42',sourceEventIds:['S42_ReloadSoloVictoryCup']});
+  for(const region of Object.keys(PR.REGIONS)){
+    const source='https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_'+region+
+      '?window=S42_ReloadSoloVictoryCup_Event5_Round1_'+region;
+    const q=event({region,seasonId:'S42',kind:'予選',rank:1,prize:0,source});
+    assert.equal(PR.verifiedQualificationSource(q,t),true,region);
+    const attendance={...q,tournamentId:t.id,event:t.name,kind:'参加確認',prize:null};
+    assert.equal(PR.verifiedPublishedAttendance(attendance,t),true,region);
+    const mismatch=region==='NAC'?'NAE':'NAC';
+    assert.equal(PR.verifiedQualificationSource({...q,region:mismatch},t),false,region);
+    assert.equal(PR.verifiedPublishedAttendance({...attendance,region:mismatch},t),false,region);
+  }
+  const unknown=event({region:'XXX',kind:'予選',seasonId:'S42',
+    source:'https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_XXX?window=S42_ReloadSoloVictoryCup_Event5_Round1_XXX'});
+  assert.equal(PR.verifiedQualificationSource(unknown,t),false);
+  assert.equal(PR.officialQualificationCutoff(unknown,t),null);
+  assert.equal(score([unknown],t).recordCount,0);
+});
+test('final proof remains limited to evidenced historical regions, not equal PR multipliers',()=>{
+  const t=catalog({id:'ch7s4-solo-reload-victory-cup',seasonId:'S42',
+    sourceEventIds:['S42_ReloadSoloVictoryCup']});
+  for(const region of Object.keys(PR.REGIONS)){
+    const source='https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_'+region+
+      '?window=S42_ReloadSoloVictoryCup_Event5_Round2_'+region;
+    const fin=event({region,seasonId:'S42',kind:'賞金決勝',rank:10,prize:0,source});
+    assert.equal(PR.verifiedFinalEvidence(fin,t),region==='NAE'?null:'verified-final',region);
+    const player=score([fin],t).ranked[0];
+    approx(player.qualificationBonus,region==='NAE'?0:10*PR.REGIONS[region]);
+    approx(player.attendance,10*PR.REGIONS[region]);
+  }
+});
