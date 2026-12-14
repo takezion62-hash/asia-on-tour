@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.4';
+  const VERSION = '1.13.5';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -406,17 +406,28 @@
         !/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!Number.isFinite(Date.parse(row.date))||
         new Date(row.date).toISOString().slice(0,10)!==row.date)continue;
       const t=classify(row)||{};
-      if(t.seasonId!=='S42'||row.seasonId&&row.seasonId!==t.seasonId||eventMultiplier(row,t)===null)continue;
+      const policy=rules.get(t.id);
+      if(!policy?.finalProof||policy.season!==t.seasonId||
+        (row.seasonId!=null&&row.seasonId!==t.seasonId)||eventMultiplier(row,t)===null)continue;
       const isQualifier=row.kind==='予選';
       const round=sourceRound(row);
       let cycle=null;
-      if(t.id==='ch7s4-fncs-division-1-practice'){
+      if(policy.finalProof==='fncs-week'){
         cycle=qualificationSessionKey(row,t);
         if(!/^week-\d+$/.test(cycle))continue;
-      }else if(t.id==='ch7s4-playstation-nickeh30-icon-cup'){
-        if(round!=='S42_PSNickEh30_'+(isQualifier?'Qualifier':'Final')+'_'+row.region)continue;
+      }else if(policy.finalProof==='mixed'){
+        const mixed=mixedPaidRule(t);
+        // Only exact official round IDs establish a dated pair. Screenshot-only
+        // legacy evidence can still earn its existing bonuses, not a new link.
+        if(!mixed||round!==mixed.root+'_'+(isQualifier?'Qualifier':'Final')+'_'+row.region)continue;
         cycle='official-single-cycle';
-      }else continue;
+      }else if(policy.finalProof==='round-two'){
+        // Match the complete official event/window prefix, not just an Event
+        // number from a display label. Round1 and Round_1 are equivalent here.
+        const m=round?.match(/^(.*_Event\d+)_?Round_?([12])_([A-Z]+)$/);
+        if(!m||m[2]!== (isQualifier?'1':'2')||m[3]!==row.region)continue;
+        cycle=m[1];
+      }else continue; // e.g. legacy reload-day requires separate pairing evidence
       if(isQualifier){
         const cutoff=officialQualificationCutoff(row,t);
         if(cutoff===null||!Number.isInteger(row.rank)||row.rank<1||row.rank>cutoff||
