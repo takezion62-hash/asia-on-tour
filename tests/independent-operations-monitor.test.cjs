@@ -52,3 +52,12 @@ test('history telemetry degradation is reported independently of successful data
  assert.deepEqual(incidentCodes([],{}, {code:'manual-mode'}, {code:'ok',yieldState:'ok'}),[]);
  assert.deepEqual(incidentCodes([],{}, {code:'manual-mode'}, {code:'disabled',yieldState:'degraded'}),[]);
 });
+
+ test('ledger save annotations preserve completed timestamps without accepting arbitrary suffixes',()=>{
+ const expected=Date.parse('2026-12-04T12:49:00Z');
+ for(const suffix of ['（保存直前）','（保存直前実測）']) {
+  assert.equal(jst('2026-12-04 21:49:00 JST'+suffix),expected);
+  assert.equal(heartbeat([row('quality','PARTIAL','2026-12-04 21:47 JST','2026-12-04 21:49:00 JST'+suffix)],now).find(r=>r.role==='quality').code,'partial');
+ }
+ assert.ok(Number.isNaN(jst('2026-12-04 21:49 JST arbitrary')));
+});
