@@ -877,3 +877,47 @@ test('distinct dated sessions and regions remain separate despite deterministic 
   const x=score([a,b,c]),y=score([c,b,a]);
   assert.equal(x.ranked[0].appearances,3);assert.deepEqual(x.ranked,y.ranked);
 });
+
+test('source-backed FNCS Practice qualifier and final share attendance across dates and Event/Week labels',()=>{
+  const c=catalog({id:'ch7s4-fncs-division-1-practice',series:'fncs',subtype:'fncs-division-1-practice',
+    seasonId:'S42',team:'duo',mode:'battle-royale',sourceEventIds:['S42_FNCSDivisionalCup_Division1']});
+  const q=event({id:'linked-q',seasonId:'S42',kind:'予選',date:'2026-09-08',rank:15,kills:22,
+    player:'A / B',players:['A','B'],round:'Week 3 · Round 1 / 予選',prize:null,
+    source:'https://fortnitetracker.com/events/epicgames_S42_FNCSDivisionalCup_Division1_NAW?window=S42_FNCSDivisionalCup_Division1_Event3_NAW'});
+  const fin=event({id:'linked-f',seasonId:'S42',kind:'Practice決勝',date:'2026-09-13',rank:19,kills:3,
+    player:'A / B',players:['A','B'],round:'Week 3 · Round 2 / Practice決勝',prize:100,prizePerPlayer:50,
+    source:'https://fortnitetracker.com/events/epicgames_S42_FNCSDivisionalCup_Division1_NAW?window=S42_FNCSDivisionalCup_Division1_Week3Final_NAW'});
+  const both=score([q,fin],c),reverse=score([fin,q],c);
+  assert.deepEqual(both.ranked,reverse.ranked);
+  for(const p of both.ranked){
+    assert.equal(p.appearances,1);assert.equal(p.roundRecords,2);
+    approx(p.attendance,14);approx(p.bonus,60);approx(p.qualificationBonus,10);
+    approx(p.placement,score([q],c).byName.get(p.name).placement+score([fin],c).byName.get(p.name).placement);
+    approx(p.eliminations,score([q],c).byName.get(p.name).eliminations+score([fin],c).byName.get(p.name).eliminations);
+  }
+  for(const change of [
+    {round:'Week 4 · Round 2 / Practice決勝'},
+    {date:'2026-10-01'},
+    {date:'2026-09-07'},
+    {source:'https://example.com/fake'},
+    {players:['A','C'],player:'A / C'}
+  ])assert.equal(score([q,{...fin,...change}],c).byName.get('A').appearances,2);
+  const other={...q,id:'linked-q-ambiguous',date:'2026-09-09'};
+  assert.equal(score([q,other,fin],c).byName.get('A').appearances,3);
+});
+test('NickEh30 official qualifier/final pair shares attendance at the maximum factor without guessing reward',()=>{
+  const c=catalog({id:'ch7s4-playstation-nickeh30-icon-cup',series:'icon-cup',subtype:'nickeh30-icon-cup',
+    additionalSeries:['skin-cup'],seasonId:'S42',mode:'battle-royale',sourceEventIds:['S42_PSNickEh30']});
+  const ns='https://fortnitetracker.com/events/epicgames_S42_PSNickEh30_NAW?window=S42_PSNickEh30_';
+  const q=event({id:'nick-linked-q',seasonId:'S42',kind:'予選',date:'2026-10-01',rank:13,kills:10,
+    round:'Session 1 / 決勝進出予選',source:ns+'Qualifier_NAW',prize:null});
+  const fin=event({id:'nick-linked-f',seasonId:'S42',kind:'決勝',date:'2026-10-08',rank:20,kills:5,
+    round:'Session 1 / 決勝',source:ns+'Final_NAW',prize:null});
+  const both=score([q,fin],c),reverse=score([fin,q],c);
+  assert.deepEqual(both.ranked,reverse.ranked);
+  const p=both.ranked[0];assert.equal(p.appearances,1);assert.equal(p.roundRecords,2);
+  approx(p.attendance,12);approx(p.qualificationBonus,10);approx(p.bonus,0);
+  approx(score([q],c).ranked[0].attendance,5);
+  approx(score([fin],c).ranked[0].attendance,12);
+  assert.equal(score([{...q,rank:101},fin],c).ranked[0].appearances,2);
+});
