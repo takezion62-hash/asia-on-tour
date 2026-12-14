@@ -831,3 +831,49 @@ test('final proof remains limited to evidenced historical regions, not equal PR 
     approx(player.attendance,10*PR.REGIONS[region]);
   }
 });
+
+test('mixed-reward attendance uses the highest eligible event multiplier once, independent of order',()=>{
+  const c=catalog({id:'mix',series:'icon-cup',subtype:'nickeh30-icon-cup',
+    additionalSeries:['skin-cup'],mode:'battle-royale'});
+  const q=event({id:'mix-q',kind:'予選',rank:null,kills:null,prize:0,
+    round:'Event 1 Round 1',source:null});
+  const fin=event({id:'mix-f',kind:'決勝',rank:null,kills:null,prize:0,
+    round:'Event 1 Round 2',source:null});
+  const a=score([q,fin],c),b=score([fin,q],c);
+  approx(a.ranked[0].attendance,12);assert.equal(a.ranked[0].appearances,1);
+  assert.equal(a.recordCount,2);assert.deepEqual(a.ranked,b.ranked);
+  approx(score([q],c).ranked[0].attendance,5);
+});
+test('same verified imported standing keeps confirmed cash evidence independent of input order',()=>{
+  const paid=event({id:'z-paid',rank:4,kills:6,prize:100,vrs:1});
+  const unknown={...paid,id:'a-unknown',prize:null};
+  for(const rows of [[paid,unknown],[unknown,paid]]){
+    const r=score(rows);
+    assert.equal(r.recordCount,1);assert.equal(r.duplicateCount,1);
+    approx(r.ranked[0].bonus,20);
+    approx(r.ranked[0].score,score([paid]).ranked[0].score);
+  }
+});
+test('stale archive eligibility cannot double score a published performance or published attendance',()=>{
+  const archive=event({id:'archive-copy',kind:'予選',participationOnly:true,
+    prEligiblePlayers:['P1'],qualification:'unverified',prize:null,rank:40,kills:10});
+  const fin=event({id:'official-final',rank:4,kills:10,prize:100,vrs:1});
+  for(const rows of [[archive,fin],[fin,archive]]){
+    const r=score(rows);
+    assert.equal(r.recordCount,1);assert.equal(r.archivedParticipationIncluded,0);
+    approx(r.ranked[0].score,score([fin]).ranked[0].score);
+  }
+  const published=publishedAttendance();
+  const otherArchive={...published,id:'archive-second',participationOnly:true,
+    prEligiblePlayers:['P1'],qualification:'unverified'};
+  const r=score([otherArchive,published],publishedAttendanceCatalog);
+  assert.equal(r.recordCount,1);assert.equal(r.publishedParticipationIncluded,1);
+  assert.equal(r.archivedParticipationIncluded,0);
+});
+test('distinct dated sessions and regions remain separate despite deterministic ordering',()=>{
+  const a=event({id:'first',rank:10,kills:5});
+  const b={...a,id:'second',date:'2026-10-25'};
+  const c={...a,id:'third',region:'EU'};
+  const x=score([a,b,c]),y=score([c,b,a]);
+  assert.equal(x.ranked[0].appearances,3);assert.deepEqual(x.ranked,y.ranked);
+});
