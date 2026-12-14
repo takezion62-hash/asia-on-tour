@@ -7,8 +7,25 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '1.13.0';
+  const VERSION = '1.13.1';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
+  // URL recognition derives from the same region codes as PR scoring.
+  // A supported region does not imply that a historical qualification rule exists.
+  const REGION_ALTERNATION = Object.keys(REGIONS).join('|');
+  const regionPattern = (prefix, flags = '', capture = false) =>
+    new RegExp(prefix + (capture ? '(' : '(?:') + REGION_ALTERNATION + ')$', flags);
+  const ROUND_REGION_PATTERNS = Object.freeze({
+    fncsQualifier: regionPattern('_Event(\\d+)_', 'i'),
+    iconQualifier: regionPattern('_Qualifier_', 'i'),
+    roundOne: regionPattern('Round_?1_', 'i'),
+    fncsFinal: regionPattern('^S42_FNCSDivisionalCup_Division1_Week(\\d+)Final_'),
+    reloadFinal: regionPattern('^S41_ReloadSoloVictoryCup_Round2_Day\\d+_'),
+    roundTwo: regionPattern('_Event\\d+_?Round2_'),
+    trackerEvent: regionPattern('^/events/epicgames_(S\\d+_[a-zA-Z0-9_]+)_', '', true)
+  });
+  // Explicit evidence scope for the existing S41/S42 cutoff table. Never
+  // assign an old regional cutoff merely because a region is added to REGIONS.
+  const HISTORICAL_CUTOFF_REGIONS = new Set(['ME','EU','NAC','NAW','OCE','BR']);
   const STAGES = Object.freeze({ '予選': 0.35, '賞金決勝': 1, '決勝': 1, 'Practice決勝': 1,
     'Performance決勝': 1, 'スキン大会': 1, 'コスメ大会': 1, 'Test Cup': 1, '参加確認': 0.35 });
   const TEAM_SIZES = Object.freeze({ solo: 1, duo: 2, trio: 3, squad: 4 });
@@ -93,7 +110,7 @@
       !Object.hasOwn(REGIONS,record.region)) return null;
     // Historical S41/S42 advancement limits are not evidence for NAE.
     // Equal PR multipliers do not imply equal official tournament cutoffs.
-    if (record.region==='NAE') return null;
+    if (!HISTORICAL_CUTOFF_REGIONS.has(record.region)) return null;
     const id=tournament.id;
     if (id==='ch7s4-playstation-nickeh30-icon-cup' && tournament.seasonId==='S42') return 100;
     if (id==='ch7s4-fncs-division-1-practice' && tournament.seasonId==='S42') return 50;
@@ -119,13 +136,13 @@
   function verifiedQualificationSource(record,tournament,requireRoundOne=true) {
     const id=sourceRound(record);
     if (!id || !Array.isArray(tournament?.sourceEventIds)) return false;
-    const fncsWindow=id.match(/_Event(\d+)_(?:ME|EU|NAC|NAE|NAW|OCE|BR)$/i);
+    const fncsWindow=id.match(ROUND_REGION_PATTERNS.fncsQualifier);
     const fncsWeek=String(record.round||'').match(/Week\s*(\d+)/i);
     const qualifier=tournament.id==='ch7s4-playstation-nickeh30-icon-cup'
-      ? /_Qualifier_(?:ME|EU|NAC|NAE|NAW|OCE|BR)$/i.test(id)
+      ? ROUND_REGION_PATTERNS.iconQualifier.test(id)
       : tournament.id==='ch7s4-fncs-division-1-practice'
         ? !!fncsWindow && !!fncsWeek && fncsWindow[1]===fncsWeek[1] && /Round\s*1/u.test(record.round)
-        : /Round_?1_(?:ME|EU|NAC|NAE|NAW|OCE|BR)$/i.test(id);
+        : ROUND_REGION_PATTERNS.roundOne.test(id);
     if ((requireRoundOne && !qualifier) || !id.endsWith('_'+record.region)) return false;
     try {
       const u=new URL(record.source);
@@ -221,17 +238,17 @@
       return exact && id==='S42_PSNickEh30_Final_'+region ? 'verified-final' : null;
     }
     if (tournament.id==='ch7s4-fncs-division-1-practice') {
-      const week=id.match(/^S42_FNCSDivisionalCup_Division1_Week(\d+)Final_(?:ME|EU|NAC|NAW|OCE|BR)$/);
+      const week=id.match(ROUND_REGION_PATTERNS.fncsFinal);
       const label=String(record.round||'').match(/Week\s*(\d+)/i);
       return week && label && week[1]===label[1] ? 'verified-final' : null;
     }
     if (tournament.id==='ch7s3-solo-reload-victory-cup') {
-      return exact && /^S41_ReloadSoloVictoryCup_Round2_Day\d+_(?:ME|EU|NAC|NAW|OCE|BR)$/.test(id)
+      return exact && ROUND_REGION_PATTERNS.reloadFinal.test(id)
         ? 'verified-final' : null;
     }
     const officialRoundRoot=exact || (tournament.id==='ch7s4-performance-evaluation-trios' &&
       /^S42_PerformanceEvaluation_Event\d+Round2_/.test(id));
-    return officialRoundRoot && /_Event\d+_?Round2_(?:ME|EU|NAC|NAW|OCE|BR)$/.test(id)
+    return officialRoundRoot && ROUND_REGION_PATTERNS.roundTwo.test(id)
       ? 'verified-final' : null;
   }
 
@@ -308,7 +325,7 @@
         !Array.isArray(t.sourceEventIds))return false;
       const epic=u.hostname==='www.fortnite.com'&&u.pathname.match(/^\/competitive\/events\/([^/]+)\/$/);
       const tracker=['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)&&
-        u.pathname.match(/^\/events\/epicgames_(S\d+_[a-zA-Z0-9_]+)_(ME|EU|NAC|NAE|NAW|OCE|BR)$/);
+        u.pathname.match(ROUND_REGION_PATTERNS.trackerEvent);
       const event=epic?decodeURIComponent(epic[1]):tracker?tracker[1]:null;
       const round=epic?u.searchParams.get('round'):tracker?u.searchParams.get('window'):null;
       return (epic&&u.searchParams.get('region')===row.region||
