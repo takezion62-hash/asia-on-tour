@@ -182,6 +182,7 @@ class Element {
     };
     this.value = this.attributes.value || '';
     this.checked = Object.hasOwn(this.attributes, 'checked');
+    if (tag === 'details') this.open = Object.hasOwn(this.attributes, 'open');
     this.innerHTML = '';
     this.textContent = '';
     this.events = new Map();
@@ -252,6 +253,8 @@ function boot(source = script, { hash = '', search = '?season=all' } = {}) {
     if (selector === '.section') return sections;
     if (selector === '.nav button') return nav;
     if (selector === '[data-aot-pr-region]') return elements.filter(element => Object.hasOwn(element.dataset, 'aotPrRegion'));
+    if (selector === '[data-efficiency-metric]') return elements.filter(element => Object.hasOwn(element.dataset, 'efficiencyMetric'));
+    if (selector === '[data-efficiency-min]') return elements.filter(element => Object.hasOwn(element.dataset, 'efficiencyMin'));
     if (selector === '[data-ranking-platform]') return elements.filter(element => Object.hasOwn(element.dataset, 'rankingPlatform'));
     throw new Error(`Unsupported selector ${selector}`);
   };
@@ -316,6 +319,7 @@ function boot(source = script, { hash = '', search = '?season=all' } = {}) {
   };
   return {
     get, nav, sections, scrolls, downloads, revoked, window,
+    efficiencyControls: elements.filter(element => Object.hasOwn(element.dataset, 'efficiencyMetric') || Object.hasOwn(element.dataset, 'efficiencyMin')),
     storageAccesses: () => storageAccesses,
     set(id, value, type = 'input') {
       const element = get(id);
@@ -1679,5 +1683,31 @@ test('newly registered results and update history are distinct from event dates'
   assert.ok(app.get('updates-feed').innerHTML.includes(batch.id));
   assert.match(app.get('new-entries-list').innerHTML, /大会開催日/);
   assert.ok(app.get('new-registration-count').textContent.includes('登録日を確認できた'));
+  assert.equal(app.storageAccesses(), 0);
+});
+
+test('efficiency controls boot in the read-only VM and render only when expanded', () => {
+  const app = boot(script, { hash: '#players', search: '?season=all' });
+  const panel = app.get('aot-efficiency');
+  const leaders = app.get('aot-efficiency-leaders');
+  assert.equal(panel.open, false);
+  assert.equal(leaders.innerHTML, '');
+  const controls = app.efficiencyControls;
+  const metric = controls.find(e => e.dataset.efficiencyMetric === 'finalRate');
+  const minimum = controls.find(e => e.dataset.efficiencyMin === '1');
+  assert.equal(controls.length, 5);
+  assert.equal(metric.getAttribute('aria-pressed'), 'false');
+  panel.open = true;
+  panel.dispatch('toggle');
+  assert.match(app.get('aot-efficiency-status').textContent, /遠征枠/);
+  app.click(metric);
+  assert.equal(metric.getAttribute('aria-pressed'), 'true');
+  assert.match(app.get('aot-efficiency-status').textContent, /結果判明枠/);
+  app.click(minimum);
+  assert.equal(minimum.getAttribute('aria-pressed'), 'true');
+  assert.match(app.get('aot-efficiency-status').textContent, /最低1結果判明枠/);
+  panel.open = false;
+  panel.dispatch('toggle');
+  assert.equal(leaders.innerHTML, '');
   assert.equal(app.storageAccesses(), 0);
 });
