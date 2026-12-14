@@ -7,7 +7,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
 
-  const VERSION = '1.13.2';
+  const VERSION = '1.13.3';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -384,6 +384,56 @@
     return { records: out.sort(recordOrder), duplicateCount, conflictingCount };
   }
 
+  // Only link dated qualifiers/finals in catalogs with verified round
+  // correspondence. Never collapse other dated sessions by label alone.
+  // Each group must have exactly one qualified date and one final date,
+  // with the same credited roster, region and official event/week.
+  function linkedAttendance(records,names,classify) {
+    const groups=new Map(), linked=new Map();
+    for(const row of records){
+      if(row.verified!==true||row.partial===true||row.reported===true||
+        row.participationOnly===true||row.reviewOnly===true||
+        !Object.hasOwn(REGIONS,row.region)||typeof row.date!=='string'||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!Number.isFinite(Date.parse(row.date))||
+        new Date(row.date).toISOString().slice(0,10)!==row.date)continue;
+      const t=classify(row)||{};
+      if(t.seasonId!=='S42'||row.seasonId&&row.seasonId!==t.seasonId||eventMultiplier(row,t)===null)continue;
+      const isQualifier=row.kind==='予選';
+      const round=sourceRound(row);
+      let cycle=null;
+      if(t.id==='ch7s4-fncs-division-1-practice'){
+        cycle=qualificationSessionKey(row,t);
+        if(!/^week-\d+$/.test(cycle))continue;
+      }else if(t.id==='ch7s4-playstation-nickeh30-icon-cup'){
+        if(round!=='S42_PSNickEh30_'+(isQualifier?'Qualifier':'Final')+'_'+row.region)continue;
+        cycle='official-single-cycle';
+      }else continue;
+      if(isQualifier){
+        const cutoff=officialQualificationCutoff(row,t);
+        if(cutoff===null||!Number.isInteger(row.rank)||row.rank<1||row.rank>cutoff||
+          !qualificationEvidence(row,t)||!verifiedQualificationSource(row,t))continue;
+      }else if(!verifiedFinalEvidence(row,t))continue;
+      const people=cleanPeople(row,names).slice().sort();
+      if(!people.length)continue;
+      const key=stable([t.id,t.seasonId,row.region,cycle,people]);
+      if(!groups.has(key))groups.set(key,{qual:new Map(),fin:new Map()});
+      const dates=groups.get(key)[isQualifier?'qual':'fin'];
+      if(!dates.has(row.date))dates.set(row.date,[]);
+      dates.get(row.date).push(row);
+    }
+    for(const [key,g] of groups){
+      if(g.qual.size!==1||g.fin.size!==1)continue;
+      const [qDate,qRows]=g.qual.entries().next().value;
+      const [fDate,fRows]=g.fin.entries().next().value;
+      const span=Date.parse(fDate)-Date.parse(qDate);
+      if(span<0||span>14*86400000)continue;
+      // Multiple distinct standings for a round remain ambiguous.
+      if(qRows.length!==1||fRows.length!==1)continue;
+      for(const row of [...qRows,...fRows])linked.set(row,stable([key,qDate,fDate]));
+    }
+    return linked;
+  }
+
   function calculate(records, options = {}) {
     if (typeof options.names !== 'function' || typeof options.classify !== 'function') {
       throw new TypeError('AotPR.calculate requires names(record) and classify(record) helpers');
@@ -394,6 +444,7 @@
     // deduplication and qualification/attendance selection, not only scoring.
     const eligibleInput = input.filter(record => record?.reviewOnly !== true);
     const unique = uniqueRecords(eligibleInput, options.names, options.classify, options.individualPrize);
+    const linkedSlots=linkedAttendance(unique.records,options.names,options.classify);
     const players = new Map();
     const seenEntries = new Set();
     const awardedBonusUnits = new Map();
@@ -536,8 +587,12 @@
         // A participant gets one attendance award for a particular event/session/location/date,
         // while qualification and final round performances both count toward PR.
         const appearanceKey = stable([name, tournament.id || record.event, record.region, record.date, sessionKey(record)]);
-        const newAppearance = !seenEntries.has(appearanceKey);
-        seenEntries.add(appearanceKey);
+        // Attendance may span official linked qualifier/final dates; retain
+        // the original dated key for prize bonuses and every round's stats.
+        const attendanceKey=linkedSlots.has(record)
+          ?stable([name,'linked-attendance',linkedSlots.get(record)]):appearanceKey;
+        const newAppearance = !seenEntries.has(attendanceKey);
+        seenEntries.add(attendanceKey);
         const attendance = (newAppearance ? 10 * eventFactor : 0) * regionFactor;
         const placement = rankBase * regionFactor;
         const elimination = killsBase * regionFactor;
