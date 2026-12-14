@@ -1080,3 +1080,48 @@ test('Stage 8B canonical rule master generates exact PR snapshot without extendi
   assert.throws(()=>generator.resolvePolicies(modified),/Invalid PR evidence/);
   assert.equal(snapshot.get('ch8s1-performance-evaluation-trios'),null);
 });
+
+
+test('rules-backed Clix qualifier and final share attendance across dates without losing performance or cash',()=>{
+  const c=catalog({id:'ch7s2-playstation-clix-cup-br',seasonId:'S40',series:'icon-cup',
+    subtype:'playstation-clix-cup-battle-royale',additionalSeries:['skin-cup'],team:'solo',
+    mode:'battle-royale',sourceEventIds:['S40_PlayStationCupClix']});
+  const src='https://fortnitetracker.com/events/epicgames_S40_PlayStationCupClix_NAW?window=S40_PlayStationCupClix_';
+  const q=event({id:'clix-qual-pair',seasonId:'S40',kind:'予選',date:'2026-04-26',
+    rank:20,kills:10,round:'Qualifier / 予選',prize:null,source:src+'Qualifier_NAW'});
+  const fin=event({id:'clix-final-pair',seasonId:'S40',date:'2026-05-03',
+    rank:4,kills:9,vrs:1,prize:250,round:'Final / 賞金決勝',source:src+'Final_NAW'});
+  const result=score([q,fin],c).ranked[0];
+  assert.equal(result.appearances,1);assert.equal(result.roundRecords,2);
+  approx(result.attendance,12);approx(result.bonus,20);approx(result.qualificationBonus,10);
+  approx(result.placement,score([q],c).ranked[0].placement+score([fin],c).ranked[0].placement);
+  approx(result.eliminations,score([q],c).ranked[0].eliminations+score([fin],c).ranked[0].eliminations);
+  assert.deepEqual(score([q,fin],c).ranked,score([fin,q],c).ranked);
+  assert.equal(score([q,{...fin,source:src+'Wrong_NAW'}],c).ranked[0].appearances,2);
+});
+
+test('rules-backed Round 1 and Round 2 link only with matching official event cycle and unambiguous dates',()=>{
+  const c=catalog({id:'ch7s4-solo-victory-cup',seasonId:'S42',series:'victory-cup',
+    subtype:'solo-victory-cup',mode:'battle-royale',sourceEventIds:['S42_SoloVictoryCup']});
+  const src='https://fortnitetracker.com/events/epicgames_S42_SoloVictoryCup_NAW?window=S42_SoloVictoryCup_';
+  const q=event({id:'vc-linked-q',seasonId:'S42',kind:'予選',date:'2026-09-21',
+    rank:20,kills:6,round:'Event 3 · Round 1 / 予選',prize:null,source:src+'Event3_Round1_NAW'});
+  const fin=event({id:'vc-linked-f',seasonId:'S42',date:'2026-09-22',
+    rank:4,kills:9,vrs:1,prize:100,round:'Event 3 · Round 2 / 賞金決勝',source:src+'Event3Round2_NAW'});
+  const p=score([q,fin],c).ranked[0];
+  assert.equal(p.appearances,1);assert.equal(p.roundRecords,2);
+  approx(p.attendance,10);approx(p.qualificationBonus,10);approx(p.bonus,20);
+  approx(p.placement,score([q],c).ranked[0].placement+score([fin],c).ranked[0].placement);
+  approx(p.eliminations,score([q],c).ranked[0].eliminations+score([fin],c).ranked[0].eliminations);
+  assert.deepEqual(score([q,fin],c).ranked,score([fin,q],c).ranked);
+  for(const change of [
+    {source:src+'Event4Round2_NAW'}, // display label must not join different events
+    {source:src+'Event3Round2_EU'},
+    {source:'https://example.com/?window=S42_SoloVictoryCup_Event3Round2_NAW'},
+    {date:'2026-10-06'},{date:'2026-09-20'},
+    {partial:true},{reported:true}
+  ])assert.equal(score([q,{...fin,...change}],c).ranked[0].appearances,2);
+  assert.equal(score([{...q,rank:801},fin],c).ranked[0].appearances,2);
+  assert.equal(score([q,fin],{...c,id:'unverified-series'}).ranked[0].appearances,2);
+  assert.equal(score([q,{...q,id:'another-q',date:'2026-09-20'},fin],c).ranked[0].appearances,3);
+});
