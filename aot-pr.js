@@ -1,11 +1,13 @@
 /* ASIA ON TOUR Power Ranking v1.13 — source-backed qualification auditing and safe participation scoring */
 (function (root, factory) {
   'use strict';
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  const node = typeof module === 'object' && module.exports;
+  const api = factory(node ? require('./aot-pr-rules.js') : root.AotPRRules);
+  if (node) module.exports = api;
   else root.AotPR = api;
-})(typeof globalThis === 'object' ? globalThis : this, function () {
+})(typeof globalThis === 'object' ? globalThis : this, function (rules) {
   'use strict';
+  if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
   const VERSION = '1.13.4';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
@@ -23,9 +25,6 @@
     roundTwo: regionPattern('_Event\\d+_?Round2_'),
     trackerEvent: regionPattern('^/events/epicgames_(S\\d+_[a-zA-Z0-9_]+)_', '', true)
   });
-  // Explicit evidence scope for the existing S41/S42 cutoff table. Never
-  // assign an old regional cutoff merely because a region is added to REGIONS.
-  const HISTORICAL_CUTOFF_REGIONS = new Set(['ME','EU','NAC','NAW','OCE','BR']);
   const STAGES = Object.freeze({ '予選': 0.35, '賞金決勝': 1, '決勝': 1, 'Practice決勝': 1,
     'Performance決勝': 1, 'スキン大会': 1, 'コスメ大会': 1, 'Test Cup': 1, '参加確認': 0.35 });
   const TEAM_SIZES = Object.freeze({ solo: 1, duo: 2, trio: 3, squad: 4 });
@@ -82,16 +81,8 @@
   // Official rules: these two BR Icon Cups give cosmetics in qualifiers,
   // but cash per VR in finals. Reuse the established Victory Cup 20pt/VR.
   // Payout tables validate already-recorded prize data; never create it.
-  const MIXED_PAID_RULES=Object.freeze({
-    'ch7s4-playstation-nickeh30-icon-cup':{
-      season:'S42',root:'S42_PSNickEh30',
-      rates:{EU:1500,NAC:1000,NAW:500,BR:500,ME:250,OCE:250}},
-    'ch7s2-playstation-clix-cup-br':{
-      season:'S40',root:'S40_PlayStationCupClix',
-      rates:{EU:750,NAC:750,NAW:250,BR:250,ME:250,OCE:250}}
-  });
   function mixedPaidRule(t){
-    const r=Object.hasOwn(MIXED_PAID_RULES,t?.id)?MIXED_PAID_RULES[t.id]:null;
+    const r=rules.get(t?.id)?.mixed;
     return r&&t.seasonId===r.season&&t.series==='icon-cup'&&
       t.team==='solo'&&Array.isArray(t.sourceEventIds)&&t.sourceEventIds.includes(r.root)?r:null;
   }
@@ -145,26 +136,11 @@
   function officialQualificationCutoff(record,tournament) {
     if (!record || !tournament || (record.seasonId!=null && tournament.seasonId!==record.seasonId) ||
       !Object.hasOwn(REGIONS,record.region)) return null;
-    // Historical S41/S42 advancement limits are not evidence for NAE.
-    // Equal PR multipliers do not imply equal official tournament cutoffs.
-    if (!HISTORICAL_CUTOFF_REGIONS.has(record.region)) return null;
-    const id=tournament.id;
-    if (mixedPaidRule(tournament)) return 100;
-    if (id==='ch7s4-fncs-division-1-practice' && tournament.seasonId==='S42') return 50;
-    if (id==='ch7s4-performance-evaluation' && tournament.seasonId==='S42') return 50;
-    if (id==='ch7s4-performance-evaluation-trios' && tournament.seasonId==='S42') return 33;
-    if (id==='ch7s4-reload-zero-build-duos-cash-cup' && tournament.seasonId==='S42') return 20;
-    if (['ch7s3-solo-victory-cup','ch7s4-solo-victory-cup'].includes(id) &&
-      ['S41','S42'].includes(tournament.seasonId))
-      return record.region==='EU'?4000:record.region==='NAC'?2000:800;
-    if (['ch7s3-solo-reload-victory-cup','ch7s4-solo-reload-victory-cup'].includes(id) &&
-      ['S41','S42'].includes(tournament.seasonId))
-      return record.region==='EU'?1600:record.region==='NAC'?800:320;
-    if (id==='ch7s4-console-zero-build-solo-victory-cup' && tournament.seasonId==='S42')
-      return ['EU','NAC'].includes(record.region)?2000:1000;
-    if (id==='ch7s4-reload-duos-victory-cup' && tournament.seasonId==='S42')
-      return ['EU','NAC'].includes(record.region)?300:120;
-    return null;
+    const policy=rules.get(tournament.id);
+    if(!policy||!Object.hasOwn(policy.advance,record.region))return null;
+    if(policy.mixed&&!mixedPaidRule(tournament))return null;
+    if(!(policy.legacyCutoffSeasons||[policy.season]).includes(tournament.seasonId))return null;
+    return policy.advance[record.region];
   }
 
   // The official cutoff is usable only when the recorded Round 1 leaderboard
@@ -255,15 +231,8 @@
   // A genuine, source-verified Finals appearance proves advancement only
   // in events whose official rules require Round 1 qualification. No bonus
   // for finals without a round identifier or older, unverified rulebooks.
-  const FINAL_PROOF_EVENTS=new Set([
-    'ch7s3-solo-reload-victory-cup','ch7s4-solo-victory-cup',
-    'ch7s4-solo-reload-victory-cup','ch7s4-console-zero-build-solo-victory-cup',
-    'ch7s4-reload-duos-victory-cup','ch7s4-reload-zero-build-duos-cash-cup',
-    'ch7s4-fncs-division-1-practice','ch7s4-performance-evaluation',
-    'ch7s4-performance-evaluation-trios','ch7s4-playstation-nickeh30-icon-cup','ch7s2-playstation-clix-cup-br'
-  ]);
   function verifiedFinalEvidence(record,tournament) {
-    if (!record || !tournament || !FINAL_PROOF_EVENTS.has(tournament.id) ||
+    if (!record || !tournament || !rules.get(tournament.id)?.finalProof ||
       record.verified!==true || record.participationOnly===true ||
       record.partial===true || record.reported===true || record.reviewOnly===true ||
       !CASH_FINALS.has(record.kind) || !Number.isInteger(record.rank) || record.rank<1 ||
@@ -273,12 +242,12 @@
     const id=sourceRound(record),region=record.region;
     if (!id || !id.endsWith('_'+region)) return null;
     const exact=tournament.sourceEventIds?.some(base=>id.startsWith(base+'_'));
-    if (tournament.id==='ch7s4-fncs-division-1-practice') {
+    if (rules.get(tournament.id)?.finalProof==='fncs-week') {
       const week=id.match(ROUND_REGION_PATTERNS.fncsFinal);
       const label=String(record.round||'').match(/Week\s*(\d+)/i);
       return week && label && week[1]===label[1] ? 'verified-final' : null;
     }
-    if (tournament.id==='ch7s3-solo-reload-victory-cup') {
+    if (rules.get(tournament.id)?.finalProof==='reload-day') {
       return exact && ROUND_REGION_PATTERNS.reloadFinal.test(id)
         ? 'verified-final' : null;
     }
@@ -480,7 +449,7 @@
   // deliberately not a denominator: missing qualifiers must not inflate a rate.
   const EFFICIENCY_VERSION = '1.0';
   function efficiencyEvidence(record,tournament) {
-    if (!FINAL_PROOF_EVENTS.has(tournament.id) ||
+    if (!rules.get(tournament.id)?.finalProof ||
       (record.seasonId!=null&&record.seasonId!==tournament.seasonId)) return null;
     const final=!!verifiedFinalEvidence(record,tournament);
     const source=verifiedQualificationSource(record,tournament);
@@ -751,7 +720,7 @@
       conflictingDuplicateCount: unique.conflictingCount, missingRanks, missingKills, unknownModeKills };
   }
 
-  return Object.freeze({ VERSION, EFFICIENCY_VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier, rankEfficiency,
+  return Object.freeze({ VERSION, RULES_VERSION:rules.VERSION, EFFICIENCY_VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier, rankEfficiency,
     officialQualificationCutoff, verifiedQualificationSource, verifiedScreenshotQualification,
     verifiedFinalEvidence, qualificationEvidence, verifiedPublishedAttendance, sessionKey, calculate });
 });

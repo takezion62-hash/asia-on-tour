@@ -1010,3 +1010,54 @@ test('Stage 7 efficiency is independent of cumulative ranking and preserves ties
   assert.equal(PR.rankEfficiency(report,'finalRate',1).length,0);
   assert.equal(report.byName.get('B').score,110);
 });
+
+test('Stage 8 rule registry preserves approved regional cutoffs and official master parity',()=>{
+  const rules=require('../aot-pr-rules.js');
+  const official=require('../tournament-rules.json');
+  const catalog=require('../tournaments.json').catalog;
+  const expected={
+    'ch7s3-solo-victory-cup':[4000,2000,800],
+    'ch7s4-solo-victory-cup':[4000,2000,800],
+    'ch7s3-solo-reload-victory-cup':[1600,800,320],
+    'ch7s4-solo-reload-victory-cup':[1600,800,320],
+    'ch7s4-console-zero-build-solo-victory-cup':[2000,2000,1000],
+    'ch7s4-reload-duos-victory-cup':[300,300,120],
+    'ch7s4-reload-zero-build-duos-cash-cup':[20,20,20],
+    'ch7s4-fncs-division-1-practice':[50,50,50],
+    'ch7s4-performance-evaluation':[50,50,50],
+    'ch7s4-performance-evaluation-trios':[33,33,33],
+    'ch7s4-playstation-nickeh30-icon-cup':[100,100,100],
+    'ch7s2-playstation-clix-cup-br':[100,100,100]
+  };
+  assert.deepEqual(Object.keys(rules.policies).sort(),Object.keys(expected).sort());
+  assert.equal(PR.RULES_VERSION,rules.VERSION);
+  let overlap=0;
+  for(const [id,[eu,nac,other]] of Object.entries(expected)){
+    const policy=rules.get(id),t=catalog.find(t=>t.id===id);
+    assert.ok(t,id);assert.equal(policy.season,t.seasonId);
+    assert.ok(Object.isFrozen(policy)&&Object.isFrozen(policy.advance));
+    assert.match(policy.source,/^https:\/\/www\.fortnite\.com\/competitive\//);
+    const regional={EU:eu,NAC:nac,NAW:other,ME:other,OCE:other,BR:other};
+    assert.deepEqual(policy.advance,regional);
+    for(const [region,cutoff] of Object.entries(regional)){
+      assert.equal(PR.officialQualificationCutoff({seasonId:t.seasonId,region},t),cutoff,id+' '+region);
+      assert.equal(PR.officialQualificationCutoff({seasonId:'S99',region},t),null);
+    }
+    for(const region of ['NAE','ASIA','UNKNOWN'])
+      assert.equal(PR.officialQualificationCutoff({seasonId:t.seasonId,region},t),null);
+    const officialRule=official.rules.find(r=>r.id===id);
+    if(officialRule?.advance){
+      overlap++;
+      assert.equal(officialRule.seasonId,policy.season);
+      assert.deepEqual(policy.advance,officialRule.advance,id+' official rule mismatch');
+    }
+  }
+  assert.ok(overlap>=6);
+  assert.equal(rules.get('__proto__'),null);
+  assert.equal(rules.get('ch8s1-performance-evaluation-trios'),null);
+  assert.equal(rules.get('ch7s3-solo-victory-cup').finalProof,null);
+  assert.equal(rules.get('ch7s3-solo-reload-victory-cup').finalProof,'reload-day');
+  assert.equal(rules.get('ch7s4-fncs-division-1-practice').finalProof,'fncs-week');
+  assert.deepEqual(rules.get('ch7s4-playstation-nickeh30-icon-cup').mixed.rates,{EU:1500,NAC:1000,NAW:500,BR:500,ME:250,OCE:250});
+  assert.deepEqual(rules.get('ch7s2-playstation-clix-cup-br').mixed.rates,{EU:750,NAC:750,NAW:250,BR:250,ME:250,OCE:250});
+});
