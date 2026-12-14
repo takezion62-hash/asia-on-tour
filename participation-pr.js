@@ -1,7 +1,8 @@
 /* ASIA ON TOUR — verified participation / PR bridge.
  * Keeps results.json, prize totals and achievements wholly separate.
  * Conservative rule: a published performance suppresses archived participation
- * for that player/tournament/date/region/session; never score both.
+ * for that player/tournament/date/region/session or an exact adjacent-date
+ * official window; never score both.
  */
 (function(root,factory){
   'use strict';
@@ -60,7 +61,10 @@
         const key=JSON.stringify([name,category.id,row.date,row.region]);
         if(!publishedByPlayer.has(key))publishedByPlayer.set(key,[]);
         publishedByPlayer.get(key).push(hasSession(row));
-        if(!row.reported&&!row.partial)publishedWindows.add(row,category,name);
+        if(!row.reported&&!row.partial&&row.participationOnly!==true&&
+          Object.hasOwn(pr.STAGES,row.kind)&&pr.eventMultiplier(row,category)!==null&&
+          (row.kind!=='参加確認'||pr.verifiedPublishedAttendance(row,category)))
+          publishedWindows.add(row,category,name);
       }
     }
     const result=base.slice(),seenIds=new Set(),assigned=new Map();
