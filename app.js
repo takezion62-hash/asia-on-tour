@@ -2436,6 +2436,7 @@
     }
     // AOT PR v1.4: scoring is isolated in aot-pr.js and never mutates JSON.
     let aotPrRegion='all';
+    let aotEfficiencyMetric='averagePR',aotEfficiencyMinimum=5;
     const prNumber=n=>Number(n||0).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1});
     // The loaded data is read-only; reuse reports while browsing this season.
     let aotPrReportSeason=null;
@@ -2479,6 +2480,32 @@
       document.querySelectorAll('[data-aot-pr-region]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.aotPrRegion===aotPrRegion)));
       $('#aot-pr-status').textContent=`${seasonScope()} · ${aotPrRegion==='all'?'全地域':aotPrRegion} · PR集計対象 ${format(report.playerCount)}名 / ${format(report.recordCount)}戦績（出場アーカイブ ${format(report.archivedParticipationIncluded||0)}件 / 承認掲載の参加確認 ${format(report.publishedParticipationIncluded||0)}件） · 上位50名を表示`;
       target.innerHTML=report.ranked.length?report.ranked.slice(0,50).map(player=>`<li class="aot-pr-item" data-top="${player.rank<=3}"><span class="aot-pr-rank">#${format(player.rank)}</span><div><a class="aot-pr-name" href="${escape(profileHref(player.name))}" data-open-profile="${escape(player.name)}">${escape(player.name)}</a><span class="aot-pr-facts">参加 ${format(player.appearances)}枠 (${prNumber(player.attendance)}pt) · 順位 ${prNumber(player.placement)} · キル ${prNumber(player.eliminations)} · 出場記録から ${prNumber(player.participationScore||0)}（内数） · 予選突破 ${prNumber(player.qualificationBonus)} · 賞金ボーナス ${prNumber(player.bonus)}</span></div><span class="aot-pr-score">${prNumber(player.score)}<small>AOT PR</small></span></li>`).join(''):'<li class="aot-pr-item">この条件で加点できる確認済み戦績はありません</li>';
+      renderEfficiency(report);
+    }
+    function efficiencyPercent(value){return Number.isFinite(value)?prNumber(value*100)+'%':'未集計'}
+    function renderEfficiency(report){
+      const panel=$('#aot-efficiency'),target=$('#aot-efficiency-leaders');
+      if(!panel||!target)return;
+      if(!panel.dataset.efficiencyBound){
+        panel.dataset.efficiencyBound='true';
+        panel.addEventListener('toggle',()=>{if(panel.open)renderEfficiency(prReport(aotPrRegion));else target.innerHTML='';});
+      }
+      document.querySelectorAll('[data-efficiency-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.efficiencyMetric===aotEfficiencyMetric)));
+      document.querySelectorAll('[data-efficiency-min]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.efficiencyMin)===aotEfficiencyMinimum)));
+      if(!panel.open){target.innerHTML='';return;}
+      const rate=aotEfficiencyMetric==='finalRate';
+      const ranked=AotPR.rankEfficiency(report,aotEfficiencyMetric,aotEfficiencyMinimum);
+      $('#aot-efficiency-status').textContent=`${seasonScope()} · ${aotPrRegion==='all'?'全地域':aotPrRegion} · ${format(ranked.length)}名 · 最低${aotEfficiencyMinimum}${rate?'結果判明枠':'遠征枠'} · 上位50名`;
+      target.innerHTML=ranked.length?ranked.slice(0,50).map(p=>{
+        const e=p.efficiency,q=e.qualification;
+        const facts=rate?`突破 ${format(q.successes)} / 結果判明 ${format(q.known)}枠 · 敗退 ${format(q.failures)} · 不明 ${format(q.unknown)}`:
+          `遠征 ${format(e.trips)}枠 · 累積PR ${prNumber(p.score)}pt · 決勝進出率 ${efficiencyPercent(q.rate)}（判明 ${format(q.known)}枠）`;
+        return `<li class="aot-pr-item" data-top="${p.rank<=3}"><span class="aot-pr-rank">#${format(p.rank)}</span><div><a class="aot-pr-name" href="${escape(profileHref(p.name))}" data-open-profile="${escape(p.name)}">${escape(p.name)}</a><span class="aot-pr-facts">${escape(facts)}</span></div><span class="aot-pr-score">${rate?efficiencyPercent(p.value):prNumber(p.value)}<small>${rate?'決勝進出率':'pt / 遠征'}</small></span></li>`;
+      }).join(''):'<li class="aot-pr-item">この条件の最低サンプル数を満たす選手はいません</li>';
+    }
+    function profileEfficiency(player){
+      const e=player.efficiency,q=e.qualification;
+      return `<div class="aot-efficiency-profile"><h3>AOT効率指数（参考）</h3><dl><div><dt>1遠征平均PR</dt><dd>${prNumber(e.averagePR)} pt</dd></div><div><dt>決勝進出率</dt><dd>${efficiencyPercent(q.rate)}</dd></div></dl><p class="aot-pr-method">遠征 ${format(e.trips)}枠 · 対象予選 ${format(q.attempts)}枠 · 突破 ${format(q.successes)} / 結果判明 ${format(q.known)}枠 · 敗退 ${format(q.failures)} · 不明 ${format(q.unknown)}。累積PRに追加しません。掲載・結果判明分のみの参考値。${e.trips<5||q.known<5?' サンプルが少ない指標は参考扱いです。':''}</p></div>`;
     }
     function renderProfileAotPR(name){
       const anchor=$('#profile-content [data-profile-panel="season"] .profile-snapshot')||$('#profile-content .profile-stats');
@@ -2486,7 +2513,7 @@
       const report=prReport(),player=report.byName.get(name);
       if(!player){anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR · 未集計</h2><p class="aot-pr-method">${escape(seasonScope())}には、加点できる確認済み戦績がありません。大会分類などが未確認の記録は加点を保留しています。</p></section>`);return;}
       const rows=player.rows.map(row=>`<li><strong>+${prNumber(row.total)}pt</strong> ${escape(row.date)} · ${escape(row.region)} · ${escape(row.event)}<span>${escape(row.participationOnly?(row.participationStatus==='通過圏外'?'通過圏外（基本PRのみ）':'出場確認（基本PRのみ）'):row.kind)} · 参加 ${prNumber(row.attendance)} / 順位 ${prNumber(row.placement)} / キル ${prNumber(row.eliminations)}${row.bonus>0?` · 賞金ボーナス ${prNumber(row.bonus)}（${row.bonusMode==='vr'?`${row.bonusUnits}VR`:'賞金獲得1回'}）`:''}${row.qualificationBonus>0?` · 予選突破ボーナス ${prNumber(row.qualificationBonus)}（${row.qualificationEvidence==='official-cutoff'?'公式通過枠':row.qualificationEvidence==='verified-note'?'確認済み決勝進出記録':row.qualificationEvidence==='verified-screenshot'?'提供スクショ＋公式通過枠':row.qualificationEvidence==='verified-final'?'出典確認済み決勝進出':'予選突破明記'}）`:''}${row.rank===null?' · 順位未確認':''}${row.kills===null?' · キル未確認':''}${!row.modeKnown?' · 形式未確認・キル加点保留':''}</span><span>適用倍率：大会 ×${row.eventMultiplier} / ラウンド ×${row.stageMultiplier}（順位・キルのみ） / 地域 ×${row.regionMultiplier}</span>${safeUrl(row.source)?`<a href="${escape(safeUrl(row.source))}" target="_blank" rel="noopener noreferrer">出典 ↗</a>`:''}</li>`).join('');
-      anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR v${escape(AotPR.VERSION)} · ${prNumber(player.score)} pt（総合 #${format(player.rank)}）</h2><dl class="aot-pr-overview"><div><dt>参加ポイント</dt><dd>${prNumber(player.attendance)}</dd></div><div><dt>順位ポイント</dt><dd>${prNumber(player.placement)}</dd></div><div><dt>キルポイント</dt><dd>${prNumber(player.eliminations)}</dd></div><div><dt>出場記録からのPR（内数）</dt><dd>${prNumber(player.participationScore||0)}</dd></div><div><dt>予選突破ボーナス</dt><dd>${prNumber(player.qualificationBonus)}</dd></div><div><dt>賞金ボーナス</dt><dd>${prNumber(player.bonus)}</dd></div><div class="aot-pr-appearances"><dt>参加した開催枠</dt><dd>${format(player.appearances)}</dd></div></dl><details class="aot-pr-breakdown"><summary>大会別のポイント内訳（${format(player.rows.length)}件）</summary><ol>${rows}</ol></details><details class="aot-pr-profile-rules"><summary>AOT PRの計算ルール</summary><p class="aot-pr-method">${escape(seasonScope())}の掲載済み・出典確認済み戦績から計算しています。参加点・順位点・キル点・予選突破・賞金ボーナスの5項目の合計が総PRです。出場記録からのPRはその内数で、再加算しません。参加点には大会・地域倍率、順位・キルには大会・ラウンド・地域倍率、突破・賞金ボーナスには地域倍率だけを適用します。公式の実力順位ではありません。確認済みの予選突破明記・公式の地域別通過枠・確認済み決勝進出記録に基づき、同じ選手・大会・開催枠につき1回だけ10pt×地域倍率を付与します。予選の掲載がなくても、当該大会の確定した決勝戦績が証拠となる場合があります。通過を確認できない場合は保留し、賞金ボーナスは別に計算します。本人IDが照合できる出場アーカイブは、重複のない開催枠で参加・順位・キルの基本PRのみ加点します。通過・賞金・称号ボーナスは付きません。大会の未掲載や情報未確認により、実際の活動を網羅するものではありません。</p></details></section>`);
+      anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR v${escape(AotPR.VERSION)} · ${prNumber(player.score)} pt（総合 #${format(player.rank)}）</h2><dl class="aot-pr-overview"><div><dt>参加ポイント</dt><dd>${prNumber(player.attendance)}</dd></div><div><dt>順位ポイント</dt><dd>${prNumber(player.placement)}</dd></div><div><dt>キルポイント</dt><dd>${prNumber(player.eliminations)}</dd></div><div><dt>出場記録からのPR（内数）</dt><dd>${prNumber(player.participationScore||0)}</dd></div><div><dt>予選突破ボーナス</dt><dd>${prNumber(player.qualificationBonus)}</dd></div><div><dt>賞金ボーナス</dt><dd>${prNumber(player.bonus)}</dd></div><div class="aot-pr-appearances"><dt>参加した開催枠</dt><dd>${format(player.appearances)}</dd></div></dl>${profileEfficiency(player)}<details class="aot-pr-breakdown"><summary>大会別のポイント内訳（${format(player.rows.length)}件）</summary><ol>${rows}</ol></details><details class="aot-pr-profile-rules"><summary>AOT PRの計算ルール</summary><p class="aot-pr-method">${escape(seasonScope())}の掲載済み・出典確認済み戦績から計算しています。参加点・順位点・キル点・予選突破・賞金ボーナスの5項目の合計が総PRです。出場記録からのPRはその内数で、再加算しません。参加点には大会・地域倍率、順位・キルには大会・ラウンド・地域倍率、突破・賞金ボーナスには地域倍率だけを適用します。公式の実力順位ではありません。確認済みの予選突破明記・公式の地域別通過枠・確認済み決勝進出記録に基づき、同じ選手・大会・開催枠につき1回だけ10pt×地域倍率を付与します。予選の掲載がなくても、当該大会の確定した決勝戦績が証拠となる場合があります。通過を確認できない場合は保留し、賞金ボーナスは別に計算します。本人IDが照合できる出場アーカイブは、重複のない開催枠で参加・順位・キルの基本PRのみ加点します。通過・賞金・称号ボーナスは付きません。大会の未掲載や情報未確認により、実際の活動を網羅するものではありません。</p></details></section>`);
     }
     function renderEarnings(){
       const summary=manifest.scopes[selectedSeason];const ranked=summary?.earners||prizeTotals();let position=0;
@@ -2847,6 +2874,17 @@
       if(e.target.closest('[data-calendar-today]')&&currentView.page==='calendar'){updateCalendarFilter('month',calendarDefaultMonth());return}
       const prRegion=e.target.closest('[data-aot-pr-region]');
       if(prRegion&&currentView.page==='players'){aotPrRegion=prRegion.dataset.aotPrRegion;renderAotPR();return}
+      const efficiencyMetric=e.target.closest('[data-efficiency-metric]');
+      if(efficiencyMetric&&currentView.page==='players'){
+        aotEfficiencyMetric=efficiencyMetric.dataset.efficiencyMetric==='finalRate'?'finalRate':'averagePR';
+        renderEfficiency(prReport(aotPrRegion));return;
+      }
+      const efficiencyMin=e.target.closest('[data-efficiency-min]');
+      if(efficiencyMin&&currentView.page==='players'){
+        const n=Number(efficiencyMin.dataset.efficiencyMin);
+        if([1,5,10].includes(n)){aotEfficiencyMinimum=n;renderEfficiency(prReport(aotPrRegion));}
+        return;
+      }
       const rankingPlatform=e.target.closest('[data-ranking-platform]');
       if(rankingPlatform&&currentView.page==='players'){updateRankingFilter('platform',rankingPlatform.dataset.rankingPlatform);return}
       const rankingRegion=e.target.closest('[data-ranking-region]');
