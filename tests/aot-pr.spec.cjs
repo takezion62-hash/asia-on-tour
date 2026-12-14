@@ -259,3 +259,28 @@ test('official victory cup Round 1 advancement receives a bonus without a specia
  await page.locator('.aot-pr-breakdown summary').click();
  await expect(page.locator('.aot-pr-breakdown')).toContainText('公式通過枠');
 });
+
+test('第6段階：計算ガイドと個人内訳の透明性を改善しても得点は変わらない', async ({ page }) => {
+  await fixture(page, [record('method-guide-fixture', { player: 'Method Guide Player', rank: 4, kills: 10, prize: 0 })]);
+  await open(page);
+  const row = playerRow(page, 'Method Guide Player');
+  await expect(row.locator('.aot-pr-score')).toHaveText('67.0AOT PR');
+  await expect(row).toContainText('出場記録から 0.0（内数）');
+  const guide = page.locator('#aot-pr-method-guide');
+  await expect(guide).not.toHaveAttribute('open', '');
+  await guide.locator('summary').click();
+  await expect(guide.getByRole('heading', { name: '5つの加点項目' })).toBeVisible();
+  await expect(guide).toContainText('予選・決勝のラウンド倍率は掛けません');
+  await expect(guide).toContainText('NAC・NAE 1.2');
+  await expect(guide).toContainText('合計67pt');
+  await expect(guide).toContainText('別途足しません');
+  await noOverflow(page);
+  await row.getByRole('link', { name: 'Method Guide Player', exact: true }).click();
+  await page.locator('[data-profile-tab="season"]').click();
+  await expect(page.locator('.aot-pr-profile')).toBeVisible();
+  await expect(page.locator('.aot-pr-profile h2')).toContainText('67.0');
+  await expect(page.locator('.aot-pr-overview')).toContainText('出場記録からのPR（内数）');
+  await page.locator('.aot-pr-breakdown summary').click();
+  await expect(page.locator('.aot-pr-breakdown')).toContainText('適用倍率：大会 ×1 / ラウンド ×1（順位・キルのみ） / 地域 ×1');
+  await noOverflow(page);
+});
