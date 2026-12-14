@@ -1135,8 +1135,8 @@
 
       </section>
       <section class="section" id="page-players"><div class="page-label">DATABASE / 02</div><h1 class="big-title">ASIA PLAYERS</h1><p class="explainer" id="players-season-description">選択期間の掲載選手。</p><nav class="player-section-nav" aria-label="プレイヤー名鑑のページ内移動"><button type="button" data-player-section-jump="aot-pr-title">AOT PR ↓</button><button type="button" data-player-section-jump="ranking-title">実績・賞金ランキング ↓</button><button type="button" data-player-section-jump="player-directory-title">選手カード一覧 ↓</button></nav><p class="player-count-note">AOT PRは加点対象の戦績、実績別ランキングは選択項目に対応する掲載戦績、選手名鑑は追跡対象も含む選手一覧です。集計対象が異なるため、人数・戦績数は一致しない場合があります。</p><section class="aot-pr-section" id="aot-pr-section" aria-labelledby="aot-pr-title">
-  <header class="aot-pr-head"><div><p class="aot-pr-kicker">ASIA ON TOUR / AOT PR v1.13</p><h2 id="aot-pr-title" tabindex="-1">海外遠征 POWER RANKING</h2></div></header>
-  <p class="aot-pr-note">海外大会への挑戦・順位・キル・明記された予選突破・確認済み賞金獲得に加え、承認掲載された参加確認と出場アーカイブの本人確認済み参加・順位・キルを安全に合算するサイト独自のポイントです。公式の実力順位ではありません。</p>
+  <header class="aot-pr-head"><div><p class="aot-pr-kicker">ASIA ON TOUR / AOT PR v1.13.4</p><h2 id="aot-pr-title" tabindex="-1">海外遠征 POWER RANKING</h2></div></header>
+  <p class="aot-pr-note">海外遠征への挑戦と確認済みの成果を評価する累積ポイントです。参加・順位・キル・予選突破・賞金獲得を評価します。公式の実力順位ではありません。掲載分のみの独自指標です。</p>
   <div class="aot-pr-regions" role="group" aria-label="AOT PR開催地域">
     <button type="button" data-aot-pr-region="all" aria-pressed="true">ALL</button>
     <button type="button" data-aot-pr-region="ME" aria-pressed="false">ME</button>
@@ -1149,7 +1149,34 @@
   </div>
   <p class="aot-pr-status" id="aot-pr-status" aria-live="polite"></p>
   <ol class="aot-pr-list" id="aot-pr-leaders"></ol>
-  <details class="player-pr-rules"><summary>計算式・集計ルール</summary><p class="aot-pr-method">計算：参加10pt＋順位100/√順位＋形式別キル加点（上限25pt）＋予選突破ボーナス（確認済み1開催枠につき10pt）＋確認済み賞金獲得ボーナス。通常ポイントは大会・ラウンド・地域倍率、予選突破・賞金ボーナスは地域倍率のみ適用。地域倍率：EU 1.4、BR 1.3、NAC・NAE 1.2、ME・OCE 1.1、NAW 1.0。NACとNAEの戦績は別地域として集計します。予選・決勝を別々に評価し、参加pt・突破ボーナスは同じ開催枠で重複させません。予選突破ボーナスは確認済みの突破・通過明記、公式の通過順位以内のRound 1、確認済み決勝進出記録、または出典を検証した決勝ラウンド実績が対象です。異なる日付の予選と決勝でも同じ開催枠なら重複加算しません。承認掲載された参加確認・出場アーカイブの出場確認・通過圏外は基本PRのみ（未確定ラウンドは保守的な0.35倍）、突破・賞金・スキン報酬のボーナスなし。同一選手・大会・開催枠の正式掲載戦績がある場合はアーカイブ側を重複加点しません。</p></details>
+  <details class="player-pr-rules" id="aot-pr-method-guide"><summary>計算式・集計ルール</summary>
+    <div class="aot-pr-method">
+      <h3>何を評価するランキング？</h3>
+      <p>AOT PRは、ASIA選手の海外大会への継続的な挑戦と、確認できた競技成果を評価する累積ポイントです。賞金額だけでなく、予選、スキン・モバイル大会などでの活躍も、対象大会の分類に沿って評価します。Fortnite Tracker等のPRとは独立した指標で、公式の実力順位・勝率・世界ランキングではありません。</p>
+      <h3>5つの加点項目</h3>
+      <dl>
+        <dt>参加点</dt><dd>10pt × 大会倍率 × 地域倍率。同一開催枠につき1回。予選・決勝のラウンド倍率は掛けません。同一枠で大会倍率が異なる場合は高い対象倍率で評価します。</dd>
+        <dt>順位点</dt><dd>100 ÷ √順位 × 大会倍率 × ラウンド倍率 × 地域倍率。</dd>
+        <dt>キル点</dt><dd>チームキル ÷ チーム人数 × 形式係数（BR・ゼロビルド1.5、Reload・Reloadゼロビルド0.7）。基礎点の上限25ptに大会・ラウンド・地域倍率を掛けます。チームキルの按分は個人キルの実測値ではありません。</dd>
+        <dt>予選突破ボーナス</dt><dd>10pt × 地域倍率。確認済みの突破明記、公式通過順位・出典・検証済み決勝進出の証拠をもとに同一開催枠で1回。</dd>
+        <dt>賞金ボーナス</dt><dd>大会別の基礎ボーナス × 地域倍率。個人の現金賞金獲得を確認した場合のみ。大会倍率・ラウンド倍率は重ねて掛けません。ドルをPRに換算する仕組みではありません。</dd>
+      </dl>
+      <p>総AOT PR = 参加点 + 順位点 + キル点 + 予選突破ボーナス + 賞金ボーナス。対象戦績の得点を選択期間・地域で合算します。</p>
+      <h3>倍率の一覧</h3>
+      <p><strong>地域：</strong>EU 1.4 / BR 1.3 / NAC・NAE 1.2 / ME・OCE 1.1 / NAW 1.0。海外遠征成果を評価するサイト独自の重みで、地域の客観的な実力差を証明するものではありません。NACとNAEは別集計で、公式通過条件も個別に確認します。</p>
+      <p><strong>大会：</strong>FNCS 1.6（Div1・Div1 Practice 1.4）、Performance Evaluation 1.2、Victory / Cash / Unreal / PlayStation Cup 1.0、スキン大会・旧Override 0.50、通常Icon Cup 0.35、Test Cup 0.25。NickEh30・Clixの対象混合報酬大会はコスメ予選0.50・賞金決勝1.20。未分類大会は推測で加点しません。</p>
+      <p><strong>ラウンド：</strong>予選・参加確認0.35、決勝・賞金決勝・Practice決勝・Performance決勝・スキン／コスメ大会・Test Cup 1.0。参加点・突破／賞金ボーナスには適用しません。</p>
+      <h3>賞金ボーナスの基礎点</h3>
+      <p>FNCS 80pt（Div1・Div1 Practice 60pt）/ 通常Cash Cup・PlayStation Cup 30pt：確認済み賞金獲得開催枠につき1回。Performance Evaluation 40pt / Victory Cup・Victory Cash Cup 20pt：確認済み賞金対象VRにつき加点。NickEh30・Clixの対象賞金決勝も証跡・賞金額が一致する場合20pt/VR。対象外大会や未確認の個人配分には付与しません。</p>
+      <h3>計算例（架空の戦績）</h3>
+      <p>NAWのSolo Reload Victory Cup決勝4位・10キル、初回参加点あり、突破・賞金ボーナスの証拠なし：参加10 + 順位100÷√4 = 50 + キル10×0.7 = 7、合計67pt（大会・ラウンド・地域倍率はいずれも1.0）。同じ条件でEUなら67×1.4 = 93.8pt。</p>
+      <h3>対象・除外とデータの限界</h3>
+      <p>確認待ち（reviewOnly）、未確認戦績、未分類大会は対象外。順位・キル・形式が未確認なら該当加点を保留します。承認掲載された参加確認や本人ID確認済み出場アーカイブは重複しない基本点のみで、突破・賞金ボーナスを付けません。正式戦績と重複する出場記録は除外します。予選と決勝の順位・キルは別々に評価しますが、同じ開催枠の参加点・突破点は日付をまたいでも公式証拠に基づき重複を防ぎます。出場記録からのPRは総得点の一部であり、別途足しません。</p>
+      <p>掲載済みの確認可能なデータに基づくため、未掲載の参加や大会は反映されません。遠征回数・データの網羅性にも影響を受けるため、純粋な強さや効率と同一視しないでください。</p>
+      <h3>計算ルールの変更履歴</h3>
+      <p>v1.13.4：確認待ち除外、NAE対応、入力順・重複対策、混合報酬大会の証拠検証を含む現行計算。第6段階は説明の明確化のみで、点数・倍率・掲載データは変更しません。</p>
+    </div>
+  </details>
 </section><section class="earnings-feature performance-ranking" aria-labelledby="ranking-title">
   <div class="earnings-head"><div><h2 id="ranking-title" tabindex="-1">地域別・実績別ランキング</h2><p id="ranking-season-description"></p></div><div class="earnings-total"><small>条件内の確認済み個人賞金</small><span id="player-earnings-sum">$0</span></div></div>
   <div class="ranking-platforms" role="group" aria-label="大会プラットフォーム部門">
