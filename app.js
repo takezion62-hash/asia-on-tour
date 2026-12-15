@@ -1678,9 +1678,11 @@
       if(view.page==='players')return rankingSearchHash(view.ranking?.filters||rankingFilters);
       return '#'+view.page;
     }
+    let pendingViewToken=null;
     let navigationToken=0;
     async function showView(view,restore=false){
       const token=++navigationToken;
+      pendingViewToken=token;
       const nextSeason=seasonFromUrl();
       try{
         await ensureSeason(nextSeason);
@@ -1694,6 +1696,7 @@
         if(token!==navigationToken)return;
       }catch(error){
         if(token!==navigationToken)return;
+        pendingViewToken=null;
         console.error('View data load failed:',error);
         const errorBox=document.createElement('div');
         errorBox.setAttribute('role','alert');
@@ -1702,6 +1705,7 @@
         document.body.prepend(errorBox);
         return;
       }
+      pendingViewToken=null;
       if(nextSeason!==selectedSeason){selectedSeason=nextSeason;archivePage=1;refresh()}
       restoreBrowseState(view);
       currentView={page:view.page,name:view.name||null,id:view.id||null,session:tournamentSessionScope(view.session),dateFilter:validCalendarDate(view.dateFilter)?view.dateFilter:'',invalid:!!view.invalid};
@@ -3060,14 +3064,18 @@
       tournamentStageOptionsCache.clear();
       const status=$('#unified-participation-status');
       if(status)status.textContent='本人ID確認済みの参加記録も同じ一覧に表示しています。賞金・称号・正式戦績の集計は従来どおりです。';
+      styleRowsCache=null;styleAnalysisCache.clear();
+      aotPrReports.clear();
+      growthCache.clear();
+      // During initial/deep-link navigation the previous route may still be
+      // home. Cache the new archive immediately; the requested view will use
+      // it when loading completes, without rendering the obsolete route.
+      if(pendingViewToken!==null)return;
       if(currentView.page==='results')renderResults();
       if(currentView.page==='tournaments')renderTournamentSearch(currentView.filters||tournamentBrowseFilters);
       if(currentView.page==='tournament')renderTournament(currentView.id,currentView.session,currentView.dateFilter);
       if(currentView.page==='calendar')renderCalendar();
       if(currentView.page==='search')window.AOTQuickFind?.renderSearch();
-      styleRowsCache=null;styleAnalysisCache.clear();
-      aotPrReports.clear();
-      growthCache.clear();
       if(currentView.page==='home')renderHomeShowcase();
       if(currentView.page==='players')renderAotPR();
       if(currentView.page==='profile'&&currentView.name){
