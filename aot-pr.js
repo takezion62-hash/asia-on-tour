@@ -649,7 +649,8 @@
     const failure=qualifier&&record.partial!==true&&record.reported!==true&&source&&
       ((record.qualification==='outside-cutoff'||record.status==='通過圏外')||
        (cutoff!==null&&Number.isSafeInteger(record.rank)&&record.rank>cutoff));
-    return {qualifier,final,success,failure,sourceConfirmed:source,
+    return {qualifier,final,success,failure,sourceConfirmed:source&&!!officialWindowIdentity(record,tournament),
+      finalWindowConfirmed:final&&!!officialWindowIdentity(record,tournament),
       cycle:stable([tournament.id,record.region,qualificationSessionKey(record,tournament)]),
       identified:qualificationSessionKey(record,tournament)!=='unspecified',date:record.date};
   }
@@ -672,15 +673,30 @@
       if(!finalsByKey.has(f.key))finalsByKey.set(f.key,[]);
       finalsByKey.get(f.key).push(f);
     }
+    const attemptsByCycle=new Map();
+    for(const [key,rows] of attempts){
+      for(const q of rows){
+        if(!q.sourceConfirmed||!q.identified)continue;
+        if(!attemptsByCycle.has(q.cycle))attemptsByCycle.set(q.cycle,new Map());
+        const cycle=attemptsByCycle.get(q.cycle);
+        if(!cycle.has(key))cycle.set(key,[]);
+        cycle.get(key).push(q);
+      }
+    }
     const links=new Map();
     for(const [finalKey,group] of finalsByKey){
       // If an exact attendance key already links the final, do not reuse
       // that same final to resolve another qualifying attempt.
       if(attempts.has(finalKey))continue;
-      const candidates=[...attempts].filter(([key,rows])=>rows.some(q=>
-        q.sourceConfirmed&&group.some(f=>follows(q,f)))).map(([key])=>key);
-      if(candidates.length!==1)continue;
-      const key=candidates[0];
+      const candidates=new Set();
+      for(const f of group){
+        if(!f.finalWindowConfirmed)continue;
+        for(const [key,rows] of attemptsByCycle.get(f.cycle)||[]){
+          if(rows.some(q=>follows(q,f)))candidates.add(key);
+        }
+      }
+      if(candidates.size!==1)continue;
+      const key=candidates.values().next().value;
       if(!links.has(key))links.set(key,new Set());
       links.get(key).add(finalKey);
     }
