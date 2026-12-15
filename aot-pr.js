@@ -123,12 +123,36 @@
     return null; // No invented cash bonuses for skin, test or Icon series.
   }
 
+  // Cache parsing by the exact immutable URL string, not by a mutable record.
+  // A bounded cache also reuses the same leaderboard across many players.
+  // URL objects never escape the module and are only read by evidence checks.
+  const sourceURLCache=new Map();
+  function parsedSource(source){
+    if(typeof source!=='string')return new URL(source);
+    if(sourceURLCache.has(source)){
+      const url=sourceURLCache.get(source);
+      if(url===null)throw new TypeError('Invalid source URL');
+      return url;
+    }
+    if(sourceURLCache.size>=8192)sourceURLCache.clear();
+    try{const url=new URL(source);sourceURLCache.set(source,url);return url}
+    catch(error){sourceURLCache.set(source,null);throw error}
+  }
+  const sourceRoundCache=new Map();
   function sourceRound(record) {
+    const source=record.source;
+    if(typeof source==='string'&&sourceRoundCache.has(source))return sourceRoundCache.get(source);
+    let round=null;
     try {
-      const url = new URL(record.source);
-      if (!['fortnitetracker.com', 'www.fortnitetracker.com', 'fortnite.com', 'www.fortnite.com'].includes(url.hostname.toLowerCase())) return null;
-      return url.searchParams.get('window') || url.searchParams.get('round') || null;
-    } catch { return null; }
+      const url = parsedSource(source);
+      if (['fortnitetracker.com', 'www.fortnitetracker.com', 'fortnite.com', 'www.fortnite.com'].includes(url.hostname.toLowerCase()))
+        round=url.searchParams.get('window') || url.searchParams.get('round') || null;
+    } catch {}
+    if(typeof source==='string'){
+      if(sourceRoundCache.size>=8192)sourceRoundCache.clear();
+      sourceRoundCache.set(source,round);
+    }
+    return round;
   }
 
   // Only *published official, season- and series-specific* advancement limits.
@@ -166,7 +190,7 @@
         : ROUND_REGION_PATTERNS.roundOne.test(id);
     if ((requireRoundOne && !qualifier) || !id.endsWith('_'+record.region)) return false;
     try {
-      const u=new URL(record.source);
+      const u=parsedSource(record.source);
       const hosts=['fortnitetracker.com','www.fortnitetracker.com','fortnite.com','www.fortnite.com'];
       if (!hosts.includes(u.hostname.toLowerCase()) || !['http:','https:'].includes(u.protocol)) return false;
       // Epic leaderboard links can retain the viewer's region in ?region=;
@@ -202,7 +226,7 @@
       record.round!=='予選 / Event・Round番号未確認' ||
       !/ユーザー提供.*OCE.*予選のFortnite Tracker画像で/u.test(String(record.note||''))) return false;
     try{
-      const u=new URL(record.source);
+      const u=parsedSource(record.source);
       return ['https:'].includes(u.protocol) &&
         ['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname.toLowerCase()) &&
         u.pathname==='/events/epicgames_S42_ReloadCashCup_DuosZB_OCE' &&
@@ -274,7 +298,7 @@
       !/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!Number.isFinite(Date.parse(row.date))||
       new Date(row.date).toISOString().slice(0,10)!==row.date)return null;
     try{
-      const u=new URL(row.source);
+      const u=parsedSource(row.source);
       if(u.protocol!=='https:'||u.username||u.password)return null;
       const epic=['fortnite.com','www.fortnite.com'].includes(u.hostname)&&
         u.pathname.match(/^\/competitive\/events\/([^/]+)\/?$/);
@@ -324,7 +348,13 @@
     };
   }
 
+  const sessionKeyCache=new WeakMap();
   function sessionKey(record) {
+    const round=record.round,source=record.source;
+    const cacheable=typeof record==='object'&&record!==null&&
+      (typeof round==='string'||round==null)&&(typeof source==='string'||source==null);
+    const cached=cacheable?sessionKeyCache.get(record):null;
+    if(cached&&cached.source===source&&cached.round===round)return cached.key;
     const identifiers = new Map();
     // Keep every explicit scheduling axis; rounds share attendance, sessions do not.
     // The trusted source takes precedence, while the recorded label can fill gaps.
@@ -334,8 +364,10 @@
         if (!identifiers.has(word)) identifiers.set(word, match[2]);
       }
     }
-    return ['event', 'session', 'week', 'day'].filter(word => identifiers.has(word))
+    const key=['event', 'session', 'week', 'day'].filter(word => identifiers.has(word))
       .map(word => word + '-' + identifiers.get(word)).join('|') || 'unspecified';
+    if(cacheable)sessionKeyCache.set(record,{source,round,key});
+    return key;
   }
 
   // FNCS's qualifier URL identifies Event3, whereas the finals URL says
@@ -396,7 +428,7 @@
       people.some(p=>typeof p!=='string'||!p.trim())||
       row.player!==people.join(' / '))return false;
     try{
-      const u=new URL(row.source);
+      const u=parsedSource(row.source);
       if(u.protocol!=='https:'||u.username||u.password||u.hash||
         !Array.isArray(t.sourceEventIds))return false;
       const epic=u.hostname==='www.fortnite.com'&&u.pathname.match(/^\/competitive\/events\/([^/]+)\/$/);
@@ -429,7 +461,8 @@
     }
     const chosen = [...anonymous]; let duplicateCount = 0, conflictingCount = 0;
     for (const group of byId.values()) {
-      if (group.some(item => stable(item) !== stable(group[0]))) {
+      // A singleton cannot conflict with itself. Serialize only duplicate IDs.
+      if (group.length>1&&group.some(item => stable(item) !== stable(group[0]))) {
         conflicts.add(group[0].id); conflictingCount++; duplicateCount += group.length;
       } else { chosen.push(group[0]); duplicateCount += group.length - 1; }
     }
