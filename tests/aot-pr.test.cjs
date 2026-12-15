@@ -1148,3 +1148,23 @@ test('exact official window one-day mismatch suppresses stale archive and approv
    assert.equal(score([{...formal,...change},approved],publishedAttendanceCatalog).recordCount,2);
  }
 });
+
+test('window resolver validates each row/category only once across indices, members and date probes',()=>{
+ const c=publishedAttendanceCatalog;
+ const a=publishedAttendance({date:'2026-10-24'});
+ const b={...a,date:'2026-10-25'},far={...a,date:'2026-10-26'};
+ const invalid={...a,source:'https://example.com/?window=S42_ReloadSoloVictoryCup_Event5_Round1_NAW'};
+ let calls=0;
+ const resolve=PR.createWindowResolver((row,t)=>{calls++;return PR.officialWindowIdentity(row,t)});
+ const one=PR.createWindowIndex(resolve),two=PR.createWindowIndex(resolve);
+ one.add(a,c,'P1');one.add(a,c,'P2');two.add(a,c,'P1');
+ assert.equal(calls,1);
+ assert.equal(one.has(b,c,'P1'),true);assert.equal(two.has(b,c,'P1'),true);
+ assert.equal(one.has(b,c,'P2'),true);assert.equal(two.has(b,c,'P2'),false);
+ assert.equal(calls,2);
+ assert.equal(one.has(far,c,'P1'),false);
+ assert.equal(one.has(invalid,c,'P1'),false);assert.equal(two.has(invalid,c,'P1'),false);
+ assert.equal(calls,4);
+ const other={...c,sourceEventIds:[]};
+ assert.equal(one.has(a,other,'P1'),false);assert.equal(calls,5);
+});
