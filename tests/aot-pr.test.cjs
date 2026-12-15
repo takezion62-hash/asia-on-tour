@@ -1168,3 +1168,51 @@ test('window resolver validates each row/category only once across indices, memb
  const other={...c,sourceEventIds:[]};
  assert.equal(one.has(a,other,'P1'),false);assert.equal(calls,5);
 });
+
+test('placement-paid Unreal and NVIDIA Cups use ordinary cash-cup factor and one cash bonus even without VR',()=>{
+ const unreal=catalog({id:'ch7s1-one-million-unreal-cup',name:'$1 Million Unreal Cup',
+   seasonId:'S39',series:'unreal-cup',subtype:'one-million-unreal-cup',team:'duo',
+   mode:'battle-royale',sourceEventIds:['S39_1MillionUnrealCup']});
+ const nvidia=catalog({id:'ch7s1-nvidia-geforce-rtx-cup',name:'NVIDIA GeForce RTX Cup',
+   seasonId:'S39',series:'nvidia-cup',subtype:'nvidia-geforce-rtx-cup',team:'solo',
+   mode:'battle-royale',sourceEventIds:['S39_NvidiaCup']});
+ const fixture=(t,fields={})=>event({event:t.name,seasonId:'S39',date:'2025-12-21',
+   round:'Session 1 / 賞金決勝',rank:40,kills:12,vrs:0,prize:100,
+   source:'https://www.fortnite.com/competitive/events/'+t.sourceEventIds[0]+'/?region=NAW&round='+t.sourceEventIds[0]+'_NAW',...fields});
+ const u=fixture(unreal,{players:['A','B'],player:'A / B',prize:400,prizePerPlayer:200});
+ const n=fixture(nvidia,{rank:33,prize:100});
+ for(const [row,c,kill] of [[u,unreal,9],[n,nvidia,18]]){
+   for(const p of score([row],c).ranked){
+     approx(p.attendance,10);approx(p.placement,100/Math.sqrt(row.rank));
+     approx(p.eliminations,kill);approx(p.bonus,30);assert.equal(p.qualificationBonus,0);
+   }
+   for(const change of [{prize:0},{prize:null},{reported:true},{partial:true},
+     {kind:'予選'},{kind:'スキン大会'},{verified:false},{reviewOnly:true}]){
+     for(const p of score([{...row,...change}],c).ranked)approx(p.bonus,0);
+   }
+   for(const p of score([row,{...row,id:'same-event-second-import',rank:row.rank+1}],c).ranked)approx(p.bonus,30);
+   const unpaid=score([{...row,prize:0}],c).ranked[0];approx(unpaid.attendance,10);approx(unpaid.bonus,0);
+ }
+ for(const p of score([{...u,prizePerPlayer:null}],unreal).ranked)approx(p.bonus,0);
+ for(const p of score([{...u,prizePerPlayer:201}],unreal).ranked)approx(p.bonus,0);
+ const eu={...n,region:'EU',source:n.source.replace(/NAW/g,'EU')};
+ approx(score([eu],nvidia).ranked[0].bonus,42);
+ const attendance={...n,kind:'参加確認',tournamentId:nvidia.id,prize:null,rank:100,matches:5};
+ const ap=score([attendance],nvidia).ranked[0];approx(ap.attendance,10);approx(ap.bonus,0);
+});
+test('legacy S39 Unreal cash label scores only with exact official evidence and does not mutate source',()=>{
+ const c=catalog({id:'ch7s1-one-million-unreal-cup',name:'$1 Million Unreal Cup',
+   seasonId:'S39',series:'unreal-cup',team:'duo',mode:'battle-royale',
+   sourceEventIds:['S39_1MillionUnrealCup']});
+ const row=event({kind:'賞金獲得',event:c.name,seasonId:'S39',date:'2025-12-21',rank:122,
+   round:'Session 1 / 賞金獲得',players:['A','B'],player:'A / B',
+   prize:200,prizePerPlayer:100,vrs:2,kills:27,
+   source:'https://www.fortnite.com/competitive/events/S39_1MillionUnrealCup/?region=NAW&round=S39_1MillionUnrealCup_NAW'});
+ const before=JSON.stringify(row);
+ for(const p of score([row],c).ranked){approx(p.bonus,30);approx(p.attendance,10);assert.equal(p.roundRecords,1)}
+ assert.equal(JSON.stringify(row),before);
+ for(const change of [{source:'https://example.com/'},{source:row.source.replace('round=S39_1MillionUnrealCup_NAW','round=S39_Other_NAW')},{partial:true},{reported:true},{verified:false},{prize:null}]){
+   assert.equal(score([{...row,...change}],c).playerCount,0);
+ }
+ assert.equal(score([row],{...c,id:'unconfirmed-other'}).playerCount,0);
+});

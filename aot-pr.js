@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.6';
+  const VERSION = '1.13.7';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -31,7 +31,7 @@
   const SKIN_KINDS = new Set(['スキン大会', 'コスメ大会']);
   const SKIN_SERIES = new Set(['skin-cup', 'override-series']); // legacy Override data also skin-rated
   const OTHER_COSMETIC_SERIES = new Set(['icon-cup']);
-  const SCORED_SERIES = new Set(['fncs', 'performance-evaluation', 'victory-cup', 'cash-cup', 'unreal-cup', 'playstation-cup', 'test-cup', ...SKIN_SERIES, ...OTHER_COSMETIC_SERIES]);
+  const SCORED_SERIES = new Set(['fncs', 'performance-evaluation', 'victory-cup', 'cash-cup', 'unreal-cup', 'nvidia-cup', 'playstation-cup', 'test-cup', ...SKIN_SERIES, ...OTHER_COSMETIC_SERIES]);
   // A confirmed advancement is meaningful, but worth less than the smallest cash award (20pt/VR).
   const QUALIFICATION_BASE = 10;
   const QUALIFYING_SERIES = new Set(['fncs', 'performance-evaluation', 'victory-cup', 'cash-cup', 'unreal-cup', 'playstation-cup', 'skin-cup', 'override-series', 'icon-cup']);
@@ -59,7 +59,7 @@
       if (['fncs-division-1', 'fncs-division-1-practice'].includes(tournament.subtype)) return 1.4;
       return 1.6; // Major, Heats, LCQ and other verified FNCS tiers
     }
-    if (tournament.series === 'victory-cup' || tournament.series === 'cash-cup' || tournament.series === 'unreal-cup' || tournament.series === 'playstation-cup') return 1;
+    if (tournament.series === 'victory-cup' || tournament.series === 'cash-cup' || tournament.series === 'unreal-cup' || tournament.series === 'nvidia-cup' || tournament.series === 'playstation-cup') return 1;
     return null; // classification unknown: do not guess the importance of the event
   }
 
@@ -113,7 +113,7 @@
     };
     if (tournament.series === 'performance-evaluation') return { mode: 'vr', base: 40 };
     if (tournament.series === 'victory-cup') return { mode: 'vr', base: 20 };
-    if (tournament.series === 'playstation-cup') return { mode: 'event', base: 30 }; // placement-based paid final
+    if (['playstation-cup','unreal-cup','nvidia-cup'].includes(tournament.series)) return { mode: 'event', base: 30 }; // placement-based paid final
     if (tournament.series === 'cash-cup') {
       // Victory Cash Cups explicitly award by VR; ordinary Cash Cups are placement based.
       const isVictory = /victory/i.test(String(tournament.subtype || '')) ||
@@ -583,7 +583,18 @@
     const input = Array.isArray(records) ? records : [];
     // Review-only rows are not published evidence: exclude them before
     // deduplication and qualification/attendance selection, not only scoring.
-    const eligibleInput = input.filter(record => record?.reviewOnly !== true);
+    const eligibleInput = input.filter(record => record?.reviewOnly !== true).map(record=>{
+      // Two older verified S39 Unreal standings use 賞金獲得, not 賞金決勝.
+      // Treat that legacy label as a single-round final only for this exact
+      // official event, without rewriting the underlying published record.
+      if(record?.kind!=='賞金獲得'||record.verified!==true||record.reported||record.partial||
+        record.participationOnly===true||!Number.isSafeInteger(record.rank)||record.rank<1||
+        !Number.isFinite(record.prize)||record.prize<=0)return record;
+      const t=options.classify(record);
+      if(t?.id!=='ch7s1-one-million-unreal-cup'||t.series!=='unreal-cup'||t.seasonId!=='S39'||
+        !officialWindowIdentity(record,t)||sourceRound(record)!=='S39_1MillionUnrealCup_'+record.region)return record;
+      return {...record,kind:'賞金決勝'};
+    });
     const unique = uniqueRecords(eligibleInput, options.names, options.classify, options.individualPrize);
     const linkedSlots=linkedAttendance(unique.records,options.names,options.classify);
     const players = new Map();
