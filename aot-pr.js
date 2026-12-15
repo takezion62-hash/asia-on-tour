@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.9';
+  const VERSION = '1.13.10';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -86,11 +86,50 @@
     return r&&t.seasonId===r.season&&t.series==='icon-cup'&&
       t.team==='solo'&&Array.isArray(t.sourceEventIds)&&t.sourceEventIds.includes(r.root)?r:null;
   }
+  // The reviewed screenshot exceptions bind to the Tracker profile IDs
+  // preserved in the published evidence, not the mutable display names.
+  // These UUIDs are Tracker profile identifiers, not assumed Epic account IDs.
+  // Require an unambiguous current roster-to-profile mapping and a complete
+  // exact ID set. Never infer identity from spelling, aliases, or a URL slug.
+  function trackerProfileId(source){
+    if(typeof source!=='string')return null;
+    try{
+      const u=parsedSource(source);
+      if(u.protocol!=='https:'||u.username||u.password||u.hash||
+        !['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)||
+        !/^\\/profile\\/all\\/[^/]+\\/events\\/?$/.test(u.pathname))return null;
+      const ids=u.searchParams.getAll('id');
+      return ids.length===1&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ids[0])?ids[0].toLowerCase():null;
+    }catch{return null}
+  }
+  function matchesReviewedRoster(row,expectedIds){
+    if(!row||row.verified!==true||row.reported===true||row.partial===true||
+      row.reviewOnly===true||row.participationOnly===true)return false;
+    const roster=Array.isArray(row.players)&&row.players.length?row.players:[row.player];
+    if(roster.length!==expectedIds.length||new Set(roster).size!==roster.length||
+      roster.some(name=>typeof name!=='string'||!name.trim())||row.player!==roster.join(' / '))return false;
+    let ids=[];
+    if(row.profiles!==undefined){
+      if(!Array.isArray(row.profiles)||row.profiles.length!==roster.length||
+        new Set(row.profiles.map(p=>p?.name)).size!==roster.length||
+        row.profiles.some(p=>!roster.includes(p?.name)))return false;
+      ids=row.profiles.map(p=>trackerProfileId(p.url));
+    }
+    if(row.profileUrl!==undefined){
+      if(roster.length!==1)return false;
+      const id=trackerProfileId(row.profileUrl);
+      if(!id||(ids.length&&ids[0]!==id))return false;
+      ids=[id];
+    }
+    return ids.length===expectedIds.length&&new Set(ids).size===ids.length&&
+      ids.every(id=>id!==null&&expectedIds.includes(id));
+  }
   // The catalog records an independently reviewed Clix final screenshot
   // for exactly this row, whose original Tracker URL lacks a round query.
   function verifiedClixScreenshot(row,t){
     return t?.id==='ch7s2-playstation-clix-cup-br'&&row.id==='s40-naw-playstation-clix-cup-final-20260503-meiru'&&
-      row.seasonId==='S40'&&row.region==='NAW'&&row.date==='2026-05-03'&&row.player==='めいる'&&
+      row.seasonId==='S40'&&row.region==='NAW'&&row.date==='2026-05-03'&&
+      matchesReviewedRoster(row,['2afccdfc-1f6a-402a-a5d3-a5024332d8ef'])&&
       row.kind==='賞金決勝'&&row.round==='Session 1 · Round 2 / 賞金決勝'&&
       row.rank===4&&row.points===100&&row.kills===9&&row.vrs===1&&row.prize===250&&
       row.source==='https://fortnitetracker.com/events/epicgames_S40_PlayStationCupClix_NAW';
@@ -241,13 +280,15 @@
   // an arbitrary event URL without a round never establishes advancement.
   const VERIFIED_SCREENSHOT_ROWS=new Map([
     ['s42-oce-reload-zb-duos-qual-20261018-reo-romii',
-      {player:'Reo / ろみぃ',rank:4,points:559,kills:107,vrs:3}],
+      {profileIds:['25945a39-f156-4a22-aab8-ea7808feac98','765aceae-b41b-44f7-9d8b-dd28fa6f6367'],rank:4,points:559,kills:107,vrs:3}],
     ['s42-oce-reload-zb-duos-qual-20261018-uptemp-vuradd0',
-      {player:'uptemp / vurаdd0',rank:14,points:539,kills:71,vrs:3}]
+      {profileIds:['4f7ce671-8b8a-421d-9566-7bce7ddcb3b5','ddb6640a-21b8-42bc-80ff-f0218dcb7005'],rank:14,points:539,kills:71,vrs:3}]
   ]);
   function verifiedScreenshotQualification(record,tournament) {
     const expected=VERIFIED_SCREENSHOT_ROWS.get(record.id);
-    if (!expected || Object.entries(expected).some(([k,v])=>record[k]!==v) ||
+    if (!expected) return false;
+    const {profileIds,...standing}=expected;
+    if (!matchesReviewedRoster(record,profileIds) || Object.entries(standing).some(([k,v])=>record[k]!==v) ||
       tournament?.id!=='ch7s4-reload-zero-build-duos-cash-cup' ||
       record.date!=='2026-10-18' || record.region!=='OCE' ||
       record.round!=='予選 / Event・Round番号未確認' ||
