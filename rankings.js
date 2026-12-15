@@ -56,7 +56,7 @@
   };
 
   function publishedFinal(record) {
-    return record.verified === true && !record.reported && !record.partial && FINAL_KINDS.includes(record.kind) &&
+    return record.verified === true && !record.reported && !record.partial && record.reviewOnly!==true && FINAL_KINDS.includes(record.kind) &&
       (positiveRank(record.rank) || ['points', 'kills', 'vrs'].some(key => validNumber(record[key])));
   }
 
@@ -114,7 +114,8 @@
     for (const key of ['names', 'individualPrize', 'classifyTournamentRecord', 'confirmedPrizeFinalRank', 'confirmedSkinReward']) {
       if (typeof helpers[key] !== 'function') throw new TypeError('ランキング集計に共通関数 ' + key + ' が必要です。');
     }
-    const source = Array.isArray(records) ? records : [];
+    // Review-only rows must never hide confirmed records during deduplication.
+    const source = Array.isArray(records) ? records.filter(record=>record?.reviewOnly!==true) : [];
     const peopleCache = new Map(), classificationCache = new Map();
     const peopleFor = record => {
       if (!peopleCache.has(record)) peopleCache.set(record, [...new Set(helpers.names(record).filter(name => typeof name === 'string' && name.length))]);
@@ -139,7 +140,7 @@
     });
     // These counts describe the completeness of PUBLISHED rows in the current
     // filter, never the fraction of all competitions/participants discovered.
-    const confirmed = row => row.verified === true && !row.reported && !row.partial;
+    const confirmed = row => row.verified === true && !row.reported && !row.partial && row.reviewOnly!==true;
     const intStat = value => Number.isSafeInteger(value) && value >= 0;
     const cashKinds = new Set(['賞金決勝','賞金獲得','決勝','Practice決勝','Performance決勝']);
     const quality = {

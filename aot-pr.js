@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.10';
+  const VERSION = '1.13.11';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -633,7 +633,7 @@
   // For the rate, limit the sample to documented qualifying attempts in
   // catalogs with verified progression to a final. Finals-only records are
   // deliberately not a denominator: missing qualifiers must not inflate a rate.
-  const EFFICIENCY_VERSION = '1.0';
+  const EFFICIENCY_VERSION = '1.1';
   function efficiencyEvidence(record,tournament) {
     if (!rules.get(tournament.id)?.finalProof ||
       (record.seasonId!=null&&record.seasonId!==tournament.seasonId)) return null;
@@ -649,7 +649,8 @@
     const failure=qualifier&&record.partial!==true&&record.reported!==true&&source&&
       ((record.qualification==='outside-cutoff'||record.status==='通過圏外')||
        (cutoff!==null&&Number.isSafeInteger(record.rank)&&record.rank>cutoff));
-    return {qualifier,final,success,failure,
+    return {qualifier,final,success,failure,sourceConfirmed:source&&!!officialWindowIdentity(record,tournament),
+      finalWindowConfirmed:final&&!!officialWindowIdentity(record,tournament),
       cycle:stable([tournament.id,record.region,qualificationSessionKey(record,tournament)]),
       identified:qualificationSessionKey(record,tournament)!=='unspecified',date:record.date};
   }
@@ -661,15 +662,51 @@
       if(!attempts.has(e.key))attempts.set(e.key,[]);
       attempts.get(e.key).push(e);
     }
+    // A documented qualifier and a verified final can be on different dates.
+    // Match only an unambiguous official cycle within the existing 14-day
+    // evidence window. A final alone is not a new qualifying attempt.
+    const follows=(q,f)=>q.identified&&f.identified&&f.cycle===q.cycle&&
+      Number.isFinite(Date.parse(q.date))&&Number.isFinite(Date.parse(f.date))&&
+      Date.parse(f.date)>=Date.parse(q.date)&&Date.parse(f.date)-Date.parse(q.date)<=14*86400000;
+    const finalsByKey=new Map();
+    for(const f of finals){
+      if(!finalsByKey.has(f.key))finalsByKey.set(f.key,[]);
+      finalsByKey.get(f.key).push(f);
+    }
+    const attemptsByCycle=new Map();
+    for(const [key,rows] of attempts){
+      for(const q of rows){
+        if(!q.sourceConfirmed||!q.identified)continue;
+        if(!attemptsByCycle.has(q.cycle))attemptsByCycle.set(q.cycle,new Map());
+        const cycle=attemptsByCycle.get(q.cycle);
+        if(!cycle.has(key))cycle.set(key,[]);
+        cycle.get(key).push(q);
+      }
+    }
+    const links=new Map();
+    for(const [finalKey,group] of finalsByKey){
+      // If an exact attendance key already links the final, do not reuse
+      // that same final to resolve another qualifying attempt.
+      if(attempts.has(finalKey))continue;
+      const candidates=new Set();
+      for(const f of group){
+        if(!f.finalWindowConfirmed)continue;
+        for(const [key,rows] of attemptsByCycle.get(f.cycle)||[]){
+          if(rows.some(q=>follows(q,f)))candidates.add(key);
+        }
+      }
+      if(candidates.size!==1)continue;
+      const key=candidates.values().next().value;
+      if(!links.has(key))links.set(key,new Set());
+      links.get(key).add(finalKey);
+    }
     let successes=0,failures=0,unknown=0;
     for(const [key,rows] of attempts){
-      const success=rows.some(e=>e.success)||finals.some(e=>e.key===key);
+      const success=rows.some(e=>e.success)||finalsByKey.has(key)||links.get(key)?.size===1;
       const failure=rows.some(e=>e.failure);
       // Conflicting verified finals must not be classified as failed even
       // when the current attendance rules conservatively keep dates separate.
-      const conflictingFinal=failure&&finals.some(f=>rows.some(q=>q.identified&&f.identified&&
-        f.cycle===q.cycle&&Number.isFinite(Date.parse(f.date))&&Number.isFinite(Date.parse(q.date))&&
-        Date.parse(f.date)>=Date.parse(q.date)&&Date.parse(f.date)-Date.parse(q.date)<=14*86400000));
+      const conflictingFinal=failure&&finals.some(f=>rows.some(q=>follows(q,f)));
       if((success&&failure)||conflictingFinal)unknown++;
       else if(success)successes++;
       else if(failure)failures++;
@@ -783,7 +820,7 @@
       }
     }
     let included=0,participationIncluded=0,archivedParticipationIncluded=0,publishedParticipationIncluded=0;
-    let unknownModeKills=0,missingRanks=0,missingKills=0,ignored=input.length-eligibleInput.length;
+    let unknownModeKills=0,unknownTeamKills=0,missingRanks=0,missingKills=0,ignored=input.length-eligibleInput.length;
     const slot=(row,t,name)=>stable([name,t.id,row.date,row.region,sessionKey(row)]);
     const regularSlots=new Set(),attendanceWinner=new Map(),archiveWinner=new Map();
     const resolveWindow=createWindowResolver();
@@ -860,16 +897,17 @@
       const stageFactor = STAGES[record.kind], regionFactor = REGIONS[record.region];
       const hasRank = Number.isInteger(record.rank) && record.rank > 0;
       const hasKills = Number.isInteger(record.kills) && record.kills >= 0;
-      const teamSize = TEAM_SIZES[tournament.team] || people.length;
+      const teamSize = Object.hasOwn(TEAM_SIZES,tournament.team) ? TEAM_SIZES[tournament.team] : null;
       const mode = tournament.mode;
       const progressEvidence=efficiencyEvidence(record,tournament);
       const killCoefficient = ['reload', 'reload-zero-build'].includes(mode) ? 0.7 :
         ['battle-royale', 'zero-build'].includes(mode) ? 1.5 : null;
       const rankBase = hasRank ? 100 / Math.sqrt(record.rank) * eventFactor * stageFactor : 0;
-      const killsBase = hasKills && killCoefficient !== null ? Math.min(25, record.kills / teamSize * killCoefficient) * eventFactor * stageFactor : 0;
+      const killsBase = hasKills && killCoefficient !== null && teamSize!==null ? Math.min(25, record.kills / teamSize * killCoefficient) * eventFactor * stageFactor : 0;
       if (!hasRank) missingRanks++;
       if (!hasKills) missingKills++;
       if (hasKills && killCoefficient === null) unknownModeKills++;
+      if (hasKills && teamSize===null) unknownTeamKills++;
 
       for (const name of people) {
         // A participant gets one attendance award for a particular event/session/location/date,
@@ -919,7 +957,7 @@
           participationOnly:attendanceOnly,
           participationStatus:attendanceOnly?(record.status==='通過圏外'?'通過圏外':'出場確認'):null,total,
           regionMultiplier: regionFactor, eventMultiplier: eventFactor, stageMultiplier: stageFactor,
-          modeKnown: killCoefficient !== null });
+          modeKnown: killCoefficient !== null, teamKnown: teamSize!==null });
         players.set(name, value);
       }
     }
@@ -933,7 +971,7 @@
     });
     return { version: VERSION, region, ranked, byName: new Map(ranked.map(player => [player.name, player])),
       recordCount: included, participationIncluded, archivedParticipationIncluded, publishedParticipationIncluded, playerCount: ranked.length, ignored, duplicateCount: unique.duplicateCount,
-      conflictingDuplicateCount: unique.conflictingCount, missingRanks, missingKills, unknownModeKills };
+      conflictingDuplicateCount: unique.conflictingCount, missingRanks, missingKills, unknownModeKills, unknownTeamKills };
   }
 
   return Object.freeze({ VERSION, RULES_VERSION:rules.VERSION, EFFICIENCY_VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier, rankEfficiency,

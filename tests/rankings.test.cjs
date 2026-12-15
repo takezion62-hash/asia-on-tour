@@ -374,3 +374,15 @@ test('実戦績の総合と3部門の賞金・件数を独立に照合し、未�
  assert.equal(count+unknown.length,total.recordCount);
  assert.equal(cash+Math.round(summarize({...published,results:unknown},'all').total*100),Math.round(total.totalPrize*100));
 });
+
+test('review-only records cannot inflate metrics or suppress confirmed records with the same ID',()=>{
+ const confirmed=record('confirmed-review-conflict',{player:'Confirmed',prize:100,vrs:2,rank:1});
+ const review={...confirmed,reviewOnly:true,prize:900,vrs:9};
+ const unrelated=record('review-other',{player:'Pending',reviewOnly:true,prize:800,vrs:9,rank:1});
+ for(const [metric,expected] of [['prize',100],['prizeCount',1],['finals',1],['wins',1],['podiums',1],['vrs',2],['regions',1]]){
+   const r=build([review,unrelated,confirmed],{metric});
+   assert.deepEqual(values(r),{Confirmed:expected});
+   assert.equal(r.recordCount,1);assert.equal(r.quality.verified,1);
+ }
+ assert.deepEqual(values(build([confirmed,review,unrelated])),{Confirmed:100});
+});

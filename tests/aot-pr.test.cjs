@@ -1495,3 +1495,45 @@ test('published screenshot evidence retains existing awards for all three real r
    for(const p of report.ranked){approx(p.bonus,bonus);approx(p.qualificationBonus,qualificationBonus)}
  }
 });
+
+test('unknown catalog team size withholds kill points rather than dividing by listed players',()=>{
+ const row=event({rank:4,kills:20,player:'A',players:['A']});
+ for(const team of [undefined,'unknown','__proto__']){
+   const report=score([row],catalog({team}));
+   const p=report.ranked[0];
+   approx(p.attendance,10);approx(p.placement,50);approx(p.eliminations,0);
+   assert.equal(report.unknownTeamKills,1);
+   assert.equal(p.rows[0].teamKnown,false);
+   assert.equal(p.rows[0].kills,20);
+ }
+ // A published partial roster is not the actual number of team members.
+ const known=score([row],catalog({team:'duo'}));
+ approx(known.ranked[0].eliminations,7);
+ assert.equal(known.unknownTeamKills,0);
+ assert.equal(known.ranked[0].rows[0].teamKnown,true);
+});
+
+test('efficiency links a unique source-confirmed qualifier to a later final without inventing attempts or changing attendance',()=>{
+ const c=catalog({id:'ch7s4-solo-reload-victory-cup',seasonId:'S42',sourceEventIds:['S42_ReloadSoloVictoryCup']});
+ const root='https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_NAW?window=S42_ReloadSoloVictoryCup_';
+ const q=event({id:'q-unknown-rank',seasonId:'S42',kind:'予選',rank:null,prize:0,date:'2026-10-23',
+   round:'Event 5 · Round 1 / 予選',source:root+'Event5_Round1_NAW'});
+ const f=event({id:'f-known',seasonId:'S42',kind:'賞金決勝',rank:10,prize:0,date:'2026-10-24',
+   round:'Event 5 · Round 2 / 賞金決勝',source:root+'Event5_Round2_NAW'});
+ const result=score([q,f],c).ranked[0];
+ assert.equal(result.appearances,2);
+ assert.equal(result.qualificationCount,1);
+ assert.deepEqual(result.efficiency.qualification,{attempts:1,successes:1,failures:0,unknown:0,known:1,rate:1});
+ assert.equal(score([f],c).ranked[0].efficiency.qualification.attempts,0);
+ for(const final of [{...f,date:'2026-11-10'},{...f,date:'2026-10-22'},
+   {...f,round:'Event 6 · Round 2 / 賞金決勝',source:root+'Event6_Round2_NAW'},
+   {...f,source:f.source.replace('fortnitetracker.com','example.com')}]) {
+   assert.equal(score([q,final],c).ranked[0].efficiency.qualification.unknown,1);
+ }
+ const forged={...q,source:q.source.replace('fortnitetracker.com','example.com')};
+ assert.equal(score([forged,f],c).ranked[0].efficiency.qualification.unknown,1);
+ const ambiguous=score([q,{...q,id:'second-date',date:'2026-10-22'},f],c).ranked[0].efficiency.qualification;
+ assert.equal(ambiguous.attempts,2);assert.equal(ambiguous.known,0);
+ const contradiction=score([{...q,rank:321},f],c).ranked[0].efficiency.qualification;
+ assert.equal(contradiction.unknown,1);assert.equal(contradiction.known,0);
+});
