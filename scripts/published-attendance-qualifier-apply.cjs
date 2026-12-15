@@ -44,7 +44,7 @@ function replay(h,entry,context,master){
    entry.recordId!==h.id||entry.source!==before.source)return null;
   const rows=context.results.map(r=>r.id===h.id?before:r);
   if(rows.filter(r=>r.id===h.id).length!==1)return null;
-  const windows=require('./published-attendance-phase5.cjs').buildWindows([before],context.tournaments.catalog,
+  const windows=require('./published-attendance-windows.cjs').buildWindows([before],context.tournaments.catalog,
    context.sessions(before.date.slice(0,7)));
   if(windows.length!==1||!equal(windows[0],h.proof.window))return null;
   const snapshot={data:{results:rows,players:context.players,tournaments:context.tournaments,
