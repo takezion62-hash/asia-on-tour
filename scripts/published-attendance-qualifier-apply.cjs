@@ -113,4 +113,15 @@ function prepare(snapshot,master,history,context){
   throw Error('Qualifier correction changed canonical ID order');
  return {results,changes,held,ranking,history:{version:1,entries:[...changes,...history.entries]}};
 }
-module.exports={HISTORY,prepare,verifyPromotion,rankGuard,correction,frozenScans};
+function verifyAll(history,ledger,context,master){
+ if(history?.version!==1||!Array.isArray(history.entries))throw Error('Invalid qualifier correction history');
+ const ids=new Set(),rows=new Map(context.results.map(r=>[r.id,r]));
+ for(const h of history.entries){
+  const r=rows.get(h.id),entries=ledger.entries.filter(e=>e.recordId===h.id);
+  if(ids.has(h.id)||!r||entries.length!==1||!verifyPromotion(r,entries[0],context,master,history))
+   throw Error('Invalid qualifier correction audit '+h.id);
+  ids.add(h.id);
+ }
+ return ids.size;
+}
+module.exports={HISTORY,prepare,verifyPromotion,verifyAll,rankGuard,correction,frozenScans};
