@@ -7,12 +7,14 @@
       return response.json();
     };
     // Initial navigation fetches only one season shard; the canonical JSON is never fetched.
-    const manifest=await loadJSON('season-data/manifest.json');
+    const [manifest,scheduleData]=await Promise.all([loadJSON('season-data/manifest.json'),loadJSON('schedule.json')]);
     if(manifest?.format!==1||!manifest.scopes||!Array.isArray(manifest.seasonOrder))
       throw new Error('Invalid season data manifest');
     const requestId=new URL(window.location.href).searchParams.get('season');
-    const initialSeason=Object.hasOwn(manifest.scopes,requestId)?requestId:
-      (Object.hasOwn(manifest.scopes,'S44')?'S44':Object.hasOwn(manifest.scopes,'S43')?'S43':'all');
+    const latestRegisteredSeason=manifest.seasonOrder.find(id=>/^S\d+$/.test(id)&&Object.hasOwn(manifest.scopes,id))||'all';
+    const scheduledSeason=scheduleData?.seasonId;
+    const preferredSeason=typeof scheduledSeason==='string'&&/^S\d+$/.test(scheduledSeason)&&Object.hasOwn(manifest.scopes,scheduledSeason)?scheduledSeason:latestRegisteredSeason;
+    const initialSeason=Object.hasOwn(manifest.scopes,requestId)?requestId:preferredSeason;
     const seasonPromises=new Map(),seasonRankingsCache=new Map();
     let fullResults=null,fullResultsPromise=null;
     async function fetchSeason(id){
@@ -34,9 +36,9 @@
         }).catch(error=>{fullResultsPromise=null;throw error});
       return fullResultsPromise;
     }
-    const [records,playerData,tournamentData,updateData,scheduleData,historyCalendarIndex,legacyHistory]=await Promise.all([
+    const [records,playerData,tournamentData,updateData,historyCalendarIndex,legacyHistory]=await Promise.all([
       initialSeason==='all'?ensureAllResults():fetchSeason(initialSeason),
-      loadJSON('players.json'),loadJSON('tournaments.json'),loadJSON('updates.json'),loadJSON('schedule.json'),loadJSON('calendar-history-index.json'),loadJSON('calendar-history-legacy.json').catch(()=>({version:1,sessions:[]}))
+      loadJSON('players.json'),loadJSON('tournaments.json'),loadJSON('updates.json'),loadJSON('calendar-history-index.json'),loadJSON('calendar-history-legacy.json').catch(()=>({version:1,sessions:[]}))
     ]);
     const officialHistoryMonths=new Set(historyCalendarIndex.months.map(x=>x.month));
     const legacyByMonth=new Map();
@@ -183,7 +185,9 @@
       return classified;
     }
     // Season identity is explicit metadata, never inferred from dates or S-number arithmetic.
-    const currentSeasonId=siteData.schedule?.seasonId||'S43';
+    const currentSeasonId=manifest.seasonOrder.length
+      ? (manifest.seasonOrder.includes(siteData.schedule?.seasonId)?siteData.schedule.seasonId:manifest.seasonOrder.find(id=>/^S\d+$/.test(id))||'all')
+      : (siteData.schedule?.seasonId||'all');
     const unknownSeason=()=>({id:'unknown',seasonId:'unknown',chapter:null,season:null,label:'未確認'});
     // Display aliases only: preserve the verified numeric schema and source IDs.
     const seasonDisplayLabel=(id,fallback)=>id==='S35'?'CH6 MS1（GALACTIC BATTLE）':fallback;
@@ -400,8 +404,8 @@
             'performance-evaluation','console-champions-cup'].includes(series))return false;
       let url;
       try{url=new URL(String(source||''))}catch{return false}
-      if(url.protocol!=='https:'||
-        !['www.fortnite.com','fortnite.com','fortnitetracker.com'].includes(url.hostname))
+      if(url.protocol!=='https:'||url.username||url.password||
+        !['www.fortnite.com','fortnite.com','fortnitetracker.com','www.fortnitetracker.com'].includes(url.hostname))
         return false;
       const windowId=url.searchParams.get('round')||url.searchParams.get('window')||'';
       if(!windowId)return false;
@@ -410,7 +414,7 @@
       if(series==='playstation-cup'&&/Final(?:[_-]|$)/iu.test(windowId))return true;
       if(['victory-cup','cash-cup','performance-evaluation',
           'console-champions-cup'].includes(series)
-         &&/(?:Round2|Final)(?:[_-]|$)/iu.test(windowId))return true;
+         &&/(?:Round_?2|Final)(?:[_-]|$)/iu.test(windowId))return true;
       return false;
     }
     // Exact February mobile window. Round 2/3/4 are weekly qualifiers,
@@ -714,6 +718,9 @@
     function calendarDefaultMonth(){
       const today=calendarTokyoToday().slice(0,7);
       const {byMonth,latestDate}=calendarIndexedRows();
+      // With an explicit historic season, default to its own latest published
+      // month; explicit shared months and schedule cards retain their scope.
+      if(selectedSeason!=='all'&&selectedSeason!==currentSeasonId&&latestDate)return latestDate.slice(0,7);
       const upcoming=siteData.schedule.sessions.filter(e=>validCalendarDate(e.dateJst)&&e.dateJst>=today).map(e=>e.dateJst).sort();
       if(upcoming.some(date=>date.startsWith(today)))return today;
       return byMonth.has(today)?today:upcoming[0]?.slice(0,7)||latestDate.slice(0,7)||today;
@@ -2528,7 +2535,7 @@
       if(!anchor)return;
       const report=prReport(),player=report.byName.get(name);
       if(!player){anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR · 未集計</h2><p class="aot-pr-method">${escape(seasonScope())}には、加点できる確認済み戦績がありません。大会分類などが未確認の記録は加点を保留しています。</p></section>`);return;}
-      const rows=player.rows.map(row=>`<li><strong>+${prNumber(row.total)}pt</strong> ${escape(row.date)} · ${escape(row.region)} · ${escape(row.event)}<span>${escape(row.participationOnly?(row.participationStatus==='通過圏外'?'通過圏外（基本PRのみ）':'出場確認（基本PRのみ）'):row.kind)} · 参加 ${prNumber(row.attendance)} / 順位 ${prNumber(row.placement)} / キル ${prNumber(row.eliminations)}${row.bonus>0?` · 賞金ボーナス ${prNumber(row.bonus)}（${row.bonusMode==='vr'?`${row.bonusUnits}VR`:'賞金獲得1回'}）`:''}${row.qualificationBonus>0?` · 予選突破ボーナス ${prNumber(row.qualificationBonus)}（${row.qualificationEvidence==='official-cutoff'?'公式通過枠':row.qualificationEvidence==='verified-note'?'確認済み決勝進出記録':row.qualificationEvidence==='verified-screenshot'?'提供スクショ＋公式通過枠':row.qualificationEvidence==='verified-final'?'出典確認済み決勝進出':'予選突破明記'}）`:''}${row.rank===null?' · 順位未確認':''}${row.kills===null?' · キル未確認':''}${!row.modeKnown?' · 形式未確認・キル加点保留':''}</span><span>適用倍率：大会 ×${row.eventMultiplier} / ラウンド ×${row.stageMultiplier}（順位・キルのみ） / 地域 ×${row.regionMultiplier}</span>${safeUrl(row.source)?`<a href="${escape(safeUrl(row.source))}" target="_blank" rel="noopener noreferrer">出典 ↗</a>`:''}</li>`).join('');
+      const rows=player.rows.map(row=>`<li><strong>+${prNumber(row.total)}pt</strong> ${escape(row.date)} · ${escape(row.region)} · ${escape(row.event)}<span>${escape(row.participationOnly?(row.participationStatus==='通過圏外'?'通過圏外（基本PRのみ）':'出場確認（基本PRのみ）'):row.kind)} · 参加 ${prNumber(row.attendance)} / 順位 ${prNumber(row.placement)} / キル ${prNumber(row.eliminations)}${row.bonus>0?` · 賞金ボーナス ${prNumber(row.bonus)}（${row.bonusMode==='vr'?`${row.bonusUnits}VR`:'賞金獲得1回'}）`:''}${row.qualificationBonus>0?` · 予選突破ボーナス ${prNumber(row.qualificationBonus)}（${row.qualificationEvidence==='official-cutoff'?'公式通過枠':row.qualificationEvidence==='verified-note'?'確認済み決勝進出記録':row.qualificationEvidence==='verified-screenshot'?'提供スクショ＋公式通過枠':row.qualificationEvidence==='verified-final'?'出典確認済み決勝進出':'予選突破明記'}）`:''}${row.rank===null?' · 順位未確認':''}${row.kills===null?' · キル未確認':''}${!row.modeKnown?' · 形式未確認・キル加点保留':''}${row.teamKnown===false?' · チーム形式未確認・キル加点保留':''}</span><span>適用倍率：大会 ×${row.eventMultiplier} / ラウンド ×${row.stageMultiplier}（順位・キルのみ） / 地域 ×${row.regionMultiplier}</span>${safeUrl(row.source)?`<a href="${escape(safeUrl(row.source))}" target="_blank" rel="noopener noreferrer">出典 ↗</a>`:''}</li>`).join('');
       anchor.insertAdjacentHTML('afterend',`<section class="aot-pr-profile" aria-label="AOT PRの個人内訳"><h2>AOT PR v${escape(AotPR.VERSION)} · ${prNumber(player.score)} pt（総合 #${format(player.rank)}）</h2><dl class="aot-pr-overview"><div><dt>参加ポイント</dt><dd>${prNumber(player.attendance)}</dd></div><div><dt>順位ポイント</dt><dd>${prNumber(player.placement)}</dd></div><div><dt>キルポイント</dt><dd>${prNumber(player.eliminations)}</dd></div><div><dt>出場記録からのPR（内数）</dt><dd>${prNumber(player.participationScore||0)}</dd></div><div><dt>予選突破ボーナス</dt><dd>${prNumber(player.qualificationBonus)}</dd></div><div><dt>賞金ボーナス</dt><dd>${prNumber(player.bonus)}</dd></div><div class="aot-pr-appearances"><dt>参加した開催枠</dt><dd>${format(player.appearances)}</dd></div></dl>${profileEfficiency(player)}<details class="aot-pr-breakdown"><summary>大会別のポイント内訳（${format(player.rows.length)}件）</summary><ol>${rows}</ol></details><details class="aot-pr-profile-rules"><summary>AOT PRの計算ルール</summary><p class="aot-pr-method">${escape(seasonScope())}の掲載済み・出典確認済み戦績から計算しています。参加点・順位点・キル点・予選突破・賞金ボーナスの5項目の合計が総PRです。出場記録からのPRはその内数で、再加算しません。参加点には大会・地域倍率、順位・キルには大会・ラウンド・地域倍率、突破・賞金ボーナスには地域倍率だけを適用します。公式の実力順位ではありません。確認済みの予選突破明記・公式の地域別通過枠・確認済み決勝進出記録に基づき、同じ選手・大会・開催枠につき1回だけ10pt×地域倍率を付与します。予選の掲載がなくても、当該大会の確定した決勝戦績が証拠となる場合があります。通過を確認できない場合は保留し、賞金ボーナスは別に計算します。本人IDが照合できる出場アーカイブは、重複のない開催枠で参加・順位・キルの基本PRのみ加点します。通過・賞金・称号ボーナスは付きません。大会の未掲載や情報未確認により、実際の活動を網羅するものではありません。</p></details></section>`);
     }
     function renderEarnings(){
