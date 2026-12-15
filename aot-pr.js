@@ -97,7 +97,7 @@
       const u=parsedSource(source);
       if(u.protocol!=='https:'||u.username||u.password||u.hash||
         !['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname)||
-        !/^\\/profile\\/all\\/[^/]+\\/events\\/?$/.test(u.pathname))return null;
+        !/^\/profile\/all\/[^/]+\/events\/?$/.test(u.pathname))return null;
       const ids=u.searchParams.getAll('id');
       return ids.length===1&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ids[0])?ids[0].toLowerCase():null;
     }catch{return null}
