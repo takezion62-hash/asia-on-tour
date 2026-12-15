@@ -1505,12 +1505,15 @@ test('registered past seasons and unknown records partition dashboards, director
   ]);
   assert.ok(!seasonChoices(app).some(s => s.id === 'S40'), 'Empty non-current catalog season must stay hidden');
   chooseSeason(app, 'S44');
+  assert.equal(renderedArticles(app).length, 0);
+  app.navigate('home');
   assert.equal(Number(app.get('stat-results').textContent), 0);
   assert.equal(Number(app.get('stat-players').textContent), 0);
   assert.equal(app.get('home-earnings-sum').textContent, '$0');
-  assert.equal(renderedArticles(app).length, 0);
   chooseSeason(app, 'S42');
+  app.navigate('results');
   assertRows(app, newest(fixtures.slice(0, 2)));
+  app.navigate('home');
   assert.equal(app.get('stat-players').textContent, 2);
   assert.equal(app.get('home-earnings-sum').textContent, '$150');
   app.navigate('players');
@@ -1522,6 +1525,7 @@ test('registered past seasons and unknown records partition dashboards, director
   chooseSeason(app, 'S41');
   app.navigate('results');
   assertRows(app, newest(fixtures.slice(2, 5)));
+  app.navigate('home');
   assert.equal(app.get('stat-results').textContent, 3);
   assert.equal(app.get('stat-players').textContent, 3);
   assert.equal(app.get('home-earnings-sum').textContent, '$400');
@@ -1531,6 +1535,7 @@ test('registered past seasons and unknown records partition dashboards, director
   assert.match(plain(app.get('player-earnings-leaders').innerHTML), /p1ng\$200/);
   assert.doesNotMatch(plain(app.get('player-earnings-leaders').innerHTML), /RGN p1ng/);
   chooseSeason(app, 'all');
+  app.navigate('home');
   assert.equal(app.get('stat-results').textContent, 6);
   assert.equal(app.get('home-earnings-sum').textContent, '$575');
   chooseSeason(app, 'unknown');
@@ -1648,6 +1653,7 @@ test('missing or conflicting season evidence is unconfirmed and unsupported URL 
   const invalid = boot(script, { search: '?season=S999', hash: '#player=miru' });
   assert.equal(invalid.get('season-select').value, 'S44');
   assert.equal(profileField(invalid, 'total'), currency(records.filter(r => seasonFor(r, data) === 'S44' && roster(r).includes('miru')).reduce((sum, r) => sum + personalCash(r), 0)));
+  invalid.navigate('home');
   assert.equal(invalid.get('stat-results').textContent, summarize(data, 'S44').records);
   assert.equal(invalid.storageAccesses(), 0);
 });
