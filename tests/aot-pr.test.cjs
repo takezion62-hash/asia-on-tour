@@ -1291,7 +1291,10 @@ test('eight historical Victory Cup catalogs reuse only explicitly verified regio
      const final={...q,id:'hist-f',date:'2025-05-18',kind:'賞金決勝',rank:10,round:'Event 1 · Round 2 / 賞金決勝',source:url+'_Event1Round2_'+region};
      for(const p of score([q],t).ranked)approx(p.qualificationBonus,cutoff===null?0:10*PR.REGIONS[region]);
      for(const p of score([final],t).ranked)approx(p.qualificationBonus,cutoff===null?0:10*PR.REGIONS[region]);
-     if(cutoff===null)continue;
+     if(cutoff===null){
+       for(const p of score([{...q,qualification:'outside-cutoff',status:'通過圏外'}],t).ranked)assert.equal(p.efficiency.qualification.attempts,0);
+       continue;
+     }
      const paired=score([q,final],t);
      for(const p of paired.ranked){approx(p.qualificationBonus,10*PR.REGIONS[region]);assert.equal(p.appearances,1);assert.equal(p.roundRecords,2)}
      for(const p of score([{...q,rank:cutoff+1,round:'Event 1 · Round 1 / 予選突破'}],t).ranked)approx(p.qualificationBonus,0);
