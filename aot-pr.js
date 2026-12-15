@@ -281,17 +281,39 @@
       return stable([event,round]);
     }catch{return null}
   }
-  // A small indexed lookup shared by both PR and the participation bridge.
+  // Cache only for one calculation/merge, including invalid identities.
+  // Both row and classification identity matter; never reuse stale evidence
+  // between independently supplied datasets or classifiers.
+  function createWindowResolver(identify=officialWindowIdentity) {
+    const cache=new WeakMap();
+    return (row,t)=>{
+      if(!row||typeof row!=='object'||!t||typeof t!=='object')return null;
+      let categories=cache.get(row);
+      if(!categories){categories=new WeakMap();cache.set(row,categories)}
+      if(categories.has(t))return categories.get(t);
+      const window=identify(row,t);
+      const value=window===null?null:{prefix:JSON.stringify([t.id,row.region,window]),day:Date.parse(row.date)/86400000};
+      categories.set(t,value);
+      return value;
+    };
+  }
+  // One lookup per row/category; adjacent dates are simple numeric probes.
   // Keep each actual date; do not merge a chain of dates transitively.
-  function createWindowIndex() {
-    const entries=new Set();
-    function key(row,t,name,offset=0) {
-      const window=officialWindowIdentity(row,t);
-      return window===null?null:stable([name,t.id,row.region,window,Date.parse(row.date)/86400000+offset]);
-    }
+  function createWindowIndex(resolve=createWindowResolver()) {
+    const entries=new Map();
+    function key(info,name){return JSON.stringify([name,info.prefix])}
     return {
-      add(row,t,name){const k=key(row,t,name);if(k!==null)entries.add(k)},
-      has(row,t,name){return [-1,0,1].some(offset=>{const k=key(row,t,name,offset);return k!==null&&entries.has(k)})}
+      add(row,t,name){
+        const info=resolve(row,t);if(info===null)return;
+        const k=key(info,name);
+        let days=entries.get(k);if(!days){days=new Set();entries.set(k,days)}
+        days.add(info.day);
+      },
+      has(row,t,name){
+        const info=resolve(row,t);if(info===null)return false;
+        const days=entries.get(key(info,name));
+        return !!days&&(days.has(info.day)||days.has(info.day-1)||days.has(info.day+1));
+      }
     };
   }
 
@@ -635,7 +657,8 @@
     let unknownModeKills=0,missingRanks=0,missingKills=0,ignored=input.length-eligibleInput.length;
     const slot=(row,t,name)=>stable([name,t.id,row.date,row.region,sessionKey(row)]);
     const regularSlots=new Set(),attendanceWinner=new Map(),archiveWinner=new Map();
-    const regularWindows=createWindowIndex(),attendanceWindows=createWindowIndex(),archiveWindows=createWindowIndex();
+    const resolveWindow=createWindowResolver();
+    const regularWindows=createWindowIndex(resolveWindow),attendanceWindows=createWindowIndex(resolveWindow),archiveWindows=createWindowIndex(resolveWindow);
     const attendanceCandidates=[],archiveCandidates=[];
     // Full published performance wins over attendance-only for that session.
     // Published attendance also wins over an archive copy. The bridge's
@@ -786,5 +809,5 @@
 
   return Object.freeze({ VERSION, RULES_VERSION:rules.VERSION, EFFICIENCY_VERSION, REGIONS, STAGES, QUALIFICATION_BASE, eventMultiplier, rankEfficiency,
     officialQualificationCutoff, verifiedQualificationSource, verifiedScreenshotQualification,
-    verifiedFinalEvidence, qualificationEvidence, verifiedPublishedAttendance, sessionKey, officialWindowIdentity, createWindowIndex, calculate });
+    verifiedFinalEvidence, qualificationEvidence, verifiedPublishedAttendance, sessionKey, officialWindowIdentity, createWindowResolver, createWindowIndex, calculate });
 });
