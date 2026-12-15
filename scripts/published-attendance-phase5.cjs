@@ -80,6 +80,9 @@ function applyPreview(snapshot,report){
  return {results,entries,audit:{version:1,entries:[...entries,...snapshot.oldAudit.entries]}};
 }
 function verifyHistory(root=ROOT){
+ const Q=require('./published-attendance-qualifier-apply.cjs');
+ if(fs.existsSync(path.join(root,Q.HISTORY)))
+  Q.verifyAll(read(root,Q.HISTORY),read(root,'approval-history.json'),manual.loadContext(root,{withScans:false}),read(root,'tournament-rules.json'));
  if(!fs.existsSync(path.join(root,AUDIT)))return 0;
  const audit=read(root,AUDIT),rows=readResults(root).rows,byId=new Map(rows.map(r=>[r.id,r]));
  if(audit.version!==1||!Array.isArray(audit.entries))throw Error('Invalid Phase 5 audit');
