@@ -491,12 +491,12 @@ test('only two reviewed OCE Reload ZB Duos screenshot records qualify by officia
    subtype:'reload-zb-duos-cash-cup',team:'duo',mode:'reload-zero-build',seasonId:'S42',
    sourceEventIds:['S42_ReloadCashCup_DuosZB']});
  const samples=[
-  {id:'s42-oce-reload-zb-duos-qual-20261018-reo-romii',players:['Reo','ろみぃ'],rank:4,points:559,kills:107,vrs:3},
-  {id:'s42-oce-reload-zb-duos-qual-20261018-uptemp-vuradd0',players:['uptemp','vurаdd0'],rank:14,points:539,kills:71,vrs:3}
+  {id:'s42-oce-reload-zb-duos-qual-20261018-reo-romii',players:['Reo','ろみぃ'],profileIds:['25945a39-f156-4a22-aab8-ea7808feac98','765aceae-b41b-44f7-9d8b-dd28fa6f6367'],rank:4,points:559,kills:107,vrs:3},
+  {id:'s42-oce-reload-zb-duos-qual-20261018-uptemp-vuradd0',players:['uptemp','vurаdd0'],profileIds:['4f7ce671-8b8a-421d-9566-7bce7ddcb3b5','ddb6640a-21b8-42bc-80ff-f0218dcb7005'],rank:14,points:539,kills:71,vrs:3}
  ];
  for(const sample of samples){
   const row=event({id:sample.id,date:'2026-10-18',region:'OCE',kind:'予選',
-    players:sample.players,player:sample.players.join(' / '),rank:sample.rank,points:sample.points,kills:sample.kills,vrs:sample.vrs,prize:0,
+    players:sample.players,player:sample.players.join(' / '),profiles:sample.players.map((name,i)=>({name,url:'https://fortnitetracker.com/profile/all/'+encodeURIComponent(name)+'/events?id='+sample.profileIds[i]})),rank:sample.rank,points:sample.points,kills:sample.kills,vrs:sample.vrs,prize:0,
     round:'予選 / Event・Round番号未確認',
     note:'ユーザー提供の2026/10/18 OCE Reload ZB Duos Cash Cup予選のFortnite Tracker画像で'+sample.rank+'位を確認。',
     source:'https://fortnitetracker.com/events/epicgames_S42_ReloadCashCup_DuosZB_OCE'});
@@ -505,8 +505,18 @@ test('only two reviewed OCE Reload ZB Duos screenshot records qualify by officia
     approx(p.qualificationBonus,11);
     assert.equal(p.rows[0].qualificationEvidence,'verified-screenshot');
   });
+  // A rename may change roster labels and Tracker slugs, not the bound IDs.
+  const renamed=['New Display 1','New Display 2'];
+  const changed={...row,players:renamed,player:renamed.join(' / '),profiles:renamed.map((name,i)=>({name,url:'https://fortnitetracker.com/profile/all/'+encodeURIComponent(name)+'/events?id='+sample.profileIds[i]}))};
+  for(const p of score([changed],c).ranked){approx(p.qualificationBonus,11);assert.equal(p.rows[0].qualificationEvidence,'verified-screenshot')}
+  assert.equal(score([changed],c).playerCount,2);
   for(const bad of [
     {id:'other-user-row'},{rank:21},{date:'2026-10-19'},
+    {profiles:undefined},{profiles:[row.profiles[0],row.profiles[0]]},
+    {profiles:row.profiles.map((p,i)=>i===0?{...p,url:p.url.replace('fortnitetracker.com','example.com')}:p)},
+    {profiles:row.profiles.map((p,i)=>i===0?{...p,url:p.url+'&id='+sample.profileIds[1]}:p)},
+    {profiles:row.profiles.map((p,i)=>i===0?{...p,url:p.url.replace(sample.profileIds[0],'00000000-0000-0000-0000-000000000001')}:p)},
+    {players:['Other','Teammate'],player:'Other / Teammate'},
     {note:'順位表を確認しましたが予選か決勝か不明'},
     {source:'https://fortnitetracker.com/events/epicgames_S42_ReloadCashCup_DuosZB_NAC'}
   ]){
@@ -959,9 +969,17 @@ test('only the reviewed Clix no-window screenshot row receives legacy final evid
   const row=event({id:'s40-naw-playstation-clix-cup-final-20260503-meiru',seasonId:'S40',
     date:'2026-05-03',region:'NAW',player:'めいる',players:['めいる'],kind:'賞金決勝',
     round:'Session 1 · Round 2 / 賞金決勝',rank:4,points:100,kills:9,vrs:1,prize:250,
-    source:'https://fortnitetracker.com/events/epicgames_S40_PlayStationCupClix_NAW'});
+    source:'https://fortnitetracker.com/events/epicgames_S40_PlayStationCupClix_NAW',
+    profileUrl:'https://fortnitetracker.com/profile/all/%E3%82%81%E3%81%84%E3%82%8B/events?id=2afccdfc-1f6a-402a-a5d3-a5024332d8ef'});
   const p=score([row],c).ranked[0];approx(p.bonus,20);approx(p.qualificationBonus,10);
-  for(const change of [{id:'fake-copy'},{rank:5},{player:'other',players:['other']},{source:row.source+'?window=wrong'}]){
+  const renamed={...row,player:'New Name',players:['New Name'],profileUrl:row.profileUrl.replace('%E3%82%81%E3%81%84%E3%82%8B','New%20Name')};
+  const after=score([renamed],c).ranked[0];approx(after.bonus,20);approx(after.qualificationBonus,10);
+  for(const change of [{id:'fake-copy'},{rank:5},{profileUrl:undefined},
+    {profileUrl:row.profileUrl.replace('2afccdfc-1f6a-402a-a5d3-a5024332d8ef','00000000-0000-0000-0000-000000000001')},
+    {profileUrl:row.profileUrl.replace('fortnitetracker.com','example.com')},
+    {profileUrl:row.profileUrl+'&id=2afccdfc-1f6a-402a-a5d3-a5024332d8ef'},
+    {profiles:[{name:'めいる',url:row.profileUrl.replace('2afccdfc-1f6a-402a-a5d3-a5024332d8ef','00000000-0000-0000-0000-000000000001')}]},
+    {player:'other',players:['other'],profileUrl:undefined},{source:row.source+'?window=wrong'}]){
     const blocked=score([{...row,...change}],c).ranked[0];
     approx(blocked.bonus,0);approx(blocked.qualificationBonus,0);
   }
