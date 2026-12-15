@@ -1717,7 +1717,8 @@
       if(view.page==='results')renderResults();
        if(view.page==='search')window.AOTQuickFind?.renderSearch();
       if(view.page==='updates')renderUpdates();
-      if(view.page==='players'){renderPlayers();renderRanking()}
+      if(view.page==='home'){renderHome();renderEarnings();renderHomeUpdatePreviews()}
+      if(view.page==='players'){renderPlayers();renderRanking();renderAotPR()}
       document.title=view.page==='profile'&&profileInfo(view.name)?view.name+' · ASIA ON TOUR':view.page==='tournament'&&tournamentInfo(view.id)?tournamentInfo(view.id).name+' · ASIA ON TOUR':view.page==='live'?'LIVE TRACKER · ASIA ON TOUR':view.page==='calendar'?'大会カレンダー · ASIA ON TOUR':view.page==='compare'?'選手比較 · ASIA ON TOUR':view.page==='tournaments'?'大会を探す · ASIA ON TOUR':view.page==='updates'?'更新履歴 · ASIA ON TOUR':view.page==='search'?'まとめて検索 · ASIA ON TOUR':'ASIA ON TOUR — Fortnite海外遠征トラッカー';
       routedHash=window.location.hash;
       window.scrollTo({top:restore?(view.scroll||0):0,behavior:'instant'});
@@ -2840,7 +2841,9 @@
 
     // Archive and player cards are expensive and belong to hidden pages at startup.
     // showView() already renders each on demand, including deep links and season changes.
-    function refresh(){renderSeasonControl();renderHome();renderEarnings();renderAotPR();renderHomeUpdatePreviews()}
+    // Only the visible route needs its expensive summaries. The shared season
+    // control is updated immediately; showView renders the selected page.
+    function refresh(){renderSeasonControl()}
     function csvText(rows){const cols=['date','player','players','region','event','round','rank','points','kills','vrs','prize','prizePerPlayer','kind','source','verified','note','chapter','season','seasonId'];const cell=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return '\ufeff'+cols.join(',')+'\r\n'+rows.map(e=>cols.map(k=>cell(k==='players'?names(e).join(' / '):['chapter','season','seasonId'].includes(k)?recordSeason(e)[k]:e[k])).join(',')).join('\r\n')}
     function download(name,content,type){const b=new Blob([content],{type});const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
     document.addEventListener('click',async e=>{
@@ -3064,9 +3067,9 @@
       if(currentView.page==='search')window.AOTQuickFind?.renderSearch();
       styleRowsCache=null;styleAnalysisCache.clear();
       aotPrReports.clear();
-      renderHomeShowcase();
       growthCache.clear();
-      renderAotPR();
+      if(currentView.page==='home')renderHomeShowcase();
+      if(currentView.page==='players')renderAotPR();
       if(currentView.page==='profile'&&currentView.name){
         $('#profile-content .aot-pr-profile')?.remove();
         renderProfileAotPR(currentView.name);
