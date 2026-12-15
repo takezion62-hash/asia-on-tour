@@ -1,14 +1,15 @@
 /* ASIA ON TOUR — verified participation / PR bridge.
  * Keeps results.json, prize totals and achievements wholly separate.
  * Conservative rule: a published performance suppresses archived participation
- * for that player/tournament/date/region/session; never score both.
+ * for that player/tournament/date/region/session or an exact adjacent-date
+ * official window; never score both.
  */
 (function(root,factory){
   'use strict';
-  const api=factory();
+  const api=factory(typeof module==='object'&&module.exports?require('./aot-pr.js'):root.AotPR);
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.AotParticipationPR=api;
-})(typeof globalThis==='object'?globalThis:this,function(){
+})(typeof globalThis==='object'?globalThis:this,function(pr){
   'use strict';
   const REGIONS=new Set(['ME','EU','NAC','NAE', 'NAW','OCE','BR']);
   const TEAM={solo:1,duo:2,trio:3,squad:4};
@@ -50,15 +51,22 @@
     const known=options.knownPlayers instanceof Set?options.knownPlayers:null;
     const hasSession=record=>sessionKey(record,options.sessionKey);
     const publishedByPlayer=new Map();
+    const resolveWindow=pr.createWindowResolver();
+    const publishedWindows=pr.createWindowIndex(resolveWindow),archiveWindows=pr.createWindowIndex(resolveWindow);
     for(const row of base){
-      if(!row||!row.date||!REGIONS.has(row.region))continue;
+      if(!row||row.verified!==true||row.reviewOnly===true||!row.date||!REGIONS.has(row.region))continue;
       const category=options.classify(row);
       if(!category||typeof category.id!=='string'||category.id.startsWith('unconfirmed-'))continue;
+      const session=hasSession(row);
+      const eligibleWindow=!row.reported&&!row.partial&&row.participationOnly!==true&&
+        Object.hasOwn(pr.STAGES,row.kind)&&pr.eventMultiplier(row,category)!==null&&
+        (row.kind!=='参加確認'||pr.verifiedPublishedAttendance(row,category));
       for(const name of members(row)){
         if(typeof name!=='string')continue;
         const key=JSON.stringify([name,category.id,row.date,row.region]);
         if(!publishedByPlayer.has(key))publishedByPlayer.set(key,[]);
-        publishedByPlayer.get(key).push(hasSession(row));
+        publishedByPlayer.get(key).push(session);
+        if(eligibleWindow)publishedWindows.add(row,category,name);
       }
     }
     const result=base.slice(),seenIds=new Set(),assigned=new Map();
@@ -75,11 +83,11 @@
       const slot=hasSession(row),eligible=[];
       for(const name of members(row)){
         const key=JSON.stringify([name,category.id,row.date,row.region]);
-        if((publishedByPlayer.get(key)||[]).some(existing=>sameSession(slot,existing))){skippedPublished++;continue}
+        if((publishedByPlayer.get(key)||[]).some(existing=>sameSession(slot,existing))||publishedWindows.has(row,category,name)){skippedPublished++;continue}
         if(!assigned.has(key))assigned.set(key,[]);
         const stored=assigned.get(key);
-        if(stored.some(existing=>sameSession(slot,existing))){skippedDuplicate++;continue}
-        stored.push(slot);eligible.push(name);
+        if(stored.some(existing=>sameSession(slot,existing))||archiveWindows.has(row,category,name)){skippedDuplicate++;continue}
+        stored.push(slot);archiveWindows.add(row,category,name);eligible.push(name);
       }
       if(!eligible.length)continue;
       // No entitlement to qualifier/finals/skin/cash bonuses from participation:

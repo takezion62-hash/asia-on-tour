@@ -2444,6 +2444,9 @@
     let participationPRRows=window.AOTParticipation?null:[];
     const confirmedPRPlayers=new Set(candidates.map(p=>p.name));
     let displayRowsCache=new WeakMap();
+    // Immutable published/archive arrays share the same merged PR input across
+    // search, profiles and the home/PR views. Custom comparison subsets bypass it.
+    let mergedPRCache=new WeakMap();
     function displayRows(){
       const published=all();
       if(displayRowsCache.has(published))return displayRowsCache.get(published);
@@ -2463,10 +2466,18 @@
     const displayStage=e=>qualifierParticipationDisplay(e)?.label||(e.participationOnly?(e.status==='通過圏外'?'参加確認（通過圏外）':'参加確認'):touchDisplayKind(e)||'未分類');
     function mergeForPR(published,participation=participationPRRows,filterSeason=selectedSeason){
       if(!participation?.length||typeof window.AotParticipationPR?.merge!=='function')return {records:published,creditedRows:0,creditedPlayers:0};
-      const source=participation.filter(row=>filterSeason==='all'||row.seasonId===filterSeason);
-      return window.AotParticipationPR.merge(published,source,{
+      const cacheable=participation===participationPRRows;
+      let seasons=cacheable?mergedPRCache.get(published):null;
+      if(seasons?.has(filterSeason))return seasons.get(filterSeason);
+      const source=filterSeason==='all'?participation:participation.filter(row=>row.seasonId===filterSeason);
+      const merged=window.AotParticipationPR.merge(published,source,{
         classify:classifyTournamentRecord,sessionKey:AotPR.sessionKey,knownPlayers:confirmedPRPlayers
       });
+      if(cacheable){
+        if(!seasons){seasons=new Map();mergedPRCache.set(published,seasons)}
+        seasons.set(filterSeason,merged);
+      }
+      return merged;
     }
     function prReport(region='all'){
       if(aotPrReportSeason!==selectedSeason){aotPrReports.clear();aotPrReportSeason=selectedSeason;}
@@ -3042,7 +3053,7 @@
     window.AOTParticipation?.subscribePR?.(rows=>{
       if(!Array.isArray(rows))return;
       participationPRRows=rows;
-      displayRowsCache=new WeakMap();archiveFilterCache=null;
+      displayRowsCache=new WeakMap();mergedPRCache=new WeakMap();archiveFilterCache=null;
       tournamentStageOptionsCache.clear();
       const status=$('#unified-participation-status');
       if(status)status.textContent='本人ID確認済みの参加記録も同じ一覧に表示しています。賞金・称号・正式戦績の集計は従来どおりです。';
