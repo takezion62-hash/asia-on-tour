@@ -419,6 +419,19 @@ function audit(results,ledger,players,{promotionEvidence}={}){
    return !!awardRecheckEvidence&&awardRecheckEvidence.M.verifyPromotion(row,entry,awardRecheckEvidence.context,awardRecheckEvidence.history);
   }catch{return false}
  };
+ let qualifierRecheckEvidence;
+ const recheckedQualifier=(row,entry)=>{
+  try{
+   if(qualifierRecheckEvidence===undefined){
+    const M=require('./published-attendance-qualifier-apply.cjs');
+    qualifierRecheckEvidence=fs.existsSync(path.join(root,M.HISTORY))?{
+     M,history:load(M.HISTORY),master:load('tournament-rules.json'),
+     context:require('./attendance-award-recheck.cjs').loadContext(root,{results,players,withScans:false})}:null;
+   }
+   const e=qualifierRecheckEvidence;
+   return !!e&&e.M.verifyPromotion(row,entry,e.context,e.master,e.history);
+  }catch{return false}
+ };
  const errors=[];
  if(ledger?.version!==1||!Array.isArray(ledger.entries))return ['approval-history.json is invalid'];
  // Index the current snapshot once; all historical approval rules below stay
@@ -520,6 +533,7 @@ function audit(results,ledger,players,{promotionEvidence}={}){
      !verifiedPublishedPromotion(r,entry,evidence())&&
      !verifiedCashPromotion(r,entry,results,players)&&
      !recheckedAward(r,entry)&&
+     !recheckedQualifier(r,entry)&&
      !validNov17S41Award(r,entry))
     errors.push('Participation was changed into unsupported confirmed award: '+entry.id);
   // The June 18, 2024 NAC Round 1 cutoff was top 5,000.
