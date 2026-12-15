@@ -41,7 +41,11 @@ jobs:
         run: |
           node scripts/published-attendance-phase5.cjs --dry-run > phase5-preview.json
           node -e "const r=require('./phase5-preview.json');console.log(JSON.stringify({attendance:r.attendance,checked:r.checked,proposed:r.proposed,totalChanges:r.totalChanges,additionalProviderRequests:r.additionalProviderRequests}))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify real-data qualifier replay
+        run: |
+          node -e 'const r=require("./phase5-preview.json"),q=r.qualifierCorrections;if(!q||!Array.isArray(q.held))throw Error("Missing qualifier correction report");console.log(JSON.stringify({candidates:r.qualifierPreview.proposed,ready:q.count,held:q.held,ranking:q.ranking}));if(q.held.some(h=>h.reason==="immutable-replay-failed"))throw Error("Actual qualifier evidence replay failed");'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
           name: phase5-preview
           path: phase5-preview.json
