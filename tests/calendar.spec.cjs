@@ -632,3 +632,22 @@ test('official artwork global takedown prevents requests and the required discla
   await expect(page.locator('.calendar-official-art')).toHaveCount(0);
   expect(imageRequests).toBe(0);
 });
+
+test('Tracker www and Round_2 identify final participation without changing raw awards',()=>{
+ const id='ch7s4-solo-victory-cup',root='https://www.fortnitetracker.com/events/epicgames_S42_SoloVictoryCup_NAW?window=S42_SoloVictoryCup_Event2_';
+ const label='Event 2 · Round 2 / 参加確認';
+ for(const round of ['Round2_NAW','Round_2_NAW']){
+   expect(stageLogic.canonicalTournamentKind('参加確認',id,label,root+round)).toBe('賞金決勝');
+   expect(stageLogic.canonicalTournamentRound(label,'参加確認',id,'2026-09-06','NAW',root+round)).toBe('Event 2 · Round 2 / 賞金決勝');
+ }
+ expect(stageLogic.canonicalTournamentKind('参加確認',id,label,root+'Round_1_NAW')).not.toBe('賞金決勝');
+ expect(stageLogic.canonicalTournamentKind('参加確認',id,label,(root+'Round_2_NAW').replace('www.fortnitetracker.com','example.com'))).not.toBe('賞金決勝');
+});
+
+test('historic season calendar defaults to the latest published month in its selected scope',async({page})=>{
+ const selected='S42',latest=rows.filter(r=>seasonFor(r,data)===selected).map(r=>r.date.slice(0,7)).sort().at(-1);
+ expect(latest).toBeTruthy();
+ await page.goto('/?season='+selected+'#calendar');
+ await expect(page.locator('#season-select')).toHaveValue(selected);
+ await expect(page.locator('.calendar-month-head h2')).toHaveText(Number(latest.slice(0,4))+'年 '+Number(latest.slice(5))+'月');
+});
