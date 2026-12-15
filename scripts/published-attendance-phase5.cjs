@@ -108,28 +108,35 @@ function run(root=ROOT,{apply=false,now=Date.now()}={}){
   if(!manual.verifyPromotion(correctedById.get(h.id),s.ledger.entries.find(e=>e.recordId===h.id),
     {...context,results:corrections.results},corrections.history))throw Error('Manual correction replay failed '+h.id);
  }
- const count=planned.entries.length+corrections.changes.length;
+ const qualifier=require('./published-attendance-qualifier-apply.cjs');
+ const ruleMaster=read(root,'tournament-rules.json');
+ const qualifierHistory=fs.existsSync(path.join(root,qualifier.HISTORY))?read(root,qualifier.HISTORY):{version:1,entries:[]};
+ // Work on the post-existing-correction snapshot to avoid applying two paths to one ID.
+ const qs={...s,data:{...s.data,results:corrections.results}};
+ const qc=qualifier.prepare(qs,ruleMaster,qualifierHistory,{...context,results:corrections.results});
+ const count=planned.entries.length+corrections.changes.length+qc.changes.length;
  const updates={...s.updates,entries:[...s.updates.entries]};
  if(count){
   // A correction is not a new registration: preserve the original recordIds.
-  const date=new Date(now+9*3600000).toISOString().slice(0,10),id='phase5-attendance-'+hash([...planned.entries,...corrections.changes].map(e=>e.id)).slice(0,16);
+  const date=new Date(now+9*3600000).toISOString().slice(0,10),id='phase5-attendance-'+hash([...planned.entries,...corrections.changes,...qc.changes].map(e=>e.id)).slice(0,16);
   if(updates.entries.some(e=>e.id===id))throw Error('Phase 5 duplicate update');
   updates.entries.unshift({id,date,type:'site',title:'既掲載参加確認 '+count+'件を公式規則で再分類',
     description:'保存済み順位表・本人ID・開催枠・公式規則による訂正。元の戦績IDと登録履歴を維持。',recordIds:[]});
  }
- const check=validateData({results:corrections.results,players:s.data.players,tournaments:s.data.tournaments});
- const errors=[...check.errors,...validateUpdateLog(corrections.results,updates)];
+ const check=validateData({results:qc.results,players:s.data.players,tournaments:s.data.tournaments});
+ const errors=[...check.errors,...validateUpdateLog(qc.results,updates)];
  if(errors.length)throw Error('Phase 5 validation failed '+JSON.stringify(errors.slice(0,5)));
  const manualChanges=corrections.changes.map(h=>{const r=correctedById.get(h.id);return {id:h.id,player:r.player,source:r.source,kind:r.kind,round:r.round,prize:r.prize,prizePerPlayer:r.prizePerPlayer}});
- const ruleMaster=read(root,'tournament-rules.json');
  const evidenceInventory=require('./published-attendance-evidence.cjs').inventory(s,ruleMaster.rules);
  const qualifierPreview=require('./published-attendance-qualifier-preview.cjs').plan(s,ruleMaster);
  const report={...preview,dryRun:!apply,manualChanges,manualHeld:corrections.held,totalChanges:count,evidenceInventory,qualifierPreview,
-  publishedBefore:s.data.results.length,publishedAfter:corrections.results.length,additionalProviderRequests:0};
+  qualifierCorrections:{count:qc.changes.length,ids:qc.changes.map(h=>h.id),held:qc.held,ranking:qc.ranking},
+  publishedBefore:s.data.results.length,publishedAfter:qc.results.length,additionalProviderRequests:0};
  if(apply&&count){
-  publishResults(root,corrections.results);
+  publishResults(root,qc.results);
   if(planned.entries.length)write(root,AUDIT,planned.audit);
   if(corrections.changes.length)write(root,manual.HISTORY,corrections.history);
+  if(qc.changes.length)write(root,qualifier.HISTORY,qc.history);
   write(root,'updates.json',updates);
  }
  return report;
