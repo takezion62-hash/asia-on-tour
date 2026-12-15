@@ -117,7 +117,9 @@ jobs:
     if: needs.classify.result == 'success'
     name: 公開前・本番再生成の統合テスト（隔離コピー）
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 190 sequential production commands: a 15-minute cap ended after 40.
+    # Keep every check; retain the existing per-command timeout as well.
+    timeout-minutes: 120
     permissions:
       contents: read
     steps:

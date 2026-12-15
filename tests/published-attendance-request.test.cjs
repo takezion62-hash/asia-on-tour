@@ -42,3 +42,16 @@ test('workflow reuses the trusted correction pipeline and never publishes to mai
  assert.ok(p.includes('AOT_ATTENDANCE_REQUEST app-pr-needed=$BRANCH'));
  assert.doesNotMatch(p,/\bgh pr merge\b|git push[^\n]*HEAD:main/);
 });
+
+test('correction regeneration is bounded and replays only trusted main descendants',()=>{
+ const w=fs.readFileSync(path.join(__dirname,'../.github/workflows/published-attendance-recheck.yml'),'utf8');
+ const p=w.slice(w.indexOf('      - name: Prepare validated correction'),w.indexOf('      - name: Propose data-only branch'));
+ assert.ok(p.includes('for ATTEMPT in 1 2 3; do'));
+ assert.ok(p.indexOf('git merge-base --is-ancestor "$AUTHORIZED_BASE" "$LATEST"')<p.indexOf('git reset --hard "$LATEST"'));
+ assert.ok(p.indexOf('git reset --hard "$LATEST"')<p.indexOf('node scripts/published-attendance-phase5.cjs --apply'));
+ assert.ok(p.includes('git clean -fd -- source-results season-data'));
+ assert.ok(p.indexOf('npm run validate')<p.indexOf('if [[ "$(git rev-parse origin/main)" == "$(cat .phase5-base)" ]]'));
+ assert.ok(p.indexOf('if [[ "$(git rev-parse origin/main)" == "$(cat .phase5-base)" ]]')<p.indexOf('has_changes='));
+ assert.ok(p.includes('no branch published'));
+ assert.doesNotMatch(p,/\bgit push\b/);
+});

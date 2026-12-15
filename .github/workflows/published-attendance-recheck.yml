@@ -57,7 +57,7 @@ jobs:
       pull-requests: write
       actions: write
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Require trusted main and explicit approval
         if: github.event_name == 'workflow_dispatch'
@@ -96,16 +96,34 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             test "$(cat .phase5-base)" = "$AOT_ATTENDANCE_REQUEST_BASE"
           fi
-          node scripts/published-attendance-phase5.cjs --apply > phase5-preview.json
-          node -e 'const r=require("./phase5-preview.json");if(!Number.isSafeInteger(r.totalChanges)||r.totalChanges<0||r.additionalProviderRequests!==0||r.publishedBefore!==r.publishedAfter)throw Error("Invalid correction report");console.log("has_changes="+(r.totalChanges>0));' >> "$GITHUB_OUTPUT"
-          node -e 'const r=require("./phase5-preview.json");console.log(JSON.stringify({attendance:r.attendance,checked:r.checked,totalChanges:r.totalChanges,additionalProviderRequests:r.additionalProviderRequests}));' >> "$GITHUB_STEP_SUMMARY"
-          node scripts/build-season-data.cjs
-          node scripts/build-candidate-triage.cjs
-          node scripts/build-source-results.cjs --check
-          npm run validate
-          node scripts/build-season-data.cjs --check
-          node scripts/build-candidate-triage.cjs --check
-          node --test tests/published-attendance-request.test.cjs tests/published-attendance-recheck.test.cjs tests/published-attendance-phase5.test.cjs tests/published-attendance-qualifier-apply.test.cjs tests/approval-history.test.cjs tests/update-history.test.cjs
+          # Once the request is authorized, only replay on trusted descendants
+          # of its checkout. Never merge stale generated JSON or reuse a report.
+          AUTHORIZED_BASE="$(cat .phase5-base)"
+          for ATTEMPT in 1 2 3; do
+            git fetch origin main
+            LATEST="$(git rev-parse origin/main)"
+            git merge-base --is-ancestor "$AUTHORIZED_BASE" "$LATEST"
+            git reset --hard "$LATEST"
+            git clean -fd -- source-results season-data published-attendance-phase5-history.json attendance-award-recheck-history.json published-attendance-qualifier-history.json
+            git rev-parse HEAD > .phase5-base
+            node scripts/published-attendance-phase5.cjs --apply > phase5-preview.json
+            node scripts/build-season-data.cjs
+            node scripts/build-candidate-triage.cjs
+            node scripts/build-source-results.cjs --check
+            npm run validate
+            node scripts/build-season-data.cjs --check
+            node scripts/build-candidate-triage.cjs --check
+            node --test tests/published-attendance-request.test.cjs tests/published-attendance-recheck.test.cjs tests/published-attendance-phase5.test.cjs tests/published-attendance-qualifier-apply.test.cjs tests/approval-history.test.cjs tests/update-history.test.cjs
+            git fetch origin main
+            if [[ "$(git rev-parse origin/main)" == "$(cat .phase5-base)" ]]; then
+              node -e 'const r=require("./phase5-preview.json");if(!Number.isSafeInteger(r.totalChanges)||r.totalChanges<0||r.additionalProviderRequests!==0||r.publishedBefore!==r.publishedAfter)throw Error("Invalid correction report");console.log("has_changes="+(r.totalChanges>0));' >> "$GITHUB_OUTPUT"
+              node -e 'const r=require("./phase5-preview.json");console.log(JSON.stringify({attendance:r.attendance,checked:r.checked,totalChanges:r.totalChanges,additionalProviderRequests:r.additionalProviderRequests}));' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "AOT_ATTENDANCE_REQUEST main advanced; discard generated files and replay (attempt $ATTEMPT)"
+          done
+          echo "::error::main advanced during all three correction attempts; no branch published"
+          exit 1
       - name: Propose data-only branch, never merge automatically
         if: steps.correction.outputs.has_changes == 'true'
         env:

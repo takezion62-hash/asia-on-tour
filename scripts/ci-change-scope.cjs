@@ -8,7 +8,7 @@ const META=new Set([
  'players.json','tournaments.json','updates.json','approval-history.json',
  'auto-sync-review.json','auto-sync-status.json',
  'history-sync-review.json','history-sync-reviewed.json','history-sync-status.json',
- 'candidate-triage.json'
+ 'candidate-triage.json','published-attendance-qualifier-history.json'
 ]);
 const SOURCE_SHARD=/^source-results\/(?:S[1-9]\d*|unknown)\.json$/;
 const OUTPUT=/^season-data\/(?:S[1-9]\d*|unknown|ranking-(?:S[1-9]\d*|unknown|all)|manifest)\.json$/;

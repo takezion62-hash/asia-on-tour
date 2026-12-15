@@ -9,7 +9,7 @@ const safePaths=[
  'players.json','tournaments.json','updates.json','approval-history.json',
  'auto-sync-review.json','auto-sync-status.json',
  'history-sync-review.json','history-sync-reviewed.json','history-sync-status.json',
- 'candidate-triage.json','review-reports/2026-11-13-resolve-15.md',
+ 'candidate-triage.json','published-attendance-qualifier-history.json','review-reports/2026-11-13-resolve-15.md',
  'season-data/S30.json','season-data/unknown.json','season-data/ranking-S30.json',
  'season-data/ranking-unknown.json','season-data/ranking-all.json','season-data/manifest.json'
 ];
@@ -185,4 +185,16 @@ test('trusted dispatched reviewed-results commit gets fast data-only CI only wit
  const codeDiff=(program,args)=>args[0]==='merge-base'?Buffer.alloc(0):
   Buffer.from('M\0source-results/S30.json\0M\0source-results/manifest.json\0M\0scripts/ci-change-scope.cjs\0');
  assert.equal(detect(env,codeDiff).mode,'full');
+});
+
+// The immutable qualifier audit is data, not executable code. A source shard
+// and manifest remain mandatory; npm run validate replays the audit in CI.
+test('qualifier correction audit takes strict data path, never bypasses mixed code checks',()=>{
+ const changes=[...store,c('A','published-attendance-qualifier-history.json'),c('M','updates.json'),c('M','season-data/S30.json'),c('M','season-data/manifest.json')];
+ assert.equal(classify(changes).mode,'data');
+ assert.equal(classify([...changes,c('M','scripts/published-attendance-qualifier-apply.cjs')]).mode,'full');
+ assert.equal(classify([c('M','published-attendance-qualifier-history.json')]).mode,'full');
+ assert.equal(classify([...store,c('D','published-attendance-qualifier-history.json')]).mode,'full');
+ const pkg=require('../package.json');
+ assert.ok(pkg.scripts.validate.includes('node scripts/published-attendance-phase5.cjs --verify-history'));
 });
