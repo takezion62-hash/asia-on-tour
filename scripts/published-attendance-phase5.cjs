@@ -3,8 +3,8 @@
 // scheduled sync and the existing attendance-only approval correction path.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {readResults,publishResults}=require('./source-results-store.cjs');
-const {linkedAccounts,parseStage,parseReviewStage}=require('./osirion-sync.cjs');
-const {sourceWindow}=require('./review-recovery-priority.cjs');
+const {linkedAccounts}=require('./osirion-sync.cjs');
+const {buildWindows}=require('./published-attendance-windows.cjs');
 const {planPublishedAttendance}=require('./published-attendance-recheck.cjs');
 const {validateData}=require('./data-checks.cjs');
 const {validateUpdateLog}=require('./validate-updates.cjs');
@@ -13,26 +13,6 @@ const ROOT=path.resolve(__dirname,'..'),AUDIT='published-attendance-phase5-histo
 const read=(root,name)=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 const write=(root,name,value)=>fs.writeFileSync(path.join(root,name),JSON.stringify(value,null,2)+'\n');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-function buildWindows(results,catalog,sessions,{allKinds=false}={}){
- const byId=new Map(catalog.map(t=>[t.id,t])),wanted=new Set(results.filter(r=>allKinds||r.kind==='参加確認').map(sourceWindow).filter(Boolean));
- const windows=[];
- for(const s of sessions){
-  const t=byId.get(s.tournamentId);
-  if(!t||t.name!==s.name||t.seasonId!==s.seasonId||t.series!==s.series||
-   !t.sourceEventIds?.includes(s.eventId)||!s.sourceWindowId||
-   !s.sourceWindowId.endsWith('_'+s.region))continue;
-  const key='epicgames_'+s.eventId+'_'+s.region+'/'+s.sourceWindowId;
-  if(!wanted.has(key)||s.url!== 'https://www.fortnite.com/competitive/events/'+s.eventId+'/?region='+s.region+'&round='+s.sourceWindowId)continue;
-  const start=Date.parse(s.startUtc),end=Date.parse(s.endUtc);
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||
-   new Date(start+9*3600000).toISOString().slice(0,10)!==s.dateJst)continue;
-  const stage=t.series==='victory-cup'?parseStage(s.sourceWindowId):parseReviewStage(s.sourceWindowId);
-  if(!stage)continue;
-  windows.push({key,eventId:s.eventId,windowId:s.sourceWindowId,region:s.region,dateJst:s.dateJst,
-   tournamentId:t.id,seasonId:t.seasonId,series:t.series,startUtc:s.startUtc,end,...stage});
- }
- return windows;
-}
 function loadSnapshot(root=ROOT,now=Date.now()){
  const results=readResults(root).rows,players=read(root,'players.json'),tournaments=read(root,'tournaments.json');
  const scans={auto:read(root,'auto-sync-scan.json'),history:read(root,'history-sync-scan.json')};
@@ -80,6 +60,9 @@ function applyPreview(snapshot,report){
  return {results,entries,audit:{version:1,entries:[...entries,...snapshot.oldAudit.entries]}};
 }
 function verifyHistory(root=ROOT){
+ const Q=require('./published-attendance-qualifier-apply.cjs');
+ if(fs.existsSync(path.join(root,Q.HISTORY)))
+  Q.verifyAll(read(root,Q.HISTORY),read(root,'approval-history.json'),manual.loadContext(root,{withScans:false}),read(root,'tournament-rules.json'));
  if(!fs.existsSync(path.join(root,AUDIT)))return 0;
  const audit=read(root,AUDIT),rows=readResults(root).rows,byId=new Map(rows.map(r=>[r.id,r]));
  if(audit.version!==1||!Array.isArray(audit.entries))throw Error('Invalid Phase 5 audit');
@@ -108,28 +91,35 @@ function run(root=ROOT,{apply=false,now=Date.now()}={}){
   if(!manual.verifyPromotion(correctedById.get(h.id),s.ledger.entries.find(e=>e.recordId===h.id),
     {...context,results:corrections.results},corrections.history))throw Error('Manual correction replay failed '+h.id);
  }
- const count=planned.entries.length+corrections.changes.length;
+ const qualifier=require('./published-attendance-qualifier-apply.cjs');
+ const ruleMaster=read(root,'tournament-rules.json');
+ const qualifierHistory=fs.existsSync(path.join(root,qualifier.HISTORY))?read(root,qualifier.HISTORY):{version:1,entries:[]};
+ // Work on the post-existing-correction snapshot to avoid applying two paths to one ID.
+ const qs={...s,data:{...s.data,results:corrections.results}};
+ const qc=qualifier.prepare(qs,ruleMaster,qualifierHistory,{...context,results:corrections.results});
+ const count=planned.entries.length+corrections.changes.length+qc.changes.length;
  const updates={...s.updates,entries:[...s.updates.entries]};
  if(count){
   // A correction is not a new registration: preserve the original recordIds.
-  const date=new Date(now+9*3600000).toISOString().slice(0,10),id='phase5-attendance-'+hash([...planned.entries,...corrections.changes].map(e=>e.id)).slice(0,16);
+  const date=new Date(now+9*3600000).toISOString().slice(0,10),id='phase5-attendance-'+hash([...planned.entries,...corrections.changes,...qc.changes].map(e=>e.id)).slice(0,16);
   if(updates.entries.some(e=>e.id===id))throw Error('Phase 5 duplicate update');
   updates.entries.unshift({id,date,type:'site',title:'既掲載参加確認 '+count+'件を公式規則で再分類',
     description:'保存済み順位表・本人ID・開催枠・公式規則による訂正。元の戦績IDと登録履歴を維持。',recordIds:[]});
  }
- const check=validateData({results:corrections.results,players:s.data.players,tournaments:s.data.tournaments});
- const errors=[...check.errors,...validateUpdateLog(corrections.results,updates)];
+ const check=validateData({results:qc.results,players:s.data.players,tournaments:s.data.tournaments});
+ const errors=[...check.errors,...validateUpdateLog(qc.results,updates)];
  if(errors.length)throw Error('Phase 5 validation failed '+JSON.stringify(errors.slice(0,5)));
  const manualChanges=corrections.changes.map(h=>{const r=correctedById.get(h.id);return {id:h.id,player:r.player,source:r.source,kind:r.kind,round:r.round,prize:r.prize,prizePerPlayer:r.prizePerPlayer}});
- const ruleMaster=read(root,'tournament-rules.json');
  const evidenceInventory=require('./published-attendance-evidence.cjs').inventory(s,ruleMaster.rules);
  const qualifierPreview=require('./published-attendance-qualifier-preview.cjs').plan(s,ruleMaster);
  const report={...preview,dryRun:!apply,manualChanges,manualHeld:corrections.held,totalChanges:count,evidenceInventory,qualifierPreview,
-  publishedBefore:s.data.results.length,publishedAfter:corrections.results.length,additionalProviderRequests:0};
+  qualifierCorrections:{count:qc.changes.length,ids:qc.changes.map(h=>h.id),held:qc.held,ranking:qc.ranking},
+  publishedBefore:s.data.results.length,publishedAfter:qc.results.length,additionalProviderRequests:0};
  if(apply&&count){
-  publishResults(root,corrections.results);
+  publishResults(root,qc.results);
   if(planned.entries.length)write(root,AUDIT,planned.audit);
   if(corrections.changes.length)write(root,manual.HISTORY,corrections.history);
+  if(qc.changes.length)write(root,qualifier.HISTORY,qc.history);
   write(root,'updates.json',updates);
  }
  return report;

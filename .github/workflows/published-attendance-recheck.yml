@@ -41,7 +41,11 @@ jobs:
         run: |
           node scripts/published-attendance-phase5.cjs --dry-run > phase5-preview.json
           node -e "const r=require('./phase5-preview.json');console.log(JSON.stringify({attendance:r.attendance,checked:r.checked,proposed:r.proposed,totalChanges:r.totalChanges,additionalProviderRequests:r.additionalProviderRequests}))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify real-data qualifier replay
+        run: |
+          node -e 'const r=require("./phase5-preview.json"),q=r.qualifierCorrections;if(!q||!Array.isArray(q.held))throw Error("Missing qualifier correction report");console.log(JSON.stringify({candidates:r.qualifierPreview.proposed,ready:q.count,held:q.held,ranking:q.ranking}));if(q.held.some(h=>h.reason==="immutable-replay-failed"))throw Error("Actual qualifier evidence replay failed");'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
           name: phase5-preview
           path: phase5-preview.json
@@ -101,7 +105,7 @@ jobs:
           npm run validate
           node scripts/build-season-data.cjs --check
           node scripts/build-candidate-triage.cjs --check
-          node --test tests/published-attendance-request.test.cjs tests/published-attendance-recheck.test.cjs tests/published-attendance-phase5.test.cjs tests/approval-history.test.cjs tests/update-history.test.cjs
+          node --test tests/published-attendance-request.test.cjs tests/published-attendance-recheck.test.cjs tests/published-attendance-phase5.test.cjs tests/published-attendance-qualifier-apply.test.cjs tests/approval-history.test.cjs tests/update-history.test.cjs
       - name: Propose data-only branch, never merge automatically
         if: steps.correction.outputs.has_changes == 'true'
         env:
@@ -110,7 +114,7 @@ jobs:
           set -euo pipefail
           git add -A source-results season-data
           git add updates.json candidate-triage.json
-          for f in published-attendance-phase5-history.json attendance-award-recheck-history.json; do
+          for f in published-attendance-phase5-history.json attendance-award-recheck-history.json published-attendance-qualifier-history.json; do
             if [[ -f "$f" ]]; then git add "$f"; fi
           done
           git diff --cached --check
