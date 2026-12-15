@@ -1308,3 +1308,21 @@ test('eight historical Victory Cup catalogs reuse only explicitly verified regio
  copy.aotPrEvidence.policies[id].advanceRegions.push('NAC');
  assert.throws(()=>generator.resolvePolicies(copy),/Invalid PR evidence/);
 });
+
+test('cached session and source parsing follows changed round and source strings without stale qualification evidence',()=>{
+ const t={...catalog(),id:'ch5s3-solo-victory-cup',seasonId:'S30',sourceEventIds:['S30_SoloVictoryCashCup']};
+ const source='https://www.fortnite.com/competitive/events/S30_SoloVictoryCashCup/?region=EU&round=S30_SoloVictoryCashCup_Event1Round1_EU';
+ const row=event({kind:'予選',seasonId:'S30',region:'EU',rank:1,date:'2024-06-01',source,round:'Event 1 · Round 1'});
+ assert.equal(PR.sessionKey(row),'event-1');
+ assert.equal(PR.verifiedQualificationSource(row,t),true);
+ row.round='Event 1 · Round 1 · Session 2';
+ assert.equal(PR.sessionKey(row),'event-1|session-2');
+ row.source=source.replace('Event1Round1','Event3Round1');
+ assert.equal(PR.sessionKey(row),'event-3|session-2');
+ assert.equal(PR.verifiedQualificationSource(row,t),true);
+ row.source=row.source.replace('www.fortnite.com','example.com');
+ assert.equal(PR.sessionKey(row),'event-1|session-2');
+ assert.equal(PR.verifiedQualificationSource(row,t),false);
+ row.source=source;
+ assert.equal(PR.verifiedQualificationSource(row,t),true);
+});
