@@ -349,3 +349,19 @@ test('第9段階：旧調査スナップショットの不足する内訳は推�
   await expect(season).toContainText('内訳未確認');
   await expect(season.locator('progress')).toHaveCount(0);
 });
+
+test('deep-linked search skips hidden home and PR summaries until their pages are visited',async({page})=>{
+  await fixture(page,[record('route-lazy-1')]);
+  await page.goto('/?season=all#search');
+  await expect(page.locator('#page-search')).toBeVisible();
+  await expect(page.locator('#home-showcase-players')).toBeEmpty();
+  await expect(page.locator('#aot-pr-leaders .aot-pr-item')).toHaveCount(0);
+  await page.evaluate(()=>{location.hash='#players'});
+  await expect(page.locator('#page-players')).toBeVisible();
+  await expect(playerRow(page,'Fixture Player')).toHaveCount(1);
+  await expect(page.locator('#home-showcase-players')).toBeEmpty();
+  await page.evaluate(()=>{location.hash='#home'});
+  await expect(page.locator('#page-home')).toBeVisible();
+  await expect(page.locator('#home-showcase-players')).not.toBeEmpty();
+  await expect(page.locator('#stat-results')).toHaveText('1');
+});

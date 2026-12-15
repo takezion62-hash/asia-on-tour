@@ -4894,7 +4894,7 @@
   ],
   "aotPrEvidence": {
     "version": "1.0.0",
-    "description": "既存AOT PR v1.13.4の証拠認定範囲。通常の自動承認ルールとは別の明示的許可リスト。advanceFromOfficial は同一大会の rules.advance を参照。新規大会への自動適用なし。",
+    "description": "AOT PRの明示的な証拠認定範囲。通常の自動承認ルールとは別の許可リスト。advanceFromOfficial は同一大会の rules.advance を参照し、advanceRegions は認定済み地域だけを選択。新規大会への自動適用なし。",
     "policies": {
       "ch7s3-solo-victory-cup": {
         "season": "S41",
@@ -5043,6 +5043,108 @@
           }
         },
         "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/playstation-clix-cup-official-rules"
+      },
+      "ch5s3-squads-victory-cup": {
+        "season": "S30",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "ME",
+          "OCE",
+          "BR"
+        ]
+      },
+      "ch5s3-solo-victory-cup": {
+        "season": "S30",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "BR",
+          "ME",
+          "OCE"
+        ]
+      },
+      "ch5s3-zb-solo-victory": {
+        "season": "S30",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "BR",
+          "ME",
+          "OCE"
+        ]
+      },
+      "ch5s4-solo-victory-cup": {
+        "season": "S31",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "BR",
+          "ME",
+          "OCE"
+        ]
+      },
+      "ch5s4-zb-solo-victory": {
+        "season": "S31",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "BR",
+          "ME",
+          "OCE"
+        ]
+      },
+      "ch6s2-console-duos-victory": {
+        "season": "S35",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "NAC",
+          "NAW",
+          "OCE",
+          "ME",
+          "BR"
+        ]
+      },
+      "ch6s3-console-duos-victory": {
+        "season": "S36",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "NAC",
+          "NAW",
+          "BR",
+          "OCE",
+          "ME"
+        ]
+      },
+      "ch6s4-console-duos-victory": {
+        "season": "S37",
+        "finalProof": "round-two",
+        "strictEventRound": true,
+        "advanceFromOfficial": true,
+        "advanceRegions": [
+          "EU",
+          "NAC",
+          "NAW",
+          "OCE",
+          "ME",
+          "BR"
+        ]
       }
     }
   }

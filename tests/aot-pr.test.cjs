@@ -1029,7 +1029,7 @@ test('Stage 8 rule registry preserves approved regional cutoffs and official mas
     'ch7s4-playstation-nickeh30-icon-cup':[100,100,100],
     'ch7s2-playstation-clix-cup-br':[100,100,100]
   };
-  assert.deepEqual(Object.keys(rules.policies).sort(),Object.keys(expected).sort());
+  assert.deepEqual(Object.keys(rules.policies).filter(id=>!rules.get(id).strictEventRound).sort(),Object.keys(expected).sort());
   assert.equal(PR.RULES_VERSION,rules.VERSION);
   let overlap=0;
   for(const [id,[eu,nac,other]] of Object.entries(expected)){
@@ -1062,12 +1062,12 @@ test('Stage 8 rule registry preserves approved regional cutoffs and official mas
   assert.deepEqual(rules.get('ch7s2-playstation-clix-cup-br').mixed.rates,{EU:750,NAC:750,NAW:250,BR:250,ME:250,OCE:250});
 });
 
-test('Stage 8B canonical rule master generates exact PR snapshot without extending evidence scope',()=>{
+test('Canonical rule master generates exact PR snapshot with explicit historical evidence scope',()=>{
   const fs=require('node:fs'),path=require('node:path');
   const generator=require('../scripts/build-aot-pr-rules.cjs');
   const master=require('../tournament-rules.json');
   const snapshot=require('../aot-pr-rules.js');
-  assert.equal(Object.values(master.aotPrEvidence.policies).filter(p=>p.advanceFromOfficial===true).length,6);
+  assert.equal(Object.values(master.aotPrEvidence.policies).filter(p=>p.advanceFromOfficial===true).length,14);
   assert.deepEqual(generator.resolvePolicies(master),snapshot.policies);
   assert.equal(generator.build(master),fs.readFileSync(path.join(__dirname,'../aot-pr-rules.js'),'utf8'));
   const modified=JSON.parse(JSON.stringify(master));
@@ -1215,4 +1215,114 @@ test('legacy S39 Unreal cash label scores only with exact official evidence and 
    assert.equal(score([{...row,...change}],c).playerCount,0);
  }
  assert.equal(score([row],{...c,id:'unconfirmed-other'}).playerCount,0);
+});
+
+test('eight historical Victory Cup catalogs reuse only explicitly verified regional cutoffs',()=>{
+ const registry=require('../aot-pr-rules.js'),master=require('../tournament-rules.json'),cats=require('../tournaments.json').catalog;
+ const expected={
+  "ch5s3-squads-victory-cup": {
+    "EU": 150,
+    "ME": 150,
+    "OCE": 150,
+    "BR": 150
+  },
+  "ch5s3-solo-victory-cup": {
+    "EU": 7000,
+    "BR": 2000,
+    "ME": 2000,
+    "OCE": 2000
+  },
+  "ch5s3-zb-solo-victory": {
+    "EU": 7000,
+    "BR": 2000,
+    "ME": 2000,
+    "OCE": 2000
+  },
+  "ch5s4-solo-victory-cup": {
+    "EU": 15000,
+    "BR": 2500,
+    "ME": 2000,
+    "OCE": 1500
+  },
+  "ch5s4-zb-solo-victory": {
+    "EU": 3000,
+    "BR": 1000,
+    "ME": 1000,
+    "OCE": 600
+  },
+  "ch6s2-console-duos-victory": {
+    "EU": 500,
+    "NAC": 500,
+    "NAW": 250,
+    "OCE": 250,
+    "ME": 250,
+    "BR": 250
+  },
+  "ch6s3-console-duos-victory": {
+    "EU": 500,
+    "NAC": 500,
+    "NAW": 250,
+    "BR": 250,
+    "OCE": 250,
+    "ME": 250
+  },
+  "ch6s4-console-duos-victory": {
+    "EU": 500,
+    "NAC": 500,
+    "NAW": 250,
+    "OCE": 250,
+    "ME": 250,
+    "BR": 250
+  }
+};
+ assert.deepEqual(Object.keys(registry.policies).filter(id=>registry.get(id).strictEventRound).sort(),Object.keys(expected).sort());
+ for(const [id,advance] of Object.entries(expected)){
+   const t=cats.find(x=>x.id===id),r=master.rules.find(x=>x.id===id);
+   assert.ok(t&&r,id);assert.equal(t.seasonId,r.seasonId);
+   assert.deepEqual(registry.get(id).advance,advance);
+   const root=t.sourceEventIds[0],people=Array.from({length:{solo:1,duo:2,squad:4}[t.team]},(_,i)=>'P'+i);
+   for(const region of ['EU','NAC','NAW','ME','OCE','BR','NAE']){
+     const cutoff=advance[region]??null;
+     assert.equal(PR.officialQualificationCutoff({region,seasonId:t.seasonId},t),cutoff);
+     const url='https://www.fortnite.com/competitive/events/'+root+'/?region='+region+'&round='+root;
+     const q=event({id:'hist-q',date:'2025-05-17',event:t.name,seasonId:t.seasonId,region,
+       kind:'予選',rank:cutoff??1,round:'Event 1 · Round 1 / 予選',source:url+'_Event1Round1_'+region,
+       player:people.join(' / '),players:people,prize:0,kills:0});
+     const final={...q,id:'hist-f',date:'2025-05-18',kind:'賞金決勝',rank:10,round:'Event 1 · Round 2 / 賞金決勝',source:url+'_Event1Round2_'+region};
+     for(const p of score([q],t).ranked)approx(p.qualificationBonus,cutoff===null?0:10*PR.REGIONS[region]);
+     for(const p of score([final],t).ranked)approx(p.qualificationBonus,cutoff===null?0:10*PR.REGIONS[region]);
+     if(cutoff===null){
+       for(const p of score([{...q,qualification:'outside-cutoff',status:'通過圏外'}],t).ranked)assert.equal(p.efficiency.qualification.attempts,0);
+       continue;
+     }
+     const paired=score([q,final],t);
+     for(const p of paired.ranked){approx(p.qualificationBonus,10*PR.REGIONS[region]);assert.equal(p.appearances,1);assert.equal(p.roundRecords,2)}
+     for(const p of score([{...q,rank:cutoff+1,round:'Event 1 · Round 1 / 予選突破'}],t).ranked)approx(p.qualificationBonus,0);
+     for(const bad of [{source:url+'_Wrong_Event1Round1_'+region},{source:url+'_Event1Round2_'+region},{source:'https://example.com/?round='+root+'_Event1Round1_'+region}]){
+       for(const p of score([{...q,...bad}],t).ranked)approx(p.qualificationBonus,0);
+     }
+   }
+ }
+ const generator=require('../scripts/build-aot-pr-rules.cjs'),copy=JSON.parse(JSON.stringify(master));
+ const id='ch5s3-solo-victory-cup';
+ copy.aotPrEvidence.policies[id].advanceRegions.push('NAC');
+ assert.throws(()=>generator.resolvePolicies(copy),/Invalid PR evidence/);
+});
+
+test('cached session and source parsing follows changed round and source strings without stale qualification evidence',()=>{
+ const t={...catalog(),id:'ch5s3-solo-victory-cup',seasonId:'S30',sourceEventIds:['S30_SoloVictoryCashCup']};
+ const source='https://www.fortnite.com/competitive/events/S30_SoloVictoryCashCup/?region=EU&round=S30_SoloVictoryCashCup_Event1Round1_EU';
+ const row=event({kind:'予選',seasonId:'S30',region:'EU',rank:1,date:'2024-06-01',source,round:'Event 1 · Round 1'});
+ assert.equal(PR.sessionKey(row),'event-1');
+ assert.equal(PR.verifiedQualificationSource(row,t),true);
+ row.round='Event 1 · Round 1 · Session 2';
+ assert.equal(PR.sessionKey(row),'event-1|session-2');
+ row.source=source.replace('Event1Round1','Event3Round1');
+ assert.equal(PR.sessionKey(row),'event-3|session-2');
+ assert.equal(PR.verifiedQualificationSource(row,t),true);
+ row.source=row.source.replace('www.fortnite.com','example.com');
+ assert.equal(PR.sessionKey(row),'event-1|session-2');
+ assert.equal(PR.verifiedQualificationSource(row,t),false);
+ row.source=source;
+ assert.equal(PR.verifiedQualificationSource(row,t),true);
 });

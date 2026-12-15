@@ -9,18 +9,20 @@ function resolvePolicies(master){
  if(config?.version!=='1.0.0'||!config.policies||!Array.isArray(master.rules))throw Error('Invalid PR evidence master');
  const result={};
  for(const [id,entry] of Object.entries(config.policies)){
-  const {advanceFromOfficial,...p}=entry;
+  const {advanceFromOfficial,advanceRegions,...p}=entry;
+  const regions=advanceRegions??REGIONS;
+  if(advanceRegions!==undefined&&(!advanceFromOfficial||!Array.isArray(regions)||!regions.length||new Set(regions).size!==regions.length||regions.some(r=>!REGIONS.includes(r))))throw Error('Invalid PR evidence regions '+id);
   if(advanceFromOfficial){
    const matches=master.rules.filter(x=>x.id===id&&x.seasonId===p.season);
    if(matches.length!==1||p.advance!==undefined)throw Error('Ambiguous PR rule '+id);
    const rule=matches[0];
-   p.advance=Object.fromEntries(REGIONS.map(region=>[region,rule.advance?.[region]]));
+   p.advance=Object.fromEntries(regions.map(region=>[region,rule.advance?.[region]]));
    p.source=rule.source;
   }
-  if(!/^S\d+$/.test(p.season)||!p.advance||Object.keys(p.advance).sort().join(',')!==REGIONS.slice().sort().join(',')||
+  if(!/^S\d+$/.test(p.season)||!p.advance||Object.keys(p.advance).sort().join(',')!==regions.slice().sort().join(',')||
    Object.values(p.advance).some(n=>!Number.isSafeInteger(n)||n<=0)||
    ![null,'round-two','reload-day','fncs-week','mixed'].includes(p.finalProof)||
-   !/^https:\/\/www\.fortnite\.com\/competitive\//.test(p.source||''))throw Error('Invalid PR evidence '+id);
+   !/^https:\/\/www\.fortnite\.com\/(?:competitive\/|news\/)/.test(p.source||''))throw Error('Invalid PR evidence '+id);
   if(p.finalProof==='mixed'&&(!p.mixed||p.mixed.season!==p.season||
    !p.mixed.root?.startsWith(p.season+'_')||Object.keys(p.mixed.rates||{}).sort().join(',')!==REGIONS.slice().sort().join(',')||
    Object.values(p.mixed.rates).some(n=>!Number.isSafeInteger(n)||n<=0)))throw Error('Invalid mixed evidence '+id);

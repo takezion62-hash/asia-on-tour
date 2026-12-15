@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.7';
+  const VERSION = '1.13.8';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -123,12 +123,36 @@
     return null; // No invented cash bonuses for skin, test or Icon series.
   }
 
+  // Cache parsing by the exact immutable URL string, not by a mutable record.
+  // A bounded cache also reuses the same leaderboard across many players.
+  // URL objects never escape the module and are only read by evidence checks.
+  const sourceURLCache=new Map();
+  function parsedSource(source){
+    if(typeof source!=='string')return new URL(source);
+    if(sourceURLCache.has(source)){
+      const url=sourceURLCache.get(source);
+      if(url===null)throw new TypeError('Invalid source URL');
+      return url;
+    }
+    if(sourceURLCache.size>=8192)sourceURLCache.clear();
+    try{const url=new URL(source);sourceURLCache.set(source,url);return url}
+    catch(error){sourceURLCache.set(source,null);throw error}
+  }
+  const sourceRoundCache=new Map();
   function sourceRound(record) {
+    const source=record.source;
+    if(typeof source==='string'&&sourceRoundCache.has(source))return sourceRoundCache.get(source);
+    let round=null;
     try {
-      const url = new URL(record.source);
-      if (!['fortnitetracker.com', 'www.fortnitetracker.com', 'fortnite.com', 'www.fortnite.com'].includes(url.hostname.toLowerCase())) return null;
-      return url.searchParams.get('window') || url.searchParams.get('round') || null;
-    } catch { return null; }
+      const url = parsedSource(source);
+      if (['fortnitetracker.com', 'www.fortnitetracker.com', 'fortnite.com', 'www.fortnite.com'].includes(url.hostname.toLowerCase()))
+        round=url.searchParams.get('window') || url.searchParams.get('round') || null;
+    } catch {}
+    if(typeof source==='string'){
+      if(sourceRoundCache.size>=8192)sourceRoundCache.clear();
+      sourceRoundCache.set(source,round);
+    }
+    return round;
   }
 
   // Only *published official, season- and series-specific* advancement limits.
@@ -149,6 +173,13 @@
   function verifiedQualificationSource(record,tournament,requireRoundOne=true) {
     const id=sourceRound(record);
     if (!id || !Array.isArray(tournament?.sourceEventIds)) return false;
+    // Newly reviewed historical events require a complete official Event/round
+    // identifier; neither a date nor a display label can establish this proof.
+    if(rules.get(tournament.id)?.strictEventRound){
+      const m=id.match(/^(.*)_Event\d+_?Round_?([12])_([A-Z]+)$/);
+      if(!m||!tournament.sourceEventIds.includes(m[1])||m[3]!==record.region||
+        (requireRoundOne&&m[2]!=='1')||!officialWindowIdentity(record,tournament))return false;
+    }
     const fncsWindow=id.match(ROUND_REGION_PATTERNS.fncsQualifier);
     const fncsWeek=String(record.round||'').match(/Week\s*(\d+)/i);
     const mixed=mixedPaidRule(tournament);
@@ -159,7 +190,7 @@
         : ROUND_REGION_PATTERNS.roundOne.test(id);
     if ((requireRoundOne && !qualifier) || !id.endsWith('_'+record.region)) return false;
     try {
-      const u=new URL(record.source);
+      const u=parsedSource(record.source);
       const hosts=['fortnitetracker.com','www.fortnitetracker.com','fortnite.com','www.fortnite.com'];
       if (!hosts.includes(u.hostname.toLowerCase()) || !['http:','https:'].includes(u.protocol)) return false;
       // Epic leaderboard links can retain the viewer's region in ?region=;
@@ -195,7 +226,7 @@
       record.round!=='予選 / Event・Round番号未確認' ||
       !/ユーザー提供.*OCE.*予選のFortnite Tracker画像で/u.test(String(record.note||''))) return false;
     try{
-      const u=new URL(record.source);
+      const u=parsedSource(record.source);
       return ['https:'].includes(u.protocol) &&
         ['fortnitetracker.com','www.fortnitetracker.com'].includes(u.hostname.toLowerCase()) &&
         u.pathname==='/events/epicgames_S42_ReloadCashCup_DuosZB_OCE' &&
@@ -220,7 +251,7 @@
     const note=String(record.note||'');
     const positivelyConfirmed=/(?:予選(?:突破|通過)|決勝(?:[0-9,]+位)?へ進出|週末決勝へ|(?:^|[。；、\s])決勝進出(?:[。、\s]|を確認))/u.test(note);
     const contrary=/(?:予選(?:突破|通過).{0,14}(?:未確認|不明|できず|失敗|ならず)|決勝進出.{0,10}(?:未確認|不明|できず|ならず))/u.test(note);
-    if (positivelyConfirmed && !contrary && verifiedQualificationSource(record,tournament,false)) return 'verified-note';
+    if (positivelyConfirmed && !contrary && verifiedQualificationSource(record,tournament,!!rules.get(tournament.id)?.strictEventRound)) return 'verified-note';
     if (cutoff!==null && Number.isInteger(record.rank) && record.rank>0 &&
       verifiedScreenshotQualification(record,tournament)) return 'verified-screenshot';
     if (cutoff!==null && Number.isInteger(record.rank) && record.rank>0 &&
@@ -267,7 +298,7 @@
       !/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!Number.isFinite(Date.parse(row.date))||
       new Date(row.date).toISOString().slice(0,10)!==row.date)return null;
     try{
-      const u=new URL(row.source);
+      const u=parsedSource(row.source);
       if(u.protocol!=='https:'||u.username||u.password)return null;
       const epic=['fortnite.com','www.fortnite.com'].includes(u.hostname)&&
         u.pathname.match(/^\/competitive\/events\/([^/]+)\/?$/);
@@ -317,7 +348,13 @@
     };
   }
 
+  const sessionKeyCache=new WeakMap();
   function sessionKey(record) {
+    const round=record.round,source=record.source;
+    const cacheable=typeof record==='object'&&record!==null&&
+      (typeof round==='string'||round==null)&&(typeof source==='string'||source==null);
+    const cached=cacheable?sessionKeyCache.get(record):null;
+    if(cached&&cached.source===source&&cached.round===round)return cached.key;
     const identifiers = new Map();
     // Keep every explicit scheduling axis; rounds share attendance, sessions do not.
     // The trusted source takes precedence, while the recorded label can fill gaps.
@@ -327,8 +364,10 @@
         if (!identifiers.has(word)) identifiers.set(word, match[2]);
       }
     }
-    return ['event', 'session', 'week', 'day'].filter(word => identifiers.has(word))
+    const key=['event', 'session', 'week', 'day'].filter(word => identifiers.has(word))
       .map(word => word + '-' + identifiers.get(word)).join('|') || 'unspecified';
+    if(cacheable)sessionKeyCache.set(record,{source,round,key});
+    return key;
   }
 
   // FNCS's qualifier URL identifies Event3, whereas the finals URL says
@@ -389,7 +428,7 @@
       people.some(p=>typeof p!=='string'||!p.trim())||
       row.player!==people.join(' / '))return false;
     try{
-      const u=new URL(row.source);
+      const u=parsedSource(row.source);
       if(u.protocol!=='https:'||u.username||u.password||u.hash||
         !Array.isArray(t.sourceEventIds))return false;
       const epic=u.hostname==='www.fortnite.com'&&u.pathname.match(/^\/competitive\/events\/([^/]+)\/$/);
@@ -422,7 +461,8 @@
     }
     const chosen = [...anonymous]; let duplicateCount = 0, conflictingCount = 0;
     for (const group of byId.values()) {
-      if (group.some(item => stable(item) !== stable(group[0]))) {
+      // A singleton cannot conflict with itself. Serialize only duplicate IDs.
+      if (group.length>1&&group.some(item => stable(item) !== stable(group[0]))) {
         conflicts.add(group[0].id); conflictingCount++; duplicateCount += group.length;
       } else { chosen.push(group[0]); duplicateCount += group.length - 1; }
     }
@@ -527,6 +567,9 @@
     const qualifier=record.kind==='予選'||(record.kind==='参加確認'&&source);
     if(!final&&!qualifier)return null;
     const cutoff=officialQualificationCutoff(record,tournament);
+    // Historical partial coverage must not turn an unsupported region into a
+    // documented qualifying attempt, even when a legacy label exists.
+    if(rules.get(tournament.id)?.strictEventRound&&(cutoff===null||(!final&&!source)))return null;
     const success=qualifier&&!!qualificationEvidence(record,tournament);
     const failure=qualifier&&record.partial!==true&&record.reported!==true&&source&&
       ((record.qualification==='outside-cutoff'||record.status==='通過圏外')||
