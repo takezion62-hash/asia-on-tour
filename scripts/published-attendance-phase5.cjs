@@ -3,8 +3,8 @@
 // scheduled sync and the existing attendance-only approval correction path.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {readResults,publishResults}=require('./source-results-store.cjs');
-const {linkedAccounts,parseStage,parseReviewStage}=require('./osirion-sync.cjs');
-const {sourceWindow}=require('./review-recovery-priority.cjs');
+const {linkedAccounts}=require('./osirion-sync.cjs');
+const {buildWindows}=require('./published-attendance-windows.cjs');
 const {planPublishedAttendance}=require('./published-attendance-recheck.cjs');
 const {validateData}=require('./data-checks.cjs');
 const {validateUpdateLog}=require('./validate-updates.cjs');
@@ -13,26 +13,6 @@ const ROOT=path.resolve(__dirname,'..'),AUDIT='published-attendance-phase5-histo
 const read=(root,name)=>JSON.parse(fs.readFileSync(path.join(root,name),'utf8'));
 const write=(root,name,value)=>fs.writeFileSync(path.join(root,name),JSON.stringify(value,null,2)+'\n');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-function buildWindows(results,catalog,sessions,{allKinds=false}={}){
- const byId=new Map(catalog.map(t=>[t.id,t])),wanted=new Set(results.filter(r=>allKinds||r.kind==='参加確認').map(sourceWindow).filter(Boolean));
- const windows=[];
- for(const s of sessions){
-  const t=byId.get(s.tournamentId);
-  if(!t||t.name!==s.name||t.seasonId!==s.seasonId||t.series!==s.series||
-   !t.sourceEventIds?.includes(s.eventId)||!s.sourceWindowId||
-   !s.sourceWindowId.endsWith('_'+s.region))continue;
-  const key='epicgames_'+s.eventId+'_'+s.region+'/'+s.sourceWindowId;
-  if(!wanted.has(key)||s.url!== 'https://www.fortnite.com/competitive/events/'+s.eventId+'/?region='+s.region+'&round='+s.sourceWindowId)continue;
-  const start=Date.parse(s.startUtc),end=Date.parse(s.endUtc);
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||
-   new Date(start+9*3600000).toISOString().slice(0,10)!==s.dateJst)continue;
-  const stage=t.series==='victory-cup'?parseStage(s.sourceWindowId):parseReviewStage(s.sourceWindowId);
-  if(!stage)continue;
-  windows.push({key,eventId:s.eventId,windowId:s.sourceWindowId,region:s.region,dateJst:s.dateJst,
-   tournamentId:t.id,seasonId:t.seasonId,series:t.series,startUtc:s.startUtc,end,...stage});
- }
- return windows;
-}
 function loadSnapshot(root=ROOT,now=Date.now()){
  const results=readResults(root).rows,players=read(root,'players.json'),tournaments=read(root,'tournaments.json');
  const scans={auto:read(root,'auto-sync-scan.json'),history:read(root,'history-sync-scan.json')};
