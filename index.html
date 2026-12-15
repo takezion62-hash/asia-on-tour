@@ -1135,7 +1135,7 @@
 
       </section>
       <section class="section" id="page-players"><div class="page-label">DATABASE / 02</div><h1 class="big-title">ASIA PLAYERS</h1><p class="explainer" id="players-season-description">選択期間の掲載選手。</p><nav class="player-section-nav" aria-label="プレイヤー名鑑のページ内移動"><button type="button" data-player-section-jump="aot-pr-title">AOT PR ↓</button><button type="button" data-player-section-jump="ranking-title">実績・賞金ランキング ↓</button><button type="button" data-player-section-jump="player-directory-title">選手カード一覧 ↓</button></nav><p class="player-count-note">AOT PRは加点対象の戦績、実績別ランキングは選択項目に対応する掲載戦績、選手名鑑は追跡対象も含む選手一覧です。集計対象が異なるため、人数・戦績数は一致しない場合があります。</p><section class="aot-pr-section" id="aot-pr-section" aria-labelledby="aot-pr-title">
-  <header class="aot-pr-head"><div><p class="aot-pr-kicker">ASIA ON TOUR / AOT PR v1.13.7</p><h2 id="aot-pr-title" tabindex="-1">海外遠征 POWER RANKING</h2></div></header>
+  <header class="aot-pr-head"><div><p class="aot-pr-kicker">ASIA ON TOUR / AOT PR v1.13.8</p><h2 id="aot-pr-title" tabindex="-1">海外遠征 POWER RANKING</h2></div></header>
   <p class="aot-pr-note">海外遠征への挑戦と確認済みの成果を評価する累積ポイントです。参加・順位・キル・予選突破・賞金獲得を評価します。公式の実力順位ではありません。掲載分のみの独自指標です。</p>
   <div class="aot-pr-regions" role="group" aria-label="AOT PR開催地域">
     <button type="button" data-aot-pr-region="all" aria-pressed="true">ALL</button>
@@ -1174,6 +1174,7 @@
       <p>確認待ち（reviewOnly）、未確認戦績、未分類大会は対象外。順位・キル・形式が未確認なら該当加点を保留します。承認掲載された参加確認や本人ID確認済み出場アーカイブは重複しない基本点のみで、突破・賞金ボーナスを付けません。正式戦績と重複する出場記録は除外します。同一選手・大会・地域の公式順位表開催枠IDが完全一致する場合は日付が1日異なっても出場記録の二重加点を防ぎます。予選と決勝の順位・キルは別々に評価しますが、同じ開催枠の参加点・突破点は日付をまたいでも公式証拠に基づき重複を防ぎます。出場記録からのPRは総得点の一部であり、別途足しません。</p>
       <p>掲載済みの確認可能なデータに基づくため、未掲載の参加や大会は反映されません。遠征回数・データの網羅性にも影響を受けるため、純粋な強さや効率と同一視しないでください。</p>
       <h3>計算ルールの変更履歴</h3>
+      <p>v1.13.8：CH5 S3・S4とCH6 S2〜S4のVictory Cup系8種類に、公式ルール台帳の確認済み地域別通過条件を適用。正確な開催枠の証拠がある予選・決勝のみ認定し、未確認地域には新たな通過条件を推測しません。既存倍率は変更しません。</p>
       <p>v1.13.7：順位報酬型のUnreal Cup・NVIDIA Cupを通常Cash Cupと同じ大会倍率1.0・確認済み個人賞金ボーナス30pt×地域倍率（開催枠ごと）で評価します。機材・コスメ報酬のみは現金ボーナス対象外です。公式証拠付きの旧Unreal Cup賞金獲得表記はPR計算上のみ賞金決勝として扱います。</p>
       <p>v1.13.5：公式ルール確認済みのClix Cupと対象Round 1・2大会にも日跨ぎ参加点の重複防止を拡大。公式開催回・地域・メンバー・日付の対応が明確な場合のみ1枠とします。順位点・キル点・倍率・掲載戦績は維持します。</p>
     </div>
@@ -1366,8 +1367,8 @@
   </div>
 
   <script src="./rankings.js?v=s44-nae-20261206" defer></script>
-  <script src="./aot-pr-rules.js?v=1.0.0-master" defer></script>
-  <script src="./aot-pr.js?v=1.13.7-placement-1" defer></script>
+  <script src="./aot-pr-rules.js?v=1.0.0-history-1" defer></script>
+  <script src="./aot-pr.js?v=1.13.8-history-1" defer></script>
   <script src="./participation-pr.js?v=1.13.6-window-1" defer></script>
   <script src="./achievements.js?v=8-dual-world-triple-vr-20261107" defer></script>
   <script src="./growth.js?v=axis-picker-20261210" defer></script>
