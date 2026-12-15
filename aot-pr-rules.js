@@ -203,6 +203,108 @@
       }
     },
     "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/playstation-clix-cup-official-rules"
+  },
+  "ch5s3-squads-victory-cup": {
+    "season": "S30",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 150,
+      "ME": 150,
+      "OCE": 150,
+      "BR": 150
+    },
+    "source": "https://www.fortnite.com/news/fortnite-victory-cash-cups-chapter-5-season-3-official-rules"
+  },
+  "ch5s3-solo-victory-cup": {
+    "season": "S30",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 7000,
+      "BR": 2000,
+      "ME": 2000,
+      "OCE": 2000
+    },
+    "source": "https://www.fortnite.com/news/fortnite-victory-cash-cups-chapter-5-season-3-official-rules"
+  },
+  "ch5s3-zb-solo-victory": {
+    "season": "S30",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 7000,
+      "BR": 2000,
+      "ME": 2000,
+      "OCE": 2000
+    },
+    "source": "https://www.fortnite.com/news/fortnite-victory-cash-cups-chapter-5-season-3-official-rules"
+  },
+  "ch5s4-solo-victory-cup": {
+    "season": "S31",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 15000,
+      "BR": 2500,
+      "ME": 2000,
+      "OCE": 1500
+    },
+    "source": "https://www.fortnite.com/news/fortnite-victory-cash-cups-chapter-5-season-4-official-rules"
+  },
+  "ch5s4-zb-solo-victory": {
+    "season": "S31",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 3000,
+      "BR": 1000,
+      "ME": 1000,
+      "OCE": 600
+    },
+    "source": "https://www.fortnite.com/news/fortnite-victory-cash-cups-chapter-5-season-4-official-rules"
+  },
+  "ch6s2-console-duos-victory": {
+    "season": "S35",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 500,
+      "NAC": 500,
+      "NAW": 250,
+      "OCE": 250,
+      "ME": 250,
+      "BR": 250
+    },
+    "source": "https://www.fortnite.com/news/fortnite-duos-console-victory-cash-cups-may-2025-official-rules"
+  },
+  "ch6s3-console-duos-victory": {
+    "season": "S36",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 500,
+      "NAC": 500,
+      "NAW": 250,
+      "BR": 250,
+      "OCE": 250,
+      "ME": 250
+    },
+    "source": "https://www.fortnite.com/news/fortnite-duos-console-victory-cash-cups-chapter-6-season-3-official-rules"
+  },
+  "ch6s4-console-duos-victory": {
+    "season": "S37",
+    "finalProof": "round-two",
+    "strictEventRound": true,
+    "advance": {
+      "EU": 500,
+      "NAC": 500,
+      "NAW": 250,
+      "OCE": 250,
+      "ME": 250,
+      "BR": 250
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-duos-console-victory-cash-cups-chapter-6-season-4-official-rules"
   }
 };
   function freeze(value){
