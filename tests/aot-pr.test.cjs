@@ -1125,3 +1125,46 @@ test('rules-backed Round 1 and Round 2 link only with matching official event cy
   assert.equal(score([q,fin],{...c,id:'unverified-series'}).ranked[0].appearances,2);
   assert.equal(score([q,{...q,id:'another-q',date:'2026-09-20'},fin],c).ranked[0].appearances,3);
 });
+
+test('exact official window one-day mismatch suppresses stale archive and approved attendance in PR itself',()=>{
+ const approved=publishedAttendance({id:'att-shift',date:'2026-10-25'});
+ const formal=event({id:'formal-shift',date:'2026-10-24',seasonId:'S42',kind:'予選',
+   rank:10,kills:8,round:'Event 5 · Round 1 / 予選',
+   source:'https://fortnitetracker.com/events/epicgames_S42_ReloadSoloVictoryCup_NAW?window=S42_ReloadSoloVictoryCup_Event5_Round1_NAW'});
+ const archive={...approved,id:'archive-shift',participationOnly:true,prEligiblePlayers:['P1'],
+   qualification:'unverified',prize:null};
+ for(const rows of [[formal,approved],[approved,formal],[archive,formal],[formal,archive,approved]]){
+   const r=score(rows,publishedAttendanceCatalog);
+   assert.equal(r.recordCount,1);assert.equal(r.participationIncluded,0);
+   approx(r.ranked[0].score,score([formal],publishedAttendanceCatalog).ranked[0].score);
+ }
+ const r=score([archive,{...approved,date:'2026-10-24'}],publishedAttendanceCatalog);
+ assert.equal(r.recordCount,1);assert.equal(r.publishedParticipationIncluded,1);
+ assert.equal(r.archivedParticipationIncluded,0);
+ for(const change of [{date:'2026-10-23'},
+   {source:formal.source.replace('Event5_Round1','Event6_Round1')},
+   {source:formal.source.replace('fortnitetracker.com','example.com')},
+   {source:formal.source.replace('epicgames_S42_ReloadSoloVictoryCup','epicgames_S42_Other')}]){
+   assert.equal(score([{...formal,...change},approved],publishedAttendanceCatalog).recordCount,2);
+ }
+});
+
+test('window resolver validates each row/category only once across indices, members and date probes',()=>{
+ const c=publishedAttendanceCatalog;
+ const a=publishedAttendance({date:'2026-10-24'});
+ const b={...a,date:'2026-10-25'},far={...a,date:'2026-10-26'};
+ const invalid={...a,source:'https://example.com/?window=S42_ReloadSoloVictoryCup_Event5_Round1_NAW'};
+ let calls=0;
+ const resolve=PR.createWindowResolver((row,t)=>{calls++;return PR.officialWindowIdentity(row,t)});
+ const one=PR.createWindowIndex(resolve),two=PR.createWindowIndex(resolve);
+ one.add(a,c,'P1');one.add(a,c,'P2');two.add(a,c,'P1');
+ assert.equal(calls,1);
+ assert.equal(one.has(b,c,'P1'),true);assert.equal(two.has(b,c,'P1'),true);
+ assert.equal(one.has(b,c,'P2'),true);assert.equal(two.has(b,c,'P2'),false);
+ assert.equal(calls,2);
+ assert.equal(one.has(far,c,'P1'),false);
+ assert.equal(one.has(invalid,c,'P1'),false);assert.equal(two.has(invalid,c,'P1'),false);
+ assert.equal(calls,4);
+ const other={...c,sourceEventIds:[]};
+ assert.equal(one.has(a,other,'P1'),false);assert.equal(calls,5);
+});
