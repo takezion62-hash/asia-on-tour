@@ -258,8 +258,11 @@ test('カレンダーの大会名から2026/09/06 ME決勝だけを表示し、�
   expect(expected.length).toBeGreaterThan(0);
   const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
   await page.goto('/?season=all#calendar?month=2026-09&date=2026-09-06');
-  const link=page.locator('.calendar-event h3 a[data-open-tournament][data-tournament-date="2026-09-06"][data-tournament-region="ME"]')
-    .filter({hasText:source.event}).first();
+  // A qualifier and final can share the same date, region and tournament.
+  // Select the exact final, not the first matching tournament name.
+  const link=page.locator('.calendar-event h3 a[data-open-tournament][data-tournament-date="2026-09-06"][data-tournament-region="ME"][data-tournament-kind="賞金決勝"][data-tournament-round='+JSON.stringify(source.round)+']')
+    .filter({hasText:source.event});
+  await expect(link).toHaveCount(1);
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href',/\?date=2026-09-06&region=ME&round=/);
   await link.click();
@@ -294,8 +297,9 @@ test('大会開催枠の共有URLを開き直しても限定表示を維持し�
     &&row.region===source.region&&(row.round||'ラウンド未確認')===(source.round||'ラウンド未確認')
     &&row.kind===source.kind).length;
   await page.goto('/?season=all#calendar?month=2026-09&date=2026-09-06',{waitUntil:'domcontentloaded'});
-  const link=page.locator('.calendar-event h3 a[data-tournament-region="ME"]')
-    .filter({hasText:source.event}).first();
+  const link=page.locator('.calendar-event h3 a[data-tournament-date="2026-09-06"][data-tournament-region="ME"][data-tournament-kind="賞金決勝"][data-tournament-round='+JSON.stringify(source.round)+']')
+    .filter({hasText:source.event});
+  await expect(link).toHaveCount(1);
   await link.click();
   const scopedURL=page.url();
   await expect(page.locator('[data-tournament-record]')).toHaveCount(expectedCount);
