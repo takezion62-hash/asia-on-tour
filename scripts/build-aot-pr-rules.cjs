@@ -11,17 +11,24 @@ function resolvePolicies(master){
  for(const [id,entry] of Object.entries(config.policies)){
   const {advanceFromOfficial,advanceRegions,...p}=entry;
   const regions=advanceRegions??REGIONS;
-  if(advanceRegions!==undefined&&(!advanceFromOfficial||!Array.isArray(regions)||!regions.length||new Set(regions).size!==regions.length||regions.some(r=>!REGIONS.includes(r))))throw Error('Invalid PR evidence regions '+id);
+  if(advanceRegions!==undefined&&(!advanceFromOfficial||!Array.isArray(regions)||!regions.length||new Set(regions).size!==regions.length||regions.some(r=>!REGIONS.includes(r)&&!(r==='NAE'&&p.season==='S44'))))throw Error('Invalid PR evidence regions '+id);
   if(advanceFromOfficial){
    const matches=master.rules.filter(x=>x.id===id&&x.seasonId===p.season);
    if(matches.length!==1||p.advance!==undefined)throw Error('Ambiguous PR rule '+id);
    const rule=matches[0];
    p.advance=Object.fromEntries(regions.map(region=>[region,rule.advance?.[region]]));
    p.source=rule.source;
+   if(p.finalProof==='verified-window'){
+    const w=p.windowProof;
+    if(!w||!['event','day','named'].includes(w.format)||rule.eventIds?.length!==1||w.eventId!==rule.eventIds[0]||
+     w.root!==(rule.windowIdPrefix||w.eventId)||!w.root.startsWith(p.season+'_')||
+     (w.format==='named'&&(rule.roundWindows?.qualifier!=='Qualifier'||rule.roundWindows?.final!=='Final')))throw Error('Invalid PR window proof '+id);
+   }
   }
+  if((p.finalProof==='verified-window')!==!!p.windowProof||(p.windowProof&&!advanceFromOfficial))throw Error('Invalid PR window policy '+id);
   if(!/^S\d+$/.test(p.season)||!p.advance||Object.keys(p.advance).sort().join(',')!==regions.slice().sort().join(',')||
    Object.values(p.advance).some(n=>!Number.isSafeInteger(n)||n<=0)||
-   ![null,'round-two','reload-day','fncs-week','mixed'].includes(p.finalProof)||
+   ![null,'round-two','reload-day','fncs-week','mixed','verified-window'].includes(p.finalProof)||
    !/^https:\/\/www\.fortnite\.com\/(?:competitive\/|news\/)/.test(p.source||''))throw Error('Invalid PR evidence '+id);
   if(p.finalProof==='mixed'&&(!p.mixed||p.mixed.season!==p.season||
    !p.mixed.root?.startsWith(p.season+'_')||Object.keys(p.mixed.rates||{}).sort().join(',')!==REGIONS.slice().sort().join(',')||
