@@ -50,3 +50,17 @@ test('ranking guard rejects points or bonus changes',()=>{
  const {s,row}=fixture();
  assert.equal(rankGuard([row],[{...row,kills:999}],s.data.tournaments).ok,false);
 });
+
+// In the CLI, phase5's exports are unavailable until its main body finishes.
+// Emulate that state even though this test normally imports the finished module.
+test('immutable replay does not require an initialized phase5 CLI export',()=>{
+ const {s,master,ctx,history}=fixture();
+ const cli=require.resolve('../scripts/published-attendance-phase5.cjs');
+ const original=require.cache[cli].exports;
+ try{
+  require.cache[cli].exports={};
+  const p=prepare(s,master,history,ctx);
+  assert.equal(p.changes.length,1);
+  assert.equal(p.held.length,0);
+ }finally{require.cache[cli].exports=original}
+});
