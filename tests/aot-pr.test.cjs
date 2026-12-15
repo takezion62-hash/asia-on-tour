@@ -1479,3 +1479,19 @@ test('stage 6 exact window policies apply official thresholds to NAE, event, day
  forged.aotPrEvidence.policies['ch8s1-performance-evaluation-trios'].windowProof.root='S44_Other';
  assert.throws(()=>generator.resolvePolicies(forged),/Invalid PR window proof/);
 });
+
+test('published screenshot evidence retains existing awards for all three real records',()=>{
+ const catalogRows=require('../tournaments.json').catalog;
+ for(const [season,id,bonus,qualificationBonus] of [
+   ['S40','s40-naw-playstation-clix-cup-final-20260503-meiru',20,10],
+   ['S42','s42-oce-reload-zb-duos-qual-20261018-reo-romii',0,11],
+   ['S42','s42-oce-reload-zb-duos-qual-20261018-uptemp-vuradd0',0,11]
+ ]){
+   const data=require('../source-results/'+season+'.json'),rows=Array.isArray(data)?data:data.results;
+   const row=rows.find(r=>r.id===id),t=catalogRows.find(c=>c.id===row?.tournamentId);
+   assert.ok(row&&t,id);
+   const report=score([row],t);
+   assert.equal(report.playerCount,Array.isArray(row.players)?row.players.length:1);
+   for(const p of report.ranked){approx(p.bonus,bonus);approx(p.qualificationBonus,qualificationBonus)}
+ }
+});
