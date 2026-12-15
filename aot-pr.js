@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.7';
+  const VERSION = '1.13.8';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -149,6 +149,13 @@
   function verifiedQualificationSource(record,tournament,requireRoundOne=true) {
     const id=sourceRound(record);
     if (!id || !Array.isArray(tournament?.sourceEventIds)) return false;
+    // Newly reviewed historical events require a complete official Event/round
+    // identifier; neither a date nor a display label can establish this proof.
+    if(rules.get(tournament.id)?.strictEventRound){
+      const m=id.match(/^(.*)_Event\d+_?Round_?([12])_([A-Z]+)$/);
+      if(!m||!tournament.sourceEventIds.includes(m[1])||m[3]!==record.region||
+        (requireRoundOne&&m[2]!=='1')||!officialWindowIdentity(record,tournament))return false;
+    }
     const fncsWindow=id.match(ROUND_REGION_PATTERNS.fncsQualifier);
     const fncsWeek=String(record.round||'').match(/Week\s*(\d+)/i);
     const mixed=mixedPaidRule(tournament);
