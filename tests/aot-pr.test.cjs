@@ -1445,6 +1445,7 @@ test('stage 6 exact window policies apply official thresholds to NAE, event, day
        for(const player of score([{...q,source:bad}],t).ranked)approx(player.qualificationBonus,0);
      }
      for(const player of score([{...fin,source:url(1)}],t).ranked)approx(player.qualificationBonus,0);
+     for(const player of score([{...fin,rank:cutoff+1}],t).ranked)approx(player.qualificationBonus,0);
      if(w.format!=='named'){
        for(const player of score([q,{...fin,source:url(2,2)}],t).ranked){approx(player.qualificationBonus,2*expectedBonus);assert.equal(player.appearances,2)}
      }
