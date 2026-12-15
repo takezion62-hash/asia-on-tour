@@ -187,10 +187,10 @@
       return null;
     }
     if(w.format==='day'){
-      const m=suffix.match(/^Round_?([12])_Day([1-9]\\d*)$/);
+      const m=suffix.match(/^Round_?([12])_Day([1-9]\d*)$/);
       return m?{cycle:'day-'+m[2],round:Number(m[1])}:null;
     }
-    const m=suffix.match(/^Event([1-9]\\d*)_?Round_?([12])$/);
+    const m=suffix.match(/^Event([1-9]\d*)_?Round_?([12])$/);
     return m?{cycle:'event-'+m[1],round:Number(m[2])}:null;
   }
   function verifiedQualificationSource(record,tournament,requireRoundOne=true) {
@@ -295,7 +295,7 @@
       record.partial===true || record.reported===true || record.reviewOnly===true ||
       !CASH_FINALS.has(record.kind) || !Number.isInteger(record.rank) || record.rank<1 ||
       officialQualificationCutoff(record,tournament)===null) return null;
-    if(rules.get(tournament.id)?.windowProof)return verifiedPolicyWindow(record,tournament)?.round===2?'verified-final':null;
+    if(rules.get(tournament.id)?.windowProof)return record.rank<=officialQualificationCutoff(record,tournament)&&verifiedPolicyWindow(record,tournament)?.round===2?'verified-final':null;
     if(mixedPaidRule(tournament))return mixedOfficialRound(record,tournament,true)?'verified-final':null;
     if(!verifiedQualificationSource(record,tournament,false))return null;
     const id=sourceRound(record),region=record.region;
