@@ -90,6 +90,13 @@ function cashCheck(engine,rows){
  const report=engine.rankings.buildRankings(rows,{metric:'prize'},engine.helpers);
  return {total:report.totalPrize,rows:report.rows,duplicateCount:report.duplicateCount};
 }
+function reconcileCash(engine,rows,expected){
+ const current=cashCheck(engine,rows),oracle=cashOracle(rows);
+ const actual=new Map(current.rows.map(p=>[p.name,cents(p.value)]));
+ const mismatch=[...new Set([...actual.keys(),...oracle.keys()])].filter(name=>(actual.get(name)||0)!==(oracle.get(name)||0));
+ return {ranking:current.total,oracle:sum([...oracle.values()],x=>x)/100,
+   manifest:expected??null,mismatchCount:mismatch.length,mismatchExamples:mismatch.slice(0,20)};
+}
 function audit({oldRead,newRead,data,archive,manifest,URLImpl=URL}){
  const before=setup(oldRead,data,manifest,URLImpl),after=setup(newRead,data,manifest,URLImpl);
  const original=JSON.stringify([data,archive]);
@@ -107,12 +114,12 @@ function audit({oldRead,newRead,data,archive,manifest,URLImpl=URL}){
    const rows=data.results.filter(r=>after.helpers.recordSeason(r).id===id);
    requireThat(rows.length===manifest.scopes[id].count,'Season count mismatch '+id);
    const s=compare(rows,archive.filter(r=>r.seasonId===id),id);
-   seasons.push({scope:id,before:s.oldTotals,after:s.newTotals,delta:s.delta,archiveCredits:s.archiveCredits});
+   seasons.push({scope:id,before:s.oldTotals,after:s.newTotals,delta:s.delta,archiveCredits:s.archiveCredits,cash:reconcileCash(after,rows,manifest.scopes[id].prizeTotal)});
  }
  const regional=[];
  for(const region of REGIONS){
    const s=compare(data.results,archive,region,region);
-   regional.push({scope:region,before:s.oldTotals,after:s.newTotals,delta:s.delta,archiveCredits:s.archiveCredits});
+   regional.push({scope:region,before:s.oldTotals,after:s.newTotals,delta:s.delta,archiveCredits:s.archiveCredits,cash:reconcileCash(after,data.results.filter(r=>r.region===region))});
  }
  const names=new Set([...all.old.byName.keys(),...all.now.byName.keys()]);
  const deltas=[...names].map(name=>{
@@ -163,9 +170,10 @@ function main(){
  result.head=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
  const out=path.join(root,'test-results','aot-pr-stage9-audit.json');
  fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(result,null,2)+'\n');
- console.log(JSON.stringify({...result,seasons:result.seasons.map(s=>({scope:s.scope,delta:s.delta})),regions:result.regions.map(s=>({scope:s.scope,delta:s.delta}))},null,2));
+ console.log(JSON.stringify({...result,seasons:result.seasons.map(s=>({scope:s.scope,delta:s.delta,cash:s.cash})),regions:result.regions.map(s=>({scope:s.scope,delta:s.delta,cash:s.cash}))},null,2));
  // A discrepancy is reported and blocks approval, not hidden by a tolerance.
  requireThat(result.cash.mismatchCount===0&&result.cash.after===result.cash.oracle&&result.cash.after===result.cash.manifest,'Cash reconciliation failed');
+ for(const scope of [...result.seasons,...result.regions])requireThat(scope.cash.mismatchCount===0&&scope.cash.ranking===scope.cash.oracle&&(scope.cash.manifest===null||scope.cash.manifest===scope.cash.ranking),'Cash reconciliation failed '+scope.scope);
 }
 if(require.main===module)main();
 module.exports={audit,BASE};
