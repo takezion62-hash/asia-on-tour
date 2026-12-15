@@ -61,3 +61,16 @@ test('全期間・詳細プロフィールは必要になった時点で全シ�
   expect(requested).not.toContain('/results.json');
   expect(errors).toEqual([]);
 });
+
+test('initial season uses registered schedule metadata, not fixed S44/S43 constants',async({page})=>{
+ const schedule=require('../schedule.json');
+ const requested=[];
+ page.on('request',r=>requested.push(new URL(r.url()).pathname));
+ await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...schedule,seasonId:'S42',sessions:[]})}));
+ await page.goto('/#home');
+ await expect(page.locator('#season-select')).toHaveValue('S42');
+ await expect(page.locator('#stat-results')).toHaveText(String(manifest.scopes.S42.count));
+ expect(requested).toContain('/season-data/S42.json');
+ expect(requested).not.toContain('/season-data/S44.json');
+ expect(requested).not.toContain('/results.json');
+});
