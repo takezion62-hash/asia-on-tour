@@ -305,6 +305,200 @@
       "BR": 250
     },
     "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-duos-console-victory-cash-cups-chapter-6-season-4-official-rules"
+  },
+  "ch8s1-performance-evaluation-trios": {
+    "season": "S44",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "event",
+      "eventId": "S44_PerformanceEvaluationTrios",
+      "root": "S44_PerformanceEvaluation"
+    },
+    "advance": {
+      "EU": 33,
+      "NAE": 33
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-performance-evaluation-fortnite-infinite-season-1-official-rules?region=NAC"
+  },
+  "ch8s1-trios-cash-cup": {
+    "season": "S44",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "event",
+      "eventId": "S44_TriosCashCup",
+      "root": "S44_TriosCashCup"
+    },
+    "advance": {
+      "OCE": 33,
+      "ME": 33,
+      "EU": 33,
+      "BR": 33,
+      "NAE": 33,
+      "NAW": 33
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-trios-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+  },
+  "ch8s1-reload-zero-build-duos-cash-cup": {
+    "season": "S44",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "event",
+      "eventId": "S44_ReloadZBDuosCashCup",
+      "root": "S44_ReloadZBDuosCashCup"
+    },
+    "advance": {
+      "OCE": 20,
+      "ME": 20,
+      "EU": 20,
+      "BR": 20,
+      "NAE": 20,
+      "NAW": 20
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-zero-build-reload-cash-cups-fortnite-infinite-season-1-official-rules?region=NAC"
+  },
+  "ch7s5-squads-victory-cup": {
+    "season": "S43",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "event",
+      "eventId": "S43_SquadsVictoryCup",
+      "root": "S43_SquadsVictoryCup"
+    },
+    "advance": {
+      "EU": 300,
+      "NAC": 200,
+      "NAW": 120,
+      "OCE": 120,
+      "ME": 120,
+      "BR": 120
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-squads-victory-cup-chapter-7-mini-season-official-rules"
+  },
+  "ch7s5-reload-zero-build-duos-cash-cup": {
+    "season": "S43",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "event",
+      "eventId": "S43_ReloadZBDuosCashCup",
+      "root": "S43_ReloadZBDuosCashCup"
+    },
+    "advance": {
+      "EU": 20,
+      "NAC": 20,
+      "NAW": 20,
+      "BR": 20,
+      "OCE": 20,
+      "ME": 20
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-zero-build-reload-cash-cups-chapter-7-mini-season-official-rules"
+  },
+  "ch7s5-playstation-cup-battle-royale": {
+    "season": "S43",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "named",
+      "eventId": "S43_PlayStationCup",
+      "root": "S43_PlayStationCup"
+    },
+    "advance": {
+      "OCE": 80,
+      "ME": 80,
+      "EU": 80,
+      "BR": 80,
+      "NAC": 80,
+      "NAW": 80
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/playstation-cup-chapter-7-mini-season-official-rules"
+  },
+  "ch7s5-playstation-cup-zero-build": {
+    "season": "S43",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "named",
+      "eventId": "S43_PlayStationCup_ZB",
+      "root": "S43_PlayStationCup_ZB"
+    },
+    "advance": {
+      "OCE": 80,
+      "ME": 80,
+      "EU": 80,
+      "BR": 80,
+      "NAC": 80,
+      "NAW": 80
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/playstation-cup-chapter-7-mini-season-official-rules"
+  },
+  "ch6mini2-duos-victory-cash-cup": {
+    "season": "S38",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "day",
+      "eventId": "S38_DuosVictoryCup",
+      "root": "S38_DuosVictoryCup"
+    },
+    "advance": {
+      "EU": 400,
+      "NAC": 400,
+      "NAW": 200,
+      "ME": 200,
+      "BR": 200,
+      "OCE": 200
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cash-cups-november-2025-official-rules"
+  },
+  "ch6mini2-squads-victory-cash-cup": {
+    "season": "S38",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "day",
+      "eventId": "S38_SquadsVictoryCup",
+      "root": "S38_SquadsVictoryCup"
+    },
+    "advance": {
+      "EU": 200,
+      "NAC": 200,
+      "NAW": 100,
+      "ME": 100,
+      "BR": 100,
+      "OCE": 100
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cash-cups-november-2025-official-rules"
+  },
+  "ch7s2-solo-victory": {
+    "season": "S40",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "day",
+      "eventId": "S40_SoloVictoryCup",
+      "root": "S40_SoloVictoryCup"
+    },
+    "advance": {
+      "EU": 4000,
+      "NAC": 2000,
+      "OCE": 800,
+      "ME": 800,
+      "BR": 800,
+      "NAW": 800
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cups-chapter-7-season-2-official-rules"
+  },
+  "ch7s3-console-zb-solo-victory": {
+    "season": "S41",
+    "finalProof": "verified-window",
+    "windowProof": {
+      "format": "event",
+      "eventId": "S41_ConsoleVCC_SolosZB",
+      "root": "S41_ConsoleVCC_SolosZB"
+    },
+    "advance": {
+      "EU": 2000,
+      "NAC": 2000,
+      "OCE": 1000,
+      "ME": 1000,
+      "BR": 1000,
+      "NAW": 1000
+    },
+    "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cups-chapter-7-season-3-official-rules"
   }
 };
   function freeze(value){

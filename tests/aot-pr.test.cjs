@@ -1029,7 +1029,7 @@ test('Stage 8 rule registry preserves approved regional cutoffs and official mas
     'ch7s4-playstation-nickeh30-icon-cup':[100,100,100],
     'ch7s2-playstation-clix-cup-br':[100,100,100]
   };
-  assert.deepEqual(Object.keys(rules.policies).filter(id=>!rules.get(id).strictEventRound).sort(),Object.keys(expected).sort());
+  assert.deepEqual(Object.keys(rules.policies).filter(id=>!rules.get(id).strictEventRound&&!rules.get(id).windowProof).sort(),Object.keys(expected).sort());
   assert.equal(PR.RULES_VERSION,rules.VERSION);
   let overlap=0;
   for(const [id,[eu,nac,other]] of Object.entries(expected)){
@@ -1054,7 +1054,7 @@ test('Stage 8 rule registry preserves approved regional cutoffs and official mas
   }
   assert.ok(overlap>=6);
   assert.equal(rules.get('__proto__'),null);
-  assert.equal(rules.get('ch8s1-performance-evaluation-trios'),null);
+  assert.equal(rules.get('ch8s1-performance-evaluation-trios').advance.NAE,33);
   assert.equal(rules.get('ch7s3-solo-victory-cup').finalProof,null);
   assert.equal(rules.get('ch7s3-solo-reload-victory-cup').finalProof,'reload-day');
   assert.equal(rules.get('ch7s4-fncs-division-1-practice').finalProof,'fncs-week');
@@ -1067,7 +1067,7 @@ test('Canonical rule master generates exact PR snapshot with explicit historical
   const generator=require('../scripts/build-aot-pr-rules.cjs');
   const master=require('../tournament-rules.json');
   const snapshot=require('../aot-pr-rules.js');
-  assert.equal(Object.values(master.aotPrEvidence.policies).filter(p=>p.advanceFromOfficial===true).length,14);
+  assert.equal(Object.values(master.aotPrEvidence.policies).filter(p=>p.advanceFromOfficial===true).length,25);
   assert.deepEqual(generator.resolvePolicies(master),snapshot.policies);
   assert.equal(generator.build(master),fs.readFileSync(path.join(__dirname,'../aot-pr-rules.js'),'utf8'));
   const modified=JSON.parse(JSON.stringify(master));
@@ -1078,7 +1078,7 @@ test('Canonical rule master generates exact PR snapshot with explicit historical
   assert.equal(generator.resolvePolicies(modified)['ch7s4-solo-reload-victory-cup'].advance.NAW,321);
   delete rule.advance.NAW;
   assert.throws(()=>generator.resolvePolicies(modified),/Invalid PR evidence/);
-  assert.equal(snapshot.get('ch8s1-performance-evaluation-trios'),null);
+  assert.equal(snapshot.get('ch8s1-performance-evaluation-trios').advance.NAC,undefined);
 });
 
 
@@ -1325,4 +1325,139 @@ test('cached session and source parsing follows changed round and source strings
  assert.equal(PR.verifiedQualificationSource(row,t),false);
  row.source=source;
  assert.equal(PR.verifiedQualificationSource(row,t),true);
+});
+
+test('stage 6 exact window policies apply official thresholds to NAE, event, day and named rounds',()=>{
+ const registry=require('../aot-pr-rules.js'),master=require('../tournament-rules.json'),cats=require('../tournaments.json').catalog;
+ const expected={
+  "ch8s1-performance-evaluation-trios": {
+    "EU": 33,
+    "NAE": 33
+  },
+  "ch8s1-trios-cash-cup": {
+    "OCE": 33,
+    "ME": 33,
+    "EU": 33,
+    "BR": 33,
+    "NAE": 33,
+    "NAW": 33
+  },
+  "ch8s1-reload-zero-build-duos-cash-cup": {
+    "OCE": 20,
+    "ME": 20,
+    "EU": 20,
+    "BR": 20,
+    "NAE": 20,
+    "NAW": 20
+  },
+  "ch7s5-squads-victory-cup": {
+    "EU": 300,
+    "NAC": 200,
+    "NAW": 120,
+    "OCE": 120,
+    "ME": 120,
+    "BR": 120
+  },
+  "ch7s5-reload-zero-build-duos-cash-cup": {
+    "EU": 20,
+    "NAC": 20,
+    "NAW": 20,
+    "BR": 20,
+    "OCE": 20,
+    "ME": 20
+  },
+  "ch7s5-playstation-cup-battle-royale": {
+    "OCE": 80,
+    "ME": 80,
+    "EU": 80,
+    "BR": 80,
+    "NAC": 80,
+    "NAW": 80
+  },
+  "ch7s5-playstation-cup-zero-build": {
+    "OCE": 80,
+    "ME": 80,
+    "EU": 80,
+    "BR": 80,
+    "NAC": 80,
+    "NAW": 80
+  },
+  "ch6mini2-duos-victory-cash-cup": {
+    "EU": 400,
+    "NAC": 400,
+    "NAW": 200,
+    "ME": 200,
+    "BR": 200,
+    "OCE": 200
+  },
+  "ch6mini2-squads-victory-cash-cup": {
+    "EU": 200,
+    "NAC": 200,
+    "NAW": 100,
+    "ME": 100,
+    "BR": 100,
+    "OCE": 100
+  },
+  "ch7s2-solo-victory": {
+    "EU": 4000,
+    "NAC": 2000,
+    "OCE": 800,
+    "ME": 800,
+    "BR": 800,
+    "NAW": 800
+  },
+  "ch7s3-console-zb-solo-victory": {
+    "EU": 2000,
+    "NAC": 2000,
+    "OCE": 1000,
+    "ME": 1000,
+    "BR": 1000,
+    "NAW": 1000
+  }
+};
+ assert.deepEqual(Object.keys(registry.policies).filter(id=>registry.get(id).windowProof).sort(),Object.keys(expected).sort());
+ for(const [id,advance] of Object.entries(expected)){
+   const t=cats.find(x=>x.id===id),p=registry.get(id),r=master.rules.find(x=>x.id===id),w=p.windowProof;
+   assert.ok(t&&r,id);assert.deepEqual(p.advance,advance);
+   assert.equal(w.eventId,r.eventIds[0]);assert.equal(w.root,r.windowIdPrefix||w.eventId);
+   const people=Array.from({length:{solo:1,duo:2,trio:3,squad:4}[t.team]},(_,i)=>'P'+i);
+   for(const region of Object.keys(PR.REGIONS)){
+     const cutoff=advance[region]??null;
+     assert.equal(PR.officialQualificationCutoff({region,seasonId:t.seasonId},t),cutoff,id+' '+region);
+     const suffix=(round,cycle=1)=>w.format==='named'?(round===1?'Qualifier':'Final'):
+       w.format==='day'?'Round'+round+'_Day'+cycle:'Event'+cycle+'Round'+round;
+     const url=(round,cycle=1)=>'https://www.fortnite.com/competitive/events/'+w.eventId+'/?region='+region+'&round='+w.root+'_'+suffix(round,cycle)+'_'+region;
+     const q=event({id:'q',date:'2026-11-23',event:t.name,seasonId:t.seasonId,region,kind:'予選',rank:cutoff??1,
+       round:'予選',source:url(1),player:people.join(' / '),players:people,prize:0,kills:0});
+     const fin={...q,id:'f',date:'2026-11-24',kind:t.series==='performance-evaluation'?'Performance決勝':'賞金決勝',rank:10,round:'決勝',source:url(2)};
+     const expectedBonus=cutoff===null?0:10*PR.REGIONS[region];
+     for(const player of score([q],t).ranked)approx(player.qualificationBonus,expectedBonus);
+     for(const player of score([fin],t).ranked)approx(player.qualificationBonus,expectedBonus);
+     if(cutoff===null){
+       for(const player of score([q,fin],t).ranked){approx(player.qualificationBonus,0);assert.equal(player.efficiency.qualification.attempts,0)}
+       continue;
+     }
+     for(const player of score([fin,q],t).ranked){
+       approx(player.qualificationBonus,expectedBonus);assert.equal(player.appearances,1);assert.equal(player.roundRecords,2);
+     }
+     for(const player of score([{...q,rank:cutoff+1}],t).ranked)approx(player.qualificationBonus,0);
+     for(const bad of [url(2),url(1).replace(w.root+'_',w.root+'_Other_'),url(1).replace('www.fortnite.com','example.com'),url(1).replace('region='+region,'region=ASIA')]){
+       for(const player of score([{...q,source:bad}],t).ranked)approx(player.qualificationBonus,0);
+     }
+     for(const player of score([{...fin,source:url(1)}],t).ranked)approx(player.qualificationBonus,0);
+     for(const player of score([{...fin,rank:cutoff+1}],t).ranked)approx(player.qualificationBonus,0);
+     if(w.format!=='named'){
+       for(const player of score([q,{...fin,source:url(2,2)}],t).ranked){approx(player.qualificationBonus,2*expectedBonus);assert.equal(player.appearances,2)}
+     }
+   }
+ }
+ const generator=require('../scripts/build-aot-pr-rules.cjs'),copy=JSON.parse(JSON.stringify(master));
+ copy.aotPrEvidence.policies['ch8s1-performance-evaluation-trios'].advanceRegions.push('NAC');
+ assert.throws(()=>generator.resolvePolicies(copy),/Invalid PR evidence/);
+ const old=JSON.parse(JSON.stringify(master));
+ old.aotPrEvidence.policies['ch7s5-squads-victory-cup'].advanceRegions.push('NAE');
+ assert.throws(()=>generator.resolvePolicies(old),/Invalid PR evidence/);
+ const forged=JSON.parse(JSON.stringify(master));
+ forged.aotPrEvidence.policies['ch8s1-performance-evaluation-trios'].windowProof.root='S44_Other';
+ assert.throws(()=>generator.resolvePolicies(forged),/Invalid PR window proof/);
 });

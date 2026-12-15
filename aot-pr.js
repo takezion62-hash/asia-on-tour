@@ -9,7 +9,7 @@
   'use strict';
   if (!rules || typeof rules.get !== 'function') throw Error('AOT PR evidence registry missing');
 
-  const VERSION = '1.13.8';
+  const VERSION = '1.13.9';
   const REGIONS = Object.freeze({ EU: 1.4, BR: 1.3, NAC: 1.2, NAE: 1.2, ME: 1.1, OCE: 1.1, NAW: 1.0 });
   // URL recognition derives from the same region codes as PR scoring.
   // A supported region does not imply that a historical qualification rule exists.
@@ -170,7 +170,34 @@
   // The official cutoff is usable only when the recorded Round 1 leaderboard
   // URL identifies the exact catalog event and the same region. Page rank
   // alone, a fabricated round, or a contradictory URL are never enough.
+  // Only explicitly registered source-event / window-root pairs may use
+  // these formats. Region and season checks remain independent of PR weights.
+  function verifiedPolicyWindow(record,tournament){
+    const policy=rules.get(tournament?.id),w=policy?.windowProof;
+    if(!w||policy.season!==tournament.seasonId||!Object.hasOwn(policy.advance,record.region)||
+      !Array.isArray(tournament.sourceEventIds)||!tournament.sourceEventIds.includes(w.eventId))return null;
+    const identity=officialWindowIdentity(record,tournament);
+    if(!identity)return null;
+    const [event,round]=JSON.parse(identity);
+    if(event!==w.eventId||!round.startsWith(w.root+'_')||!round.endsWith('_'+record.region))return null;
+    const suffix=round.slice(w.root.length+1,-record.region.length-1);
+    if(w.format==='named'){
+      if(suffix==='Qualifier')return {cycle:'official-single-cycle',round:1};
+      if(suffix==='Final')return {cycle:'official-single-cycle',round:2};
+      return null;
+    }
+    if(w.format==='day'){
+      const m=suffix.match(/^Round_?([12])_Day([1-9]\d*)$/);
+      return m?{cycle:'day-'+m[2],round:Number(m[1])}:null;
+    }
+    const m=suffix.match(/^Event([1-9]\d*)_?Round_?([12])$/);
+    return m?{cycle:'event-'+m[1],round:Number(m[2])}:null;
+  }
   function verifiedQualificationSource(record,tournament,requireRoundOne=true) {
+    if(rules.get(tournament?.id)?.windowProof){
+      const w=verifiedPolicyWindow(record,tournament);
+      return !!w&&(!requireRoundOne||w.round===1);
+    }
     const id=sourceRound(record);
     if (!id || !Array.isArray(tournament?.sourceEventIds)) return false;
     // Newly reviewed historical events require a complete official Event/round
@@ -251,7 +278,7 @@
     const note=String(record.note||'');
     const positivelyConfirmed=/(?:予選(?:突破|通過)|決勝(?:[0-9,]+位)?へ進出|週末決勝へ|(?:^|[。；、\s])決勝進出(?:[。、\s]|を確認))/u.test(note);
     const contrary=/(?:予選(?:突破|通過).{0,14}(?:未確認|不明|できず|失敗|ならず)|決勝進出.{0,10}(?:未確認|不明|できず|ならず))/u.test(note);
-    if (positivelyConfirmed && !contrary && verifiedQualificationSource(record,tournament,!!rules.get(tournament.id)?.strictEventRound)) return 'verified-note';
+    if (positivelyConfirmed && !contrary && verifiedQualificationSource(record,tournament,!!(rules.get(tournament.id)?.strictEventRound||rules.get(tournament.id)?.windowProof))) return 'verified-note';
     if (cutoff!==null && Number.isInteger(record.rank) && record.rank>0 &&
       verifiedScreenshotQualification(record,tournament)) return 'verified-screenshot';
     if (cutoff!==null && Number.isInteger(record.rank) && record.rank>0 &&
@@ -268,6 +295,7 @@
       record.partial===true || record.reported===true || record.reviewOnly===true ||
       !CASH_FINALS.has(record.kind) || !Number.isInteger(record.rank) || record.rank<1 ||
       officialQualificationCutoff(record,tournament)===null) return null;
+    if(rules.get(tournament.id)?.windowProof)return record.rank<=officialQualificationCutoff(record,tournament)&&verifiedPolicyWindow(record,tournament)?.round===2?'verified-final':null;
     if(mixedPaidRule(tournament))return mixedOfficialRound(record,tournament,true)?'verified-final':null;
     if(!verifiedQualificationSource(record,tournament,false))return null;
     const id=sourceRound(record),region=record.region;
@@ -374,6 +402,8 @@
   // Week3Final. Both refer to the same competition week. Preserve the
   // ordinary session key for all other events and attendance calculation.
   function qualificationSessionKey(record,tournament) {
+    const w=verifiedPolicyWindow(record,tournament);
+    if(w)return w.cycle;
     // Both official windows identify the same one-off event even when
     // the display label contains no Event/Session/Week/Day number.
     if(mixedOfficialRound(record,tournament,record.kind!=='予選'&&record.kind!=='参加確認'))
@@ -512,7 +542,11 @@
       const isQualifier=row.kind==='予選';
       const round=sourceRound(row);
       let cycle=null;
-      if(policy.finalProof==='fncs-week'){
+      if(policy.windowProof){
+        const w=verifiedPolicyWindow(row,t);
+        if(!w||w.round!==(isQualifier?1:2))continue;
+        cycle=w.cycle;
+      }else if(policy.finalProof==='fncs-week'){
         cycle=qualificationSessionKey(row,t);
         if(!/^week-\d+$/.test(cycle))continue;
       }else if(policy.finalProof==='mixed'){
@@ -569,7 +603,7 @@
     const cutoff=officialQualificationCutoff(record,tournament);
     // Historical partial coverage must not turn an unsupported region into a
     // documented qualifying attempt, even when a legacy label exists.
-    if(rules.get(tournament.id)?.strictEventRound&&(cutoff===null||(!final&&!source)))return null;
+    if((rules.get(tournament.id)?.strictEventRound||rules.get(tournament.id)?.windowProof)&&(cutoff===null||(!final&&!source)))return null;
     const success=qualifier&&!!qualificationEvidence(record,tournament);
     const failure=qualifier&&record.partial!==true&&record.reported!==true&&source&&
       ((record.qualification==='outside-cutoff'||record.status==='通過圏外')||
