@@ -227,7 +227,7 @@
     const note=String(record.note||'');
     const positivelyConfirmed=/(?:予選(?:突破|通過)|決勝(?:[0-9,]+位)?へ進出|週末決勝へ|(?:^|[。；、\s])決勝進出(?:[。、\s]|を確認))/u.test(note);
     const contrary=/(?:予選(?:突破|通過).{0,14}(?:未確認|不明|できず|失敗|ならず)|決勝進出.{0,10}(?:未確認|不明|できず|ならず))/u.test(note);
-    if (positivelyConfirmed && !contrary && verifiedQualificationSource(record,tournament,false)) return 'verified-note';
+    if (positivelyConfirmed && !contrary && verifiedQualificationSource(record,tournament,!!rules.get(tournament.id)?.strictEventRound)) return 'verified-note';
     if (cutoff!==null && Number.isInteger(record.rank) && record.rank>0 &&
       verifiedScreenshotQualification(record,tournament)) return 'verified-screenshot';
     if (cutoff!==null && Number.isInteger(record.rank) && record.rank>0 &&
@@ -534,6 +534,9 @@
     const qualifier=record.kind==='予選'||(record.kind==='参加確認'&&source);
     if(!final&&!qualifier)return null;
     const cutoff=officialQualificationCutoff(record,tournament);
+    // Historical partial coverage must not turn an unsupported region into a
+    // documented qualifying attempt, even when a legacy label exists.
+    if(rules.get(tournament.id)?.strictEventRound&&(cutoff===null||(!final&&!source)))return null;
     const success=qualifier&&!!qualificationEvidence(record,tournament);
     const failure=qualifier&&record.partial!==true&&record.reported!==true&&source&&
       ((record.qualification==='outside-cutoff'||record.status==='通過圏外')||
