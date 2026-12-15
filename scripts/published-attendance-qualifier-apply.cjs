@@ -4,7 +4,6 @@
 // original approval ledger intact and never infer a cash or cosmetic award.
 const crypto=require('node:crypto');
 const {plan}=require('./published-attendance-qualifier-preview.cjs');
-const {checkpointIndex}=require('./review-batch-index.cjs');
 const {sourceWindow}=require('./review-recovery-priority.cjs');
 const PR=require('../aot-pr.js');
 const HISTORY='published-attendance-qualifier-history.json';
@@ -68,16 +67,18 @@ function verifyPromotion(row,entry,context,master,history){
 function rankGuard(before,after,tournaments){
  const catalog=new Map(tournaments.catalog.map(t=>[t.id,t]));
  const opts={names:roster,classify:r=>catalog.get(r.tournamentId)||{}};
- const a=PR.calculate(before,opts),b=PR.calculate(after,opts);
+ const affected=new Set(before.filter((r,i)=>r!==after[i]).map(r=>r.region));
  const fields=['score','attendance','placement','eliminations','bonus','qualificationBonus','qualificationCount','appearances'];
- const names=new Set([...a.byName.keys(),...b.byName.keys()]);
- const changed=[];
- for(const name of names){
-  const x=a.byName.get(name),y=b.byName.get(name);
-  if(!x||!y||fields.some(k=>Math.abs((x[k]??0)-(y[k]??0))>1e-7))
-   changed.push(name);
+ const changed=new Set(),names=new Set(),regions=['all',...affected];
+ for(const region of regions){
+  const a=PR.calculate(before,{...opts,region}),b=PR.calculate(after,{...opts,region});
+  for(const name of new Set([...a.byName.keys(),...b.byName.keys()])){
+   names.add(name);
+   const x=a.byName.get(name),y=b.byName.get(name);
+   if(!x||!y||fields.some(k=>Math.abs((x[k]??0)-(y[k]??0))>1e-7))changed.add(name);
+  }
  }
- return {ok:changed.length===0,changedPlayers:changed,playersCompared:names.size,version:PR.VERSION};
+ return {ok:changed.size===0,changedPlayers:[...changed],playersCompared:names.size,regions,version:PR.VERSION};
 }
 function prepare(snapshot,master,history,context){
  if(history?.version!==1||!Array.isArray(history.entries))throw Error('Invalid qualifier correction history');
