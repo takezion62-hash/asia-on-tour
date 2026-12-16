@@ -15,7 +15,7 @@
     }catch{return null}
   };
   const regionLabels=['ME','EU','NAC','NAW','OCE','BR'];
-  const seriesLabel={ 'victory-cup':'Victory Cup','cash-cup':'Cash Cup','skin-cup':'スキン大会','icon-cup':'Icon Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','playstation-cup':'PlayStation Cup','unreal-cup':'Unreal Cup','nvidia-cup':'NVIDIA Cup','test-cup':'Test Cup','ranked-cup':'Ranked Cup' };
+  const seriesLabel={ 'victory-cup':'Victory Cup','cash-cup':'Cash Cup','skin-cup':'スキン大会','icon-cup':'Icon Cup','fncs':'FNCS','performance-evaluation':'Performance Evaluation','playstation-cup':'PlayStation Cup','unreal-cup':'Unreal Cup','nvidia-cup':'NVIDIA Cup','test-cup':'Test Cup','ranked-cup':'Ranked Cup','pr-cup':'PR Cup（Epic公式PR）','arenas-circuit':'Arenas Circuit' };
   const modeLabel={solo:'ソロ',duo:'デュオ',trio:'トリオ',squad:'スクワッド'};
   const fmtNumber=value=>Number(value).toLocaleString('ja-JP');
   const state={catalog:[],rules:new Map(),sessions:[],search:'',region:'all',status:'registered',visible:12};
@@ -203,6 +203,16 @@
     const fact=(label,value)=>'<div class="source-rule-fact"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>';
     const regions=state.region==='all'?['OCE','ASIA','ME','EU','BR','NAE','NAW']:[state.region];
     let out=fact('大会概要',rule.note);
+    if(rule.rewardType==='epic-power-rankings'){
+      out+=fact('公式報酬','Epic公式PRポイント（AOT PRとは別） / 現金賞金なし');
+      out+=fact('参加条件','対象地域の'+(rule.rankedEligibility.mode==='battle-royale'?'Battle Royale':'Reload')+'ランク：現シーズンまたは前シーズンでUnreal');
+    }
+    if(rule.cumulativeQualification){
+      const q=rule.cumulativeQualification;
+      out+=fact('参加条件','Epic公式PR総合 上位'+fmtNumber(q.minimumOfficialPRRank)+'位');
+      out+=fact('公式予選通過条件',q.sessionsPerCircuit+'予選の累積順位で各地域上位'+q.topPerRegion+'人が決勝進出（単独予選の順位では判定しない）');
+      out+=fact('サーキット数',q.circuits+'回');
+    }
     if(rule.advance){
       const values=regions.map(r=>Object.hasOwn(rule.advance,r)
         ?'<span class="source-rule-region">'+esc(r)+' <strong>上位'+fmtNumber(rule.advance[r])+'</strong></span>'
@@ -219,7 +229,7 @@
           return '<div class="source-rule-cash-tier"><span>'+esc(first===t.through?first+'位':first+'〜'+t.through+'位')+'</span><strong>USD '+fmtNumber(t.perPlayer)+'</strong></div>';
         }).join('')+'</div>';
       });
-      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance?'決勝':'最終順位')+'）</span>'+rows+'</div>';
+      out+='<div class="source-rule-fact"><span>公式個人賞金（USD・'+(rule.advance||rule.cumulativeQualification?'決勝':'最終順位')+'）</span>'+rows+'</div>';
     }
     if(rule.cosmeticPrizes?.items)out+=fact('公式報酬候補',rule.cosmeticPrizes.items.join(' / '));
     if(rule.cosmeticRanks&&rule.cosmeticPrizes?.rankRewards){
@@ -236,6 +246,7 @@
       specs.push(fact('現金賞金','USD 0'));
     }
     if(rule.sessionMinutes)specs.push(fact('開催時間','約'+rule.sessionMinutes+'分'+(rule.finalSessionMinutes?' / 決勝 約'+rule.finalSessionMinutes+'分':'')));
+    if(rule.sessionMinutesByStage)specs.push(fact('開催時間',Object.entries(rule.sessionMinutesByStage).map(([stage,minutes])=>stage+' 約'+minutes+'分').join(' / ')));
     specs.push(fact('試合数の上限',matchCaps||'未登録'));
     out+='<div class="source-rule-spec-grid">'+specs.join('')+'</div>';
     const sessions=state.sessions.filter(s=>rule.eventIds.includes(s.eventId)&&(state.region==='all'||s.region===state.region));

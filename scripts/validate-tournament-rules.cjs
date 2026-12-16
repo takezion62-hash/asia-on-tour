@@ -18,7 +18,7 @@ function validateRegistry(doc,tournaments){
   const t=catalog.get(id);
   if(!t){fail(id,'登録済み大会カタログにありません');continue}
   if(rule.seasonId!==t.seasonId||rule.team!==t.team||rule.series!==t.series)fail(id,'シーズン/チーム/シリーズが一致しません');
-  if(!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup','ranked-cup'].includes(rule.series))fail(id,'対応していないルールシリーズです');
+  if(!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup','ranked-cup','pr-cup','arenas-circuit'].includes(rule.series))fail(id,'対応していないルールシリーズです');
   if(!Array.isArray(rule.eventIds)||!rule.eventIds.length||new Set(rule.eventIds).size!==rule.eventIds.length||
       rule.eventIds.some(x=>typeof x!=='string'||!t.sourceEventIds.includes(x)))fail(id,'EpicイベントIDがカタログと不一致');
   if(!TEAMS.has(rule.team))fail(id,'チーム形式が不正');
@@ -59,6 +59,44 @@ function validateRegistry(doc,tournaments){
    const ranks={OCE:mobile?30:50,ASIA:mobile?30:50,ME:mobile?30:50,EU:mobile?200:500,BR:mobile?30:100,NAE:mobile?150:350,NAW:mobile?30:100};
    const rewards={rankRewards:['Po Outfit','Po’s Dumplings Back Bling','Sword of Heroes Pickaxe'],emoticon:'Po! Emoticon',minimumPoints:mobile?5:8};
    if(!spec||rule.seasonId!=='S44'||rule.chapter!==8||rule.season!==1||rule.series!=='skin-cup'||rule.team!==spec[2]||t.mode!==spec[1]||t.platform!==spec[3]||JSON.stringify(rule.eventIds)!==JSON.stringify([spec[0]])||JSON.stringify(t.sourceEventIds)!==JSON.stringify([spec[0]])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:12})||rule.sessionMinutes!==(mobile?75:150)||JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify(rewards)||rule.autoApproval!=='verified-team-rank'||!rule.source.includes('kung-fu-panda-cup-fortnite-infinite-season-1-official-rules')||['advance','cashPrizes','prizePerVictory','teamPrizePerVictory','cashFinalAutoApproval'].some(k=>rule[k]!==undefined))fail(id,'S44 Kung Fu Panda公式ルール不一致');
+   continue;
+  }
+  // New S44 PR cups and cumulative Arenas circuit are review-only.
+  // Never feed one qualifier rank into a single-session advance gate.
+  if(['pr-cup','arenas-circuit'].includes(rule.series)){
+   const specs={
+    'ch8s1-battle-royale-pr-cup':['S44_TriosPRCup','battle-royale','trio',11,180,'battle-royale'],
+    'ch8s1-reload-pr-cup':['S44_ReloadDuosPRCup','reload','duo',12,150,'reload'],
+    'ch8s1-reload-zero-build-pr-cup':['S44_ReloadZBDuosPRCup','reload-zero-build','duo',12,150,'reload'],
+    'ch8s1-arenas-circuit':['S44_ArenasCircuit','arenas-boxfights','solo']
+   };
+   const spec=specs[id],arena=id==='ch8s1-arenas-circuit',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+   const source='https://www.fortnite.com/competitive/rules-guidelines/rules-library/'+(arena?'arenas-circuit':'fortnite-pr-cups')+'-fortnite-infinite-season-1-official-rules';
+   if(!spec||rule.seasonId!=='S44'||rule.series!==(arena?'arenas-circuit':'pr-cup')||rule.team!==spec[2]||t.mode!==spec[1]||
+      !same(rule.eventIds,[spec?.[0]])||!same(t.sourceEventIds,[spec?.[0]])||rule.source!==source||rule.autoApproval!=='review-only'||!rule.note||
+      ['advance','cosmeticRanks','cosmeticPrizes','prizePerVictory','teamPrizePerVictory','cashFinalAutoApproval','roundWindows'].some(k=>rule[k]!==undefined)){
+     fail(id,'S44 PR Cup/Arenas公式条件・確認専用方式が不正');continue;
+   }
+   if(arena){
+    const small=[[1,500],[2,250],[3,200],[4,150],[8,100]];
+    const large=[[1,2500],[2,1500],[3,1000],[4,800],[5,600],[6,500],[7,400],[8,300]];
+    const medium=[[1,1000],[2,500],[3,400],[4,300],[5,200],[6,150],[8,100]];
+    const cash=rule.cashPrizes,regions=['ASIA','BR','EU','ME','NAE','NAW','OCE'];
+    if(t.platform!=='unknown'||!same(rule.matchCaps,{'予選':10,'賞金決勝':4})||
+       !same(rule.sessionMinutesByStage,{'予選':120,'賞金決勝':90})||
+       !same(rule.cumulativeQualification,{sessionsPerCircuit:3,circuits:2,topPerRegion:8,minimumOfficialPRRank:400000})||
+       cash?.basis!=='per-player'||cash.currency!=='USD'||!same(Object.keys(cash.tiers||{}).sort(),regions)||
+       ['noCashPrizes','rewardType','rankedEligibility','sessionMinutes'].some(k=>rule[k]!==undefined))
+      fail(id,'S44 Arenas累積通過・決勝個人賞金条件が不正');
+    for(const region of regions){
+     const tiers=(['EU','NAE'].includes(region)?large:['BR','NAW'].includes(region)?medium:small).map(([through,perPlayer])=>({through,perPlayer}));
+     if(!same(cash?.tiers?.[region],tiers))fail(id,region+' S44 Arenas公式決勝賞金と不一致');
+    }
+   }else if(t.platform!=='cross-platform'||!same(rule.matchCaps,{'単一ラウンド':spec[3]})||rule.sessionMinutes!==spec[4]||
+      !same(rule.rankedEligibility,{mode:spec[5],minimumRank:'Unreal',currentOrPreviousSeason:true})||
+      rule.noCashPrizes!==true||rule.rewardType!=='epic-power-rankings'||
+      ['cashPrizes','cumulativeQualification','sessionMinutesByStage'].some(k=>rule[k]!==undefined))
+     fail(id,'S44 PR Cup公式PR報酬・ランク・試合上限が不正');
    continue;
   }
   // S44 exact approval modes and independent regional rules.

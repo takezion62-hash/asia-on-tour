@@ -15,7 +15,7 @@ test('shared official tournament rules include review-only Solo Series Finals an
  assert.equal(registry.rules.filter(r=>r.seasonId!=='S44').length,53);
  const current=registry.rules.filter(r=>r.seasonId==='S44');
  const catalog=tournaments.catalog.filter(r=>r.seasonId==='S44');
- assert.equal(current.length,17);
+ assert.equal(current.length,21);
  assert.deepEqual(current.map(r=>r.id).sort(),catalog.map(r=>r.id).sort());
  for(const rule of current){
   assert.equal(rule.autoApproval,rule.id==='ch8s1-performance-evaluation-trios'?'verified-performance-vr':(rule.series==='cash-cup'&&rule.id!=='ch8s1-arenas-fight-night'||rule.series==='skin-cup')?'verified-team-rank':'review-only');
@@ -659,4 +659,18 @@ test('source-verified tournament platforms preserve explicit device restrictions
  const restricted={"ch7s4-console-zero-build-solo-victory-cup":"console","ch7s4-playstation-nickeh30-icon-cup":"playstation","ch7s3-playstation-typical-gamer-icon-cup-battle-royale":"playstation","ch5s4-playstation-sypherpk-cup":"playstation","ch7s3-days-of-play-playstation-cup-br":"playstation","ch7s2-playstation-clix-cup-br":"playstation","ch6s3-console-duos-victory":"console","ch6s4-console-duos-victory":"console","ch7s1-console-duos-victory-zb":"console","ch7s2-console-zb-solo-victory":"console","ch7s2-console-zb-trios-cash":"console","ch7s3-console-zb-solo-victory":"console","ch7s3-console-zb-duos-cash":"console","ch7s5-overwatch-widowmaker-mobile-cup":"mobile","ch7s5-one-piece-zoro-mobile-cup":"mobile","ch7s5-one-piece-buggy-mobile-cup":"mobile","ch6s2-console-duos-victory":"console","ch6s3-playstation-cup":"playstation","ch4s3-playstation-cup-zero-build":"playstation","ch3s3-playstation-cup-july":"playstation","ch3s4-playstation-cup-november":"playstation","ch3s4-playstation-cup-september":"playstation","ch6s2-playstation-cup":"playstation","ch4s4-zero-build-console-champions-cup":"console","ch5s4-reload-duos-cash-cup-console":"console","ch5s3-playstation-cup-br":"playstation","ch5s3-playstation-cup-zb":"playstation","ch6s1-playstation-cup":"playstation","ch6s4-playstation-cup":"playstation","ch7s3-days-of-play-playstation-cup-zb":"playstation","ch7s4-mobile-reload-mini-venture-victory-cup":"mobile","ch7s1-mobile-series-january-qualifier":"mobile","ch7s1-mobile-series-february-qualifier":"mobile","ch7s3-mobile-series-heats":"mobile","ch7s3-mobile-reload-mini-venture-victory-cup":"mobile","ch7s3-mobile-battle-royale-victory-cup":"mobile","ch7s2-mobile-series-monthly-qualifier":"mobile","ch7s3-mobile-series-monthly-qualifier":"mobile","ch7s3-mobile-reload-elite-stronghold-victory-cup":"mobile","ch6s5-blitz-mobile-cup":"mobile","ch7s3-mobile-zero-build-victory-cup":"mobile","ch7s3-mobile-zero-build-reload-elite-stronghold-victory-cup":"mobile","ch7s5-playstation-cup-battle-royale":"playstation","ch7s5-playstation-cup-zero-build":"playstation","ch7s5-scott-pilgrim-mobile-cup":"mobile","ch7s1-mobile-series-monthly-qualifier":"mobile","ch7s1-touch-only-test-cup":"mobile","ch7s5-mobile-test-cup":"mobile","ch7s5-touch-only-mobile-test-cup":"mobile"};
  for(const [id,platform] of Object.entries(restricted))assert.equal(catalog.get(id)?.platform,platform,id);
  assert.ok(catalog.get('ch7s4-arenas-cash-cup').unknownFields.includes('mode'));
+});
+
+ test('S44 PR Cups and Arenas are source-locked, review-only and never qualify from one session',()=>{
+ const arenaId='ch8s1-arenas-circuit',prId='ch8s1-reload-zero-build-pr-cup';
+ const {qualifies,individualRankPrize}=require('../scripts/tournament-rule-engine.cjs');
+ const arena=registry.rules.find(x=>x.id===arenaId),pr=registry.rules.find(x=>x.id===prId);
+ assert.equal(qualifies(arena,'EU',1),null);
+ assert.equal(individualRankPrize(arena,'EU',1),2500);
+ assert.equal(individualRankPrize(arena,'NAE',8),300);
+ assert.equal(individualRankPrize(arena,'NAC',1),null);
+ assert.equal(individualRankPrize(pr,'EU',1),null);
+ for(const [id,mutate] of [[arenaId,r=>r.advance={EU:8}],[arenaId,r=>r.cumulativeQualification.sessionsPerCircuit=1],[arenaId,r=>r.cashPrizes.tiers.EU[0].perPlayer=2501],[arenaId,r=>r.matchCaps['賞金決勝']=5],[prId,r=>r.noCashPrizes=false],[prId,r=>r.rankedEligibility.minimumRank='Champion'],[prId,r=>r.cashPrizes={basis:'per-player',currency:'USD',tiers:{}}],[prId,r=>r.rewardType='aot-pr']]){
+  const bad=clone(registry);mutate(bad.rules.find(r=>r.id===id));assert.match(validateRegistry(bad,tournaments).join('\n'),/S44/);
+ }
 });
