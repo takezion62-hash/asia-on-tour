@@ -25,6 +25,14 @@ function buildFileMap(projectRoot = root) {
     'history-sync-reviewed.json', 'approval-history.json'
   ]) files.set('/' + name, name);
 
+  // Exact allowlist for locally supplied public calendar artwork; never expose arbitrary assets.
+  for(const name of [
+  "assets/calendar/s44-battle-royale-pr-cup.jpg",
+  "assets/calendar/s44-reload-pr-cup.jpg",
+  "assets/calendar/s44-reload-zero-build-pr-cup.jpg",
+  "assets/calendar/s44-arenas-circuit.jpg"
+]) files.set('/'+name,name);
+
   // JS/CSS references for both public entrypoints are auto-synced at startup.
   // A missing/unsafe HTML asset is an immediate test-server failure.
   for (const [route, file] of discoverPublicAssets(projectRoot))
@@ -56,8 +64,9 @@ function createServer(projectRoot = root) {
     }
     const type = file.endsWith('.json') ? 'application/json' :
       /\.(?:js|mjs)$/i.test(file) ? 'text/javascript' :
-      file.endsWith('.css') ? 'text/css' : 'text/html';
-    res.writeHead(200, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store' });
+      file.endsWith('.css') ? 'text/css' :
+      file.endsWith('.jpg') ? 'image/jpeg' : 'text/html';
+    res.writeHead(200, { 'Content-Type': type.startsWith('image/') ? type : type + '; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(path.join(projectRoot, file)));
   });
 }
