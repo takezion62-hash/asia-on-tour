@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-16",
   "description": "Epic公式規則で確認した大会ルール。Unreal Cupもチーム順位と確認済みEpic IDを照合し、賞金圏内は地域別チーム/個人賞金を、圏外は$0として自動掲載（本人資格・支払確認とは別）。S36 Console Duos・S43 Reload ZB Duosの公式Round 1上位突破／全参加$0を、本人照合済み結果に限り安全に記録。Round 2賞金は推定しない。S42 Console Zero Build Solo Victory Cupは公式上位通過と決勝VR1回$100を個別登録。 S37 Console DuosおよびS42 Reload Duosの公式Round1上位突破・参加$0を、保存済み順位表と選手2名のEpicアカウントID・開催枠一致に限定して安全な自動承認に追加。Round2賞金は自動推定しない。 NVIDIA GeForce RTX Cupの公式7地域賞金表・参加条件・RTX 5080・8ptコスメ報酬を登録（厳格な本人・順位・開催枠検証で順位賞金を自動承認）。 S43 PlayStation CupのBR・Zero Buildを別大会として追加。Solo/PS4・PS5、各地域Top80予選通過、決勝順位の地域別現金賞金と8ptコスメを別管理。確定したEpic ID・スコア・開催日時・重複に限り安全な自動更新に利用。 S30/S31のSolo BR・ZB決勝は公式Attachment Cで1VR=$100。S30 ZB NAC予選は個別確認済み3開催枠のみ上位5,000を適用。 Scott Pilgrim CupはBR・ZB・Mobileの3独立部門として公式順位報酬を登録。",
   "rules": [
     {
@@ -4890,6 +4890,342 @@
           "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cups-chapter-7-season-3-official-rules"
         }
       ]
+    },
+    {
+      "id": "ch8s1-battle-royale-pr-cup",
+      "seasonId": "S44",
+      "series": "pr-cup",
+      "team": "trio",
+      "eventIds": [
+        "S44_TriosPRCup"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-pr-cups-fortnite-infinite-season-1-official-rules",
+      "evidence": [
+        {
+          "text": "Epic公式規則 2026-12-14 §2.2・2.5：対象ランクUnreal（現／前シーズン）、クロスプラットフォーム、単一セッションの順位によるEpic公式Power Rankingsポイント。現金賞金なし。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-pr-cups-fortnite-infinite-season-1-official-rules"
+        },
+        {
+          "text": "公式イベントID・大会形式",
+          "url": "https://www.fortnite.com/competitive/events/S44_TriosPRCup/?region=ASIA"
+        }
+      ],
+      "matchCaps": {
+        "単一ラウンド": 11
+      },
+      "sessionMinutes": 180,
+      "rankedEligibility": {
+        "mode": "battle-royale",
+        "minimumRank": "Unreal",
+        "currentOrPreviousSeason": true
+      },
+      "noCashPrizes": true,
+      "rewardType": "epic-power-rankings",
+      "note": "現金賞金なし。Epic公式PRポイントのみ（AOT PRとは別）。順位別PRポイント量・配点はゲーム内で確認。自動承認・AOT PR加点は未有効化。"
+    },
+    {
+      "id": "ch8s1-reload-pr-cup",
+      "seasonId": "S44",
+      "series": "pr-cup",
+      "team": "duo",
+      "eventIds": [
+        "S44_ReloadDuosPRCup"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-pr-cups-fortnite-infinite-season-1-official-rules",
+      "evidence": [
+        {
+          "text": "Epic公式規則 2026-12-14 §2.2・2.5：対象ランクUnreal（現／前シーズン）、クロスプラットフォーム、単一セッションの順位によるEpic公式Power Rankingsポイント。現金賞金なし。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-pr-cups-fortnite-infinite-season-1-official-rules"
+        },
+        {
+          "text": "公式イベントID・大会形式",
+          "url": "https://www.fortnite.com/competitive/events/S44_ReloadDuosPRCup/?region=ASIA"
+        }
+      ],
+      "matchCaps": {
+        "単一ラウンド": 12
+      },
+      "sessionMinutes": 150,
+      "rankedEligibility": {
+        "mode": "reload",
+        "minimumRank": "Unreal",
+        "currentOrPreviousSeason": true
+      },
+      "noCashPrizes": true,
+      "rewardType": "epic-power-rankings",
+      "note": "現金賞金なし。Epic公式PRポイントのみ（AOT PRとは別）。順位別PRポイント量・配点はゲーム内で確認。自動承認・AOT PR加点は未有効化。"
+    },
+    {
+      "id": "ch8s1-reload-zero-build-pr-cup",
+      "seasonId": "S44",
+      "series": "pr-cup",
+      "team": "duo",
+      "eventIds": [
+        "S44_ReloadZBDuosPRCup"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-pr-cups-fortnite-infinite-season-1-official-rules",
+      "evidence": [
+        {
+          "text": "Epic公式規則 2026-12-14 §2.2・2.5：対象ランクUnreal（現／前シーズン）、クロスプラットフォーム、単一セッションの順位によるEpic公式Power Rankingsポイント。現金賞金なし。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-pr-cups-fortnite-infinite-season-1-official-rules"
+        },
+        {
+          "text": "公式イベントID・大会形式",
+          "url": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosPRCup/?region=ASIA"
+        }
+      ],
+      "matchCaps": {
+        "単一ラウンド": 12
+      },
+      "sessionMinutes": 150,
+      "rankedEligibility": {
+        "mode": "reload",
+        "minimumRank": "Unreal",
+        "currentOrPreviousSeason": true
+      },
+      "noCashPrizes": true,
+      "rewardType": "epic-power-rankings",
+      "note": "現金賞金なし。Epic公式PRポイントのみ（AOT PRとは別）。順位別PRポイント量・配点はゲーム内で確認。自動承認・AOT PR加点は未有効化。"
+    },
+    {
+      "id": "ch8s1-arenas-circuit",
+      "seasonId": "S44",
+      "series": "arenas-circuit",
+      "team": "solo",
+      "eventIds": [
+        "S44_ArenasCircuit"
+      ],
+      "autoApproval": "review-only",
+      "source": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/arenas-circuit-fortnite-infinite-season-1-official-rules",
+      "evidence": [
+        {
+          "text": "Epic公式規則 2026-12-05 §2.2.1・Attachment C：ソロ、3予選の累積上位8人が決勝進出、各サーキット決勝の個人順位賞金。機種条件は個別規則に明示なし。",
+          "url": "https://www.fortnite.com/competitive/rules-guidelines/rules-library/arenas-circuit-fortnite-infinite-season-1-official-rules"
+        },
+        {
+          "text": "公式イベントID・大会形式",
+          "url": "https://www.fortnite.com/competitive/events/S44_ArenasCircuit/?region=ASIA"
+        }
+      ],
+      "matchCaps": {
+        "予選": 10,
+        "決勝": 4,
+        "賞金決勝": 4
+      },
+      "sessionMinutesByStage": {
+        "予選": 120,
+        "決勝": 90
+      },
+      "cumulativeQualification": {
+        "sessionsPerCircuit": 3,
+        "circuits": 2,
+        "topPerRegion": 8,
+        "minimumOfficialPRRank": 400000
+      },
+      "cashPrizes": {
+        "basis": "per-player",
+        "currency": "USD",
+        "tiers": {
+          "OCE": [
+            {
+              "through": 1,
+              "perPlayer": 500
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ],
+          "ASIA": [
+            {
+              "through": 1,
+              "perPlayer": 500
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ],
+          "ME": [
+            {
+              "through": 1,
+              "perPlayer": 500
+            },
+            {
+              "through": 2,
+              "perPlayer": 250
+            },
+            {
+              "through": 3,
+              "perPlayer": 200
+            },
+            {
+              "through": 4,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ],
+          "EU": [
+            {
+              "through": 1,
+              "perPlayer": 2500
+            },
+            {
+              "through": 2,
+              "perPlayer": 1500
+            },
+            {
+              "through": 3,
+              "perPlayer": 1000
+            },
+            {
+              "through": 4,
+              "perPlayer": 800
+            },
+            {
+              "through": 5,
+              "perPlayer": 600
+            },
+            {
+              "through": 6,
+              "perPlayer": 500
+            },
+            {
+              "through": 7,
+              "perPlayer": 400
+            },
+            {
+              "through": 8,
+              "perPlayer": 300
+            }
+          ],
+          "NAE": [
+            {
+              "through": 1,
+              "perPlayer": 2500
+            },
+            {
+              "through": 2,
+              "perPlayer": 1500
+            },
+            {
+              "through": 3,
+              "perPlayer": 1000
+            },
+            {
+              "through": 4,
+              "perPlayer": 800
+            },
+            {
+              "through": 5,
+              "perPlayer": 600
+            },
+            {
+              "through": 6,
+              "perPlayer": 500
+            },
+            {
+              "through": 7,
+              "perPlayer": 400
+            },
+            {
+              "through": 8,
+              "perPlayer": 300
+            }
+          ],
+          "BR": [
+            {
+              "through": 1,
+              "perPlayer": 1000
+            },
+            {
+              "through": 2,
+              "perPlayer": 500
+            },
+            {
+              "through": 3,
+              "perPlayer": 400
+            },
+            {
+              "through": 4,
+              "perPlayer": 300
+            },
+            {
+              "through": 5,
+              "perPlayer": 200
+            },
+            {
+              "through": 6,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ],
+          "NAW": [
+            {
+              "through": 1,
+              "perPlayer": 1000
+            },
+            {
+              "through": 2,
+              "perPlayer": 500
+            },
+            {
+              "through": 3,
+              "perPlayer": 400
+            },
+            {
+              "through": 4,
+              "perPlayer": 300
+            },
+            {
+              "through": 5,
+              "perPlayer": 200
+            },
+            {
+              "through": 6,
+              "perPlayer": 150
+            },
+            {
+              "through": 8,
+              "perPlayer": 100
+            }
+          ]
+        }
+      },
+      "note": "参加はEpic公式PR総合40万位以内。予選3回の累積上位8人だけ決勝進出（個別予選順位から通過を推定しない）。各サーキットの決勝順位に対してのみ賞金。予選は2時間、決勝90分。順位賞金の自動承認・AOT PR加点は未有効化。配点はゲーム内で確認。"
     }
   ],
   "aotPrEvidence": {
