@@ -906,6 +906,15 @@
   "S44_ReloadZBDuosCashCup": "https://cdn2.unrealengine.com/fnce-33-30-tileview-cash-cups-01-800x800-800x800-e6de82228dc1.jpg",
   "S44_PerformanceEvaluationTrios": "https://cdn2.unrealengine.com/fnce-33-30-tileview-performance-cup-01-800x800-800x800-3e3bf91766c6.jpg"
 });
+    // Owner-supplied Japanese event banners, saved through Yahoo! image search.
+    // Kept separate from direct Epic CDN evidence: exact source image bytes
+    // could not be independently retrieved. Display only with explicit opt-in.
+    const calendarProvidedArt=Object.freeze({
+  "S44_TriosPRCup": "./assets/calendar/s44-battle-royale-pr-cup.jpg",
+  "S44_ReloadDuosPRCup": "./assets/calendar/s44-reload-pr-cup.jpg",
+  "S44_ReloadZBDuosPRCup": "./assets/calendar/s44-reload-zero-build-pr-cup.jpg",
+  "S44_ArenasCircuit": "./assets/calendar/s44-arenas-circuit.jpg"
+});
     function calendarArtId(item){
       if(item.eventId)return item.eventId;
       const ids=[...new Set((item.records||[]).map(r=>tournamentSource(r).eventId).filter(Boolean))];
@@ -917,7 +926,8 @@
     function calendarArtAllowed(id){
       const policy=window.AOTCalendarArtPolicy;
       return policy?.enabled===true&&Array.isArray(policy.blockedEventIds)&&
-        !policy.blockedEventIds.includes(id)&&Object.hasOwn(calendarOfficialArt,id);
+        !policy.blockedEventIds.includes(id)&&(Object.hasOwn(calendarOfficialArt,id)||
+          (Object.hasOwn(calendarProvidedArt,id)&&Array.isArray(policy.allowedProvidedEventIds)&&policy.allowedProvidedEventIds.includes(id)));
     }
     function calendarSameOfficialEvent(id,link){
       if(!id||!link)return false;
@@ -930,10 +940,11 @@
           return '<p class="calendar-art-credit">公式ポスター：<a href="'+escape(sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/'))+'" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
         return '';
       }
-      const img='<img class="calendar-official-art'+(detail?' is-detail':'')+'" src="'+escape(calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="800" height="800">';
+      const provided=Object.hasOwn(calendarProvidedArt,id);
+      const img='<img class="calendar-official-art'+(detail?' is-detail':'')+(provided?' is-wide':'')+'" src="'+escape(provided?calendarProvidedArt[id]:calendarOfficialArt[id])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" '+(provided?'width="1920" height="1080"':'width="800" height="800"')+'>';
       if(!detail)return img;
       const source=sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/');
-      return img+'<p class="calendar-art-credit">画像出典：Epic Games / <a href="'+escape(source)+'" target="_blank" rel="noopener noreferrer">公式大会ページ</a></p>';
+      return img+'<p class="calendar-art-credit">'+(provided?'提供画像：大会アート（Yahoo!画像検索経由・公式原本未照合） / ':'画像出典：Epic Games / ')+'<a href="'+escape(source)+'" target="_blank" rel="noopener noreferrer">公式大会ページ</a></p>';
     }
     function calendarPreviews(items){
       const groups=new Map();
@@ -1029,7 +1040,7 @@
         `合計 ${posted.length+entries.length}枠 ＝ 結果掲載 ${posted.length}枠（${posted.reduce((n,x)=>n+x.records.length,0)}戦績）＋ 開催履歴 ${historyCount}枠 ＋ 予定 ${entries.length-historyCount}枠`;
       root.querySelector('.calendar-intro p:last-child').textContent='登録済みの海外戦績に加えて、履歴と予定を掲載。単一開催枠は予選・決勝に分かれない1回の開催です。';
       root.querySelector('.calendar-note').textContent='※ 開催履歴はOsirion大会APIの終了済みウィンドウと出典確認済みの過去大会戦績（時刻未確認の場合あり）、開催予定は今季の日程（'+siteData.schedule.checkedAt+'時点）から取得。公式大会ID・開始日時を根拠とし、FNCS Division 1以外のFNCS予選は対象外。開催履歴・予定は戦績や獲得賞金・AOT PR・称号に加算しません。';
-      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カード（PC）は最大3大会のプレビュー。画像はEpic Games公式大会アート（非公式ファンサイト）。利用条件・権利を確認できない画像は文字表示。';
+      root.querySelector('.calendar-legend').textContent='掲載結果・過去の開催履歴・今季予定は別データ。開催履歴があることは、ASIA選手の参加や賞金獲得を意味しません。月間カード（PC）は最大3大会のプレビュー。画像はEpic Games公式大会アートまたは提供された大会画像（非公式ファンサイト）。提供画像は公式原本との照合状況を明記し、未承認画像は文字表示。';
       const legend=root.querySelector('.calendar-legend');
       legend.insertAdjacentHTML('beforebegin','<div class="calendar-mobile-legend" aria-hidden="true"><span>合計＝結果＋履歴＋予定</span><span><i class="is-result"></i>結果</span><span><i class="is-history"></i>履歴</span><span><i class="is-upcoming"></i>予定</span></div>');
       root.append(legend);

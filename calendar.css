@@ -167,3 +167,7 @@
  #page-calendar .calendar-month-jump select{font-size:16px;min-height:44px}
  #page-calendar .calendar-day:focus-visible{outline:2px solid #9ee5fa;outline-offset:1px}
 }
+
+/* Owner-provided 16:9 banners: preserve the entire image, not a square crop. */
+.calendar-official-art.is-wide{aspect-ratio:16/9;object-fit:contain}
+.calendar-official-art.is-wide.is-detail{width:min(100%,420px);aspect-ratio:16/9}

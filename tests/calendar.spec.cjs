@@ -651,3 +651,65 @@ test('historic season calendar defaults to the latest published month in its sel
  await expect(page.locator('#season-select')).toHaveValue(selected);
  await expect(page.locator('.calendar-month-head h2')).toHaveText(Number(latest.slice(0,4))+'年 '+Number(latest.slice(5))+'月');
 });
+
+ test('S44 owner-provided wide artwork has exact event mappings, provenance and opt-out',async({page,request})=>{
+ const entries=[
+  {
+    "id": "S44_TriosPRCup",
+    "label": "Battle Royale PR Cup",
+    "path": "assets/calendar/s44-battle-royale-pr-cup.jpg",
+    "bytes": 214177
+  },
+  {
+    "id": "S44_ReloadDuosPRCup",
+    "label": "Reload PR Cup",
+    "path": "assets/calendar/s44-reload-pr-cup.jpg",
+    "bytes": 178707
+  },
+  {
+    "id": "S44_ReloadZBDuosPRCup",
+    "label": "Reload Zero Build PR Cup",
+    "path": "assets/calendar/s44-reload-zero-build-pr-cup.jpg",
+    "bytes": 179476
+  },
+  {
+    "id": "S44_ArenasCircuit",
+    "label": "Arenas Circuit",
+    "path": "assets/calendar/s44-arenas-circuit.jpg",
+    "bytes": 154304
+  }
+];
+ const date='2027-01-05';
+ const sessions=entries.map((e,i)=>({id:'wide-art-'+i,seasonId:'S44',eventId:e.id,name:e.label,region:'EU',series:i===3?'arenas-circuit':'pr-cup',mode:['battle-royale','reload','reload-zero-build','arenas-boxfights'][i],round:i===3?'Circuit 1 · Qualifier 1':'Event 1',stage:i===3?'予選':'単一ラウンド',startUtc:date+'T09:00:00Z',dateJst:date,timeJst:'18:00',url:'https://www.fortnite.com/competitive/events/'+e.id+'/?region=EU'}));
+ await page.route('**/schedule.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,seasonId:'S44',seasonLabel:'CH8 S1',checkedAt:'2026-12-16',timezone:'Asia/Tokyo',sessions})}));
+ await page.route('**/calendar-history/2027-01.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({version:1,month:'2027-01',sessions:[]})}));
+ const url='/?season=all#calendar?month=2027-01&date='+date+'&scope=scheduled';
+ await page.goto(url);
+ await expect(page.locator('.calendar-upcoming-event')).toHaveCount(4);
+ for(const e of entries){
+   const card=page.locator('[data-calendar-event-id="'+e.id+'"]');
+   await expect(card).toHaveCount(1);
+   await expect(card.locator('h3')).toHaveText(e.label);
+   const img=card.locator('img.calendar-official-art.is-wide');
+   await expect(img).toHaveAttribute('src','./'+e.path);
+   await expect(img).toHaveAttribute('width','1920');
+   await expect(img).toHaveAttribute('height','1080');
+   await expect(img).toHaveCSS('aspect-ratio','16 / 9');
+   await expect(card.locator('.calendar-art-credit')).toContainText('公式原本未照合');
+   await expect(card.locator('.calendar-art-credit a')).toHaveAttribute('href','https://www.fortnite.com/competitive/events/'+e.id+'/?region=EU');
+   const response=await request.get('/'+e.path);
+   expect(response.ok()).toBe(true);
+   expect(response.headers()['content-type']).toBe('image/jpeg');
+   expect((await response.body()).length).toBe(e.bytes);
+   await img.scrollIntoViewIfNeeded();
+   await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBe(1920);
+ }
+ await expect(page.locator('[data-calendar-day="'+date+'"] .calendar-preview img.is-wide')).toHaveCount(3);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2)).toBe(true);
+ // Existing policy gate, including per-event takedown and missing opt-in.
+ await page.route('**/calendar-art-policy.js*',route=>route.fulfill({status:200,contentType:'application/javascript',body:'window.AOTCalendarArtPolicy={enabled:true,blockedEventIds:["S44_TriosPRCup"],allowedProvidedEventIds:["S44_TriosPRCup","S44_ReloadDuosPRCup"]};'}));
+ await page.reload();
+ await expect(page.locator('.calendar-upcoming-event')).toHaveCount(4);
+ await expect(page.locator('.calendar-upcoming-event img.is-wide')).toHaveCount(1);
+ await expect(page.locator('[data-calendar-event-id="S44_ReloadDuosPRCup"] img.is-wide')).toHaveCount(1);
+ });
