@@ -239,7 +239,7 @@ test('Scott Pilgrimの公式3部門は順位とポイント報酬を分けて表
 });
 
 
-test('S44 rules display all seventeen registered cards and keep NAE and legacy rules separate',async({page})=>{
+test('S44 rules display all registered cards including PR Cups and Arenas Circuit, with NAE separate',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/?season=all#about');
  await expect(page.locator('#source-rule-overview')).toContainText('公式規則登録 '+officialRuleCount);
@@ -247,12 +247,28 @@ test('S44 rules display all seventeen registered cards and keep NAE and legacy r
  const cards=page.locator('#source-rule-results .source-rule-card');
  await expect(cards).toHaveCount(12);
  await page.locator('#source-rule-more').click();
- await expect(cards).toHaveCount(17);
+ await expect(cards).toHaveCount(ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length);
+ for(const id of ['ch8s1-battle-royale-pr-cup','ch8s1-reload-pr-cup','ch8s1-reload-zero-build-pr-cup']){
+  const pr=cards.filter({has:page.locator('h3',{hasText:'PR Cup'})}).and(page.locator('[data-rule-id="'+id+'"]'));
+  await expect(pr).toHaveCount(1);
+  await expect(pr).toContainText('Epic公式PRポイント（AOT PRとは別）');
+  await expect(pr).toContainText('Unreal');
+  await expect(pr).toContainText('現金賞金なし');
+  await expect(pr).toContainText(id==='ch8s1-battle-royale-pr-cup'?'最大11試合':'最大12試合');
+  await expect(pr).toContainText('確認専用');
+ }
+ const arena=cards.and(page.locator('[data-rule-id="ch8s1-arenas-circuit"]'));
+ await expect(arena).toContainText('3予選の累積順位で各地域上位8人');
+ await expect(arena).toContainText('賞金決勝 最大4試合');
+ await expect(arena).toContainText('予選 約120分');
+ await expect(arena).toContainText('賞金決勝 約90分');
+ await expect(arena).toContainText('公式個人賞金（USD・決勝）');
  await expect(cards.filter({has:page.locator('h3',{hasText:'Post Malone Icon'})})).toHaveCount(3);
  await expect(cards.filter({has:page.locator('h3',{hasText:'Kung Fu Panda'})})).toHaveCount(3);
  const perf=cards.filter({has:page.locator('h3',{hasText:'Fortnite Performance Evaluation'})});
  await expect(perf).toHaveCount(1);
  await page.locator('#source-rule-region').selectOption('NAE');
+ await expect(arena).toContainText('USD 2,500');
  await expect(perf).toContainText('上位33');
  await expect(perf).toContainText('個人 USD 400');
  await expect(perf).toContainText('予選突破・決勝VRを自動掲載');
@@ -264,6 +280,7 @@ test('S44 rules display all seventeen registered cards and keep NAE and legacy r
  await expect(mobile).toContainText('上位150');
  await expect(mobile).toContainText('20pt');
  await page.locator('#source-rule-region').selectOption('NAC');
+ await expect(arena).not.toContainText('USD 2,500');
  await expect(perf).toContainText('NAC：対象外または未確認');
  await expect(cate).toContainText('NAC：対象外または未確認');
  await expect(perf).not.toContainText('S43開催枠');
