@@ -1,0 +1,55 @@
+name: Inspect public S44 tournament poster sources
+on:
+  push:
+    branches: [research/s44-official-art-20261216]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public event HTML and report exact image attributes
+        run: |
+          python - <<'PY'
+          import re, html, urllib.request, concurrent.futures
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+          targets = {
+            'S44_TriosPRCup': 'Battle Royale PR Cup',
+            'S44_ReloadDuosPRCup': 'Reload PR Cup',
+            'S44_ReloadZBDuosPRCup': 'Reload Zero Build PR Cup',
+            'S44_ArenasCircuit': 'Arenas Circuit',
+          }
+          class Parser(HTMLParser):
+            def __init__(self):
+              super().__init__(); self.imgs=[]
+            def handle_starttag(self,tag,attrs):
+              d=dict(attrs)
+              if tag=='img': self.imgs.append(d)
+              elif tag=='meta' and d.get('property') in ('og:image','og:title'): self.imgs.append(d)
+          def inspect(url):
+            output=['SOURCE '+url]
+            try:
+              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; AOT public event source verification)'})
+              with urllib.request.urlopen(req,timeout=15) as res:
+                raw=res.read(8_000_000).decode('utf-8','replace')
+              p=Parser();p.feed(raw)
+              for d in p.imgs:
+                alt=d.get('alt','')
+                if any(n.lower() in alt.lower() for n in targets.values()):
+                  output.append('MATCH '+str({k:d[k] for k in ('alt','src','data-src','srcset','data-srcset') if k in d})[:4000])
+              for event,n in targets.items():
+                for match in list(re.finditer(re.escape(event),raw,re.I))[:4]:
+                  excerpt=html.unescape(raw[max(0,match.start()-1800):match.end()+1800]).replace('\\/','/').replace('\\u0026','&')
+                  links=re.findall(r'https?://[^\s"\x27<>\\]+',excerpt)
+                  images=[s for s in links if re.search(r'(unrealengine|trackercdn|fortnite\.gg|epicgames)',s,re.I) and re.search(r'\.(jpg|jpeg|png|webp)(?:\?|$)',s,re.I)]
+                  if images: output.append('EVENT_NEAR '+event+' '+str(list(dict.fromkeys(images)))[:4000])
+              output.append('STATUS parsed '+str(len(raw))+' characters')
+            except Exception as e: output.append('FAILED '+str(e))
+            return '\n'.join(output)
+          urls=['https://www.fortnite.com/competitive/?region=EU','https://www.fortnite.com/competitive/watch?region=EU','https://fortnitetracker.com/events/archived?region=EU']
+          urls += ['https://www.fortnite.com/competitive/events/'+e+'?region=EU' for e in targets]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+            for result in ex.map(inspect,urls): print(result,flush=True)
+          PY
