@@ -1,30 +1,34 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-12-16T04:03:21.059Z",
-  "total": 42,
+  "sourceCheckedAt": "2026-12-16T06:50:59.185Z",
+  "total": 44,
   "alreadyResolved": 0,
   "byYear": [
     {
       "name": "2024",
-      "count": 2
+      "count": 4
     },
     {
       "name": "2025",
-      "count": 7
+      "count": 6
     },
     {
       "name": "2026",
-      "count": 33
+      "count": 34
     }
   ],
   "byRegion": [
     {
+      "name": "BR",
+      "count": 2
+    },
+    {
       "name": "ME",
-      "count": 12
+      "count": 13
     },
     {
       "name": "NAC",
-      "count": 5
+      "count": 3
     },
     {
       "name": "NAE",
@@ -36,7 +40,7 @@
     },
     {
       "name": "OCE",
-      "count": 4
+      "count": 5
     }
   ],
   "byTournament": [
@@ -53,7 +57,11 @@
       "count": 5
     },
     {
-      "name": "NVIDIA GeForce RTX Cup / NAC / 2025",
+      "name": "PlayStation Clix Cup (Battle Royale) / ME / 2026",
+      "count": 1
+    },
+    {
+      "name": "PlayStation Cup Zero Build / OCE / 2024",
       "count": 1
     },
     {
@@ -89,16 +97,16 @@
       "count": 1
     },
     {
-      "name": "Solo Victory Cup Battle Royale / NAC / 2024",
-      "count": 1
-    },
-    {
       "name": "Squads Victory Cup Battle Royale / ME / 2026",
       "count": 1
     },
     {
       "name": "Squads Victory Cup Battle Royale / NAW / 2026",
       "count": 1
+    },
+    {
+      "name": "ZB Solo Victory Cup / BR / 2024",
+      "count": 2
     },
     {
       "name": "ZB Solo Victory Cup / NAC / 2024",
@@ -116,7 +124,7 @@
     },
     {
       "name": "partial-scan",
-      "count": 5
+      "count": 7
     },
     {
       "name": "rules-review",
@@ -1346,22 +1354,55 @@
       "rewardState": "source-amount-present-not-verified-by-triage"
     },
     {
-      "id": "auto-s30-fc4f7f8a57ec",
+      "id": "auto-s30-e80916fc2e3f",
+      "origin": "history",
+      "date": "2024-06-07",
+      "year": "2024",
+      "region": "OCE",
+      "tournamentId": "ch5s3-playstation-cup-zb",
+      "event": "PlayStation Cup Zero Build",
+      "round": "単一開催枠 / 参加確認",
+      "player": "MGA pusheensyaaz",
+      "kind": "参加確認",
+      "rank": 124,
+      "points": 99,
+      "kills": 5,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S30_PlaystationCupZBJune/?region=OCE&round=S30_PlaystationCupZBJune_Qualifier2_OCE",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 2,
+        "totalPages": 23,
+        "sourceKey": "epicgames_S30_PlaystationCupZBJune_OCE/S30_PlaystationCupZBJune_Qualifier2_OCE",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s30-3e25996b666c",
       "origin": "history",
       "date": "2024-07-30",
       "year": "2024",
-      "region": "NAC",
-      "tournamentId": "ch5s3-solo-victory-cup",
-      "event": "Solo Victory Cup Battle Royale",
+      "region": "BR",
+      "tournamentId": "ch5s3-zb-solo-victory",
+      "event": "ZB Solo Victory Cup",
       "round": "Event 7 · Round 1 / 予選",
-      "player": "ふぃる",
+      "player": "ゆあもにーさまの歌を聴けぇǃ",
       "kind": "予選",
-      "rank": 2752,
-      "points": 139,
-      "kills": 3,
-      "vrs": 2,
+      "rank": 238,
+      "points": 150,
+      "kills": 6,
+      "vrs": 0,
       "prize": 0,
-      "source": "https://www.fortnite.com/competitive/events/S30_SoloVictoryCashCup/?region=NAC&round=S30_SoloVictoryCashCup_Event7Round1_NAC",
+      "source": "https://www.fortnite.com/competitive/events/S30_SoloZBVictoryCashCup/?region=BR&round=S30_SoloZBVictoryCashCup_Event7Round1_BR",
       "status": "partial-scan",
       "action": "残り順位表を調査。未完了のまま賞金を確定しない",
       "reason": "順位表の取得が完了していません",
@@ -1371,9 +1412,42 @@
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 28,
+        "seenPages": 3,
         "totalPages": 100,
-        "sourceKey": "epicgames_S30_SoloVictoryCashCup_NAC/S30_SoloVictoryCashCup_Event7Round1_NAC",
+        "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_BR/S30_SoloZBVictoryCashCup_Event7Round1_BR",
+        "possibleExistingId": null
+      },
+      "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s30-82f0773cf4cb",
+      "origin": "history",
+      "date": "2024-07-30",
+      "year": "2024",
+      "region": "BR",
+      "tournamentId": "ch5s3-zb-solo-victory",
+      "event": "ZB Solo Victory Cup",
+      "round": "Event 7 · Round 1 / 予選",
+      "player": "kumo",
+      "kind": "予選",
+      "rank": 233,
+      "points": 150,
+      "kills": 37,
+      "vrs": 0,
+      "prize": 0,
+      "source": "https://www.fortnite.com/competitive/events/S30_SoloZBVictoryCashCup/?region=BR&round=S30_SoloZBVictoryCashCup_Event7Round1_BR",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "順位表の取得が完了していません",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 3,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S30_SoloZBVictoryCashCup_BR/S30_SoloZBVictoryCashCup_Event7Round1_BR",
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
@@ -1445,34 +1519,34 @@
       "rewardState": "source-amount-present-not-verified-by-triage"
     },
     {
-      "id": "auto-s39-bc4453aabf74",
+      "id": "auto-s40-351db6705bc5",
       "origin": "history",
-      "date": "2025-12-22",
-      "year": "2025",
-      "region": "NAC",
-      "tournamentId": "ch7s1-nvidia-geforce-rtx-cup",
-      "event": "NVIDIA GeForce RTX Cup",
-      "round": "単一開催枠 / 参加確認",
-      "player": "こはこっこ",
+      "date": "2026-04-30",
+      "year": "2026",
+      "region": "ME",
+      "tournamentId": "ch7s2-playstation-clix-cup-br",
+      "event": "PlayStation Clix Cup (Battle Royale)",
+      "round": "Qualifier / 参加確認",
+      "player": "Cluch_Kawa 双",
       "kind": "参加確認",
-      "rank": 795,
-      "points": 270,
-      "kills": 7,
+      "rank": 3837,
+      "points": 91,
+      "kills": 0,
       "vrs": 0,
       "prize": null,
-      "source": "https://www.fortnite.com/competitive/events/S39_NvidiaCup/?region=NAC&round=S39_NvidiaCup_NAC",
+      "source": "https://www.fortnite.com/competitive/events/S40_PlayStationCupClix/?region=ME&round=S40_PlayStationCupClix_Qualifier_ME",
       "status": "partial-scan",
       "action": "残り順位表を調査。未完了のまま賞金を確定しない",
-      "reason": "全ページ連続の順位表・Epic ID付完全スナップショットが未確認",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
       "evidence": {
         "officialSource": true,
         "exactCheckpoint": true,
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 8,
+        "seenPages": 39,
         "totalPages": 100,
-        "sourceKey": "epicgames_S39_NvidiaCup_NAC/S39_NvidiaCup_NAC",
+        "sourceKey": "epicgames_S40_PlayStationCupClix_ME/S40_PlayStationCupClix_Qualifier_ME",
         "possibleExistingId": null
       },
       "rewardState": "cash-unconfirmed"
@@ -1503,7 +1577,7 @@
         "rankingOrderValid": true,
         "scanComplete": false,
         "observedPartial": true,
-        "seenPages": 4,
+        "seenPages": 5,
         "totalPages": 91,
         "sourceKey": "epicgames_S41_ConsoleVCC_SolosZB_ME/S41_ConsoleVCC_SolosZB_Event3Round1_ME",
         "possibleExistingId": null

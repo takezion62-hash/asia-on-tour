@@ -5,3 +5,5 @@
 - PR Cups: official Epic PR reward, no cash; 11 / 12 / 12 matches. Arenas: three qualifiers cumulatively top eight per region, then final; two circuits. Individual cash tiers apply only to final. Platform unknown for Arenas pending exact official confirmation.
 - Dedicated series tags; no existing ranking formula, source results, player registry, generated PR evidence or automatic approval changed. Automated result discovery and AOT PR treatment require separate review before enabling. Review-only in rule registry is not a claim that scans already cover these series.
 - In-game final schedules/scoring prevail; updates should recheck published sessions.
+
+ASIA calendar windows (37) are retained as reference data only; 222 overseas windows are eligible for the existing overseas calendar. Do not extend the public performance or ranking region filters. Regression checks lock the current snapshot and its UTC/JST conversion; they do not independently prove future schedule changes.
