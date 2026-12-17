@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-16T23:04:51.063Z",
+  "checkedAt": "2026-12-17T03:32:51.115Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,64 +10,54 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 861,
-  "trackedWindows": 140,
-  "found": 13,
+  "trackedWindows": 132,
+  "found": 15,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 30,
-  "completedWindows": 93,
+  "completedWindows": 85,
   "identityConflicts": 3,
   "alreadyRegistered": 210,
-  "autoApprovedTotal": 5045,
+  "autoApprovedTotal": 5062,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 13,
+  "manualReviewCandidates": 15,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
   "autoApprovedUnrealThisRun": 0,
   "timeLimitReached": false,
-  "retryWindows": 7,
+  "retryWindows": 6,
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 140,
-  "reviewOnlyCandidates": 11,
+  "reviewOnlyWindows": 132,
+  "reviewOnlyCandidates": 13,
   "unmappedEvents": 1,
   "unmappedEventIds": [
     "S44_MobileTestCup"
   ],
-  "message": "公式Epic ID・順位・開催枠を検証し3件を掲載。残り13件。未確認賞金を推定しない。",
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち15件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 16,
-    "reconciledAt": "2026-12-16T23:05:00.612Z"
+    "keptPending": 15,
+    "reconciledAt": "2026-12-17T03:33:01.258Z"
   },
   "coverage": {
-    "total": 140,
-    "completed": 93,
+    "total": 132,
+    "completed": 85,
     "notStarted": 30,
-    "partial": 10,
-    "retryWaiting": 7,
+    "partial": 11,
+    "retryWaiting": 6,
     "retryDue": 0,
     "remaining": 47,
-    "retryCount": 7,
-    "completionPercent": 66.4,
+    "retryCount": 6,
+    "completionPercent": 64.4,
     "byRegion": {
-      "BR": {
-        "total": 24,
-        "completed": 14,
-        "pending": 10
-      },
-      "NAC": {
-        "total": 10,
-        "completed": 9,
-        "pending": 1
-      },
       "NAW": {
-        "total": 23,
-        "completed": 18,
+        "total": 22,
+        "completed": 17,
         "pending": 5
       },
       "EU": {
@@ -85,6 +75,16 @@
         "completed": 9,
         "pending": 10
       },
+      "BR": {
+        "total": 21,
+        "completed": 11,
+        "pending": 10
+      },
+      "NAC": {
+        "total": 6,
+        "completed": 5,
+        "pending": 1
+      },
       "NAE": {
         "total": 19,
         "completed": 11,
@@ -93,15 +93,15 @@
     },
     "byYear": {
       "2026": {
-        "total": 140,
-        "completed": 93,
+        "total": 132,
+        "completed": 85,
         "pending": 47
       }
     },
     "bySeason": {
       "S43": {
-        "total": 40,
-        "completed": 34,
+        "total": 32,
+        "completed": 26,
         "pending": 6
       },
       "S44": {
@@ -112,13 +112,13 @@
     },
     "bySeries": {
       "playstation-cup": {
-        "total": 3,
-        "completed": 3,
+        "total": 1,
+        "completed": 1,
         "pending": 0
       },
       "skin-cup": {
-        "total": 62,
-        "completed": 39,
+        "total": 56,
+        "completed": 33,
         "pending": 23
       },
       "performance-evaluation": {
@@ -137,19 +137,8 @@
         "pending": 16
       }
     },
-    "outsideScopeCheckpoints": 211,
+    "outsideScopeCheckpoints": 219,
     "samples": [
-      {
-        "window": "epicgames_S44_ReloadDuosCashCup_NAE/S44_ReloadDuosCashCup_Event2Round1_NAE",
-        "date": "2026-12-16",
-        "region": "NAE",
-        "series": "cash-cup",
-        "status": "retryWaiting",
-        "nextPage": 2,
-        "totalPages": 100,
-        "retryAfter": "2026-12-17T01:14:40.111Z",
-        "errorCode": "OSIRION_TRANSIENT"
-      },
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
         "date": "2026-12-02",
@@ -222,7 +211,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 15,
+        "nextPage": 16,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -233,7 +222,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 14,
+        "nextPage": 15,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -244,7 +233,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 73,
+        "nextPage": 83,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -255,7 +244,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 28,
+        "nextPage": 29,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -266,7 +255,18 @@
         "region": "NAW",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 66,
+        "nextPage": 69,
+        "totalPages": 100,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event2Round1_NAE",
+        "date": "2026-12-15",
+        "region": "NAE",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 10,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -301,7 +301,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 37,
-    "waitedMs": 10763,
+    "waitedMs": 8616,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -311,7 +311,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-16T23:04:13.593Z",
+    "observedAt": "2026-12-17T03:32:05.377Z",
     "totalEvents": 1,
     "entries": [
       {
@@ -445,24 +445,24 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "61ca5124ec5026f124d0b084",
-      "measuredAt": "2026-12-16T23:04:51.063Z",
+      "runId": "f50d8b2c939ec0d6a5831216",
+      "measuredAt": "2026-12-17T03:32:51.115Z",
       "mode": "provider-scan",
       "pendingAtStart": 13,
-      "newCandidates": 3,
-      "observedCandidates": 16,
+      "newCandidates": 2,
+      "observedCandidates": 15,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 13,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 3,
+      "newPendingAfter": 2,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
       "newCandidatePublicationRate": 0,
-      "pendingAtEnd": 16,
+      "pendingAtEnd": 15,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
@@ -3434,46 +3434,200 @@
         "scannedPages": 30,
         "providerRequests": 37,
         "savedRecheck": null
+      },
+      {
+        "runId": "f50d8b2c939ec0d6a5831216",
+        "measuredAt": "2026-12-17T03:32:51.115Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 13,
+        "newCandidates": 2,
+        "observedCandidates": 15,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 13,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 2,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 15,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 37,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 104,
+        "pendingAtStart": 100,
         "newCandidates": 19,
-        "observedCandidates": 123,
+        "observedCandidates": 119,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 104,
+        "oldPendingAfter": 100,
         "oldOtherRemoved": 0,
-        "published": 3,
-        "newPublished": 3,
-        "newPendingAfter": 16,
+        "published": 2,
+        "newPublished": 2,
+        "newPendingAfter": 17,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 2.44,
-        "newCandidatePublicationRate": 15.79
+        "autoPublicationRate": 1.68,
+        "newCandidatePublicationRate": 10.53
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 275,
-        "newCandidates": 114,
-        "observedCandidates": 389,
+        "pendingAtStart": 285,
+        "newCandidates": 112,
+        "observedCandidates": 397,
         "oldPublished": 3,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 271,
+        "oldPendingAfter": 281,
         "oldOtherRemoved": 1,
         "published": 40,
         "newPublished": 37,
-        "newPendingAfter": 77,
+        "newPendingAfter": 75,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 1.09,
-        "autoPublicationRate": 10.28,
-        "newCandidatePublicationRate": 32.46
+        "autoResolutionRate": 1.05,
+        "autoPublicationRate": 10.08,
+        "newCandidatePublicationRate": 33.04
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "7cc5232accd3bc23635d345c",
+      "eventId": "S44_ReloadDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
+      "windowId": "S44_ReloadDuosCashCup_Event2Round1_NAW",
+      "region": "NAW",
+      "name": "Duos Reload Cash Cup",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "start": 1797386400000,
+      "end": 1797395400000,
+      "observedAt": 1797478371072,
+      "date": "2026-12-16",
+      "origin": "finished",
+      "rank": 462,
+      "points": 451,
+      "teamSize": 2,
+      "players": [
+        "ゆらぎ"
+      ],
+      "teammates": [
+        {
+          "epicId": "f64e2ec87d0444a2af49fa6bce95e9a0",
+          "name": "FT Curve"
+        }
+      ],
+      "matches": 11,
+      "kills": 71,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event2Round1_NAW"
+    },
+    {
+      "id": "388f1cdbecebfe7f9582bc11",
+      "eventId": "S44_ReloadZBDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_ME",
+      "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Duos ZB Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1797159600000,
+      "end": 1797168600000,
+      "observedAt": 1797478366819,
+      "date": "2026-12-13",
+      "origin": "finished",
+      "rank": 1450,
+      "points": 397,
+      "teamSize": 2,
+      "players": [
+        "merefishy"
+      ],
+      "teammates": [
+        {
+          "epicId": "f0ae1732e4374efc818c13b26df02fd1",
+          "name": "ごぼーさん"
+        }
+      ],
+      "matches": 12,
+      "kills": 58,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ME&round=S44_ReloadZBDuosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "4bd7153a1b24c66a26ba39b3",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_NAW",
+      "windowId": "S44_TriosCashCup_Event2Round1_NAW",
+      "region": "NAW",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "start": 1797300000000,
+      "end": 1797310800000,
+      "observedAt": 1797478364439,
+      "date": "2026-12-15",
+      "origin": "finished",
+      "rank": 902,
+      "points": 250,
+      "teamSize": 3,
+      "players": [
+        "furozon"
+      ],
+      "teammates": [
+        {
+          "epicId": "10b4aa5cc54e4cda9e0b58191872d83d",
+          "name": "僕の心はエゴロックǃ"
+        },
+        {
+          "epicId": "347261eb6af64e0994fa1f2ab958b53b",
+          "name": "FTW ばっふるがんばるぞー"
+        }
+      ],
+      "matches": 11,
+      "kills": 41,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAW&round=S44_TriosCashCup_Event2Round1_NAW"
+    },
+    {
+      "id": "fae16124c80834978f89e0cd",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_NAW",
+      "windowId": "S44_TriosCashCup_Event2Round1_NAW",
+      "region": "NAW",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "start": 1797300000000,
+      "end": 1797310800000,
+      "observedAt": 1797478364439,
+      "date": "2026-12-15",
+      "origin": "finished",
+      "rank": 985,
+      "points": 243,
+      "teamSize": 3,
+      "players": [
+        "Xero AsianReika7"
+      ],
+      "teammates": [
+        {
+          "epicId": "0bbf2fcd4fd04482a5de178e67d35bb9",
+          "name": "Rainingǃ"
+        },
+        {
+          "epicId": "287f1e1d0018404a95c1a7be47f8db9d",
+          "name": "ma 一輪車とめざえる"
+        }
+      ],
+      "matches": 11,
+      "kills": 31,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAW&round=S44_TriosCashCup_Event2Round1_NAW"
+    },
     {
       "id": "0d8f5cd02083f5d35abcfc00",
       "eventId": "S44_ReloadDuosCashCup",
@@ -9465,126 +9619,6 @@
       "kills": 32,
       "vrs": 1,
       "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
-    },
-    {
-      "id": "346bfec5cf919e34da03c481",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
-      "region": "OCE",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796713200000,
-      "end": 1796722200000,
-      "observedAt": 1796815564948,
-      "date": "2026-12-08",
-      "origin": "finished",
-      "rank": 1567,
-      "points": 278,
-      "teamSize": 2,
-      "players": [
-        "78123819"
-      ],
-      "teammates": [
-        {
-          "epicId": "21b65e934cae4beb956cda9a1ecd2630",
-          "name": "うどんんんｎ"
-        }
-      ],
-      "matches": 6,
-      "kills": 20,
-      "vrs": 1,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
-    },
-    {
-      "id": "133eda13712ccea4a1a6dd33",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
-      "region": "NAW",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796781600000,
-      "end": 1796790600000,
-      "observedAt": 1796815541744,
-      "date": "2026-12-09",
-      "origin": "finished",
-      "rank": 1990,
-      "points": 366,
-      "teamSize": 2,
-      "players": [
-        "AUR shxrk 無"
-      ],
-      "teammates": [
-        {
-          "epicId": "ff5aee7db6e84aed8ef98b408fbbffdb",
-          "name": "SE ICE BREAK"
-        }
-      ],
-      "matches": 12,
-      "kills": 66,
-      "vrs": 2,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
-    },
-    {
-      "id": "34a52baaa4f7a75bb2e8cfbd",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
-      "region": "NAW",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796781600000,
-      "end": 1796790600000,
-      "observedAt": 1796815540511,
-      "date": "2026-12-09",
-      "origin": "finished",
-      "rank": 1841,
-      "points": 373,
-      "teamSize": 2,
-      "players": [
-        "むぎǃǃ"
-      ],
-      "teammates": [
-        {
-          "epicId": "1217d42cdac44701ac84193872b04c29",
-          "name": "へんなじょうじ"
-        }
-      ],
-      "matches": 12,
-      "kills": 39,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
-    },
-    {
-      "id": "61842da8b8710760339e6183",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_NAW",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_NAW",
-      "region": "NAW",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796781600000,
-      "end": 1796790600000,
-      "observedAt": 1796815536798,
-      "date": "2026-12-09",
-      "origin": "finished",
-      "rank": 1556,
-      "points": 385,
-      "teamSize": 2,
-      "players": [
-        "ぴぺ"
-      ],
-      "teammates": [
-        {
-          "epicId": "3a96f6fa732e43f3aec7f1ebb365c466",
-          "name": "Alpha amyǃ"
-        }
-      ],
-      "matches": 12,
-      "kills": 46,
-      "vrs": 2,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
     }
   ]
 }
