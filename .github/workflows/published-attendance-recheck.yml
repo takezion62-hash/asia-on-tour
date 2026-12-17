@@ -23,7 +23,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: aot-provider-history-main
+  # Preparing data must not race direct main writers. Read-only previews stay independent.
+  group: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.preview_only)) && 'aot-provider-results-main' || format('aot-attendance-preview-{0}', github.ref) }}
+  queue: max
   cancel-in-progress: false
 jobs:
   preview:
