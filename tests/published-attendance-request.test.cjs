@@ -55,3 +55,17 @@ test('correction regeneration is bounded and replays only trusted main descendan
  assert.ok(p.includes('no branch published'));
  assert.doesNotMatch(p,/\bgit push\b/);
 });
+
+test('attendance preparation shares the non-cancelling main writer queue while previews remain independent',()=>{
+ const read=name=>fs.readFileSync(path.join(__dirname,'../.github/workflows',name),'utf8');
+ const w=read('published-attendance-recheck.yml');
+ const block=w.slice(w.indexOf('\nconcurrency:'),w.indexOf('\njobs:'));
+ assert.ok(block.includes("github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.preview_only)"));
+ assert.ok(block.includes("&& 'aot-provider-results-main' || format('aot-attendance-preview-{0}', github.ref)"));
+ assert.match(block,/\n  queue: max\n/);
+ assert.match(block,/\n  cancel-in-progress: false/);
+ for(const name of ['auto-sync.yml','history-sync.yml','participation-sync.yml','build-season-data.yml','calendar-history.yml']){
+  const writer=read(name);
+  assert.match(writer,/group: aot-provider-results-main\s+queue: max\s+cancel-in-progress: false/,name);
+ }
+});
