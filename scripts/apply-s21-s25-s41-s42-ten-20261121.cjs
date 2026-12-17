@@ -12,6 +12,32 @@ const ROOT=path.resolve(__dirname,'..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(ROOT,p),'utf8'));
 const write=(p,o)=>fs.writeFileSync(path.join(ROOT,p),JSON.stringify(o,null,2)+'\n');
 const must=(v,msg)=>{if(!v)throw Error('PUBLISH_1970_1979 '+msg)};
+
+// Only exclude the exact, independently identified S42 EU Event 1 qualifier.
+// The same final, unknown windows, or contradictory round labels remain collisions.
+function distinctVerifiedQualifier(r,x){
+ if(x.seasonId!=='S42'||x.region!=='EU'||x.date!=='2026-09-20'||
+  x.eventId!=='S42_MobileVictoryCup_ReloadminiV'||
+  x.windowId!=='S42_MobileVictoryCup_Event1_Round2_EU'||
+  x.round!=='Event 1 · Round 2 / 賞金決勝'||
+  r.seasonId!==x.seasonId||r.date!==x.date||r.region!==x.region||
+  r.tournamentId!==x.tournamentId||r.event!==x.event||
+  r.verified!==true||r.kind!=='予選'||r.prize!==0||
+  !['Event 1 · Round 1 / 予選','Event 1 · Round 1 / 予選突破'].includes(r.round))return false;
+ const qualifier='S42_MobileVictoryCup_Event1_Round1_EU';
+ return r.source==='https://www.fortnite.com/competitive/events/'+x.eventId+'/?region=EU&round='+qualifier||
+  r.source==='https://fortnitetracker.com/events/epicgames_'+x.eventId+'_EU?window='+qualifier;
+}
+function overlapsPublished(r,x,aliases){
+ if(r.id===x.id)return true;
+ if(r.date!==x.date||r.region!==x.region||
+  !(r.tournamentId===x.tournamentId||r.source===x.source))return false;
+ if(distinctVerifiedQualifier(r,x))return false;
+ const id=V.epicId(x.profileUrl);
+ return r.rank===x.rank||(r.players||[r.player]).some(y=>(aliases.get(y)||y)===x.name)||
+  (r.profiles||[]).some(y=>id&&V.epicId(y.url)===id)||(id&&V.epicId(r.profileUrl)===id);
+}
+
 function apply({dryRun=false}={}){
  must(V.validateProof()===true,'screen/rule proof absent');
  const rows=readResults(ROOT).rows,players=read('players.json'),catalog=read('tournaments.json'),
@@ -68,11 +94,7 @@ function apply({dryRun=false}={}){
    known.add(x.name);aliases.set(x.name,x.name);newPlayers.push(x.name);
   }
   owners.set(id,x.name);
-  const collisions=rows.filter(r=>r.id===x.id||
-   (r.date===x.date&&r.region===x.region&&
-    (r.tournamentId===x.tournamentId||r.source===x.source)&&
-    (r.rank===x.rank||(r.players||[r.player]).some(y=>(aliases.get(y)||y)===x.name)||
-     (r.profiles||[]).some(y=>V.epicId(y.url)===id)||V.epicId(r.profileUrl)===id)));
+  const collisions=rows.filter(r=>overlapsPublished(r,x,aliases));
   must(collisions.length<=1,'overlap of multiple existing records '+x.id);
   if(collisions.length){
    const prior=collisions[0],a=ledger.entries.filter(v=>v.recordId===prior.id);
@@ -124,4 +146,4 @@ if(require.main===module)try{
  must(a.length===0||(a.length===1&&a[0]==='--dry-run'),'Usage: [--dry-run]');
  apply({dryRun:a.includes('--dry-run')});
 }catch(e){console.error(e.stack);process.exitCode=1}
-module.exports={apply};
+module.exports={apply,overlapsPublished,distinctVerifiedQualifier};
