@@ -20,8 +20,10 @@ for(const month of new Set(Object.values(db.reviews).flatMap(q=>q.proposals.map(
  const file='calendar-history/'+month+'.json';
  if(fs.existsSync(path.join(root,file)))db.calendar[month]=read(file).sessions||[];
 }
-const plan=planDuplicates(db);
-console.log('AOT_EXACT_DUPLICATES '+JSON.stringify({apply,resolved:plan.resolved.map(x=>({id:x.id,existingId:x.existingId,prize:x.evidence.prize})),held:plan.held}));
+const initial=planDuplicates(db);
+const targeted=require('./resolve-issue396-candidates.cjs').planIssue396({...db,...initial.next});
+const plan={resolved:[...initial.resolved,...targeted.resolved],held:[...initial.held,...targeted.held],next:targeted.next};
+console.log('AOT_EXACT_DUPLICATES '+JSON.stringify({apply,resolved:plan.resolved.map(x=>({id:x.id,existingId:x.existingId,prize:x.evidence?.prize,decision:x.decision})),held:plan.held}));
 if(apply&&plan.resolved.length){
  // Existing reviewed ledger is the authoritative tombstone used by the
  // scanner and concurrent safe merge. Never remove the saved scan evidence.
