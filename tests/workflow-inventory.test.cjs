@@ -211,7 +211,10 @@ test('published attendance recheck is a reusable offline preview with explicitly
  const prepare=workflow.slice(workflow.indexOf('  prepare:\n'));
  assert.ok(preview.length>0&&prepare.length>0);
  assert.match(workflow,/^permissions:\s*\n  contents: read/m);
- assert.match(workflow,/group: aot-provider-history-main/);
+ const group=read('auto-sync.yml').match(/^\s*group: (\S+)/m)?.[1];
+ assert.equal(group,'aot-provider-results-main');
+ assert.ok(workflow.includes("group: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.preview_only)) && '"+group+"' || format('aot-attendance-preview-{0}', github.ref) }}"));
+ assert.match(workflow,/^  queue: max$/m);
  assert.match(workflow,/cancel-in-progress: false/);
  assert.match(workflow,/preview_only:[\s\S]*?default: true/);
  assert.doesNotMatch(workflow,/^  schedule:/m);
