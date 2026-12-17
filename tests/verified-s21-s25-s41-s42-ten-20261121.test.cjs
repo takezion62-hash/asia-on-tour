@@ -86,3 +86,26 @@ test('historical publisher is replay safe, all or none and dry run never writes 
  assert.ok([0,10].includes(rows.filter(r=>ids.has(r.id)).length));
  assert.equal(new Set(rows.map(x=>x.id)).size,rows.length);
 });
+
+test('S42 EU Event 1 qualifier is not a duplicate of a verified final',()=>{
+ const {overlapsPublished}=require('../scripts/apply-s21-s25-s41-s42-ten-20261121.cjs');
+ const rows=readResults(ROOT).rows;
+ for(const [rank,qid] of [[17,'auto-s42-180eb06834d0'],[42,'auto-s42-1cba754914b1'],[47,'auto-s42-5a27e1cda7cd']]){
+  const x=V.DOC.batch.entries.find(z=>z.seasonId==='S42'&&z.rank===rank);
+  const q=rows.find(r=>r.id===qid);
+  assert.ok(q,'original qualifier '+qid);
+  const aliases=new Map([[x.name,x.name],[x.rawName,x.name]]);
+  assert.equal(overlapsPublished(q,x,aliases),false);
+  assert.equal(overlapsPublished(V.project(x),x,aliases),true);
+  assert.equal(overlapsPublished({...V.project(x),id:'different-id'},x,aliases),true);
+  for(const changed of [
+   {...q,source:x.source},
+   {...q,source:'https://example.org/'},
+   {...q,round:'Event 1 · Round 2 / 賞金決勝'},
+   {...q,verified:false},
+   {...q,prize:50},
+   {...q,kind:'賞金決勝'},
+   {...q,id:x.id}
+  ])assert.equal(overlapsPublished(changed,x,aliases),true);
+ }
+});
