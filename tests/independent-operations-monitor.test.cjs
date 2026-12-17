@@ -61,3 +61,20 @@ test('history telemetry degradation is reported independently of successful data
  }
  assert.ok(Number.isNaN(jst('2026-12-04 21:49 JST arbitrary')));
 });
+
+test('actual ledger timestamp formats preserve partial status and reject invalid dates',()=>{
+ const samples=[
+ ['operations','2026-12-17 19:10:42 JST','2026-12-17 19:11:03.936 JST（保存直前）'],
+ ['scout','2026-12-17 15:44:12 JST','2026-12-17 15:44:30 JST（保存直前）'],
+ ['research','2026-12-16 18:07:37 JST（実行時刻）','2026-12-16 18:07:56 JST'],
+ ['quality','2026-12-16 21:03:17 JST（開始時刻）','2026/12/16 21:03:47 JST（保存直前）'],
+ ['integration','2026-12-17 18:07:25.824 JST','2026-12-17 18:07:48.035 JST（保存直前）']
+ ];
+ const observed=Date.parse('2026-12-17T10:12:37Z');
+ const rows=samples.map(([role,start,end])=>row(role,'PARTIAL',start,end));
+ assert.deepEqual(heartbeat(rows,observed).map(r=>r.code),Array(5).fill('partial'));
+ assert.equal(jst(samples[0][2]),Date.parse('2026-12-17T10:11:03.936Z'));
+ assert.equal(jst('2026-12-06 21:55:22 JST（維持）'),Date.parse('2026-12-06T12:55:22Z'));
+ for(const invalid of ['2026-02-30 12:00 JST','2026-12-17 24:00 JST','2026/12-17 12:00 JST','2026-12-17 12:00 JST（任意）'])assert.ok(Number.isNaN(jst(invalid)));
+ assert.equal(heartbeat([row('operations','RUNNING','2026-12-17 16:00:00.123 JST')],observed)[0].code,'unfinished');
+});
