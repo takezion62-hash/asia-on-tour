@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-17T05:54:24.865Z",
+  "checkedAt": "2026-12-17T12:11:18.914Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -9,18 +9,18 @@
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 861,
+  "linkedPlayers": 864,
   "trackedWindows": 129,
-  "found": 13,
+  "found": 17,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 30,
-  "completedWindows": 82,
+  "completedWindows": 83,
   "identityConflicts": 3,
-  "alreadyRegistered": 200,
-  "autoApprovedTotal": 5062,
+  "alreadyRegistered": 203,
+  "autoApprovedTotal": 5114,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 13,
+  "manualReviewCandidates": 17,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
@@ -31,29 +31,29 @@
   "malformedFailures": 0,
   "skippedLeaderboards": [],
   "reviewOnlyWindows": 129,
-  "reviewOnlyCandidates": 11,
+  "reviewOnlyCandidates": 15,
   "unmappedEvents": 1,
   "unmappedEventIds": [
     "S44_MobileTestCup"
   ],
-  "message": "公式ラウンド・賞金・進出条件を再確認して掲載。残り確認待ち13件。",
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち17件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 16,
-    "reconciledAt": "2026-12-17T05:54:30.963Z"
+    "keptPending": 17,
+    "reconciledAt": "2026-12-17T12:12:19.579Z"
   },
   "coverage": {
     "total": 129,
-    "completed": 82,
+    "completed": 83,
     "notStarted": 30,
-    "partial": 11,
+    "partial": 10,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 47,
+    "remaining": 46,
     "retryCount": 6,
-    "completionPercent": 63.6,
+    "completionPercent": 64.3,
     "byRegion": {
       "EU": {
         "total": 26,
@@ -72,8 +72,8 @@
       },
       "BR": {
         "total": 21,
-        "completed": 11,
-        "pending": 10
+        "completed": 12,
+        "pending": 9
       },
       "NAC": {
         "total": 6,
@@ -94,8 +94,8 @@
     "byYear": {
       "2026": {
         "total": 129,
-        "completed": 82,
-        "pending": 47
+        "completed": 83,
+        "pending": 46
       }
     },
     "bySeason": {
@@ -106,8 +106,8 @@
       },
       "S44": {
         "total": 100,
-        "completed": 59,
-        "pending": 41
+        "completed": 60,
+        "pending": 40
       }
     },
     "bySeries": {
@@ -123,8 +123,8 @@
       },
       "cash-cup": {
         "total": 38,
-        "completed": 22,
-        "pending": 16
+        "completed": 23,
+        "pending": 15
       },
       "skin-cup": {
         "total": 54,
@@ -206,7 +206,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 17,
+        "nextPage": 18,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -217,18 +217,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 16,
-        "totalPages": 100,
-        "retryAfter": null,
-        "errorCode": null
-      },
-      {
-        "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
-        "date": "2026-12-14",
-        "region": "BR",
-        "series": "cash-cup",
-        "status": "partial",
-        "nextPage": 93,
+        "nextPage": 17,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -239,7 +228,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 32,
+        "nextPage": 38,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -250,7 +239,7 @@
         "region": "NAW",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 79,
+        "nextPage": 89,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -261,8 +250,19 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 11,
+        "nextPage": 12,
         "totalPages": 100,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
+        "date": "2026-12-15",
+        "region": "NAW",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 12,
+        "totalPages": 59,
         "retryAfter": null,
         "errorCode": null
       }
@@ -296,7 +296,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 37,
-    "waitedMs": 8231,
+    "waitedMs": 6695,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -306,7 +306,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-17T05:53:45.961Z",
+    "observedAt": "2026-12-17T12:10:40.136Z",
     "totalEvents": 1,
     "entries": [
       {
@@ -440,24 +440,24 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "acfc8bebc0e97d025fcd410e",
-      "measuredAt": "2026-12-17T05:54:24.865Z",
+      "runId": "fd8a2b1768148ee42d2643d3",
+      "measuredAt": "2026-12-17T12:11:18.914Z",
       "mode": "provider-scan",
-      "pendingAtStart": 15,
-      "newCandidates": 1,
-      "observedCandidates": 16,
+      "pendingAtStart": 13,
+      "newCandidates": 4,
+      "observedCandidates": 17,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
-      "oldPendingAfter": 15,
+      "oldPendingAfter": 13,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 1,
+      "newPendingAfter": 4,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
       "newCandidatePublicationRate": 0,
-      "pendingAtEnd": 16,
+      "pendingAtEnd": 17,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
@@ -3481,6 +3481,32 @@
         "scannedPages": 30,
         "providerRequests": 37,
         "savedRecheck": null
+      },
+      {
+        "runId": "fd8a2b1768148ee42d2643d3",
+        "measuredAt": "2026-12-17T12:11:18.914Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 13,
+        "newCandidates": 4,
+        "observedCandidates": 17,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 13,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 4,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 17,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 37,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3503,24 +3529,54 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 298,
+        "pendingAtStart": 309,
         "newCandidates": 107,
-        "observedCandidates": 405,
+        "observedCandidates": 416,
         "oldPublished": 3,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 294,
+        "oldPendingAfter": 305,
         "oldOtherRemoved": 1,
         "published": 35,
         "newPublished": 32,
         "newPendingAfter": 75,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 1.01,
-        "autoPublicationRate": 8.64,
+        "autoResolutionRate": 0.97,
+        "autoPublicationRate": 8.41,
         "newCandidatePublicationRate": 29.91
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "739f16fb724f67d59aa14b37",
+      "eventId": "S44_ReloadZBDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_NAW",
+      "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_NAW",
+      "region": "NAW",
+      "name": "Duos ZB Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1797199200000,
+      "end": 1797208200000,
+      "observedAt": 1797509457956,
+      "date": "2026-12-14",
+      "origin": "finished",
+      "rank": 8508,
+      "points": 141,
+      "teamSize": 2,
+      "players": [
+        "poteking_777"
+      ],
+      "teammates": [
+        {
+          "epicId": "ec1180ae306747da95cd4ae2b0b6add5",
+          "name": "batoking_777"
+        }
+      ],
+      "matches": 4,
+      "kills": 18,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=NAW&round=S44_ReloadZBDuosCashCup_Event1Round1_NAW"
+    },
     {
       "id": "ae0f65583b1b589484a78bb8",
       "eventId": "S44_ReloadDuosCashCup",
@@ -9610,36 +9666,6 @@
       "kills": 39,
       "vrs": 2,
       "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
-    },
-    {
-      "id": "2320f79c8eea498a5defedf2",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_ME",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_ME",
-      "region": "ME",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796742000000,
-      "end": 1796751000000,
-      "observedAt": 1796815570402,
-      "date": "2026-12-09",
-      "origin": "finished",
-      "rank": 2322,
-      "points": 357,
-      "teamSize": 2,
-      "players": [
-        "IGNUM-S Ref"
-      ],
-      "teammates": [
-        {
-          "epicId": "dc0f4790a6b84889b5128f965c9644e2",
-          "name": "でーもんりぜりーǃ"
-        }
-      ],
-      "matches": 11,
-      "kills": 21,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=ME&round=S44_ReloadDuosCashCup_Event1Round1_ME"
     }
   ]
 }
