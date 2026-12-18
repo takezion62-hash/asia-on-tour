@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-12-18T16:10:34.798Z",
-  "total": 37,
+  "sourceCheckedAt": "2026-12-18T19:23:51.199Z",
+  "total": 40,
   "alreadyResolved": 0,
   "byYear": [
     {
@@ -10,13 +10,13 @@
     },
     {
       "name": "2026",
-      "count": 29
+      "count": 32
     }
   ],
   "byRegion": [
     {
       "name": "ME",
-      "count": 12
+      "count": 14
     },
     {
       "name": "NAC",
@@ -32,10 +32,14 @@
     },
     {
       "name": "OCE",
-      "count": 5
+      "count": 6
     }
   ],
   "byTournament": [
+    {
+      "name": "Chani Mobile Cup / ME / 2026",
+      "count": 1
+    },
     {
       "name": "Console Solo Victory Cup (ZB) / ME / 2026",
       "count": 8
@@ -43,6 +47,14 @@
     {
       "name": "Console Zero Build Solo Victory Cup / NAW / 2026",
       "count": 7
+    },
+    {
+      "name": "Duos Reload Cash Cup / ME / 2026",
+      "count": 1
+    },
+    {
+      "name": "Duos ZB Reload Cash Cup / OCE / 2026",
+      "count": 1
     },
     {
       "name": "Kung Fu Panda Cup Zero Build / NAE / 2026",
@@ -96,11 +108,11 @@
     },
     {
       "name": "partial-scan",
-      "count": 15
+      "count": 16
     },
     {
       "name": "rules-review",
-      "count": 12
+      "count": 14
     }
   ],
   "queue": [
@@ -831,6 +843,72 @@
       "rewardState": "source-amount-present-not-verified-by-triage"
     },
     {
+      "id": "auto-s44-e8c9448b92cd",
+      "origin": "recent",
+      "date": "2026-12-18",
+      "year": "2026",
+      "region": "ME",
+      "tournamentId": "ch8s1-chani-mobile-cup",
+      "event": "Chani Mobile Cup",
+      "round": "単一開催枠 / 参加確認",
+      "player": "Hazy",
+      "kind": "参加確認",
+      "rank": 17,
+      "points": 345,
+      "kills": 55,
+      "vrs": 3,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S44_ChaniCup_Mobile/?region=ME&round=S44_ChaniCup_Mobile_ME",
+      "status": "rules-review",
+      "action": "公式規則・賞金・突破・スキン条件を個別確認",
+      "reason": "公式試合数上限と一致しません",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": true,
+        "observedPartial": false,
+        "seenPages": 1,
+        "totalPages": 44,
+        "sourceKey": "epicgames_S44_ChaniCup_Mobile_ME/S44_ChaniCup_Mobile_ME",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s44-5f40f1ea83aa",
+      "origin": "recent",
+      "date": "2026-12-18",
+      "year": "2026",
+      "region": "OCE",
+      "tournamentId": "ch8s1-reload-zero-build-duos-cash-cup",
+      "event": "Duos ZB Reload Cash Cup",
+      "round": "Event 1 · Round 2 / 参加確認",
+      "player": "bigsky / miru",
+      "kind": "参加確認",
+      "rank": 2,
+      "points": 330,
+      "kills": 20,
+      "vrs": 2,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=OCE&round=S44_ReloadZBDuosCashCup_Event1Round2_OCE",
+      "status": "rules-review",
+      "action": "公式規則・賞金・突破・スキン条件を個別確認",
+      "reason": "公式カレンダーの開始・終了時刻が不一致",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": true,
+        "observedPartial": false,
+        "seenPages": 1,
+        "totalPages": 1,
+        "sourceKey": "epicgames_S44_ReloadZBDuosCashCup_OCE/S44_ReloadZBDuosCashCup_Event1Round2_OCE",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
       "id": "auto-s30-50c407333f7a",
       "origin": "history",
       "date": "2024-07-30",
@@ -1324,6 +1402,39 @@
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s44-c553bc9af1d6",
+      "origin": "recent",
+      "date": "2026-12-16",
+      "year": "2026",
+      "region": "ME",
+      "tournamentId": "ch8s1-reload-duos-cash-cup",
+      "event": "Duos Reload Cash Cup",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "player": "あおねこ / さんげん",
+      "kind": "参加確認",
+      "rank": 390,
+      "points": 447,
+      "kills": 83,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=ME&round=S44_ReloadDuosCashCup_Event2Round1_ME",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "終了4時間後の完全順位表または通過境界が未確認",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 4,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S44_ReloadDuosCashCup_ME/S44_ReloadDuosCashCup_Event2Round1_ME",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
     }
   ],
   "policy": "read-only queue; awards require existing official rule-backed validators and identity/collision proof"
