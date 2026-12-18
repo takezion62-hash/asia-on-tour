@@ -35,7 +35,9 @@ test('S44 schedule is a separate source-backed current snapshot and preserves re
 test('every session has an official URL, allowed overseas or explicitly scoped ASIA reference region and non-region-locked tournament',()=>{
  for(const x of data.sessions){
   assert.ok(['S43','S44'].includes(x.seasonId),x.id);
-  const reference=x.seasonId==='S44'&&Object.hasOwn(newS44Events,x.eventId)&&x.region==='ASIA';
+  const chani=x.series==='skin-cup'&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile'].includes(x.eventId);
+  const reference=x.seasonId==='S44'&&(Object.hasOwn(newS44Events,x.eventId)||chani)&&x.region==='ASIA';
+  if(chani)assert.notEqual(x.region,'NAC',x.id);
   assert.ok(reference||(x.seasonId==='S44'?[...regions,'NAE']:regions).includes(x.region),x.id);
   if(['pr-cup','arenas-circuit'].includes(x.series)){
    assert.ok(x.seasonId==='S44'&&Object.hasOwn(newS44Events,x.eventId)&&newS44Events[x.eventId].series===x.series,x.id);

@@ -725,13 +725,15 @@
       if(upcoming.some(date=>date.startsWith(today)))return today;
       return byMonth.has(today)?today:upcoming[0]?.slice(0,7)||latestDate.slice(0,7)||today;
     }
+    const calendarRegions=[...regions,'ASIA'];
+    const isChaniCalendar=e=>e?.series==='skin-cup'&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile'].includes(e.eventId);
     const calendarDefaultFilters=()=>({month:calendarDefaultMonth(),date:'',region:'all',series:'all',mode:'all',stage:'all',scope:'all'});
     let calendarBrowse={month:'',date:'',region:'all',series:'all',mode:'all',stage:'all',scope:'all'};
     function sanitizeCalendarFilters(value={}){
       const f=calendarDefaultFilters();
       if(typeof value.month==='string'&&/^(20\d{2}|2100)-(0[1-9]|1[0-2])$/.test(value.month))f.month=value.month;
       if(validCalendarDate(value.date)&&value.date.startsWith(f.month+'-'))f.date=value.date;
-      if(regions.includes(value.region))f.region=value.region;
+      if(calendarRegions.includes(value.region))f.region=value.region;
       for(const axis of ['series','mode'])
         if(tournamentAxes.find(item=>item.key===axis)?.options.some(option=>option.id===value[axis])||(axis==='series'&&value[axis]==='ranked-cup'))f[axis]=value[axis];
       if(value.stage==='単一ラウンド'||(value.stage&&value.stage!=='all'&&tournamentViewStageOptions().some(o=>o.id===value.stage)))f.stage=value.stage;
@@ -855,7 +857,7 @@
         const historic=e.historic;
         if(!historic&&e.seasonId!==siteData.schedule.seasonId)return false;
         const cateCosmeticCup=e.series==='skin-cup'&&['S44_ChampionCateMeowdyFNCSCup','S44_ChampionCateMeowdyFNCSCup_ZB','S44_ChampionCateMeowdyFNCSCup_Mobile'].includes(e.eventId);
-        if(!regions.includes(e.region)||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
+        if(!(regions.includes(e.region)||(e.region==='ASIA'&&isChaniCalendar(e)))||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
         if((filters.region!=='all'&&e.region!==filters.region)
           ||(filters.series!=='all'&&e.series!==filters.series)
           ||(filters.mode!=='all'&&e.mode!==filters.mode)
@@ -936,7 +938,7 @@
     function calendarArtMarkup(id,detail=false,sourceLink=null){
       if(!calendarArtAllowed(id)){
         // Link to the official page rather than embedding third-party likeness artwork.
-        if(detail&&['S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile','S44_KungFuPandaCup','S44_KungFuPandaCup_ZB','S44_KungFuPandaCup_Mobile'].includes(id))
+        if(detail&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile','S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile','S44_KungFuPandaCup','S44_KungFuPandaCup_ZB','S44_KungFuPandaCup_Mobile'].includes(id))
           return '<p class="calendar-art-credit">公式ポスター：<a href="'+escape(sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/'))+'" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
         return '';
       }
@@ -1013,9 +1015,9 @@
       const list=root.querySelector('.calendar-event-list');
       if(entries.length&&list.querySelector('.calendar-empty'))list.querySelector('.calendar-empty').remove();
       const cards=entries.map(e=>{
-        const historic=!!e.historic,status=historic?'開催履歴':Date.now()<Date.parse(e.startUtc)?'開催予定':'開始時刻経過';
+        const historic=!!e.historic,now=Date.now(),status=isChaniCalendar(e)&&Number.isFinite(Date.parse(e.endUtc))?(now<Date.parse(e.startUtc)?'開催予定':now<Date.parse(e.endUtc)?'開催中':'終了'):historic?'開催履歴':now<Date.parse(e.startUtc)?'開催予定':'開始時刻経過';
         const link=safeUrl(e.url),time=typeof e.timeJst==='string'?e.timeJst:'—';
-        const timeLabel=e.timeConfirmed===false?'開始時刻未確認':'日本時間 '+time+' 開始';
+        const timeLabel=e.timeConfirmed===false?'開始時刻未確認':isChaniCalendar(e)&&Number.isFinite(Date.parse(e.endUtc))?'日本時間 '+time+'〜'+new Date(Date.parse(e.endUtc)+9*3600000).toISOString().slice(11,16):'日本時間 '+time+' 開始';
         const linkLabel=e.evidenceType==='verified-result-date'?'大会結果・出典 ↗':'Epic大会ページ ↗';
         const artId=calendarArtId(e),sameOfficial=calendarSameOfficialEvent(artId,link);
         const art=calendarArtMarkup(artId,true,sameOfficial?link:null);
@@ -1058,7 +1060,7 @@
       const today=calendarTokyoToday();
       const historyDates=calendarUpcomingSessions({...filters,scope:'scheduled'}).map(x=>x.dateJst);
       const dates=[...new Set([...byDay.keys(),...historyDates])].sort();
-      const nextScheduled=siteData.schedule.sessions.filter(e=>e.dateJst>=today&&e.dateJst.startsWith(filters.month+'-')&&(!regions.includes(filters.region)||e.region===filters.region)).map(e=>e.dateJst).sort()[0];
+      const nextScheduled=siteData.schedule.sessions.filter(e=>e.dateJst>=today&&e.dateJst.startsWith(filters.month+'-')&&(!calendarRegions.includes(filters.region)||e.region===filters.region)).map(e=>e.dateJst).sort()[0];
       filters.date=(validCalendarDate(filters.date)&&filters.date.startsWith(filters.month+'-'))?filters.date:(nextScheduled||dates.at(-1)||((today.startsWith(filters.month+'-'))?today:filters.month+'-01'));
       calendarBrowse={...filters};
       if(currentView.page==='calendar')currentView.calendar={...filters};
@@ -1072,7 +1074,7 @@
         if(n<1||n>lastDay){cells.push('<div class="calendar-cell is-outside" aria-hidden="true"></div>');continue}
         const date=filters.month+'-'+String(n).padStart(2,'0');
         const items=byDay.get(date)||[];
-        const dayRegions=regions.filter(region=>items.some(item=>item.region===region));
+        const dayRegions=calendarRegions.filter(region=>items.some(item=>item.region===region));
         const classes='calendar-day'+(date===filters.date?' is-selected':'')+(date===today?' is-today':'')+(!items.length?' is-empty':'');
         cells.push('<div class="calendar-cell"><button type="button" class="'+classes+'" data-calendar-day="'+date+'" aria-pressed="'+(date===filters.date)+'"'
           +(date===today?' aria-current="date"':'')+' aria-label="'+escape(date+'、掲載'+items.length+'開催枠')+'"><span class="calendar-day-number">'+n+'</span>'
@@ -1083,7 +1085,7 @@
       const seriesAxis=tournamentAxes.find(axis=>axis.key==='series');
       const modeAxis=tournamentAxes.find(axis=>axis.key==='mode');
       const filterMarkup=[
-        calendarSelectMarkup('開催地域','region',[{id:'all',label:'全地域'},...regions.map(id=>({id,label:id}))],filters.region),
+        calendarSelectMarkup('開催地域','region',[{id:'all',label:'全地域'},...calendarRegions.map(id=>({id,label:id}))],filters.region),
         calendarSelectMarkup('大会シリーズ','series',[{id:'all',label:'全シリーズ'},...(seriesAxis?.options||[])],filters.series),
         calendarSelectMarkup('ゲーム形式','mode',[{id:'all',label:'全形式'},...(modeAxis?.options||[])],filters.mode),
         calendarSelectMarkup('ラウンド区分','stage',[{id:'all',label:'全区分'},...tournamentViewStageOptions()],filters.stage)
