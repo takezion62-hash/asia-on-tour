@@ -269,6 +269,10 @@ test('S44 rules display all registered cards including PR Cups and Arenas Circui
  const perf=cards.filter({has:page.locator('h3',{hasText:'Fortnite Performance Evaluation'})});
  await expect(perf).toHaveCount(1);
  await page.locator('#source-rule-region').selectOption('NAE');
+ // Changing the region resets pagination; expand before checking every S44 card.
+ await expect(cards).toHaveCount(12);
+ await page.locator('#source-rule-more').click();
+ await expect(cards).toHaveCount(ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length);
  await expect(arena).toContainText('USD 2,500');
  await expect(perf).toContainText('上位33');
  await expect(perf).toContainText('個人 USD 400');
@@ -281,6 +285,10 @@ test('S44 rules display all registered cards including PR Cups and Arenas Circui
  await expect(mobile).toContainText('上位150');
  await expect(mobile).toContainText('20pt');
  await page.locator('#source-rule-region').selectOption('NAC');
+ // Changing the region resets pagination; expand before checking every S44 card.
+ await expect(cards).toHaveCount(12);
+ await page.locator('#source-rule-more').click();
+ await expect(cards).toHaveCount(ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length);
  await expect(arena).not.toContainText('USD 2,500');
  await expect(perf).toContainText('NAC：対象外または未確認');
  await expect(cate).toContainText('NAC：対象外または未確認');
