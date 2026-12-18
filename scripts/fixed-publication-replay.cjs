@@ -11,7 +11,7 @@ const SPECS=Object.freeze(Object.fromEntries([
  ['mobile-oce-naw-ten-20261121','d9dbc73ea3fc98d3e9672abba96107609aa6c7d1',10,'MOBILE_OCE_NAW_TEN','existing'],
  ['mobile-extra-ten-20261121','51dfa50f8103fefa3e14abc0c1d8a0a09f5e2640',10,'MOBILE_EXTRA_TEN','existing'],
  ['mobile-series-nine-20261121','90fc77b168a7e9af8d06010dd2c231a69a811f5b',9,'MOBILE_SERIES_NINE','existing'],
- ['s21-s25-s41-s42-ten-20261121','f88220db6b57c88ef2a7f75b5955dccd78f0f3fc',10,'OWNER_TEN_1970_1979','existing'],
+ ['s21-s25-s41-s42-ten-20261121','890da156f633fd4b3833c2924ab28c15ef166d56',10,'OWNER_TEN_1970_1979','existing'],
  ['s21-s22-s35-s36-s37-ten-20261121','a78820ece7ada0f5b289b359ae2bf5284896ed3c',10,'HISTORICAL_TEN_PUBLISHED','existing'],
  ['s30-oce-s37-naw-ten-20261120','c5d4154da323834b1c4cd875814b345bd1f79a1b',10,'OCE_ZB_NAW_PS_TEN','existing'],
  ['s30-eu-zb-solo-eight-20261119','d125714cadae6da42f8565a013cd9464fe6fec82',8,'S30_EU_ZB_SOLO_EIGHT','alreadyPublished'],
