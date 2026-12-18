@@ -726,7 +726,7 @@
       return byMonth.has(today)?today:upcoming[0]?.slice(0,7)||latestDate.slice(0,7)||today;
     }
     const calendarRegions=[...regions,'ASIA'];
-    const isChaniCalendar=e=>e?.series==='skin-cup'&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile'].includes(e.eventId);
+    const isTimedSkinCalendar=e=>e?.series==='skin-cup'&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile','S44_SantaPeterCup','S44_SantaPeterCup_ZB','S44_SantaPeterCup_Mobile'].includes(e.eventId);
     const calendarDefaultFilters=()=>({month:calendarDefaultMonth(),date:'',region:'all',series:'all',mode:'all',stage:'all',scope:'all'});
     let calendarBrowse={month:'',date:'',region:'all',series:'all',mode:'all',stage:'all',scope:'all'};
     function sanitizeCalendarFilters(value={}){
@@ -857,7 +857,7 @@
         const historic=e.historic;
         if(!historic&&e.seasonId!==siteData.schedule.seasonId)return false;
         const cateCosmeticCup=e.series==='skin-cup'&&['S44_ChampionCateMeowdyFNCSCup','S44_ChampionCateMeowdyFNCSCup_ZB','S44_ChampionCateMeowdyFNCSCup_Mobile'].includes(e.eventId);
-        if(!(regions.includes(e.region)||(e.region==='ASIA'&&isChaniCalendar(e)))||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
+        if(!(regions.includes(e.region)||(e.region==='ASIA'&&isTimedSkinCalendar(e)))||(/fncs/i.test(e.name)&&!/fncs\s+division\s*1/i.test(e.name)&&!cateCosmeticCup))return false;
         if((filters.region!=='all'&&e.region!==filters.region)
           ||(filters.series!=='all'&&e.series!==filters.series)
           ||(filters.mode!=='all'&&e.mode!==filters.mode)
@@ -938,7 +938,7 @@
     function calendarArtMarkup(id,detail=false,sourceLink=null){
       if(!calendarArtAllowed(id)){
         // Link to the official page rather than embedding third-party likeness artwork.
-        if(detail&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile','S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile','S44_KungFuPandaCup','S44_KungFuPandaCup_ZB','S44_KungFuPandaCup_Mobile'].includes(id))
+        if(detail&&['S44_ChaniCup','S44_ChaniCup_ZB','S44_ChaniCup_Mobile','S44_SantaPeterCup','S44_SantaPeterCup_ZB','S44_SantaPeterCup_Mobile','S44_HotRanchCup','S44_HotRanchCup_ZB','S44_HotRanchCup_Mobile','S44_KungFuPandaCup','S44_KungFuPandaCup_ZB','S44_KungFuPandaCup_Mobile'].includes(id))
           return '<p class="calendar-art-credit">公式ポスター：<a href="'+escape(sourceLink||('https://www.fortnite.com/competitive/events/'+encodeURIComponent(id)+'/'))+'" target="_blank" rel="noopener noreferrer">Epic公式大会ページで確認 ↗</a>（外部画像の掲載許諾未確認）</p>';
         return '';
       }
@@ -1015,9 +1015,9 @@
       const list=root.querySelector('.calendar-event-list');
       if(entries.length&&list.querySelector('.calendar-empty'))list.querySelector('.calendar-empty').remove();
       const cards=entries.map(e=>{
-        const historic=!!e.historic,now=Date.now(),status=isChaniCalendar(e)&&Number.isFinite(Date.parse(e.endUtc))?(now<Date.parse(e.startUtc)?'開催予定':now<Date.parse(e.endUtc)?'開催中':'終了'):historic?'開催履歴':now<Date.parse(e.startUtc)?'開催予定':'開始時刻経過';
+        const historic=!!e.historic,now=Date.now(),status=isTimedSkinCalendar(e)&&Number.isFinite(Date.parse(e.endUtc))?(now<Date.parse(e.startUtc)?'開催予定':now<Date.parse(e.endUtc)?'開催中':'終了'):historic?'開催履歴':now<Date.parse(e.startUtc)?'開催予定':'開始時刻経過';
         const link=safeUrl(e.url),time=typeof e.timeJst==='string'?e.timeJst:'—';
-        const timeLabel=e.timeConfirmed===false?'開始時刻未確認':isChaniCalendar(e)&&Number.isFinite(Date.parse(e.endUtc))?'日本時間 '+time+'〜'+new Date(Date.parse(e.endUtc)+9*3600000).toISOString().slice(11,16):'日本時間 '+time+' 開始';
+        const timeLabel=e.timeConfirmed===false?'開始時刻未確認':isTimedSkinCalendar(e)&&Number.isFinite(Date.parse(e.endUtc))?'日本時間 '+time+'〜'+new Date(Date.parse(e.endUtc)+9*3600000).toISOString().slice(11,16):'日本時間 '+time+' 開始';
         const linkLabel=e.evidenceType==='verified-result-date'?'大会結果・出典 ↗':'Epic大会ページ ↗';
         const artId=calendarArtId(e),sameOfficial=calendarSameOfficialEvent(artId,link);
         const art=calendarArtMarkup(artId,true,sameOfficial?link:null);

@@ -244,10 +244,11 @@ test('S44 rules display all registered cards including PR Cups and Arenas Circui
  await page.goto('/?season=all#about');
  await expect(page.locator('#source-rule-overview')).toContainText('公式規則登録 '+officialRuleCount);
  await page.locator('#source-rule-search').fill('S44');
+ const s44Count=ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length;
  const cards=page.locator('#source-rule-results .source-rule-card');
  await expect(cards).toHaveCount(12);
- await page.locator('#source-rule-more').click();
- await expect(cards).toHaveCount(ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length);
+ for(let shown=12;shown<s44Count;shown+=12)await page.locator('#source-rule-more').click();
+ await expect(cards).toHaveCount(s44Count);
  for(const id of ['ch8s1-battle-royale-pr-cup','ch8s1-reload-pr-cup','ch8s1-reload-zero-build-pr-cup']){
   const pr=cards.filter({has:page.locator('h3',{hasText:'PR Cup'})}).and(page.locator('[data-rule-id="'+id+'"]'));
   await expect(pr).toHaveCount(1);
@@ -266,13 +267,14 @@ test('S44 rules display all registered cards including PR Cups and Arenas Circui
  await expect(cards.filter({has:page.locator('h3',{hasText:'Post Malone Icon'})})).toHaveCount(3);
  await expect(cards.filter({has:page.locator('h3',{hasText:'Kung Fu Panda'})})).toHaveCount(3);
  await expect(cards.filter({has:page.locator('h3',{hasText:/^Chani (Cup|Mobile Cup)/})})).toHaveCount(3);
+ await expect(cards.filter({has:page.locator('h3',{hasText:/^Santa Peter (Cup|Mobile Cup)/})})).toHaveCount(3);
  const perf=cards.filter({has:page.locator('h3',{hasText:'Fortnite Performance Evaluation'})});
  await expect(perf).toHaveCount(1);
  await page.locator('#source-rule-region').selectOption('NAE');
  // Changing the region resets pagination; expand before checking every S44 card.
  await expect(cards).toHaveCount(12);
- await page.locator('#source-rule-more').click();
- await expect(cards).toHaveCount(ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length);
+ for(let shown=12;shown<s44Count;shown+=12)await page.locator('#source-rule-more').click();
+ await expect(cards).toHaveCount(s44Count);
  await expect(arena).toContainText('USD 2,500');
  await expect(perf).toContainText('上位33');
  await expect(perf).toContainText('個人 USD 400');
@@ -287,8 +289,8 @@ test('S44 rules display all registered cards including PR Cups and Arenas Circui
  await page.locator('#source-rule-region').selectOption('NAC');
  // Changing the region resets pagination; expand before checking every S44 card.
  await expect(cards).toHaveCount(12);
- await page.locator('#source-rule-more').click();
- await expect(cards).toHaveCount(ruleRegistry.rules.filter(rule=>rule.seasonId==='S44').length);
+ for(let shown=12;shown<s44Count;shown+=12)await page.locator('#source-rule-more').click();
+ await expect(cards).toHaveCount(s44Count);
  await expect(arena).not.toContainText('USD 2,500');
  await expect(perf).toContainText('NAC：対象外または未確認');
  await expect(cate).toContainText('NAC：対象外または未確認');

@@ -18,6 +18,9 @@ window.AOTCalendarArtPolicy=Object.freeze({
     "S44_ArenasCircuit"
 ]),
   blockedEventIds:Object.freeze([
+    "S44_SantaPeterCup",
+    "S44_SantaPeterCup_ZB",
+    "S44_SantaPeterCup_Mobile",
     "S44_ChaniCup",
     "S44_ChaniCup_ZB",
     "S44_ChaniCup_Mobile",
