@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-18T11:34:51.447Z",
+  "checkedAt": "2026-12-18T14:05:03.033Z",
   "mode": "review",
   "scope": "history",
   "dateMode": "rolling",
@@ -9,18 +9,18 @@
   "fromDate": "2023-01-01",
   "toDate": "2026-12-18",
   "provider": "osirion",
-  "linkedPlayers": 869,
-  "trackedWindows": 3557,
-  "found": 23,
-  "skipped": 6,
-  "imported": 3,
-  "scannedPages": 43,
-  "completedWindows": 1227,
+  "linkedPlayers": 870,
+  "trackedWindows": 3561,
+  "found": 33,
+  "skipped": 1,
+  "imported": 17,
+  "scannedPages": 45,
+  "completedWindows": 1233,
   "identityConflicts": 3,
-  "alreadyRegistered": 9597,
-  "autoApprovedTotal": 5182,
+  "alreadyRegistered": 9615,
+  "autoApprovedTotal": 5199,
   "invalidCachedCandidates": 1,
-  "manualReviewCandidates": 23,
+  "manualReviewCandidates": 33,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
@@ -28,28 +28,11 @@
   "timeLimitReached": false,
   "retryWindows": 12,
   "transientFailures": 0,
-  "malformedFailures": 2,
-  "skippedLeaderboards": [
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR",
-      "page": 0,
-      "attempt": 7,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR page=0]: totalPages=0",
-      "retryAfter": "2026-12-20T11:33:17.929Z"
-    },
-    {
-      "window": "epicgames_S39_ReloadCashVictoryCup_Dec_OCE/S39_ReloadCashVictoryCup_Event1Round2_OCE",
-      "page": 0,
-      "attempt": 10,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S39_ReloadCashVictoryCup_Dec_OCE/S39_ReloadCashVictoryCup_Event1Round2_OCE page=0]: totalPages=0",
-      "retryAfter": "2026-12-20T11:34:38.200Z"
-    }
-  ],
-  "reviewOnlyWindows": 1853,
-  "reviewOnlyCandidates": 13,
-  "unmappedEvents": 224,
+  "malformedFailures": 0,
+  "skippedLeaderboards": [],
+  "reviewOnlyWindows": 1857,
+  "reviewOnlyCandidates": 15,
+  "unmappedEvents": 221,
   "unmappedEventIds": [
     "S30_ConsoleCashCups",
     "S30_MetallicaCup",
@@ -64,49 +47,49 @@
     "S30_d4vd_Cup",
     "S31_FNCSCommunityCups_KunoRenzo"
   ],
-  "message": "公式Epic ID・順位・開催枠を検証し15件を掲載。残り23件。未確認賞金を推定しない。",
+  "message": "最新版と安全統合：新規掲載17件、重複スキップ0件、要確認の競合0件、確認待ち33件。既存の戦績・賞金は保持。",
   "manuallyPublished": 3133,
   "manuallyResolvedDuplicates": 204,
   "lastReviewedBatchAt": "2026-12-18T13:50:48.022Z",
   "manuallyCorrected": 13,
   "lastCorrectedReviewAt": "2026-11-13T13:45:16.115Z",
   "concurrentMerge": {
-    "appended": 3,
+    "appended": 17,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 38,
-    "reconciledAt": "2026-12-18T11:35:42.184Z"
+    "keptPending": 33,
+    "reconciledAt": "2026-12-18T14:06:10.112Z"
   },
   "coverage": {
-    "total": 3557,
-    "completed": 1227,
-    "notStarted": 1964,
+    "total": 3561,
+    "completed": 1233,
+    "notStarted": 1962,
     "partial": 354,
     "retryWaiting": 12,
     "retryDue": 0,
-    "remaining": 2330,
+    "remaining": 2328,
     "retryCount": 12,
-    "completionPercent": 34.5,
+    "completionPercent": 34.6,
     "byRegion": {
       "OCE": {
-        "total": 620,
+        "total": 624,
         "completed": 201,
-        "pending": 419
+        "pending": 423
       },
       "ME": {
         "total": 614,
-        "completed": 299,
-        "pending": 315
+        "completed": 301,
+        "pending": 313
       },
       "EU": {
         "total": 652,
-        "completed": 168,
-        "pending": 484
+        "completed": 170,
+        "pending": 482
       },
       "BR": {
         "total": 615,
-        "completed": 141,
-        "pending": 474
+        "completed": 142,
+        "pending": 473
       },
       "NAC": {
         "total": 630,
@@ -115,8 +98,8 @@
       },
       "NAW": {
         "total": 405,
-        "completed": 209,
-        "pending": 196
+        "completed": 210,
+        "pending": 195
       },
       "NAE": {
         "total": 21,
@@ -132,13 +115,13 @@
       },
       "2025": {
         "total": 720,
-        "completed": 190,
-        "pending": 530
+        "completed": 191,
+        "pending": 529
       },
       "2026": {
-        "total": 1760,
-        "completed": 800,
-        "pending": 960
+        "total": 1764,
+        "completed": 805,
+        "pending": 959
       }
     },
     "bySeason": {
@@ -179,8 +162,8 @@
       },
       "S37": {
         "total": 132,
-        "completed": 53,
-        "pending": 79
+        "completed": 54,
+        "pending": 78
       },
       "S38": {
         "total": 72,
@@ -189,8 +172,8 @@
       },
       "S39": {
         "total": 532,
-        "completed": 163,
-        "pending": 369
+        "completed": 164,
+        "pending": 368
       },
       "S40": {
         "total": 212,
@@ -199,13 +182,13 @@
       },
       "S41": {
         "total": 377,
-        "completed": 93,
-        "pending": 284
+        "completed": 94,
+        "pending": 283
       },
       "S42": {
         "total": 526,
-        "completed": 276,
-        "pending": 250
+        "completed": 278,
+        "pending": 248
       },
       "S43": {
         "total": 225,
@@ -213,9 +196,9 @@
         "pending": 24
       },
       "S44": {
-        "total": 104,
-        "completed": 48,
-        "pending": 56
+        "total": 108,
+        "completed": 49,
+        "pending": 59
       }
     },
     "bySeries": {
@@ -226,13 +209,13 @@
       },
       "victory-cup": {
         "total": 1704,
-        "completed": 570,
-        "pending": 1134
+        "completed": 574,
+        "pending": 1130
       },
       "cash-cup": {
-        "total": 1033,
+        "total": 1034,
         "completed": 136,
-        "pending": 897
+        "pending": 898
       },
       "unreal-cup": {
         "total": 6,
@@ -246,8 +229,8 @@
       },
       "fncs": {
         "total": 318,
-        "completed": 171,
-        "pending": 147
+        "completed": 172,
+        "pending": 146
       },
       "test-cup": {
         "total": 39,
@@ -260,9 +243,9 @@
         "pending": 23
       },
       "skin-cup": {
-        "total": 192,
-        "completed": 133,
-        "pending": 59
+        "total": 195,
+        "completed": 134,
+        "pending": 61
       },
       "performance-evaluation": {
         "total": 75,
@@ -440,17 +423,17 @@
     "selected": []
   },
   "priorityAudit": {
-    "eligible": 2334,
+    "eligible": 2332,
     "top": [
       {
         "key": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event3Round1_NAW",
         "date": "2025-09-01",
         "region": "NAW",
         "series": "victory-cup",
-        "score": 325,
+        "score": 328,
         "reasons": {
           "officialRule": 150,
-          "progress": 75,
+          "progress": 78,
           "existingEvidence": 100,
           "round": 0
         }
@@ -460,10 +443,10 @@
         "date": "2026-09-02",
         "region": "NAW",
         "series": "victory-cup",
-        "score": 324,
+        "score": 326,
         "reasons": {
           "officialRule": 150,
-          "progress": 74,
+          "progress": 76,
           "existingEvidence": 100,
           "round": 0
         }
@@ -473,10 +456,10 @@
         "date": "2025-09-15",
         "region": "NAW",
         "series": "victory-cup",
-        "score": 307,
+        "score": 308,
         "reasons": {
           "officialRule": 150,
-          "progress": 57,
+          "progress": 58,
           "existingEvidence": 100,
           "round": 0
         }
@@ -486,25 +469,12 @@
         "date": "2026-09-20",
         "region": "NAC",
         "series": "victory-cup",
-        "score": 297,
+        "score": 302,
         "reasons": {
           "officialRule": 150,
-          "progress": 35,
+          "progress": 40,
           "existingEvidence": 100,
           "round": 12
-        }
-      },
-      {
-        "key": "epicgames_S30_SoloVictoryCashCup_NAC/S30_SoloVictoryCashCup_Event7Round1_NAC",
-        "date": "2024-07-30",
-        "region": "NAC",
-        "series": "victory-cup",
-        "score": 291,
-        "reasons": {
-          "officialRule": 150,
-          "progress": 41,
-          "existingEvidence": 100,
-          "round": 0
         }
       },
       {
@@ -512,12 +482,25 @@
         "date": "2025-12-22",
         "region": "NAC",
         "series": "nvidia-cup",
-        "score": 290,
+        "score": 294,
         "reasons": {
           "officialRule": 150,
-          "progress": 37,
+          "progress": 41,
           "existingEvidence": 100,
           "round": 3
+        }
+      },
+      {
+        "key": "epicgames_S30_SoloVictoryCashCup_NAC/S30_SoloVictoryCashCup_Event7Round1_NAC",
+        "date": "2024-07-30",
+        "region": "NAC",
+        "series": "victory-cup",
+        "score": 293,
+        "reasons": {
+          "officialRule": 150,
+          "progress": 43,
+          "existingEvidence": 100,
+          "round": 0
         }
       },
       {
@@ -525,10 +508,10 @@
         "date": "2026-12-13",
         "region": "OCE",
         "series": "cash-cup",
-        "score": 287,
+        "score": 289,
         "reasons": {
           "officialRule": 150,
-          "progress": 34,
+          "progress": 36,
           "existingEvidence": 100,
           "round": 3
         }
@@ -538,10 +521,10 @@
         "date": "2025-10-05",
         "region": "NAW",
         "series": "victory-cup",
-        "score": 272,
+        "score": 273,
         "reasons": {
           "officialRule": 150,
-          "progress": 22,
+          "progress": 23,
           "existingEvidence": 100,
           "round": 0
         }
@@ -551,10 +534,10 @@
         "date": "2024-08-05",
         "region": "OCE",
         "series": "victory-cup",
-        "score": 263,
+        "score": 264,
         "reasons": {
           "officialRule": 150,
-          "progress": 13,
+          "progress": 14,
           "existingEvidence": 100,
           "round": 0
         }
@@ -564,31 +547,31 @@
         "date": "2026-12-14",
         "region": "BR",
         "series": "cash-cup",
-        "score": 262,
+        "score": 263,
         "reasons": {
           "officialRule": 150,
-          "progress": 9,
+          "progress": 10,
           "existingEvidence": 100,
           "round": 3
-        }
-      },
-      {
-        "key": "epicgames_S38_SquadsVictoryCup_NAW/S38_SquadsVictoryCup_Round1_Day3_NAW",
-        "date": "2025-11-24",
-        "region": "NAW",
-        "series": "victory-cup",
-        "score": 259,
-        "reasons": {
-          "officialRule": 150,
-          "progress": 9,
-          "existingEvidence": 100,
-          "round": 0
         }
       },
       {
         "key": "epicgames_S41_ConsoleVCC_SolosZB_ME/S41_ConsoleVCC_SolosZB_Event3Round1_ME",
         "date": "2026-07-19",
         "region": "ME",
+        "series": "victory-cup",
+        "score": 260,
+        "reasons": {
+          "officialRule": 150,
+          "progress": 10,
+          "existingEvidence": 100,
+          "round": 0
+        }
+      },
+      {
+        "key": "epicgames_S38_SquadsVictoryCup_NAW/S38_SquadsVictoryCup_Round1_Day3_NAW",
+        "date": "2025-11-24",
+        "region": "NAW",
         "series": "victory-cup",
         "score": 259,
         "reasons": {
@@ -963,6 +946,19 @@
         }
       },
       {
+        "key": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round1_EU",
+        "date": "2026-10-03",
+        "region": "EU",
+        "series": "victory-cup",
+        "score": 253,
+        "reasons": {
+          "officialRule": 150,
+          "progress": 3,
+          "existingEvidence": 100,
+          "round": 0
+        }
+      },
+      {
         "key": "epicgames_S42_ConsoleVCC_SolosZB_OCE/S42_ConsoleVCC_SolosZB_Event5Round1_OCE",
         "date": "2026-10-03",
         "region": "OCE",
@@ -1078,35 +1074,22 @@
           "existingEvidence": 100,
           "round": 3
         }
-      },
-      {
-        "key": "epicgames_S30_SoloZBVictoryCashCup_NAC/S30_SoloZBVictoryCashCup_Event2Round1_NAC",
-        "date": "2024-06-11",
-        "region": "NAC",
-        "series": "victory-cup",
-        "score": 252,
-        "reasons": {
-          "officialRule": 150,
-          "progress": 2,
-          "existingEvidence": 100,
-          "round": 0
-        }
       }
     ],
     "yieldPriority": {
       "enabled": true,
       "reason": "ready",
       "observedRuns": 30,
-      "eligibleGroups": 11,
+      "eligibleGroups": 12,
       "maxSlots": 3,
       "changedSelections": [
         {
           "key": "epicgames_S41_ConsoleVCC_SolosZB_ME/S41_ConsoleVCC_SolosZB_Event3Round1_ME",
           "replacedBaseline": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event7Round1_NAW",
           "bonus": 30,
-          "attemptedPages": 50,
-          "scannedPages": 50,
-          "runs": 10,
+          "attemptedPages": 51,
+          "scannedPages": 51,
+          "runs": 11,
           "windows": 7,
           "newCandidates": 93,
           "newPublished": 51
@@ -1115,14 +1098,7 @@
     },
     "selected": [
       {
-        "key": "epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR",
-        "date": "2026-12-02",
-        "region": "BR",
-        "series": "test-cup",
-        "kind": "参加確認"
-      },
-      {
-        "key": "epicgames_S44_HotRanchCup_Mobile_BR/S44_HotRanchCup_Mobile_BR",
+        "key": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
         "date": "2026-12-11",
         "region": "BR",
         "series": "skin-cup",
@@ -1178,15 +1154,8 @@
         "kind": "参加確認"
       },
       {
-        "key": "epicgames_S39_FNCSDivisionalCup_Division1_OCE/S39_FNCSDivisionalCup_Division1_Week5Day1_OCE",
-        "date": "2026-03-02",
-        "region": "OCE",
-        "series": "fncs",
-        "kind": "参加確認"
-      },
-      {
-        "key": "epicgames_S42_ReloadReloadSoloVictoryCup_NAC/S42_ReloadSoloVictoryCup_Event1_Round2_NAC",
-        "date": "2026-10-03",
+        "key": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
+        "date": "2026-09-20",
         "region": "NAC",
         "series": "victory-cup",
         "kind": "賞金決勝"
@@ -1213,32 +1182,46 @@
         "kind": "予選"
       },
       {
-        "key": "epicgames_S44_PerformanceEvaluationTrios_NAE/S44_PerformanceEvaluation_Event3Round2_NAE",
-        "date": "2026-12-18",
-        "region": "NAE",
-        "series": "performance-evaluation",
+        "key": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Final_EU",
+        "date": "2026-03-15",
+        "region": "EU",
+        "series": "fncs",
         "kind": "参加確認"
       },
       {
-        "key": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round1_EU",
+        "key": "epicgames_S42_MobileVictoryCup_ReloadminiV_ME/S42_MobileVictoryCup_Event3_Round1_ME",
         "date": "2026-10-03",
+        "region": "ME",
+        "series": "victory-cup",
+        "kind": "予選"
+      },
+      {
+        "key": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round2_EU",
+        "date": "2026-10-04",
+        "region": "EU",
+        "series": "victory-cup",
+        "kind": "賞金決勝"
+      },
+      {
+        "key": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+        "date": "2026-10-04",
         "region": "EU",
         "series": "victory-cup",
         "kind": "予選"
       },
       {
-        "key": "epicgames_S39_ReloadCashVictoryCup_Dec_OCE/S39_ReloadCashVictoryCup_Event1Round2_OCE",
-        "date": "2025-12-05",
-        "region": "OCE",
-        "series": "victory-cup",
-        "kind": "賞金決勝"
-      },
-      {
-        "key": "epicgames_S42_ConsoleVCC_SolosZB_ME/S42_ConsoleVCC_SolosZB_Event5Round1_ME",
-        "date": "2026-10-03",
-        "region": "ME",
+        "key": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event5Round1_NAC",
+        "date": "2026-10-04",
+        "region": "NAC",
         "series": "victory-cup",
         "kind": "予選"
+      },
+      {
+        "key": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event1Round1_NAE",
+        "date": "2026-12-08",
+        "region": "NAE",
+        "series": "cash-cup",
+        "kind": "参加確認"
       },
       {
         "key": "epicgames_S40_PlayStationCupClix_ME/S40_PlayStationCupClix_Qualifier_ME",
@@ -1255,11 +1238,11 @@
         "kind": "参加確認"
       },
       {
-        "key": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
-        "date": "2026-09-20",
-        "region": "NAC",
-        "series": "victory-cup",
-        "kind": "賞金決勝"
+        "key": "epicgames_S43_ZeroBuildSquadsTestCup_EU/S43_ZeroBuildSquadsTestCup_Event1_EU",
+        "date": "2026-12-01",
+        "region": "EU",
+        "series": "test-cup",
+        "kind": "参加確認"
       },
       {
         "key": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event4Round1_NAW",
@@ -1287,14 +1270,14 @@
   "processedWindows": 24,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
-  "newlyCompletedWindows": 4,
+  "newlyCompletedWindows": 6,
   "newPlayerBackfill": {
     "initialized": false,
-    "newAccounts": 0,
-    "pendingWindows": 1226,
-    "pagesScanned": 4,
+    "newAccounts": 1,
+    "pendingWindows": 1233,
+    "pagesScanned": 3,
     "windowsVisited": 2,
-    "windowsCompleted": 0,
+    "windowsCompleted": 1,
     "proposalsFound": 0,
     "duplicates": 0,
     "rateLimited": false,
@@ -1312,7 +1295,7 @@
     "minRequestIntervalMs": 1500,
     "reason": "steady-state",
     "requests": 55,
-    "waitedMs": 20551,
+    "waitedMs": 24023,
     "intervalMs": 1500
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -1320,8 +1303,8 @@
     "version": 1,
     "provider": "osirion",
     "scope": "history",
-    "observedAt": "2026-12-18T11:33:02.763Z",
-    "totalEvents": 224,
+    "observedAt": "2026-12-18T14:03:45.214Z",
+    "totalEvents": 221,
     "entries": [
       {
         "eventId": "S30_ConsoleCashCups",
@@ -25347,150 +25330,6 @@
         "automaticPublicationAuthorized": false
       },
       {
-        "eventId": "S44_ChaniCup",
-        "seasonId": "S44",
-        "titles": [
-          "Chani Cup"
-        ],
-        "observedRegions": [
-          "OCE"
-        ],
-        "firstDateJst": "2026-12-18",
-        "lastDateJst": "2026-12-18",
-        "windowCount": 1,
-        "observationCount": 1,
-        "conflictingWindowTimes": false,
-        "invalidWindowTimes": false,
-        "sampleWindows": [
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_OCE",
-            "windowId": "S44_ChaniCup_OCE",
-            "region": "OCE",
-            "startUtc": "2026-12-18T07:00:00.000Z",
-            "endUtc": "2026-12-18T10:00:00.000Z",
-            "dateJst": "2026-12-18"
-          }
-        ],
-        "sampleLimitPerRegion": 3,
-        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChaniCup/",
-        "missingFields": [
-          "catalog.chapter",
-          "catalog.evidence",
-          "catalog.id",
-          "catalog.mode",
-          "catalog.platform",
-          "catalog.season",
-          "catalog.series",
-          "catalog.subtype",
-          "catalog.team",
-          "regions",
-          "rule.evidence",
-          "rule.id",
-          "rule.matchCaps",
-          "rule.series",
-          "rule.source",
-          "rule.team"
-        ],
-        "diagnosisStatus": "blocked",
-        "automaticPublicationAuthorized": false
-      },
-      {
-        "eventId": "S44_ChaniCup_Mobile",
-        "seasonId": "S44",
-        "titles": [
-          "Chani Mobile Cup"
-        ],
-        "observedRegions": [
-          "OCE"
-        ],
-        "firstDateJst": "2026-12-18",
-        "lastDateJst": "2026-12-18",
-        "windowCount": 1,
-        "observationCount": 1,
-        "conflictingWindowTimes": false,
-        "invalidWindowTimes": false,
-        "sampleWindows": [
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_Mobile_OCE",
-            "windowId": "S44_ChaniCup_Mobile_OCE",
-            "region": "OCE",
-            "startUtc": "2026-12-18T06:00:00.000Z",
-            "endUtc": "2026-12-18T07:15:00.000Z",
-            "dateJst": "2026-12-18"
-          }
-        ],
-        "sampleLimitPerRegion": 3,
-        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChaniCup_Mobile/",
-        "missingFields": [
-          "catalog.chapter",
-          "catalog.evidence",
-          "catalog.id",
-          "catalog.mode",
-          "catalog.platform",
-          "catalog.season",
-          "catalog.series",
-          "catalog.subtype",
-          "catalog.team",
-          "regions",
-          "rule.evidence",
-          "rule.id",
-          "rule.matchCaps",
-          "rule.series",
-          "rule.source",
-          "rule.team"
-        ],
-        "diagnosisStatus": "blocked",
-        "automaticPublicationAuthorized": false
-      },
-      {
-        "eventId": "S44_ChaniCup_ZB",
-        "seasonId": "S44",
-        "titles": [
-          "Chani Cup"
-        ],
-        "observedRegions": [
-          "OCE"
-        ],
-        "firstDateJst": "2026-12-18",
-        "lastDateJst": "2026-12-18",
-        "windowCount": 1,
-        "observationCount": 1,
-        "conflictingWindowTimes": false,
-        "invalidWindowTimes": false,
-        "sampleWindows": [
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ZB_OCE",
-            "windowId": "S44_ChaniCup_ZB_OCE",
-            "region": "OCE",
-            "startUtc": "2026-12-18T07:00:00.000Z",
-            "endUtc": "2026-12-18T10:00:00.000Z",
-            "dateJst": "2026-12-18"
-          }
-        ],
-        "sampleLimitPerRegion": 3,
-        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChaniCup_ZB/",
-        "missingFields": [
-          "catalog.chapter",
-          "catalog.evidence",
-          "catalog.id",
-          "catalog.mode",
-          "catalog.platform",
-          "catalog.season",
-          "catalog.series",
-          "catalog.subtype",
-          "catalog.team",
-          "regions",
-          "rule.evidence",
-          "rule.id",
-          "rule.matchCaps",
-          "rule.series",
-          "rule.source",
-          "rule.team"
-        ],
-        "diagnosisStatus": "blocked",
-        "automaticPublicationAuthorized": false
-      },
-      {
         "eventId": "S44_MobileTestCup",
         "seasonId": "S44",
         "titles": [
@@ -25621,7 +25460,7 @@
   "lastAutoDuplicateReviewAt": "2026-11-24T12:11:50.110Z",
   "autoApprovedSquadsThisRun": 0,
   "savedRecheck": {
-    "checkedAt": "2026-12-18T11:32:44.647Z",
+    "checkedAt": "2026-12-18T14:03:33.538Z",
     "checked": 5,
     "imported": 0,
     "reasonUpdates": 0,
@@ -25632,35 +25471,27 @@
   "dynamicReviewBudget": {
     "enabled": true,
     "applied": true,
-    "deltaAttempts": 4,
+    "deltaAttempts": 3,
     "remainingPageBudget": 0,
-    "pageBudget": 41,
-    "plannedPages": 41,
+    "pageBudget": 42,
+    "plannedPages": 42,
     "unallocatedPages": 0,
-    "reallocatedPages": 3,
-    "unusedPlannedPages": 3,
+    "reallocatedPages": 2,
+    "unusedPlannedPages": 2,
     "groups": {
-      "retry": {
-        "windows": 2,
-        "plannedPages": 3,
-        "attemptedPages": 2,
-        "scannedPages": 0,
-        "candidateCount": 0,
-        "cashCandidates": 0
-      },
       "unstarted": {
-        "windows": 4,
-        "plannedPages": 8,
-        "attemptedPages": 7,
-        "scannedPages": 7,
+        "windows": 6,
+        "plannedPages": 12,
+        "attemptedPages": 12,
+        "scannedPages": 12,
         "candidateCount": 0,
         "cashCandidates": 0
       },
       "other": {
         "windows": 18,
         "plannedPages": 30,
-        "attemptedPages": 32,
-        "scannedPages": 32,
+        "attemptedPages": 30,
+        "scannedPages": 30,
         "candidateCount": 0,
         "cashCandidates": 0
       }
@@ -25671,28 +25502,28 @@
     "version": 1,
     "scope": "history",
     "latest": {
-      "runId": "818db0cf95987d7801fa8025",
-      "measuredAt": "2026-12-18T11:34:51.447Z",
+      "runId": "cf1582d3f173d363c716fa5d",
+      "measuredAt": "2026-12-18T14:05:03.033Z",
       "mode": "provider-scan",
       "pendingAtStart": 23,
-      "newCandidates": 18,
-      "observedCandidates": 41,
+      "newCandidates": 27,
+      "observedCandidates": 50,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 23,
       "oldOtherRemoved": 0,
-      "published": 3,
-      "newPublished": 3,
-      "newPendingAfter": 15,
+      "published": 17,
+      "newPublished": 17,
+      "newPendingAfter": 10,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
-      "autoPublicationRate": 7.32,
-      "newCandidatePublicationRate": 16.67,
-      "pendingAtEnd": 38,
+      "autoPublicationRate": 34,
+      "newCandidatePublicationRate": 62.96,
+      "pendingAtEnd": 33,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 43,
+      "scannedPages": 45,
       "providerRequests": 55,
       "savedRecheck": {
         "checked": 5,
@@ -29060,42 +28891,72 @@
           "reasonUpdates": 0,
           "heldEvidence": 18
         }
+      },
+      {
+        "runId": "cf1582d3f173d363c716fa5d",
+        "measuredAt": "2026-12-18T14:05:03.033Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 23,
+        "newCandidates": 27,
+        "observedCandidates": 50,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 23,
+        "oldOtherRemoved": 0,
+        "published": 17,
+        "newPublished": 17,
+        "newPendingAfter": 10,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 34,
+        "newCandidatePublicationRate": 62.96,
+        "pendingAtEnd": 33,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 45,
+        "providerRequests": 55,
+        "savedRecheck": {
+          "checked": 5,
+          "reasonUpdates": 0,
+          "heldEvidence": 18
+        }
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 197,
-        "newCandidates": 152,
-        "observedCandidates": 349,
+        "pendingAtStart": 189,
+        "newCandidates": 147,
+        "observedCandidates": 336,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 197,
+        "oldPendingAfter": 189,
         "oldOtherRemoved": 0,
-        "published": 94,
-        "newPublished": 94,
-        "newPendingAfter": 58,
+        "published": 85,
+        "newPublished": 85,
+        "newPendingAfter": 62,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
-        "autoPublicationRate": 26.93,
-        "newCandidatePublicationRate": 61.84
+        "autoPublicationRate": 25.3,
+        "newCandidatePublicationRate": 57.82
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 1038,
-        "newCandidates": 648,
-        "observedCandidates": 1686,
-        "oldPublished": 90,
+        "pendingAtStart": 1026,
+        "newCandidates": 651,
+        "observedCandidates": 1677,
+        "oldPublished": 78,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 948,
         "oldOtherRemoved": 0,
-        "published": 407,
-        "newPublished": 317,
-        "newPendingAfter": 331,
+        "published": 403,
+        "newPublished": 325,
+        "newPendingAfter": 326,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 8.67,
-        "autoPublicationRate": 24.14,
-        "newCandidatePublicationRate": 48.92
+        "autoResolutionRate": 7.6,
+        "autoPublicationRate": 24.03,
+        "newCandidatePublicationRate": 49.92
       }
     }
   },
@@ -29103,32 +28964,17 @@
     "version": 1,
     "scope": "regular-history-leaderboards",
     "latest": {
-      "runId": "a92fde7a417eec691f7b00cc",
-      "measuredAt": "2026-12-18T11:34:51.447Z",
+      "runId": "4dc8045612bc8033cd7d5c71",
+      "measuredAt": "2026-12-18T14:05:03.033Z",
       "windows": [
         {
-          "window": "epicgames_S43_MobileZeroBuildTestCupAll_BR/S43_MobileZeroBuildTestCupAll_BR",
-          "tournamentId": "ch7s5-touch-only-mobile-test-cup",
-          "region": "BR",
-          "series": "test-cup",
-          "seasonId": "S43",
-          "attemptedPages": 1,
-          "scannedPages": 0,
-          "failedPages": 1,
-          "newCandidates": 0,
-          "newPublished": 0,
-          "oldPendingPublished": 0,
-          "published": 0,
-          "newPending": 0
-        },
-        {
-          "window": "epicgames_S44_HotRanchCup_Mobile_BR/S44_HotRanchCup_Mobile_BR",
-          "tournamentId": "ch8s1-post-malone-icon-mobile-cup",
+          "window": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
+          "tournamentId": "ch8s1-post-malone-icon-cup-reload",
           "region": "BR",
           "series": "skin-cup",
           "seasonId": "S44",
-          "attemptedPages": 1,
-          "scannedPages": 1,
+          "attemptedPages": 2,
+          "scannedPages": 2,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -29142,8 +28988,8 @@
           "region": "NAC",
           "series": "nvidia-cup",
           "seasonId": "S39",
-          "attemptedPages": 4,
-          "scannedPages": 4,
+          "attemptedPages": 2,
+          "scannedPages": 2,
           "failedPages": 0,
           "newCandidates": 1,
           "newPublished": 0,
@@ -29172,8 +29018,8 @@
           "region": "NAW",
           "series": "victory-cup",
           "seasonId": "S37",
-          "attemptedPages": 2,
-          "scannedPages": 2,
+          "attemptedPages": 9,
+          "scannedPages": 9,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -29217,8 +29063,8 @@
           "region": "BR",
           "series": "nvidia-cup",
           "seasonId": "S39",
-          "attemptedPages": 2,
-          "scannedPages": 2,
+          "attemptedPages": 1,
+          "scannedPages": 1,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -29242,33 +29088,18 @@
           "newPending": 0
         },
         {
-          "window": "epicgames_S39_FNCSDivisionalCup_Division1_OCE/S39_FNCSDivisionalCup_Division1_Week5Day1_OCE",
-          "tournamentId": "ch7s1-fncs-division-1",
-          "region": "OCE",
-          "series": "fncs",
-          "seasonId": "S39",
-          "attemptedPages": 2,
-          "scannedPages": 2,
+          "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
+          "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
+          "region": "NAC",
+          "series": "victory-cup",
+          "seasonId": "S42",
+          "attemptedPages": 1,
+          "scannedPages": 1,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 0
-        },
-        {
-          "window": "epicgames_S42_ReloadReloadSoloVictoryCup_NAC/S42_ReloadSoloVictoryCup_Event1_Round2_NAC",
-          "tournamentId": "ch7s4-solo-reload-victory-cup",
-          "region": "NAC",
-          "series": "victory-cup",
-          "seasonId": "S42",
-          "attemptedPages": 6,
-          "scannedPages": 6,
-          "failedPages": 0,
-          "newCandidates": 3,
-          "newPublished": 3,
-          "oldPendingPublished": 0,
-          "published": 3,
           "newPending": 0
         },
         {
@@ -29295,11 +29126,11 @@
           "attemptedPages": 1,
           "scannedPages": 1,
           "failedPages": 0,
-          "newCandidates": 5,
+          "newCandidates": 4,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 5
+          "newPending": 4
         },
         {
           "window": "epicgames_S30_SoloZBVictoryCashCup_BR/S30_SoloZBVictoryCashCup_Event1Round1_BR",
@@ -29317,11 +29148,11 @@
           "newPending": 0
         },
         {
-          "window": "epicgames_S44_PerformanceEvaluationTrios_NAE/S44_PerformanceEvaluation_Event3Round2_NAE",
-          "tournamentId": "ch8s1-performance-evaluation-trios",
-          "region": "NAE",
-          "series": "performance-evaluation",
-          "seasonId": "S44",
+          "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Final_EU",
+          "tournamentId": "ch7s1-fncs-division-1",
+          "region": "EU",
+          "series": "fncs",
+          "seasonId": "S39",
           "attemptedPages": 1,
           "scannedPages": 1,
           "failedPages": 0,
@@ -29332,29 +29163,29 @@
           "newPending": 0
         },
         {
-          "window": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round1_EU",
+          "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_ME/S42_MobileVictoryCup_Event3_Round1_ME",
+          "tournamentId": "ch7s4-mobile-reload-mini-venture-victory-cup",
+          "region": "ME",
+          "series": "victory-cup",
+          "seasonId": "S42",
+          "attemptedPages": 1,
+          "scannedPages": 1,
+          "failedPages": 0,
+          "newCandidates": 7,
+          "newPublished": 7,
+          "oldPendingPublished": 0,
+          "published": 7,
+          "newPending": 0
+        },
+        {
+          "window": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round2_EU",
           "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
           "region": "EU",
           "series": "victory-cup",
           "seasonId": "S42",
-          "attemptedPages": 3,
-          "scannedPages": 3,
+          "attemptedPages": 4,
+          "scannedPages": 4,
           "failedPages": 0,
-          "newCandidates": 2,
-          "newPublished": 0,
-          "oldPendingPublished": 0,
-          "published": 0,
-          "newPending": 2
-        },
-        {
-          "window": "epicgames_S39_ReloadCashVictoryCup_Dec_OCE/S39_ReloadCashVictoryCup_Event1Round2_OCE",
-          "tournamentId": "ch7s1-reload-duos-victory",
-          "region": "OCE",
-          "series": "victory-cup",
-          "seasonId": "S39",
-          "attemptedPages": 1,
-          "scannedPages": 0,
-          "failedPages": 1,
           "newCandidates": 0,
           "newPublished": 0,
           "oldPendingPublished": 0,
@@ -29362,19 +29193,49 @@
           "newPending": 0
         },
         {
-          "window": "epicgames_S42_ConsoleVCC_SolosZB_ME/S42_ConsoleVCC_SolosZB_Event5Round1_ME",
-          "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
-          "region": "ME",
+          "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+          "tournamentId": "ch7s4-mobile-reload-mini-venture-victory-cup",
+          "region": "EU",
           "series": "victory-cup",
           "seasonId": "S42",
           "attemptedPages": 2,
           "scannedPages": 2,
           "failedPages": 0,
-          "newCandidates": 6,
+          "newCandidates": 10,
+          "newPublished": 10,
+          "oldPendingPublished": 0,
+          "published": 10,
+          "newPending": 0
+        },
+        {
+          "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event5Round1_NAC",
+          "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
+          "region": "NAC",
+          "series": "victory-cup",
+          "seasonId": "S42",
+          "attemptedPages": 2,
+          "scannedPages": 2,
+          "failedPages": 0,
+          "newCandidates": 3,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 6
+          "newPending": 3
+        },
+        {
+          "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event1Round1_NAE",
+          "tournamentId": "ch8s1-trios-cash-cup",
+          "region": "NAE",
+          "series": "cash-cup",
+          "seasonId": "S44",
+          "attemptedPages": 1,
+          "scannedPages": 1,
+          "failedPages": 0,
+          "newCandidates": 0,
+          "newPublished": 0,
+          "oldPendingPublished": 0,
+          "published": 0,
+          "newPending": 0
         },
         {
           "window": "epicgames_S40_PlayStationCupClix_ME/S40_PlayStationCupClix_Qualifier_ME",
@@ -29400,18 +29261,18 @@
           "attemptedPages": 1,
           "scannedPages": 1,
           "failedPages": 0,
-          "newCandidates": 0,
+          "newCandidates": 1,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 0
+          "newPending": 1
         },
         {
-          "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
-          "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
-          "region": "NAC",
-          "series": "victory-cup",
-          "seasonId": "S42",
+          "window": "epicgames_S43_ZeroBuildSquadsTestCup_EU/S43_ZeroBuildSquadsTestCup_Event1_EU",
+          "tournamentId": "ch7s5-zero-build-squads-test-cup",
+          "region": "EU",
+          "series": "test-cup",
+          "seasonId": "S43",
           "attemptedPages": 1,
           "scannedPages": 1,
           "failedPages": 0,
@@ -29470,373 +29331,6 @@
       "unattributedPublished": 0
     },
     "runs": [
-      {
-        "runId": "6b99fcf1c641be8b7fbae2a8",
-        "measuredAt": "2026-12-13T04:33:53.920Z",
-        "windows": [
-          {
-            "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
-            "tournamentId": "ch7s5-touch-only-mobile-test-cup",
-            "region": "OCE",
-            "series": "test-cup",
-            "seasonId": "S43",
-            "attemptedPages": 1,
-            "scannedPages": 0,
-            "failedPages": 1,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S44_KungFuPandaCup_ZB_NAE/S44_KungFuPandaCup_ZB_NAE",
-            "tournamentId": "ch8s1-kung-fu-panda-cup-zero-build-reload",
-            "region": "NAE",
-            "series": "skin-cup",
-            "seasonId": "S44",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 4,
-            "newPublished": 2,
-            "oldPendingPublished": 1,
-            "published": 3,
-            "newPending": 2
-          },
-          {
-            "window": "epicgames_S39_NvidiaCup_EU/S39_NvidiaCup_EU",
-            "tournamentId": "ch7s1-nvidia-geforce-rtx-cup",
-            "region": "EU",
-            "series": "nvidia-cup",
-            "seasonId": "S39",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S30_SoloZBVictoryCashCup_EU/S30_SoloZBVictoryCashCup_Event6Round2_EU",
-            "tournamentId": "ch5s3-zb-solo-victory",
-            "region": "EU",
-            "series": "victory-cup",
-            "seasonId": "S30",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S37_ConsoleDuosCashCups_NAC/S37_ConsoleDuosCashCups_Event4Round1_NAC",
-            "tournamentId": "ch6s4-console-duos-victory",
-            "region": "NAC",
-            "series": "victory-cup",
-            "seasonId": "S37",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_OCE/S41_ConsoleVCC_SolosZB_Event6Round2_OCE",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "OCE",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 7,
-            "scannedPages": 7,
-            "failedPages": 0,
-            "newCandidates": 6,
-            "newPublished": 6,
-            "oldPendingPublished": 5,
-            "published": 11,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S31_PlatformReloadDuosCashCupConsole_ME/S31_PlatformReloadDuosCashCupConsole_Event4Round1_ME",
-            "tournamentId": "ch5s4-reload-duos-cash-cup-console",
-            "region": "ME",
-            "series": "cash-cup",
-            "seasonId": "S31",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S39_NvidiaCup_BR/S39_NvidiaCup_BR",
-            "tournamentId": "ch7s1-nvidia-geforce-rtx-cup",
-            "region": "BR",
-            "series": "nvidia-cup",
-            "seasonId": "S39",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event1Round1_NAW",
-            "tournamentId": "ch8s1-trios-cash-cup",
-            "region": "NAW",
-            "series": "cash-cup",
-            "seasonId": "S44",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_EU/S41_ConsoleVCC_SolosZB_Event5Round2_EU",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "EU",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 5,
-            "scannedPages": 5,
-            "failedPages": 0,
-            "newCandidates": 1,
-            "newPublished": 1,
-            "oldPendingPublished": 6,
-            "published": 7,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week3Day1_EU",
-            "tournamentId": "ch7s1-fncs-division-1",
-            "region": "EU",
-            "series": "fncs",
-            "seasonId": "S39",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S44_TriosCashCup_ME/S44_TriosCashCup_Event1Round1_ME",
-            "tournamentId": "ch8s1-trios-cash-cup",
-            "region": "ME",
-            "series": "cash-cup",
-            "seasonId": "S44",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S30_SoloVictoryCashCup_NAC/S30_SoloVictoryCashCup_Event7Round1_NAC",
-            "tournamentId": "ch5s3-solo-victory-cup",
-            "region": "NAC",
-            "series": "victory-cup",
-            "seasonId": "S30",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 1,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 1
-          },
-          {
-            "window": "epicgames_S44_TriosCashCup_EU/S44_TriosCashCup_Event1Round1_EU",
-            "tournamentId": "ch8s1-trios-cash-cup",
-            "region": "EU",
-            "series": "cash-cup",
-            "seasonId": "S44",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_ME/S41_ConsoleVCC_SolosZB_Event6Round1_ME",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "ME",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 5,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 5
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_EU/S41_ConsoleVCC_SolosZB_Event6Round1_EU",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "EU",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_ME/S41_ConsoleVCC_SolosZB_Event6Round2_ME",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "ME",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 3,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 3
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_EU/S41_ConsoleVCC_SolosZB_Event6Round2_EU",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "EU",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_OCE/S41_ConsoleVCC_SolosZB_Event7Round1_OCE",
-            "tournamentId": "ch7s3-console-zb-solo-victory",
-            "region": "OCE",
-            "series": "victory-cup",
-            "seasonId": "S41",
-            "attemptedPages": 2,
-            "scannedPages": 2,
-            "failedPages": 0,
-            "newCandidates": 3,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 3
-          },
-          {
-            "window": "epicgames_S40_PlayStationCupClix_ME/S40_PlayStationCupClix_Qualifier_ME",
-            "tournamentId": "ch7s2-playstation-clix-cup-br",
-            "region": "ME",
-            "series": "icon-cup",
-            "seasonId": "S40",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S30_PlaystationCupZBJune_OCE/S30_PlaystationCupZBJune_Qualifier1_OCE",
-            "tournamentId": "ch5s3-playstation-cup-zb",
-            "region": "OCE",
-            "series": "playstation-cup",
-            "seasonId": "S30",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 1,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 1
-          },
-          {
-            "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event3Round1_NAW",
-            "tournamentId": "ch6s4-console-duos-victory",
-            "region": "NAW",
-            "series": "victory-cup",
-            "seasonId": "S37",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S42_ReloadDuosVictoryCup_NAW/S42_ReloadDuosVictoryCup_Event2_Round1_NAW",
-            "tournamentId": "ch7s4-reload-duos-victory-cup",
-            "region": "NAW",
-            "series": "victory-cup",
-            "seasonId": "S42",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          },
-          {
-            "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event4Round1_NAW",
-            "tournamentId": "ch6s4-console-duos-victory",
-            "region": "NAW",
-            "series": "victory-cup",
-            "seasonId": "S37",
-            "attemptedPages": 1,
-            "scannedPages": 1,
-            "failedPages": 0,
-            "newCandidates": 0,
-            "newPublished": 0,
-            "oldPendingPublished": 0,
-            "published": 0,
-            "newPending": 0
-          }
-        ],
-        "unattributedPublished": 0
-      },
       {
         "runId": "379c1f15168758afe75ed219",
         "measuredAt": "2026-12-13T09:01:47.807Z",
@@ -40269,6 +39763,373 @@
           }
         ],
         "unattributedPublished": 0
+      },
+      {
+        "runId": "4dc8045612bc8033cd7d5c71",
+        "measuredAt": "2026-12-18T14:05:03.033Z",
+        "windows": [
+          {
+            "window": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
+            "tournamentId": "ch8s1-post-malone-icon-cup-reload",
+            "region": "BR",
+            "series": "skin-cup",
+            "seasonId": "S44",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S39_NvidiaCup_NAC/S39_NvidiaCup_NAC",
+            "tournamentId": "ch7s1-nvidia-geforce-rtx-cup",
+            "region": "NAC",
+            "series": "nvidia-cup",
+            "seasonId": "S39",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 1,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 1
+          },
+          {
+            "window": "epicgames_S30_SoloVictoryCashCup_NAC/S30_SoloVictoryCashCup_Event7Round1_NAC",
+            "tournamentId": "ch5s3-solo-victory-cup",
+            "region": "NAC",
+            "series": "victory-cup",
+            "seasonId": "S30",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 1,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 1
+          },
+          {
+            "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event3Round1_NAW",
+            "tournamentId": "ch6s4-console-duos-victory",
+            "region": "NAW",
+            "series": "victory-cup",
+            "seasonId": "S37",
+            "attemptedPages": 9,
+            "scannedPages": 9,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S42_ReloadDuosVictoryCup_NAW/S42_ReloadDuosVictoryCup_Event2_Round1_NAW",
+            "tournamentId": "ch7s4-reload-duos-victory-cup",
+            "region": "NAW",
+            "series": "victory-cup",
+            "seasonId": "S42",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S31_PlatformReloadDuosCashCupConsole_ME/S31_PlatformReloadDuosCashCupConsole_Event8_ME",
+            "tournamentId": "ch5s4-reload-duos-cash-cup-console",
+            "region": "ME",
+            "series": "cash-cup",
+            "seasonId": "S31",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S39_NvidiaCup_BR/S39_NvidiaCup_BR",
+            "tournamentId": "ch7s1-nvidia-geforce-rtx-cup",
+            "region": "BR",
+            "series": "nvidia-cup",
+            "seasonId": "S39",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S44_ReloadZBDuosCashCup_OCE/S44_ReloadZBDuosCashCup_Event1Round1_OCE",
+            "tournamentId": "ch8s1-reload-zero-build-duos-cash-cup",
+            "region": "OCE",
+            "series": "cash-cup",
+            "seasonId": "S44",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
+            "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
+            "region": "NAC",
+            "series": "victory-cup",
+            "seasonId": "S42",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
+            "tournamentId": "ch8s1-reload-zero-build-duos-cash-cup",
+            "region": "BR",
+            "series": "cash-cup",
+            "seasonId": "S44",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S30_SoloVictoryCashCup_OCE/S30_SoloVictoryCashCup_Event8Round1_OCE",
+            "tournamentId": "ch5s3-solo-victory-cup",
+            "region": "OCE",
+            "series": "victory-cup",
+            "seasonId": "S30",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 4,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 4
+          },
+          {
+            "window": "epicgames_S30_SoloZBVictoryCashCup_BR/S30_SoloZBVictoryCashCup_Event1Round1_BR",
+            "tournamentId": "ch5s3-zb-solo-victory",
+            "region": "BR",
+            "series": "victory-cup",
+            "seasonId": "S30",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Final_EU",
+            "tournamentId": "ch7s1-fncs-division-1",
+            "region": "EU",
+            "series": "fncs",
+            "seasonId": "S39",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_ME/S42_MobileVictoryCup_Event3_Round1_ME",
+            "tournamentId": "ch7s4-mobile-reload-mini-venture-victory-cup",
+            "region": "ME",
+            "series": "victory-cup",
+            "seasonId": "S42",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 7,
+            "newPublished": 7,
+            "oldPendingPublished": 0,
+            "published": 7,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round2_EU",
+            "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
+            "region": "EU",
+            "series": "victory-cup",
+            "seasonId": "S42",
+            "attemptedPages": 4,
+            "scannedPages": 4,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+            "tournamentId": "ch7s4-mobile-reload-mini-venture-victory-cup",
+            "region": "EU",
+            "series": "victory-cup",
+            "seasonId": "S42",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 10,
+            "newPublished": 10,
+            "oldPendingPublished": 0,
+            "published": 10,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event5Round1_NAC",
+            "tournamentId": "ch7s4-console-zero-build-solo-victory-cup",
+            "region": "NAC",
+            "series": "victory-cup",
+            "seasonId": "S42",
+            "attemptedPages": 2,
+            "scannedPages": 2,
+            "failedPages": 0,
+            "newCandidates": 3,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 3
+          },
+          {
+            "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event1Round1_NAE",
+            "tournamentId": "ch8s1-trios-cash-cup",
+            "region": "NAE",
+            "series": "cash-cup",
+            "seasonId": "S44",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S40_PlayStationCupClix_ME/S40_PlayStationCupClix_Qualifier_ME",
+            "tournamentId": "ch7s2-playstation-clix-cup-br",
+            "region": "ME",
+            "series": "icon-cup",
+            "seasonId": "S40",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S30_PlaystationCupZBJune_ME/S30_PlaystationCupZBJune_Qualifier1_ME",
+            "tournamentId": "ch5s3-playstation-cup-zb",
+            "region": "ME",
+            "series": "playstation-cup",
+            "seasonId": "S30",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 1,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 1
+          },
+          {
+            "window": "epicgames_S43_ZeroBuildSquadsTestCup_EU/S43_ZeroBuildSquadsTestCup_Event1_EU",
+            "tournamentId": "ch7s5-zero-build-squads-test-cup",
+            "region": "EU",
+            "series": "test-cup",
+            "seasonId": "S43",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event4Round1_NAW",
+            "tournamentId": "ch6s4-console-duos-victory",
+            "region": "NAW",
+            "series": "victory-cup",
+            "seasonId": "S37",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S41_ConsoleVCC_SolosZB_ME/S41_ConsoleVCC_SolosZB_Event3Round1_ME",
+            "tournamentId": "ch7s3-console-zb-solo-victory",
+            "region": "ME",
+            "series": "victory-cup",
+            "seasonId": "S41",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          },
+          {
+            "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event7Round1_NAW",
+            "tournamentId": "ch6s4-console-duos-victory",
+            "region": "NAW",
+            "series": "victory-cup",
+            "seasonId": "S37",
+            "attemptedPages": 1,
+            "scannedPages": 1,
+            "failedPages": 0,
+            "newCandidates": 0,
+            "newPublished": 0,
+            "oldPendingPublished": 0,
+            "published": 0,
+            "newPending": 0
+          }
+        ],
+        "unattributedPublished": 0
       }
     ],
     "rolling": {
@@ -40306,17 +40167,17 @@
         },
         {
           "key": "ch5s3-solo-victory-cup",
-          "observations": 30,
-          "attemptedPages": 37,
-          "scannedPages": 37,
+          "observations": 31,
+          "attemptedPages": 39,
+          "scannedPages": 39,
           "failedPages": 0,
-          "newCandidates": 48,
+          "newCandidates": 52,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 48,
-          "candidatesPerAttempt": 1.2973,
-          "candidatesPerScannedPage": 1.2973,
+          "newPending": 52,
+          "candidatesPerAttempt": 1.3333,
+          "candidatesPerScannedPage": 1.3333,
           "newPublishedPerAttempt": 0
         },
         {
@@ -40337,16 +40198,16 @@
         {
           "key": "ch5s4-reload-duos-cash-cup-console",
           "observations": 19,
-          "attemptedPages": 23,
-          "scannedPages": 20,
+          "attemptedPages": 24,
+          "scannedPages": 21,
           "failedPages": 3,
           "newCandidates": 2,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 2,
-          "candidatesPerAttempt": 0.087,
-          "candidatesPerScannedPage": 0.1,
+          "candidatesPerAttempt": 0.0833,
+          "candidatesPerScannedPage": 0.0952,
           "newPublishedPerAttempt": 0
         },
         {
@@ -40397,23 +40258,23 @@
         {
           "key": "ch6s4-console-duos-victory",
           "observations": 82,
-          "attemptedPages": 108,
-          "scannedPages": 108,
+          "attemptedPages": 116,
+          "scannedPages": 116,
           "failedPages": 0,
           "newCandidates": 11,
           "newPublished": 11,
           "oldPendingPublished": 0,
           "published": 11,
           "newPending": 0,
-          "candidatesPerAttempt": 0.1019,
-          "candidatesPerScannedPage": 0.1019,
-          "newPublishedPerAttempt": 0.1019
+          "candidatesPerAttempt": 0.0948,
+          "candidatesPerScannedPage": 0.0948,
+          "newPublishedPerAttempt": 0.0948
         },
         {
           "key": "ch7s1-fncs-division-1",
           "observations": 31,
-          "attemptedPages": 71,
-          "scannedPages": 71,
+          "attemptedPages": 70,
+          "scannedPages": 70,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -40427,16 +40288,16 @@
         {
           "key": "ch7s1-nvidia-geforce-rtx-cup",
           "observations": 59,
-          "attemptedPages": 111,
-          "scannedPages": 110,
+          "attemptedPages": 112,
+          "scannedPages": 111,
           "failedPages": 1,
-          "newCandidates": 3,
+          "newCandidates": 4,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 3,
-          "candidatesPerAttempt": 0.027,
-          "candidatesPerScannedPage": 0.0273,
+          "newPending": 4,
+          "candidatesPerAttempt": 0.0357,
+          "candidatesPerScannedPage": 0.036,
           "newPublishedPerAttempt": 0
         },
         {
@@ -40486,18 +40347,18 @@
         },
         {
           "key": "ch7s3-console-zb-solo-victory",
-          "observations": 37,
-          "attemptedPages": 111,
-          "scannedPages": 111,
+          "observations": 31,
+          "attemptedPages": 90,
+          "scannedPages": 90,
           "failedPages": 0,
-          "newCandidates": 151,
-          "newPublished": 81,
-          "oldPendingPublished": 78,
-          "published": 159,
-          "newPending": 70,
-          "candidatesPerAttempt": 1.3604,
-          "candidatesPerScannedPage": 1.3604,
-          "newPublishedPerAttempt": 0.7297
+          "newCandidates": 133,
+          "newPublished": 74,
+          "oldPendingPublished": 67,
+          "published": 141,
+          "newPending": 59,
+          "candidatesPerAttempt": 1.4778,
+          "candidatesPerScannedPage": 1.4778,
+          "newPublishedPerAttempt": 0.8222
         },
         {
           "key": "ch7s3-days-of-play-playstation-cup-zb",
@@ -40516,48 +40377,48 @@
         },
         {
           "key": "ch7s4-console-zero-build-solo-victory-cup",
-          "observations": 48,
-          "attemptedPages": 108,
-          "scannedPages": 108,
+          "observations": 51,
+          "attemptedPages": 115,
+          "scannedPages": 115,
           "failedPages": 0,
-          "newCandidates": 161,
+          "newCandidates": 164,
           "newPublished": 68,
           "oldPendingPublished": 0,
           "published": 68,
-          "newPending": 93,
-          "candidatesPerAttempt": 1.4907,
-          "candidatesPerScannedPage": 1.4907,
-          "newPublishedPerAttempt": 0.6296
+          "newPending": 96,
+          "candidatesPerAttempt": 1.4261,
+          "candidatesPerScannedPage": 1.4261,
+          "newPublishedPerAttempt": 0.5913
         },
         {
           "key": "ch7s4-mobile-reload-mini-venture-victory-cup",
-          "observations": 13,
-          "attemptedPages": 17,
-          "scannedPages": 17,
+          "observations": 15,
+          "attemptedPages": 20,
+          "scannedPages": 20,
           "failedPages": 0,
-          "newCandidates": 79,
-          "newPublished": 79,
+          "newCandidates": 96,
+          "newPublished": 96,
           "oldPendingPublished": 0,
-          "published": 79,
+          "published": 96,
           "newPending": 0,
-          "candidatesPerAttempt": 4.6471,
-          "candidatesPerScannedPage": 4.6471,
-          "newPublishedPerAttempt": 4.6471
+          "candidatesPerAttempt": 4.8,
+          "candidatesPerScannedPage": 4.8,
+          "newPublishedPerAttempt": 4.8
         },
         {
           "key": "ch7s4-reload-duos-victory-cup",
           "observations": 36,
-          "attemptedPages": 54,
-          "scannedPages": 54,
+          "attemptedPages": 55,
+          "scannedPages": 55,
           "failedPages": 0,
           "newCandidates": 44,
           "newPublished": 28,
           "oldPendingPublished": 0,
           "published": 28,
           "newPending": 16,
-          "candidatesPerAttempt": 0.8148,
-          "candidatesPerScannedPage": 0.8148,
-          "newPublishedPerAttempt": 0.5185
+          "candidatesPerAttempt": 0.8,
+          "candidatesPerScannedPage": 0.8,
+          "newPublishedPerAttempt": 0.5091
         },
         {
           "key": "ch7s4-reload-zero-build-duos-cash-cup",
@@ -40621,10 +40482,10 @@
         },
         {
           "key": "ch7s5-touch-only-mobile-test-cup",
-          "observations": 21,
-          "attemptedPages": 21,
+          "observations": 20,
+          "attemptedPages": 20,
           "scannedPages": 0,
-          "failedPages": 21,
+          "failedPages": 20,
           "newCandidates": 0,
           "newPublished": 0,
           "oldPendingPublished": 0,
@@ -40636,9 +40497,9 @@
         },
         {
           "key": "ch7s5-zero-build-squads-test-cup",
-          "observations": 8,
-          "attemptedPages": 8,
-          "scannedPages": 8,
+          "observations": 9,
+          "attemptedPages": 9,
+          "scannedPages": 9,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -40711,18 +40572,18 @@
         },
         {
           "key": "ch8s1-kung-fu-panda-cup-zero-build-reload",
-          "observations": 6,
-          "attemptedPages": 11,
-          "scannedPages": 11,
+          "observations": 5,
+          "attemptedPages": 9,
+          "scannedPages": 9,
           "failedPages": 0,
-          "newCandidates": 5,
-          "newPublished": 3,
-          "oldPendingPublished": 1,
-          "published": 4,
-          "newPending": 2,
-          "candidatesPerAttempt": 0.4545,
-          "candidatesPerScannedPage": 0.4545,
-          "newPublishedPerAttempt": 0.2727
+          "newCandidates": 1,
+          "newPublished": 1,
+          "oldPendingPublished": 0,
+          "published": 1,
+          "newPending": 0,
+          "candidatesPerAttempt": 0.1111,
+          "candidatesPerScannedPage": 0.1111,
+          "newPublishedPerAttempt": 0.1111
         },
         {
           "key": "ch8s1-kung-fu-panda-mobile-cup",
@@ -40756,18 +40617,18 @@
         },
         {
           "key": "ch8s1-post-malone-icon-cup-reload",
-          "observations": 5,
-          "attemptedPages": 11,
-          "scannedPages": 11,
+          "observations": 6,
+          "attemptedPages": 13,
+          "scannedPages": 13,
           "failedPages": 0,
           "newCandidates": 1,
           "newPublished": 1,
           "oldPendingPublished": 0,
           "published": 1,
           "newPending": 0,
-          "candidatesPerAttempt": 0.0909,
-          "candidatesPerScannedPage": 0.0909,
-          "newPublishedPerAttempt": 0.0909
+          "candidatesPerAttempt": 0.0769,
+          "candidatesPerScannedPage": 0.0769,
+          "newPublishedPerAttempt": 0.0769
         },
         {
           "key": "ch8s1-post-malone-icon-cup-zero-build-reload",
@@ -40816,32 +40677,32 @@
         },
         {
           "key": "ch8s1-reload-zero-build-duos-cash-cup",
-          "observations": 25,
-          "attemptedPages": 32,
-          "scannedPages": 32,
+          "observations": 27,
+          "attemptedPages": 34,
+          "scannedPages": 34,
           "failedPages": 0,
           "newCandidates": 3,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 3,
-          "candidatesPerAttempt": 0.0938,
-          "candidatesPerScannedPage": 0.0938,
+          "candidatesPerAttempt": 0.0882,
+          "candidatesPerScannedPage": 0.0882,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "ch8s1-trios-cash-cup",
-          "observations": 61,
-          "attemptedPages": 90,
-          "scannedPages": 90,
+          "observations": 59,
+          "attemptedPages": 88,
+          "scannedPages": 88,
           "failedPages": 0,
           "newCandidates": 1,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 1,
-          "candidatesPerAttempt": 0.0111,
-          "candidatesPerScannedPage": 0.0111,
+          "candidatesPerAttempt": 0.0114,
+          "candidatesPerScannedPage": 0.0114,
           "newPublishedPerAttempt": 0
         }
       ],
@@ -40849,23 +40710,23 @@
         {
           "key": "cash-cup",
           "observations": 144,
-          "attemptedPages": 202,
-          "scannedPages": 193,
+          "attemptedPages": 203,
+          "scannedPages": 194,
           "failedPages": 9,
           "newCandidates": 56,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 56,
-          "candidatesPerAttempt": 0.2772,
-          "candidatesPerScannedPage": 0.2902,
+          "candidatesPerAttempt": 0.2759,
+          "candidatesPerScannedPage": 0.2887,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "fncs",
           "observations": 31,
-          "attemptedPages": 71,
-          "scannedPages": 71,
+          "attemptedPages": 70,
+          "scannedPages": 70,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -40894,16 +40755,16 @@
         {
           "key": "nvidia-cup",
           "observations": 59,
-          "attemptedPages": 111,
-          "scannedPages": 110,
+          "attemptedPages": 112,
+          "scannedPages": 111,
           "failedPages": 1,
-          "newCandidates": 3,
+          "newCandidates": 4,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 3,
-          "candidatesPerAttempt": 0.027,
-          "candidatesPerScannedPage": 0.0273,
+          "newPending": 4,
+          "candidatesPerAttempt": 0.0357,
+          "candidatesPerScannedPage": 0.036,
           "newPublishedPerAttempt": 0
         },
         {
@@ -40942,21 +40803,21 @@
           "attemptedPages": 66,
           "scannedPages": 66,
           "failedPages": 0,
-          "newCandidates": 18,
-          "newPublished": 10,
-          "oldPendingPublished": 5,
-          "published": 15,
-          "newPending": 8,
-          "candidatesPerAttempt": 0.2727,
-          "candidatesPerScannedPage": 0.2727,
-          "newPublishedPerAttempt": 0.1515
+          "newCandidates": 14,
+          "newPublished": 8,
+          "oldPendingPublished": 4,
+          "published": 12,
+          "newPending": 6,
+          "candidatesPerAttempt": 0.2121,
+          "candidatesPerScannedPage": 0.2121,
+          "newPublishedPerAttempt": 0.1212
         },
         {
           "key": "test-cup",
           "observations": 39,
           "attemptedPages": 42,
-          "scannedPages": 21,
-          "failedPages": 21,
+          "scannedPages": 22,
+          "failedPages": 20,
           "newCandidates": 0,
           "newPublished": 0,
           "oldPendingPublished": 0,
@@ -40972,121 +40833,121 @@
           "attemptedPages": 605,
           "scannedPages": 598,
           "failedPages": 7,
-          "newCandidates": 551,
-          "newPublished": 307,
-          "oldPendingPublished": 85,
-          "published": 392,
-          "newPending": 244,
-          "candidatesPerAttempt": 0.9107,
-          "candidatesPerScannedPage": 0.9214,
-          "newPublishedPerAttempt": 0.5074
+          "newCandidates": 557,
+          "newPublished": 317,
+          "oldPendingPublished": 74,
+          "published": 391,
+          "newPending": 240,
+          "candidatesPerAttempt": 0.9207,
+          "candidatesPerScannedPage": 0.9314,
+          "newPublishedPerAttempt": 0.524
         }
       ],
       "byRegion": [
         {
           "key": "BR",
-          "observations": 91,
-          "attemptedPages": 171,
-          "scannedPages": 168,
+          "observations": 94,
+          "attemptedPages": 175,
+          "scannedPages": 172,
           "failedPages": 3,
           "newCandidates": 47,
           "newPublished": 30,
           "oldPendingPublished": 7,
           "published": 37,
           "newPending": 17,
-          "candidatesPerAttempt": 0.2749,
-          "candidatesPerScannedPage": 0.2798,
-          "newPublishedPerAttempt": 0.1754
+          "candidatesPerAttempt": 0.2686,
+          "candidatesPerScannedPage": 0.2733,
+          "newPublishedPerAttempt": 0.1714
         },
         {
           "key": "EU",
-          "observations": 92,
-          "attemptedPages": 189,
-          "scannedPages": 185,
+          "observations": 89,
+          "attemptedPages": 183,
+          "scannedPages": 179,
           "failedPages": 4,
-          "newCandidates": 33,
-          "newPublished": 22,
-          "oldPendingPublished": 12,
-          "published": 34,
+          "newCandidates": 42,
+          "newPublished": 31,
+          "oldPendingPublished": 6,
+          "published": 37,
           "newPending": 11,
-          "candidatesPerAttempt": 0.1746,
-          "candidatesPerScannedPage": 0.1784,
-          "newPublishedPerAttempt": 0.1164
+          "candidatesPerAttempt": 0.2295,
+          "candidatesPerScannedPage": 0.2346,
+          "newPublishedPerAttempt": 0.1694
         },
         {
           "key": "ME",
           "observations": 144,
-          "attemptedPages": 237,
-          "scannedPages": 225,
+          "attemptedPages": 236,
+          "scannedPages": 224,
           "failedPages": 12,
           "newCandidates": 251,
-          "newPublished": 134,
+          "newPublished": 141,
           "oldPendingPublished": 39,
-          "published": 173,
-          "newPending": 117,
-          "candidatesPerAttempt": 1.0591,
-          "candidatesPerScannedPage": 1.1156,
-          "newPublishedPerAttempt": 0.5654
+          "published": 180,
+          "newPending": 110,
+          "candidatesPerAttempt": 1.0636,
+          "candidatesPerScannedPage": 1.1205,
+          "newPublishedPerAttempt": 0.5975
         },
         {
           "key": "NAC",
-          "observations": 116,
-          "attemptedPages": 210,
-          "scannedPages": 205,
+          "observations": 118,
+          "attemptedPages": 215,
+          "scannedPages": 210,
           "failedPages": 5,
-          "newCandidates": 73,
+          "newCandidates": 77,
           "newPublished": 44,
           "oldPendingPublished": 0,
           "published": 44,
-          "newPending": 29,
-          "candidatesPerAttempt": 0.3476,
-          "candidatesPerScannedPage": 0.3561,
-          "newPublishedPerAttempt": 0.2095
+          "newPending": 33,
+          "candidatesPerAttempt": 0.3581,
+          "candidatesPerScannedPage": 0.3667,
+          "newPublishedPerAttempt": 0.2047
         },
         {
           "key": "NAE",
           "observations": 30,
-          "attemptedPages": 48,
-          "scannedPages": 48,
+          "attemptedPages": 47,
+          "scannedPages": 47,
           "failedPages": 0,
-          "newCandidates": 17,
-          "newPublished": 8,
-          "oldPendingPublished": 5,
-          "published": 13,
-          "newPending": 9,
-          "candidatesPerAttempt": 0.3542,
-          "candidatesPerScannedPage": 0.3542,
-          "newPublishedPerAttempt": 0.1667
+          "newCandidates": 13,
+          "newPublished": 6,
+          "oldPendingPublished": 4,
+          "published": 10,
+          "newPending": 7,
+          "candidatesPerAttempt": 0.2766,
+          "candidatesPerScannedPage": 0.2766,
+          "newPublishedPerAttempt": 0.1277
         },
         {
           "key": "NAW",
           "observations": 146,
-          "attemptedPages": 188,
-          "scannedPages": 184,
+          "attemptedPages": 197,
+          "scannedPages": 193,
           "failedPages": 4,
           "newCandidates": 105,
           "newPublished": 31,
           "oldPendingPublished": 0,
           "published": 31,
           "newPending": 74,
-          "candidatesPerAttempt": 0.5585,
-          "candidatesPerScannedPage": 0.5707,
-          "newPublishedPerAttempt": 0.1649
+          "candidatesPerAttempt": 0.533,
+          "candidatesPerScannedPage": 0.544,
+          "newPublishedPerAttempt": 0.1574
         },
         {
           "key": "OCE",
-          "observations": 87,
-          "attemptedPages": 152,
-          "scannedPages": 142,
-          "failedPages": 10,
-          "newCandidates": 122,
-          "newPublished": 48,
-          "oldPendingPublished": 27,
-          "published": 75,
+          "observations": 85,
+          "attemptedPages": 143,
+          "scannedPages": 134,
+          "failedPages": 9,
+          "newCandidates": 116,
+          "newPublished": 42,
+          "oldPendingPublished": 22,
+          "published": 64,
           "newPending": 74,
-          "candidatesPerAttempt": 0.8026,
-          "candidatesPerScannedPage": 0.8592,
-          "newPublishedPerAttempt": 0.3158
+          "candidatesPerAttempt": 0.8112,
+          "candidatesPerScannedPage": 0.8657,
+          "newPublishedPerAttempt": 0.2937
         }
       ],
       "byTournamentRegion": [
@@ -41122,107 +40983,107 @@
         },
         {
           "key": "ch5s3-playstation-cup-zb/ME",
-          "observations": 6,
-          "attemptedPages": 6,
-          "scannedPages": 6,
+          "observations": 7,
+          "attemptedPages": 7,
+          "scannedPages": 7,
           "failedPages": 0,
-          "newCandidates": 0,
+          "newCandidates": 1,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 0,
-          "candidatesPerAttempt": 0,
-          "candidatesPerScannedPage": 0,
+          "newPending": 1,
+          "candidatesPerAttempt": 0.1429,
+          "candidatesPerScannedPage": 0.1429,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "ch5s3-playstation-cup-zb/OCE",
-          "observations": 21,
-          "attemptedPages": 44,
-          "scannedPages": 44,
+          "observations": 20,
+          "attemptedPages": 43,
+          "scannedPages": 43,
           "failedPages": 0,
-          "newCandidates": 6,
+          "newCandidates": 5,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 6,
-          "candidatesPerAttempt": 0.1364,
-          "candidatesPerScannedPage": 0.1364,
+          "newPending": 5,
+          "candidatesPerAttempt": 0.1163,
+          "candidatesPerScannedPage": 0.1163,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "ch5s3-solo-victory-cup/NAC",
           "observations": 20,
-          "attemptedPages": 26,
-          "scannedPages": 26,
+          "attemptedPages": 27,
+          "scannedPages": 27,
           "failedPages": 0,
           "newCandidates": 17,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 17,
-          "candidatesPerAttempt": 0.6538,
-          "candidatesPerScannedPage": 0.6538,
+          "candidatesPerAttempt": 0.6296,
+          "candidatesPerScannedPage": 0.6296,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "ch5s3-solo-victory-cup/OCE",
-          "observations": 10,
-          "attemptedPages": 11,
-          "scannedPages": 11,
+          "observations": 11,
+          "attemptedPages": 12,
+          "scannedPages": 12,
           "failedPages": 0,
-          "newCandidates": 31,
+          "newCandidates": 35,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 31,
-          "candidatesPerAttempt": 2.8182,
-          "candidatesPerScannedPage": 2.8182,
+          "newPending": 35,
+          "candidatesPerAttempt": 2.9167,
+          "candidatesPerScannedPage": 2.9167,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "ch5s3-zb-solo-victory/BR",
-          "observations": 48,
-          "attemptedPages": 106,
-          "scannedPages": 106,
+          "observations": 49,
+          "attemptedPages": 107,
+          "scannedPages": 107,
           "failedPages": 0,
           "newCandidates": 47,
           "newPublished": 30,
           "oldPendingPublished": 7,
           "published": 37,
           "newPending": 17,
-          "candidatesPerAttempt": 0.4434,
-          "candidatesPerScannedPage": 0.4434,
-          "newPublishedPerAttempt": 0.283
+          "candidatesPerAttempt": 0.4393,
+          "candidatesPerScannedPage": 0.4393,
+          "newPublishedPerAttempt": 0.2804
         },
         {
           "key": "ch5s3-zb-solo-victory/EU",
-          "observations": 14,
-          "attemptedPages": 20,
-          "scannedPages": 20,
+          "observations": 13,
+          "attemptedPages": 19,
+          "scannedPages": 19,
           "failedPages": 0,
           "newCandidates": 4,
           "newPublished": 4,
           "oldPendingPublished": 0,
           "published": 4,
           "newPending": 0,
-          "candidatesPerAttempt": 0.2,
-          "candidatesPerScannedPage": 0.2,
-          "newPublishedPerAttempt": 0.2
+          "candidatesPerAttempt": 0.2105,
+          "candidatesPerScannedPage": 0.2105,
+          "newPublishedPerAttempt": 0.2105
         },
         {
           "key": "ch5s4-reload-duos-cash-cup-console/ME",
           "observations": 19,
-          "attemptedPages": 23,
-          "scannedPages": 20,
+          "attemptedPages": 24,
+          "scannedPages": 21,
           "failedPages": 3,
           "newCandidates": 2,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 2,
-          "candidatesPerAttempt": 0.087,
-          "candidatesPerScannedPage": 0.1,
+          "candidatesPerAttempt": 0.0833,
+          "candidatesPerScannedPage": 0.0952,
           "newPublishedPerAttempt": 0
         },
         {
@@ -41272,39 +41133,39 @@
         },
         {
           "key": "ch6s4-console-duos-victory/NAC",
-          "observations": 29,
-          "attemptedPages": 54,
-          "scannedPages": 54,
+          "observations": 28,
+          "attemptedPages": 53,
+          "scannedPages": 53,
           "failedPages": 0,
           "newCandidates": 4,
           "newPublished": 4,
           "oldPendingPublished": 0,
           "published": 4,
           "newPending": 0,
-          "candidatesPerAttempt": 0.0741,
-          "candidatesPerScannedPage": 0.0741,
-          "newPublishedPerAttempt": 0.0741
+          "candidatesPerAttempt": 0.0755,
+          "candidatesPerScannedPage": 0.0755,
+          "newPublishedPerAttempt": 0.0755
         },
         {
           "key": "ch6s4-console-duos-victory/NAW",
-          "observations": 53,
-          "attemptedPages": 54,
-          "scannedPages": 54,
+          "observations": 54,
+          "attemptedPages": 63,
+          "scannedPages": 63,
           "failedPages": 0,
           "newCandidates": 7,
           "newPublished": 7,
           "oldPendingPublished": 0,
           "published": 7,
           "newPending": 0,
-          "candidatesPerAttempt": 0.1296,
-          "candidatesPerScannedPage": 0.1296,
-          "newPublishedPerAttempt": 0.1296
+          "candidatesPerAttempt": 0.1111,
+          "candidatesPerScannedPage": 0.1111,
+          "newPublishedPerAttempt": 0.1111
         },
         {
           "key": "ch7s1-fncs-division-1/EU",
           "observations": 18,
-          "attemptedPages": 47,
-          "scannedPages": 47,
+          "attemptedPages": 46,
+          "scannedPages": 46,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -41362,9 +41223,9 @@
         },
         {
           "key": "ch7s1-nvidia-geforce-rtx-cup/EU",
-          "observations": 9,
-          "attemptedPages": 15,
-          "scannedPages": 15,
+          "observations": 8,
+          "attemptedPages": 14,
+          "scannedPages": 14,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -41377,17 +41238,17 @@
         },
         {
           "key": "ch7s1-nvidia-geforce-rtx-cup/NAC",
-          "observations": 20,
-          "attemptedPages": 46,
-          "scannedPages": 45,
+          "observations": 21,
+          "attemptedPages": 48,
+          "scannedPages": 47,
           "failedPages": 1,
-          "newCandidates": 3,
+          "newCandidates": 4,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
-          "newPending": 3,
-          "candidatesPerAttempt": 0.0652,
-          "candidatesPerScannedPage": 0.0667,
+          "newPending": 4,
+          "candidatesPerAttempt": 0.0833,
+          "candidatesPerScannedPage": 0.0851,
           "newPublishedPerAttempt": 0
         },
         {
@@ -41437,48 +41298,48 @@
         },
         {
           "key": "ch7s3-console-zb-solo-victory/EU",
-          "observations": 8,
-          "attemptedPages": 32,
-          "scannedPages": 32,
+          "observations": 5,
+          "attemptedPages": 23,
+          "scannedPages": 23,
           "failedPages": 0,
-          "newCandidates": 7,
-          "newPublished": 1,
-          "oldPendingPublished": 12,
-          "published": 13,
+          "newCandidates": 6,
+          "newPublished": 0,
+          "oldPendingPublished": 6,
+          "published": 6,
           "newPending": 6,
-          "candidatesPerAttempt": 0.2188,
-          "candidatesPerScannedPage": 0.2188,
-          "newPublishedPerAttempt": 0.0313
+          "candidatesPerAttempt": 0.2609,
+          "candidatesPerScannedPage": 0.2609,
+          "newPublishedPerAttempt": 0
         },
         {
           "key": "ch7s3-console-zb-solo-victory/ME",
-          "observations": 21,
-          "attemptedPages": 51,
-          "scannedPages": 51,
+          "observations": 20,
+          "attemptedPages": 48,
+          "scannedPages": 48,
           "failedPages": 0,
-          "newCandidates": 93,
+          "newCandidates": 85,
           "newPublished": 51,
           "oldPendingPublished": 39,
           "published": 90,
-          "newPending": 42,
-          "candidatesPerAttempt": 1.8235,
-          "candidatesPerScannedPage": 1.8235,
-          "newPublishedPerAttempt": 1
+          "newPending": 34,
+          "candidatesPerAttempt": 1.7708,
+          "candidatesPerScannedPage": 1.7708,
+          "newPublishedPerAttempt": 1.0625
         },
         {
           "key": "ch7s3-console-zb-solo-victory/OCE",
-          "observations": 8,
-          "attemptedPages": 28,
-          "scannedPages": 28,
+          "observations": 6,
+          "attemptedPages": 19,
+          "scannedPages": 19,
           "failedPages": 0,
-          "newCandidates": 51,
-          "newPublished": 29,
-          "oldPendingPublished": 27,
-          "published": 56,
-          "newPending": 22,
-          "candidatesPerAttempt": 1.8214,
-          "candidatesPerScannedPage": 1.8214,
-          "newPublishedPerAttempt": 1.0357
+          "newCandidates": 42,
+          "newPublished": 23,
+          "oldPendingPublished": 22,
+          "published": 45,
+          "newPending": 19,
+          "candidatesPerAttempt": 2.2105,
+          "candidatesPerScannedPage": 2.2105,
+          "newPublishedPerAttempt": 1.2105
         },
         {
           "key": "ch7s3-days-of-play-playstation-cup-zb/OCE",
@@ -41497,17 +41358,17 @@
         },
         {
           "key": "ch7s4-console-zero-build-solo-victory-cup/EU",
-          "observations": 9,
-          "attemptedPages": 20,
-          "scannedPages": 20,
+          "observations": 10,
+          "attemptedPages": 24,
+          "scannedPages": 24,
           "failedPages": 0,
           "newCandidates": 2,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 2,
-          "candidatesPerAttempt": 0.1,
-          "candidatesPerScannedPage": 0.1,
+          "candidatesPerAttempt": 0.0833,
+          "candidatesPerScannedPage": 0.0833,
           "newPublishedPerAttempt": 0
         },
         {
@@ -41527,18 +41388,18 @@
         },
         {
           "key": "ch7s4-console-zero-build-solo-victory-cup/NAC",
-          "observations": 17,
-          "attemptedPages": 33,
-          "scannedPages": 33,
+          "observations": 19,
+          "attemptedPages": 36,
+          "scannedPages": 36,
           "failedPages": 0,
-          "newCandidates": 25,
+          "newCandidates": 28,
           "newPublished": 16,
           "oldPendingPublished": 0,
           "published": 16,
-          "newPending": 9,
-          "candidatesPerAttempt": 0.7576,
-          "candidatesPerScannedPage": 0.7576,
-          "newPublishedPerAttempt": 0.4848
+          "newPending": 12,
+          "candidatesPerAttempt": 0.7778,
+          "candidatesPerScannedPage": 0.7778,
+          "newPublishedPerAttempt": 0.4444
         },
         {
           "key": "ch7s4-console-zero-build-solo-victory-cup/NAW",
@@ -41572,33 +41433,33 @@
         },
         {
           "key": "ch7s4-mobile-reload-mini-venture-victory-cup/EU",
-          "observations": 2,
-          "attemptedPages": 4,
-          "scannedPages": 4,
+          "observations": 3,
+          "attemptedPages": 6,
+          "scannedPages": 6,
           "failedPages": 0,
-          "newCandidates": 17,
-          "newPublished": 17,
+          "newCandidates": 27,
+          "newPublished": 27,
           "oldPendingPublished": 0,
-          "published": 17,
+          "published": 27,
           "newPending": 0,
-          "candidatesPerAttempt": 4.25,
-          "candidatesPerScannedPage": 4.25,
-          "newPublishedPerAttempt": 4.25
+          "candidatesPerAttempt": 4.5,
+          "candidatesPerScannedPage": 4.5,
+          "newPublishedPerAttempt": 4.5
         },
         {
           "key": "ch7s4-mobile-reload-mini-venture-victory-cup/ME",
-          "observations": 4,
-          "attemptedPages": 4,
-          "scannedPages": 4,
+          "observations": 5,
+          "attemptedPages": 5,
+          "scannedPages": 5,
           "failedPages": 0,
-          "newCandidates": 15,
-          "newPublished": 15,
+          "newCandidates": 22,
+          "newPublished": 22,
           "oldPendingPublished": 0,
-          "published": 15,
+          "published": 22,
           "newPending": 0,
-          "candidatesPerAttempt": 3.75,
-          "candidatesPerScannedPage": 3.75,
-          "newPublishedPerAttempt": 3.75
+          "candidatesPerAttempt": 4.4,
+          "candidatesPerScannedPage": 4.4,
+          "newPublishedPerAttempt": 4.4
         },
         {
           "key": "ch7s4-mobile-reload-mini-venture-victory-cup/NAC",
@@ -41663,17 +41524,17 @@
         {
           "key": "ch7s4-reload-duos-victory-cup/NAW",
           "observations": 32,
-          "attemptedPages": 45,
-          "scannedPages": 45,
+          "attemptedPages": 46,
+          "scannedPages": 46,
           "failedPages": 0,
           "newCandidates": 22,
           "newPublished": 13,
           "oldPendingPublished": 0,
           "published": 13,
           "newPending": 9,
-          "candidatesPerAttempt": 0.4889,
-          "candidatesPerScannedPage": 0.4889,
-          "newPublishedPerAttempt": 0.2889
+          "candidatesPerAttempt": 0.4783,
+          "candidatesPerScannedPage": 0.4783,
+          "newPublishedPerAttempt": 0.2826
         },
         {
           "key": "ch7s4-reload-zero-build-duos-cash-cup/EU",
@@ -41872,10 +41733,10 @@
         },
         {
           "key": "ch7s5-touch-only-mobile-test-cup/OCE",
-          "observations": 3,
-          "attemptedPages": 3,
+          "observations": 2,
+          "attemptedPages": 2,
           "scannedPages": 0,
-          "failedPages": 3,
+          "failedPages": 2,
           "newCandidates": 0,
           "newPublished": 0,
           "oldPendingPublished": 0,
@@ -41887,9 +41748,9 @@
         },
         {
           "key": "ch7s5-zero-build-squads-test-cup/EU",
-          "observations": 8,
-          "attemptedPages": 8,
-          "scannedPages": 8,
+          "observations": 9,
+          "attemptedPages": 9,
+          "scannedPages": 9,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -42051,21 +41912,6 @@
           "newPublishedPerAttempt": 0
         },
         {
-          "key": "ch8s1-kung-fu-panda-cup-zero-build-reload/NAE",
-          "observations": 1,
-          "attemptedPages": 2,
-          "scannedPages": 2,
-          "failedPages": 0,
-          "newCandidates": 4,
-          "newPublished": 2,
-          "oldPendingPublished": 1,
-          "published": 3,
-          "newPending": 2,
-          "candidatesPerAttempt": 2,
-          "candidatesPerScannedPage": 2,
-          "newPublishedPerAttempt": 1
-        },
-        {
           "key": "ch8s1-kung-fu-panda-cup-zero-build-reload/NAW",
           "observations": 1,
           "attemptedPages": 2,
@@ -42158,6 +42004,21 @@
         {
           "key": "ch8s1-performance-evaluation-trios/NAE",
           "observations": 2,
+          "attemptedPages": 2,
+          "scannedPages": 2,
+          "failedPages": 0,
+          "newCandidates": 0,
+          "newPublished": 0,
+          "oldPendingPublished": 0,
+          "published": 0,
+          "newPending": 0,
+          "candidatesPerAttempt": 0,
+          "candidatesPerScannedPage": 0,
+          "newPublishedPerAttempt": 0
+        },
+        {
+          "key": "ch8s1-post-malone-icon-cup-reload/BR",
+          "observations": 1,
           "attemptedPages": 2,
           "scannedPages": 2,
           "failedPages": 0,
@@ -42382,9 +42243,9 @@
         },
         {
           "key": "ch8s1-reload-zero-build-duos-cash-cup/BR",
-          "observations": 9,
-          "attemptedPages": 11,
-          "scannedPages": 11,
+          "observations": 10,
+          "attemptedPages": 12,
+          "scannedPages": 12,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -42412,24 +42273,9 @@
         },
         {
           "key": "ch8s1-reload-zero-build-duos-cash-cup/OCE",
-          "observations": 15,
-          "attemptedPages": 19,
-          "scannedPages": 19,
-          "failedPages": 0,
-          "newCandidates": 0,
-          "newPublished": 0,
-          "oldPendingPublished": 0,
-          "published": 0,
-          "newPending": 0,
-          "candidatesPerAttempt": 0,
-          "candidatesPerScannedPage": 0,
-          "newPublishedPerAttempt": 0
-        },
-        {
-          "key": "ch8s1-trios-cash-cup/EU",
-          "observations": 1,
-          "attemptedPages": 1,
-          "scannedPages": 1,
+          "observations": 16,
+          "attemptedPages": 20,
+          "scannedPages": 20,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -42442,24 +42288,24 @@
         },
         {
           "key": "ch8s1-trios-cash-cup/ME",
-          "observations": 22,
-          "attemptedPages": 37,
-          "scannedPages": 37,
+          "observations": 21,
+          "attemptedPages": 36,
+          "scannedPages": 36,
           "failedPages": 0,
           "newCandidates": 1,
           "newPublished": 0,
           "oldPendingPublished": 0,
           "published": 0,
           "newPending": 1,
-          "candidatesPerAttempt": 0.027,
-          "candidatesPerScannedPage": 0.027,
+          "candidatesPerAttempt": 0.0278,
+          "candidatesPerScannedPage": 0.0278,
           "newPublishedPerAttempt": 0
         },
         {
           "key": "ch8s1-trios-cash-cup/NAE",
-          "observations": 14,
-          "attemptedPages": 17,
-          "scannedPages": 17,
+          "observations": 15,
+          "attemptedPages": 18,
+          "scannedPages": 18,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -42472,9 +42318,9 @@
         },
         {
           "key": "ch8s1-trios-cash-cup/NAW",
-          "observations": 24,
-          "attemptedPages": 35,
-          "scannedPages": 35,
+          "observations": 23,
+          "attemptedPages": 34,
+          "scannedPages": 34,
           "failedPages": 0,
           "newCandidates": 0,
           "newPublished": 0,
@@ -42621,7 +42467,7 @@
       },
       {
         "epicId": "eb9d532b3e18488485b880a77a0751fb",
-        "lastSeen": "2026-12-18T11:34:18.073Z",
+        "lastSeen": "2026-12-18T14:04:44.857Z",
         "foreign": [
           {
             "window": "epicgames_S44_KungFuPandaCup_ZB_EU/S44_KungFuPandaCup_ZB_EU",
@@ -42684,6 +42530,16 @@
             "source": "https://www.fortnite.com/competitive/events/S43_ReloadZBDuosCashCup/?region=BR&round=S43_ReloadZBDuosCashCup_Event2Round1_BR"
           },
           {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round2_EU",
+            "eventId": "S42_ConsoleVCC_SolosZB",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 271,
+            "name": "RXB Tempzie",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=EU&round=S42_ConsoleVCC_SolosZB_Event5Round2_EU"
+          },
+          {
             "window": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round1_EU",
             "eventId": "S42_ConsoleVCC_SolosZB",
             "region": "EU",
@@ -42732,16 +42588,6 @@
             "name": "RXB Tempzie",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event2Round2_NAC"
-          },
-          {
-            "window": "epicgames_S42_ReloadCashCup_DuosZB_EU/S42_ReloadCashCup_DuosZB_Event1Round1_EU",
-            "eventId": "S42_ReloadCashCup_DuosZB",
-            "region": "EU",
-            "date": "2026-08-31",
-            "rank": 133,
-            "name": "RXB Twitch Cylow",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_ReloadCashCup_DuosZB/?region=EU&round=S42_ReloadCashCup_DuosZB_Event1Round1_EU"
           }
         ],
         "home": [],
@@ -43876,7 +43722,7 @@
       },
       {
         "epicId": "f2432ca5f6554d80866c95103ca5e027",
-        "lastSeen": "2026-12-17T12:06:24.526Z",
+        "lastSeen": "2026-12-18T14:04:21.836Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadDuosCashCup_NAE/S44_ReloadDuosCashCup_Event2Round1_NAE",
@@ -44735,7 +44581,7 @@
       },
       {
         "epicId": "6496f47a96874bb28e33e97b95cf925f",
-        "lastSeen": "2026-12-15T12:10:52.096Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event1Round1_NAW",
@@ -44790,6 +44636,16 @@
         ],
         "home": [
           {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1023,
+            "name": "Sibafvfv._.",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          },
+          {
             "window": "epicgames_S41_FNCSMajor2_LastChanceQualifier_ASIA/S41_FNCSMajor2_LastChanceQualifier_ASIA",
             "eventId": "S41_FNCSMajor2_LastChanceQualifier",
             "region": "ASIA",
@@ -44804,7 +44660,7 @@
       },
       {
         "epicId": "035fd4194b634bd194baab1e68a56362",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:47.508Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_OCE/S44_ReloadZBDuosCashCup_Event1Round1_OCE",
@@ -44932,7 +44788,7 @@
       },
       {
         "epicId": "299e6e8b1e8043f1a7008cc713a46ee1",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_NAE/S44_ReloadZBDuosCashCup_Event1Round1_NAE",
@@ -45309,7 +45165,7 @@
       },
       {
         "epicId": "e88b95913d2e4658aa18f1e8fa7b5afb",
-        "lastSeen": "2026-12-18T01:12:46.865Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S44_KungFuPandaCup_Mobile_NAE/S44_KungFuPandaCup_Mobile_NAE",
@@ -45402,6 +45258,16 @@
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=BR&round=S42_MobileVictoryCup_Event3_Round2_BR"
           },
           {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+            "eventId": "S42_MobileVictoryCup_ReloadminiV",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 146,
+            "name": "edw1n130",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event3_Round1_EU"
+          },
+          {
             "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_NAW/S42_MobileVictoryCup_Event3_Round2_NAW",
             "eventId": "S42_MobileVictoryCup_ReloadminiV",
             "region": "NAW",
@@ -45420,16 +45286,6 @@
             "name": "edw1n130",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event2_Round1_EU"
-          },
-          {
-            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_NAC/S42_MobileVictoryCup_Event2_Round1_NAC",
-            "eventId": "S42_MobileVictoryCup_ReloadminiV",
-            "region": "NAC",
-            "date": "2026-09-27",
-            "rank": 126,
-            "name": "edw1n130",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=NAC&round=S42_MobileVictoryCup_Event2_Round1_NAC"
           }
         ],
         "home": [],
@@ -45437,7 +45293,7 @@
       },
       {
         "epicId": "64f7cf488ae045f9a5d850fe843a1599",
-        "lastSeen": "2026-12-14T13:10:46.011Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S43_ScottPilgrimCup_EU/S43_ScottPilgrimCup_EU",
@@ -45500,6 +45356,16 @@
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=BR&round=S42_MobileVictoryCup_Event3_Round2_BR"
           },
           {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+            "eventId": "S42_MobileVictoryCup_ReloadminiV",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 145,
+            "name": "DackelDavidネ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event3_Round1_EU"
+          },
+          {
             "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_ME/S42_MobileVictoryCup_Event3_Round2_ME",
             "eventId": "S42_MobileVictoryCup_ReloadminiV",
             "region": "ME",
@@ -45520,6 +45386,16 @@
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=NAW&round=S42_MobileVictoryCup_Event3_Round2_NAW"
           },
           {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_ME/S42_MobileVictoryCup_Event3_Round1_ME",
+            "eventId": "S42_MobileVictoryCup_ReloadminiV",
+            "region": "ME",
+            "date": "2026-10-03",
+            "rank": 78,
+            "name": "DackelDavidネ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=ME&round=S42_MobileVictoryCup_Event3_Round1_ME"
+          },
+          {
             "window": "epicgames_S39_MobileTestCup_EU/S39_MobileTestCup_Round3_EU",
             "eventId": "S39_MobileTestCup",
             "region": "EU",
@@ -45538,26 +45414,6 @@
             "name": "DackelDavidネ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_MobileTestCup/?region=EU&round=S39_MobileTestCup_Round2_EU"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week1Day2_EU",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "EU",
-            "date": "2026-02-04",
-            "rank": 275,
-            "name": "DackelDavidネ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week1Day2_EU"
-          },
-          {
-            "window": "epicgames_S39_NvidiaCup_EU/S39_NvidiaCup_EU",
-            "eventId": "S39_NvidiaCup",
-            "region": "EU",
-            "date": "2025-12-22",
-            "rank": 4705,
-            "name": "DackelDavidネ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_NvidiaCup/?region=EU&round=S39_NvidiaCup_EU"
           }
         ],
         "home": [],
@@ -45576,7 +45432,7 @@
       },
       {
         "epicId": "36b7bbd9692349c486878654b25342b9",
-        "lastSeen": "2026-12-18T01:12:47.872Z",
+        "lastSeen": "2026-12-18T14:04:47.508Z",
         "foreign": [
           {
             "window": "epicgames_S44_KungFuPandaCup_Mobile_NAW/S44_KungFuPandaCup_Mobile_NAW",
@@ -45627,6 +45483,16 @@
             "name": "dog head fnm",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=NAC&round=S42_MobileVictoryCup_Event4_Round2_NAC"
+          },
+          {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+            "eventId": "S42_MobileVictoryCup_ReloadminiV",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 29,
+            "name": "dog head fnm",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event3_Round1_EU"
           },
           {
             "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_NAW/S42_MobileVictoryCup_Event3_Round2_NAW",
@@ -45687,16 +45553,6 @@
             "name": "dog head fnm",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=BR&round=S42_MobileVictoryCup_Event1_Round1_BR"
-          },
-          {
-            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_BR/S42_MobileVictoryCup_Event1_Round2_BR",
-            "eventId": "S42_MobileVictoryCup_ReloadminiV",
-            "region": "BR",
-            "date": "2026-09-20",
-            "rank": 46,
-            "name": "dog head fnm",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=BR&round=S42_MobileVictoryCup_Event1_Round2_BR"
           }
         ],
         "home": [],
@@ -45704,7 +45560,7 @@
       },
       {
         "epicId": "3757544ac74248c290709b54c1611ebb",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:47.508Z",
         "foreign": [
           {
             "window": "epicgames_S44_ChampionCateMeowdyFNCSCup_Mobile_NAE/S44_ChampionCateMeowdyFNCSCup_Mobile_NAE",
@@ -46719,8 +46575,18 @@
       },
       {
         "epicId": "3f87870840994e8780f9bebd6d4c9085",
-        "lastSeen": "2026-12-13T00:25:01.370Z",
+        "lastSeen": "2026-12-18T14:04:54.133Z",
         "foreign": [
+          {
+            "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event1Round1_NAE",
+            "eventId": "S44_TriosCashCup",
+            "region": "NAE",
+            "date": "2026-12-08",
+            "rank": 2600,
+            "name": "TeeChurch",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAE&round=S44_TriosCashCup_Event1Round1_NAE"
+          },
           {
             "window": "epicgames_S43_TriosCashCup_NAC/S43_TriosCashCup_Event3_NAC",
             "eventId": "S43_TriosCashCup",
@@ -47410,7 +47276,7 @@
       },
       {
         "epicId": "e5556b3269cf4e3499198774adc4cac2",
-        "lastSeen": "2026-12-18T05:32:17.132Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event2Round1_NAE",
@@ -47646,14 +47512,14 @@
             "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day2_NAW"
           },
           {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week6Day2_NAW",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
+            "window": "epicgames_S41_FNCSDivisionalCup_Division1_NAW/S41_FNCSDivisionalCup_Division1_Week3Day1_NAW",
+            "eventId": "S41_FNCSDivisionalCup_Division1",
             "region": "NAW",
-            "date": "2026-03-11",
-            "rank": 66,
+            "date": "2026-06-23",
+            "rank": 33,
             "name": "DТ Rise",
             "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week6Day2_NAW"
+            "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day1_NAW"
           }
         ]
       },
@@ -51616,7 +51482,7 @@
       },
       {
         "epicId": "5340bb6135af44929a054ba42e95329a",
-        "lastSeen": "2026-12-17T06:49:36.389Z",
+        "lastSeen": "2026-12-18T14:03:57.435Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
@@ -51627,6 +51493,16 @@
             "name": "Stevinǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=BR&round=S44_ReloadZBDuosCashCup_Event1Round1_BR"
+          },
+          {
+            "window": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
+            "eventId": "S44_HotRanchCup",
+            "region": "BR",
+            "date": "2026-12-11",
+            "rank": 104,
+            "name": "Stevinǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup/?region=BR&round=S44_HotRanchCup_BR"
           },
           {
             "window": "epicgames_S43_ReloadZBDuosCashCup_BR/S43_ReloadZBDuosCashCup_Event2Round1_BR",
@@ -51755,7 +51631,7 @@
       },
       {
         "epicId": "385e2c4c88514622b290ccd1b37a9437",
-        "lastSeen": "2026-12-18T07:27:03.157Z",
+        "lastSeen": "2026-12-18T14:03:55.806Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
@@ -51766,6 +51642,16 @@
             "name": "mxsty 10",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=BR&round=S44_ReloadZBDuosCashCup_Event1Round1_BR"
+          },
+          {
+            "window": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
+            "eventId": "S44_HotRanchCup",
+            "region": "BR",
+            "date": "2026-12-11",
+            "rank": 8,
+            "name": "mxsty 10",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup/?region=BR&round=S44_HotRanchCup_BR"
           },
           {
             "window": "epicgames_S43_PerformanceEvaluationTriosAll_BR/S43_PerformanceEvaluationAll_Event1Round1_BR",
@@ -51866,16 +51752,6 @@
             "name": "mxsty 10",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_NvidiaCup/?region=BR&round=S39_NvidiaCup_BR"
-          },
-          {
-            "window": "epicgames_S37_PlayStationCup_BR/S37_PlayStationCup_Final_BR",
-            "eventId": "S37_PlayStationCup",
-            "region": "BR",
-            "date": "2025-09-05",
-            "rank": 5,
-            "name": "lynox mxsty 水",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S37_PlayStationCup/?region=BR&round=S37_PlayStationCup_Final_BR"
           }
         ],
         "home": [],
@@ -51984,8 +51860,18 @@
       },
       {
         "epicId": "f1b12e1a13ac4862932a972618f836ca",
-        "lastSeen": "2026-12-18T01:11:44.521Z",
+        "lastSeen": "2026-12-18T14:03:55.806Z",
         "foreign": [
+          {
+            "window": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
+            "eventId": "S44_HotRanchCup",
+            "region": "BR",
+            "date": "2026-12-11",
+            "rank": 15,
+            "name": "Jxness7",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup/?region=BR&round=S44_HotRanchCup_BR"
+          },
           {
             "window": "epicgames_S43_PerformanceEvaluationTriosAll_BR/S43_PerformanceEvaluationAll_Event1Round1_BR",
             "eventId": "S43_PerformanceEvaluationTriosAll",
@@ -52095,16 +51981,6 @@
             "name": "Jxness7",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=BR&round=S39_FNCSDivisionalCup_Division1_Week2Day2_BR"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_BR/S39_FNCSDivisionalCup_Division1_Week2Day1_BR",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "BR",
-            "date": "2026-02-10",
-            "rank": 19,
-            "name": "Jxness7",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=BR&round=S39_FNCSDivisionalCup_Division1_Week2Day1_BR"
           }
         ],
         "home": [],
@@ -52482,7 +52358,7 @@
       },
       {
         "epicId": "f49c558278984adfa62b53865c0a2b13",
-        "lastSeen": "2026-12-18T07:27:03.157Z",
+        "lastSeen": "2026-12-18T14:03:55.806Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
@@ -52493,6 +52369,16 @@
             "name": "T6 Grx1 1",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=BR&round=S44_ReloadZBDuosCashCup_Event1Round1_BR"
+          },
+          {
+            "window": "epicgames_S44_HotRanchCup_BR/S44_HotRanchCup_BR",
+            "eventId": "S44_HotRanchCup",
+            "region": "BR",
+            "date": "2026-12-11",
+            "rank": 18,
+            "name": "T6 Grx1 1",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S44_HotRanchCup/?region=BR&round=S44_HotRanchCup_BR"
           },
           {
             "window": "epicgames_S43_PerformanceEvaluationTriosAll_BR/S43_PerformanceEvaluationAll_Event1Round1_BR",
@@ -52593,16 +52479,6 @@
             "name": "T6 Grx1 1",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=BR&round=S39_FNCSDivisionalCup_Division1_Week3Day1_BR"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_BR/S39_FNCSDivisionalCup_Division1_Week2Day2_BR",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "BR",
-            "date": "2026-02-11",
-            "rank": 191,
-            "name": "T6 Grx1 1",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=BR&round=S39_FNCSDivisionalCup_Division1_Week2Day2_BR"
           }
         ],
         "home": [],
@@ -55314,7 +55190,7 @@
       },
       {
         "epicId": "076e518c603e466caf2d8bd275e492ee",
-        "lastSeen": "2026-12-18T07:27:09.114Z",
+        "lastSeen": "2026-12-18T14:04:32.833Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_OCE/S44_ReloadZBDuosCashCup_Event1Round1_OCE",
@@ -55417,6 +55293,16 @@
             "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event4Round1_NAC"
           },
           {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
+            "eventId": "S42_ConsoleVCC_SolosZB",
+            "region": "NAC",
+            "date": "2026-09-20",
+            "rank": 817,
+            "name": "BUEZ EL TACO",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event4Round2_NAC"
+          },
+          {
             "window": "epicgames_S42_ConsoleVCC_SolosZB_OCE/S42_ConsoleVCC_SolosZB_Event4Round1_OCE",
             "eventId": "S42_ConsoleVCC_SolosZB",
             "region": "OCE",
@@ -55425,16 +55311,6 @@
             "name": "BUEZ EL TACO",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=OCE&round=S42_ConsoleVCC_SolosZB_Event4Round1_OCE"
-          },
-          {
-            "window": "epicgames_S42_ReloadCashCup_DuosZB_OCE/S42_ReloadCashCup_DuosZB_Event3Round1_OCE",
-            "eventId": "S42_ReloadCashCup_DuosZB",
-            "region": "OCE",
-            "date": "2026-09-13",
-            "rank": 88,
-            "name": "BUEZ EL TACO",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_ReloadCashCup_DuosZB/?region=OCE&round=S42_ReloadCashCup_DuosZB_Event3Round1_OCE"
           }
         ],
         "home": [],
@@ -55800,7 +55676,7 @@
       },
       {
         "epicId": "64ede0a36dc34e9bbb5b7957f4f70f1b",
-        "lastSeen": "2026-12-18T07:26:23.811Z",
+        "lastSeen": "2026-12-18T14:04:57.203Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
@@ -59192,7 +59068,7 @@
       },
       {
         "epicId": "d16b325b8ca3497f9460cece84a0482d",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadDuosCashCup_NAE/S44_ReloadDuosCashCup_Event2Round1_NAE",
@@ -61282,7 +61158,7 @@
       },
       {
         "epicId": "6e9254710ff341eda996f50d39f7d833",
-        "lastSeen": "2026-12-18T11:34:15.751Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_PerformanceEvaluationTrios_NAE/S44_PerformanceEvaluation_Event3Round1_NAE",
@@ -61498,6 +61374,16 @@
             "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAC&round=S41_FNCSDivisionalCup_Division1_Week3Day2_NAC"
           },
           {
+            "window": "epicgames_S41_FNCSDivisionalCup_Division1_NAW/S41_FNCSDivisionalCup_Division1_Week3Day1_NAW",
+            "eventId": "S41_FNCSDivisionalCup_Division1",
+            "region": "NAW",
+            "date": "2026-06-23",
+            "rank": 78,
+            "name": "frc drizzy drake",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day1_NAW"
+          },
+          {
             "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week6Day1_NAW",
             "eventId": "S39_FNCSDivisionalCup_Division1",
             "region": "NAW",
@@ -61516,16 +61402,6 @@
             "name": "frc drizzy drake",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAC&round=S39_FNCSDivisionalCup_Division1_Week4Final_NAC"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAC/S39_FNCSDivisionalCup_Division1_Week4Day2_NAC",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "NAC",
-            "date": "2026-02-25",
-            "rank": 16,
-            "name": "frc drizzy drake",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAC&round=S39_FNCSDivisionalCup_Division1_Week4Day2_NAC"
           }
         ]
       },
@@ -62442,7 +62318,7 @@
       },
       {
         "epicId": "2bb7b0a1a5c54bb88040e1ecdd668075",
-        "lastSeen": "2026-12-17T18:53:46.960Z",
+        "lastSeen": "2026-12-18T14:04:41.858Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadZBDuosCashCup_BR/S44_ReloadZBDuosCashCup_Event1Round1_BR",
@@ -62535,6 +62411,16 @@
             "source": "https://www.fortnite.com/competitive/events/S43_ReloadZBDuosCashCup/?region=BR&round=S43_ReloadZBDuosCashCup_Event2Round1_BR"
           },
           {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_EU/S42_ConsoleVCC_SolosZB_Event5Round2_EU",
+            "eventId": "S42_ConsoleVCC_SolosZB",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 25,
+            "name": "YouTube Zenqu1st",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=EU&round=S42_ConsoleVCC_SolosZB_Event5Round2_EU"
+          },
+          {
             "window": "epicgames_S42_ConsoleVCC_SolosZB_ME/S42_ConsoleVCC_SolosZB_Event4Round1_ME",
             "eventId": "S42_ConsoleVCC_SolosZB",
             "region": "ME",
@@ -62553,16 +62439,6 @@
             "name": "YouTube Zenqu1st",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=ME&round=S42_ConsoleVCC_SolosZB_Event4Round2_ME"
-          },
-          {
-            "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
-            "eventId": "S42_ConsoleVCC_SolosZB",
-            "region": "NAC",
-            "date": "2026-09-20",
-            "rank": 151,
-            "name": "YouTube Zenqu1st",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event4Round2_NAC"
           }
         ],
         "home": [],
@@ -64445,7 +64321,7 @@
       },
       {
         "epicId": "eb53ec01a5a4496d94d5950068d82016",
-        "lastSeen": "2026-12-18T11:34:15.751Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_PerformanceEvaluationTrios_NAE/S44_PerformanceEvaluation_Event3Round1_NAE",
@@ -66253,7 +66129,7 @@
       },
       {
         "epicId": "53d948b4721342d386159a489492ffb5",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadDuosCashCup_NAE/S44_ReloadDuosCashCup_Event2Round1_NAE",
@@ -66829,7 +66705,7 @@
       },
       {
         "epicId": "c913297492e5471c9d31c27fc0e91a3c",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:47.508Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event2Round1_NAE",
@@ -68201,7 +68077,7 @@
       },
       {
         "epicId": "be7e90e4c5044a9390995f4662706910",
-        "lastSeen": "2026-12-18T11:34:01.825Z",
+        "lastSeen": "2026-12-18T14:04:50.588Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadDuosCashCup_NAE/S44_ReloadDuosCashCup_Event2Round1_NAE",
@@ -68274,6 +68150,16 @@
             "source": "https://www.fortnite.com/competitive/events/S43_ScottPilgrimCup_ZB/?region=BR&round=S43_ScottPilgrimCup_ZB_BR"
           },
           {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event5Round1_NAC",
+            "eventId": "S42_ConsoleVCC_SolosZB",
+            "region": "NAC",
+            "date": "2026-10-04",
+            "rank": 39,
+            "name": "Amazon 17ǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event5Round1_NAC"
+          },
+          {
             "window": "epicgames_S42_ReloadReloadSoloVictoryCup_NAC/S42_ReloadSoloVictoryCup_Event1_Round1_NAC",
             "eventId": "S42_ReloadReloadSoloVictoryCup",
             "region": "NAC",
@@ -68312,16 +68198,6 @@
             "name": "Amazon 17ǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=EU&round=S42_ConsoleVCC_SolosZB_Event4Round2_EU"
-          },
-          {
-            "window": "epicgames_S42_ConsoleVCC_SolosZB_ME/S42_ConsoleVCC_SolosZB_Event4Round2_ME",
-            "eventId": "S42_ConsoleVCC_SolosZB",
-            "region": "ME",
-            "date": "2026-09-20",
-            "rank": 488,
-            "name": "Amazon 17ǃ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=ME&round=S42_ConsoleVCC_SolosZB_Event4Round2_ME"
           }
         ],
         "home": [],
@@ -68682,7 +68558,7 @@
       },
       {
         "epicId": "5e9b622f0feb41c78ead7ba4218abf25",
-        "lastSeen": "2026-12-16T19:43:50.711Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_ChampionCateMeowdyFNCSCup_NAE/S44_ChampionCateMeowdyFNCSCup_NAE",
@@ -68868,6 +68744,16 @@
             "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week4Day1_NAW"
           },
           {
+            "window": "epicgames_S41_FNCSDivisionalCup_Division1_NAW/S41_FNCSDivisionalCup_Division1_Week3Day1_NAW",
+            "eventId": "S41_FNCSDivisionalCup_Division1",
+            "region": "NAW",
+            "date": "2026-06-23",
+            "rank": 30,
+            "name": "R2P pax 10ǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day1_NAW"
+          },
+          {
             "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week6Day2_NAW",
             "eventId": "S39_FNCSDivisionalCup_Division1",
             "region": "NAW",
@@ -68916,16 +68802,6 @@
             "name": "рaxǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week5Day1_NAW"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week4Day2_NAW",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "NAW",
-            "date": "2026-02-25",
-            "rank": 166,
-            "name": "рaxǃ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week4Day2_NAW"
           }
         ]
       },
@@ -71542,7 +71418,7 @@
       },
       {
         "epicId": "03cfdb993d664066942d5355be4f83bb",
-        "lastSeen": "2026-12-17T18:52:53.416Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S40_SoloVictoryCup_NAW/S40_SoloVictoryCup_Round1_Day2_NAW",
@@ -71656,6 +71532,16 @@
           }
         ],
         "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1078,
+            "name": "トットビトットビトビトット",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          },
           {
             "window": "epicgames_S43_FNCSSoloReloadQualifiers_ASIA/S43_FNCSSoloReloadQualifiers_Qual1Round1Day2_ASIA",
             "eventId": "S43_FNCSSoloReloadQualifiers",
@@ -72371,7 +72257,7 @@
       },
       {
         "epicId": "cce9b19f7bfe455681cc80a66db8b29a",
-        "lastSeen": "2026-12-15T21:57:48.515Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
@@ -72558,6 +72444,16 @@
             "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReloadQualifiers/?region=NAW&round=S43_FNCSSoloReloadQualifiers_Qual1Round1Day2_NAW"
           },
           {
+            "window": "epicgames_S41_FNCSDivisionalCup_Division1_NAW/S41_FNCSDivisionalCup_Division1_Week3Day1_NAW",
+            "eventId": "S41_FNCSDivisionalCup_Division1",
+            "region": "NAW",
+            "date": "2026-06-23",
+            "rank": 77,
+            "name": "Yuki 11ǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day1_NAW"
+          },
+          {
             "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week6Final_NAW",
             "eventId": "S39_FNCSDivisionalCup_Division1",
             "region": "NAW",
@@ -72656,16 +72552,6 @@
             "name": "Yuki 11ǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week3Day1_NAW"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week2Day2_NAW",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "NAW",
-            "date": "2026-02-11",
-            "rank": 77,
-            "name": "Yuki 11ǃ",
-            "knownTeammate": true,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week2Day2_NAW"
           }
         ]
       },
@@ -74906,7 +74792,7 @@
       },
       {
         "epicId": "96a86f65e0a44b0b91320acb931eb974",
-        "lastSeen": "2026-11-30T10:29:46.051Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S37_ConsoleDuosCashCups_OCE/S37_ConsoleDuosCashCups_Event5Round1_OCE",
@@ -74919,7 +74805,18 @@
             "source": "https://www.fortnite.com/competitive/events/S37_ConsoleDuosCashCups/?region=OCE&round=S37_ConsoleDuosCashCups_Event5Round1_OCE"
           }
         ],
-        "home": [],
+        "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1096,
+            "name": "hvk wtjosyddää",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          }
+        ],
         "conflicts": []
       },
       {
@@ -75513,7 +75410,7 @@
       },
       {
         "epicId": "315f8a2300d54358bb36c1f457824c27",
-        "lastSeen": "2026-12-18T00:13:18.752Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S44_KungFuPandaCup_Mobile_EU/S44_KungFuPandaCup_Mobile_EU",
@@ -75596,6 +75493,16 @@
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=ME&round=S42_MobileVictoryCup_Event5_Round2_ME"
           },
           {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+            "eventId": "S42_MobileVictoryCup_ReloadminiV",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 154,
+            "name": "ᴄʟᴀʀᴋᴋᴇɴᴛꜰɴᴍ 67ǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event3_Round1_EU"
+          },
+          {
             "window": "epicgames_S41_ConsoleVCC_SolosZB_EU/S41_ConsoleVCC_SolosZB_Event7Round1_EU",
             "eventId": "S41_ConsoleVCC_SolosZB",
             "region": "EU",
@@ -75624,16 +75531,6 @@
             "name": "ᴄʟᴀʀᴋᴋᴇɴᴛꜰɴᴍ 67ǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S41_ConsoleVCC_SolosZB/?region=ME&round=S41_ConsoleVCC_SolosZB_Event5Round2_ME"
-          },
-          {
-            "window": "epicgames_S41_ConsoleVCC_SolosZB_EU/S41_ConsoleVCC_SolosZB_Event4Round2_EU",
-            "eventId": "S41_ConsoleVCC_SolosZB",
-            "region": "EU",
-            "date": "2026-07-27",
-            "rank": 136,
-            "name": "ᴄʟᴀʀᴋᴋᴇɴᴛꜰɴᴍ 67ǃ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S41_ConsoleVCC_SolosZB/?region=EU&round=S41_ConsoleVCC_SolosZB_Event4Round2_EU"
           }
         ],
         "home": [],
@@ -79263,7 +79160,7 @@
       },
       {
         "epicId": "618b8477ee684992ba6920330d19bb54",
-        "lastSeen": "2026-12-18T07:27:19.557Z",
+        "lastSeen": "2026-12-18T14:04:49.410Z",
         "foreign": [
           {
             "window": "epicgames_S44_ReloadDuosCashCup_NAW/S44_ReloadDuosCashCup_Event1Round1_NAW",
@@ -79314,6 +79211,16 @@
             "name": "mystry notbraden",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=BR&round=S42_MobileVictoryCup_Event3_Round1_BR"
+          },
+          {
+            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_EU/S42_MobileVictoryCup_Event3_Round1_EU",
+            "eventId": "S42_MobileVictoryCup_ReloadminiV",
+            "region": "EU",
+            "date": "2026-10-04",
+            "rank": 195,
+            "name": "mystry notbraden",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event3_Round1_EU"
           },
           {
             "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_OCE/S42_MobileVictoryCup_Event3_Round1_OCE",
@@ -79374,16 +79281,6 @@
             "name": "mystry notbraden",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=EU&round=S42_MobileVictoryCup_Event1_Round1_EU"
-          },
-          {
-            "window": "epicgames_S42_MobileVictoryCup_ReloadminiV_NAW/S42_MobileVictoryCup_Event1_Round1_NAW",
-            "eventId": "S42_MobileVictoryCup_ReloadminiV",
-            "region": "NAW",
-            "date": "2026-09-20",
-            "rank": 18,
-            "name": "mystry notbraden",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=NAW&round=S42_MobileVictoryCup_Event1_Round1_NAW"
           }
         ],
         "home": [],
@@ -79512,7 +79409,7 @@
       },
       {
         "epicId": "74aafcfc9e1b4a71afde26a3123a1106",
-        "lastSeen": "2026-12-18T11:34:01.825Z",
+        "lastSeen": "2026-12-18T14:04:32.833Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAE/S44_TriosCashCup_Event1Round1_NAE",
@@ -79533,6 +79430,16 @@
             "name": "FatalGinger5559",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S42_ReloadReloadSoloVictoryCup/?region=NAC&round=S42_ReloadSoloVictoryCup_Event1_Round2_NAC"
+          },
+          {
+            "window": "epicgames_S42_ConsoleVCC_SolosZB_NAC/S42_ConsoleVCC_SolosZB_Event4Round2_NAC",
+            "eventId": "S42_ConsoleVCC_SolosZB",
+            "region": "NAC",
+            "date": "2026-09-20",
+            "rank": 809,
+            "name": "FatalGinger5559",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S42_ConsoleVCC_SolosZB/?region=NAC&round=S42_ConsoleVCC_SolosZB_Event4Round2_NAC"
           },
           {
             "window": "epicgames_S42_ConsoleVCC_SolosZB_NAW/S42_ConsoleVCC_SolosZB_Event3Round1_NAW",
@@ -79623,16 +79530,6 @@
             "name": "FatalGinger5559",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week6Day2_NAW"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week6Day1_NAW",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "NAW",
-            "date": "2026-03-10",
-            "rank": 171,
-            "name": "FatalGinger5559",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week6Day1_NAW"
           }
         ],
         "home": [],
@@ -80640,7 +80537,7 @@
       },
       {
         "epicId": "1b34b2109d474c18b6b0d006e8ac5f86",
-        "lastSeen": "2026-12-18T05:32:17.132Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event1Round1_NAW",
@@ -80836,6 +80733,16 @@
             "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day2_NAW"
           },
           {
+            "window": "epicgames_S41_FNCSDivisionalCup_Division1_NAW/S41_FNCSDivisionalCup_Division1_Week3Day1_NAW",
+            "eventId": "S41_FNCSDivisionalCup_Division1",
+            "region": "NAW",
+            "date": "2026-06-23",
+            "rank": 40,
+            "name": "bacca2x",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=NAW&round=S41_FNCSDivisionalCup_Division1_Week3Day1_NAW"
+          },
+          {
             "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week6Final_NAW",
             "eventId": "S39_FNCSDivisionalCup_Division1",
             "region": "NAW",
@@ -80874,16 +80781,6 @@
             "name": "bacca2x",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week5Final_NAW"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_NAW/S39_FNCSDivisionalCup_Division1_Week5Day2_NAW",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "NAW",
-            "date": "2026-03-04",
-            "rank": 36,
-            "name": "bacca2x",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=NAW&round=S39_FNCSDivisionalCup_Division1_Week5Day2_NAW"
           }
         ]
       },
@@ -83361,8 +83258,18 @@
       },
       {
         "epicId": "42d6972958cb4eacb12df99a691ce368",
-        "lastSeen": "2026-12-16T04:02:21.970Z",
+        "lastSeen": "2026-12-18T14:05:02.963Z",
         "foreign": [
+          {
+            "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event7Round1_NAW",
+            "eventId": "S37_ConsoleDuosCashCups",
+            "region": "NAW",
+            "date": "2025-10-05",
+            "rank": 1526,
+            "name": "CR-spark雷",
+            "knownTeammate": true,
+            "source": "https://www.fortnite.com/competitive/events/S37_ConsoleDuosCashCups/?region=NAW&round=S37_ConsoleDuosCashCups_Event7Round1_NAW"
+          },
           {
             "window": "epicgames_S37_ConsoleDuosCashCups_NAW/S37_ConsoleDuosCashCups_Event5Round1_NAW",
             "eventId": "S37_ConsoleDuosCashCups",
@@ -86166,7 +86073,7 @@
       },
       {
         "epicId": "794348d87e9148f18cd8abf414e9eb30",
-        "lastSeen": "2026-12-16T17:37:47.566Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_KungFuPandaCup_ZB_OCE/S44_KungFuPandaCup_ZB_OCE",
@@ -86200,6 +86107,16 @@
           }
         ],
         "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1027,
+            "name": "TsV たこǃǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          },
           {
             "window": "epicgames_S43_FNCSSoloReloadQualifiers_ASIA/S43_FNCSSoloReloadQualifiers_Qual1Round3_ASIA",
             "eventId": "S43_FNCSSoloReloadQualifiers",
@@ -86808,7 +86725,7 @@
       },
       {
         "epicId": "39a4c6ccd9bf46a2bc6f9a3106de22f4",
-        "lastSeen": "2026-12-18T05:31:33.080Z",
+        "lastSeen": "2026-12-18T14:04:38.464Z",
         "foreign": [
           {
             "window": "epicgames_S44_PerformanceEvaluationTrios_EU/S44_PerformanceEvaluation_Event3Round1_EU",
@@ -86911,6 +86828,16 @@
             "source": "https://www.fortnite.com/competitive/events/S44_PerformanceEvaluationTrios/?region=EU&round=S44_PerformanceEvaluation_Event1Round2_EU"
           },
           {
+            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Final_EU",
+            "eventId": "S39_FNCSDivisionalCup_Division1",
+            "region": "EU",
+            "date": "2026-03-15",
+            "rank": 3,
+            "name": "АUR fvǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week6Final_EU"
+          },
+          {
             "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Day2_EU",
             "eventId": "S39_FNCSDivisionalCup_Division1",
             "region": "EU",
@@ -86919,16 +86846,6 @@
             "name": "АUR fvǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week6Day2_EU"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Day1_EU",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "EU",
-            "date": "2026-03-10",
-            "rank": 16,
-            "name": "АUR fvǃ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week6Day1_EU"
           }
         ],
         "home": [],
@@ -86972,6 +86889,16 @@
             "name": "АUR fvǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S41_FNCSDivisionalCup_Division1/?region=EU&round=S41_FNCSDivisionalCup_Division1_Week3Day2_EU"
+          },
+          {
+            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Final_EU",
+            "eventId": "S39_FNCSDivisionalCup_Division1",
+            "region": "EU",
+            "date": "2026-03-15",
+            "rank": 3,
+            "name": "АUR fvǃ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week6Final_EU"
           },
           {
             "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week6Day2_EU",
@@ -87042,16 +86969,6 @@
             "name": "АUR fvǃ",
             "knownTeammate": false,
             "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week4Day2_EU"
-          },
-          {
-            "window": "epicgames_S39_FNCSDivisionalCup_Division1_EU/S39_FNCSDivisionalCup_Division1_Week4Day1_EU",
-            "eventId": "S39_FNCSDivisionalCup_Division1",
-            "region": "EU",
-            "date": "2026-02-24",
-            "rank": 3,
-            "name": "АUR fvǃ",
-            "knownTeammate": false,
-            "source": "https://www.fortnite.com/competitive/events/S39_FNCSDivisionalCup_Division1/?region=EU&round=S39_FNCSDivisionalCup_Division1_Week4Day1_EU"
           }
         ]
       },
@@ -87609,7 +87526,7 @@
       },
       {
         "epicId": "62b629f9533e414080baa0f8c1d2b847",
-        "lastSeen": "2026-12-18T11:34:45.296Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
@@ -87643,6 +87560,16 @@
           }
         ],
         "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1052,
+            "name": "ヴェスパー ダークネスアイスウオ",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          },
           {
             "window": "epicgames_S41_FNCSMajor2_LastChanceQualifier_ASIA/S41_FNCSMajor2_LastChanceQualifier_ASIA",
             "eventId": "S41_FNCSMajor2_LastChanceQualifier",
@@ -88291,7 +88218,7 @@
       },
       {
         "epicId": "dda1014935984eddb0d39eea5d2582ee",
-        "lastSeen": "2026-12-18T05:31:25.851Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
@@ -88325,6 +88252,16 @@
           }
         ],
         "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1080,
+            "name": "Celisダークネスかいと",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          },
           {
             "window": "epicgames_S43_FNCSSoloReloadQualifiers_ASIA/S43_FNCSSoloReloadQualifiers_Qual1Round1Day2_ASIA",
             "eventId": "S43_FNCSSoloReloadQualifiers",
@@ -88511,7 +88448,7 @@
       },
       {
         "epicId": "c6b18fba4e2c4e6dba6b9d85d685a180",
-        "lastSeen": "2026-12-15T11:58:41.972Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
@@ -88534,7 +88471,18 @@
             "source": "https://www.fortnite.com/competitive/events/S44_KungFuPandaCup/?region=NAW&round=S44_KungFuPandaCup_NAW"
           }
         ],
-        "home": [],
+        "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1032,
+            "name": "koÝotaをキャリーでTV",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          }
+        ],
         "conflicts": []
       },
       {
@@ -88710,7 +88658,7 @@
       },
       {
         "epicId": "5860b1dab38e4937a3c85c33bfb76328",
-        "lastSeen": "2026-12-16T03:45:33.964Z",
+        "lastSeen": "2026-12-18T14:03:48.909Z",
         "foreign": [
           {
             "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
@@ -88723,7 +88671,18 @@
             "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAW&round=S44_TriosCashCup_Event2Round1_NAW"
           }
         ],
-        "home": [],
+        "home": [
+          {
+            "window": "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA",
+            "eventId": "S43_FNCSSoloReload_LastChanceQualifier",
+            "region": "ASIA",
+            "date": "2026-11-16",
+            "rank": 1010,
+            "name": "Almond_Eye 魅",
+            "knownTeammate": false,
+            "source": "https://www.fortnite.com/competitive/events/S43_FNCSSoloReload_LastChanceQualifier/?region=ASIA&round=S43_FNCSSoloReload_LastChanceQualifier_ASIA"
+          }
+        ],
         "conflicts": []
       },
       {
@@ -88956,6 +88915,24 @@
         ],
         "home": [],
         "conflicts": []
+      },
+      {
+        "epicId": "c48093d42d9940fe85d4a9168df9c70d",
+        "lastSeen": "2026-12-18T05:37:48.418Z",
+        "foreign": [
+          {
+            "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
+            "eventId": "S44_TriosCashCup",
+            "region": "NAW",
+            "date": "2026-12-15",
+            "rank": 4933,
+            "name": "DCTs_tikuwaǃǃ",
+            "knownTeammate": true,
+            "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAW&round=S44_TriosCashCup_Event2Round1_NAW"
+          }
+        ],
+        "home": [],
+        "conflicts": []
       }
     ],
     "boards": {
@@ -88980,8 +88957,8 @@
         "complete": true
       },
       "epicgames_S43_FNCSSoloReload_LastChanceQualifier_ASIA/S43_FNCSSoloReload_LastChanceQualifier_ASIA": {
-        "nextPage": 10,
-        "lastAttempt": "2026-12-18T00:12:15.460Z",
+        "nextPage": 11,
+        "lastAttempt": "2026-12-18T14:03:48.909Z",
         "complete": false
       },
       "epicgames_S43_FNCSSoloReload_Final_EU/S43_FNCSSoloReload_Final_EU": {
@@ -89518,9 +89495,14 @@
         "nextPage": 1,
         "lastAttempt": "2026-12-18T11:33:08.398Z",
         "complete": false
+      },
+      "epicgames_S41_FNCSDivisionalCup_Division1_NAW/S41_FNCSDivisionalCup_Division1_Week3Day1_NAW": {
+        "nextPage": 1,
+        "lastAttempt": "2026-12-18T14:03:48.909Z",
+        "complete": false
       }
     },
-    "checkedAt": "2026-12-18T11:34:51.447Z",
+    "checkedAt": "2026-12-18T14:05:03.033Z",
     "attempts": 3,
     "scannedPages": 2,
     "lastError": null,
@@ -89535,6 +89517,66 @@
     }
   },
   "partialTeams": [
+    {
+      "id": "8e98575f34963113ae8dc8f3",
+      "eventId": "S37_ConsoleDuosCashCups",
+      "fullEventId": "epicgames_S37_ConsoleDuosCashCups_NAW",
+      "windowId": "S37_ConsoleDuosCashCups_Event7Round1_NAW",
+      "region": "NAW",
+      "name": "Duos Console Victory Cash Cup",
+      "round": "Event 7 · Round 1 / 予選",
+      "start": 1759608000000,
+      "end": 1759615200000,
+      "observedAt": 1797602702964,
+      "date": "2025-10-05",
+      "origin": "finished",
+      "rank": 1526,
+      "points": 138,
+      "teamSize": 2,
+      "players": [
+        "Xero AsianReika7"
+      ],
+      "teammates": [
+        {
+          "epicId": "42d6972958cb4eacb12df99a691ce368",
+          "name": "CR-spark雷"
+        }
+      ],
+      "matches": 7,
+      "kills": 31,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S37_ConsoleDuosCashCups/?region=NAW&round=S37_ConsoleDuosCashCups_Event7Round1_NAW"
+    },
+    {
+      "id": "ef117ec4ab4840846088460c",
+      "eventId": "S31_PlatformReloadDuosCashCupConsole",
+      "fullEventId": "epicgames_S31_PlatformReloadDuosCashCupConsole_ME",
+      "windowId": "S31_PlatformReloadDuosCashCupConsole_Event8_ME",
+      "region": "ME",
+      "name": "Reload Duos Cash Cup (Console)",
+      "round": "Event 8 / 参加確認",
+      "start": 1730214000000,
+      "end": 1730221200000,
+      "observedAt": 1797602665921,
+      "date": "2024-10-30",
+      "origin": "finished",
+      "rank": 1527,
+      "points": 38,
+      "teamSize": 2,
+      "players": [
+        "yoru"
+      ],
+      "teammates": [
+        {
+          "epicId": "9893e939524943569adb89d0b0e96d6a",
+          "name": "will away lvch"
+        }
+      ],
+      "matches": 7,
+      "kills": 20,
+      "vrs": 0,
+      "source": "https://www.fortnite.com/competitive/events/S31_PlatformReloadDuosCashCupConsole/?region=ME&round=S31_PlatformReloadDuosCashCupConsole_Event8_ME"
+    },
     {
       "id": "438899d7230eed0c9fb7eb27",
       "eventId": "S37_ConsoleDuosCashCups",
@@ -95694,78 +95736,10 @@
       "kills": 28,
       "vrs": 1,
       "source": "https://www.fortnite.com/competitive/events/S38_SquadsVictoryCup/?region=NAW&round=S38_SquadsVictoryCup_Round1_Day1_NAW"
-    },
-    {
-      "id": "aaa62fa7bbad2e4a9440a984",
-      "eventId": "S38_SquadsVictoryCup",
-      "fullEventId": "epicgames_S38_SquadsVictoryCup_NAW",
-      "windowId": "S38_SquadsVictoryCup_Round1_Day1_NAW",
-      "region": "NAW",
-      "name": "Squads Victory Cash Cup",
-      "round": "Day 1 · Round 1 / 予選",
-      "start": 1762740000000,
-      "end": 1762747200000,
-      "observedAt": 1797062782230,
-      "date": "2025-11-10",
-      "origin": "finished",
-      "rank": 539,
-      "points": 214,
-      "teamSize": 4,
-      "players": [
-        "ろず"
-      ],
-      "teammates": [
-        {
-          "epicId": "07a4dcbe60b5429cb6402680b144fd77",
-          "name": "BoF なおばぶ だっちゃろー"
-        },
-        {
-          "epicId": "7a6de7810187465caaf32a2063faa263",
-          "name": "EXD Peterbot u"
-        },
-        {
-          "epicId": "f3e2f51619c8402f9281b1268752814e",
-          "name": "WhyLandwith1naka"
-        }
-      ],
-      "matches": 7,
-      "kills": 38,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S38_SquadsVictoryCup/?region=NAW&round=S38_SquadsVictoryCup_Round1_Day1_NAW"
-    },
-    {
-      "id": "4cef4db9261f8182e9b1c3ff",
-      "eventId": "S37_ConsoleDuosCashCups",
-      "fullEventId": "epicgames_S37_ConsoleDuosCashCups_NAW",
-      "windowId": "S37_ConsoleDuosCashCups_Event4Round1_NAW",
-      "region": "NAW",
-      "name": "Duos Console Victory Cash Cup",
-      "round": "Event 4 · Round 1 / 予選",
-      "start": 1757880000000,
-      "end": 1757887200000,
-      "observedAt": 1797062780597,
-      "date": "2025-09-15",
-      "origin": "finished",
-      "rank": 2143,
-      "points": 125,
-      "teamSize": 2,
-      "players": [
-        "私は3本のガーベラを君に贈ります"
-      ],
-      "teammates": [
-        {
-          "epicId": "840f744ca08b4cca895245a065e12cca",
-          "name": "声帯10年目略してseju"
-        }
-      ],
-      "matches": 6,
-      "kills": 23,
-      "vrs": 1,
-      "source": "https://www.fortnite.com/competitive/events/S37_ConsoleDuosCashCups/?region=NAW&round=S37_ConsoleDuosCashCups_Event4Round1_NAW"
     }
   ],
   "historyYieldHealth": {
     "state": "ok",
-    "measuredAt": "2026-12-18T11:34:51.447Z"
+    "measuredAt": "2026-12-18T14:05:03.033Z"
   }
 }
