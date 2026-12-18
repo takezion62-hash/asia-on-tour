@@ -11,7 +11,7 @@ const SPECS=Object.freeze(Object.fromEntries([
  ['mobile-oce-naw-ten-20261121','d9dbc73ea3fc98d3e9672abba96107609aa6c7d1',10,'MOBILE_OCE_NAW_TEN','existing'],
  ['mobile-extra-ten-20261121','51dfa50f8103fefa3e14abc0c1d8a0a09f5e2640',10,'MOBILE_EXTRA_TEN','existing'],
  ['mobile-series-nine-20261121','90fc77b168a7e9af8d06010dd2c231a69a811f5b',9,'MOBILE_SERIES_NINE','existing'],
- ['s21-s25-s41-s42-ten-20261121','890da156f633fd4b3833c2924ab28c15ef166d56',10,'OWNER_TEN_1970_1979','existing'],
+ ['s21-s25-s41-s42-ten-20261121','736fceb0d45368531ed14358e2ffef2ffbb90c06',10,'OWNER_TEN_1970_1979','existing'],
  ['s21-s22-s35-s36-s37-ten-20261121','a78820ece7ada0f5b289b359ae2bf5284896ed3c',10,'HISTORICAL_TEN_PUBLISHED','existing'],
  ['s30-oce-s37-naw-ten-20261120','c5d4154da323834b1c4cd875814b345bd1f79a1b',10,'OCE_ZB_NAW_PS_TEN','existing'],
  ['s30-eu-zb-solo-eight-20261119','d125714cadae6da42f8565a013cd9464fe6fec82',8,'S30_EU_ZB_SOLO_EIGHT','alreadyPublished'],
@@ -23,15 +23,21 @@ function blobHash(bytes){
 }
 // These four wrappers delegate their write path to the reviewed shared engine.
 // Pin its implementation as well; a modified engine restores full replay.
-const COMMON_MOBILE_PIN='4b3b3ceccd187e6bb65d09635395d8faf7a6f141';
+const COMMON_MOBILE_PIN='badb418d975dbe0b2f7973fc07c9570ddbdfad2c';
 const COMMON_MOBILE='scripts/mobile-screenshot-publication.cjs';
 const COMMON_WRAPPERS=new Set([
  'scripts/apply-mobile-series-nine-20261121.cjs','scripts/apply-mobile-series-ten-20261121.cjs',
  'scripts/apply-mobile-oce-naw-ten-20261121.cjs','scripts/apply-mobile-extra-ten-20261121.cjs'
 ]);
+// Pin the round matcher too; a modified dependency must restore full
+// replay, just like a changed wrapper or shared mobile publisher.
+const MOBILE_WINDOW_HELPER='scripts/verified-mobile-window-overlap.cjs';
+const MOBILE_WINDOW_PIN='83015f4135cc72f4896dbea7f1f024a3d1a48fce';
+const WINDOW_AWARE_WRAPPERS=new Set([...COMMON_WRAPPERS,'scripts/apply-s21-s25-s41-s42-ten-20261121.cjs']);
 function sourcePinsMatch(script,read){
  if(!allowed(script)||blobHash(read(script))!==SPECS[script].blob)return false;
- return !COMMON_WRAPPERS.has(script)||blobHash(read(COMMON_MOBILE))===COMMON_MOBILE_PIN;
+ if(COMMON_WRAPPERS.has(script)&&blobHash(read(COMMON_MOBILE))!==COMMON_MOBILE_PIN)return false;
+ return !WINDOW_AWARE_WRAPPERS.has(script)||blobHash(read(MOBILE_WINDOW_HELPER))===MOBILE_WINDOW_PIN;
 }
 function noOp(stdout,spec){
  const lines=String(stdout).split(/\r?\n/).filter(l=>l.startsWith(spec.label+' '));

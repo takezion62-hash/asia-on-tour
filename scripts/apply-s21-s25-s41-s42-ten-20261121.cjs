@@ -13,30 +13,8 @@ const read=p=>JSON.parse(fs.readFileSync(path.join(ROOT,p),'utf8'));
 const write=(p,o)=>fs.writeFileSync(path.join(ROOT,p),JSON.stringify(o,null,2)+'\n');
 const must=(v,msg)=>{if(!v)throw Error('PUBLISH_1970_1979 '+msg)};
 
-// Only exclude the exact, independently identified S42 EU Event 1 qualifier.
-// The same final, unknown windows, or contradictory round labels remain collisions.
-function distinctVerifiedQualifier(r,x){
- if(x.seasonId!=='S42'||x.region!=='EU'||x.date!=='2026-09-20'||
-  x.eventId!=='S42_MobileVictoryCup_ReloadminiV'||
-  x.windowId!=='S42_MobileVictoryCup_Event1_Round2_EU'||
-  x.round!=='Event 1 · Round 2 / 賞金決勝'||
-  r.seasonId!==x.seasonId||r.date!==x.date||r.region!==x.region||
-  r.tournamentId!==x.tournamentId||r.event!==x.event||
-  r.verified!==true||r.kind!=='予選'||r.prize!==0||
-  !['Event 1 · Round 1 / 予選','Event 1 · Round 1 / 予選突破'].includes(r.round))return false;
- const qualifier='S42_MobileVictoryCup_Event1_Round1_EU';
- return r.source==='https://www.fortnite.com/competitive/events/'+x.eventId+'/?region=EU&round='+qualifier||
-  r.source==='https://fortnitetracker.com/events/epicgames_'+x.eventId+'_EU?window='+qualifier;
-}
-function overlapsPublished(r,x,aliases){
- if(r.id===x.id)return true;
- if(r.date!==x.date||r.region!==x.region||
-  !(r.tournamentId===x.tournamentId||r.source===x.source))return false;
- if(distinctVerifiedQualifier(r,x))return false;
- const id=V.epicId(x.profileUrl);
- return r.rank===x.rank||(r.players||[r.player]).some(y=>(aliases.get(y)||y)===x.name)||
-  (r.profiles||[]).some(y=>id&&V.epicId(y.url)===id)||(id&&V.epicId(r.profileUrl)===id);
-}
+const {distinctVerifiedMobileQualifier:distinctVerifiedQualifier,overlapsMobileOwnerResult}=require('./verified-mobile-window-overlap.cjs');
+const overlapsPublished=(r,x,aliases)=>overlapsMobileOwnerResult(r,x,aliases,V.epicId,x.name);
 
 function apply({dryRun=false}={}){
  must(V.validateProof()===true,'screen/rule proof absent');
