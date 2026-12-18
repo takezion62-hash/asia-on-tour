@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-18T05:38:07.193Z",
+  "checkedAt": "2026-12-18T08:58:32.739Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,15 +10,15 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 869,
-  "trackedWindows": 130,
+  "trackedWindows": 131,
   "found": 15,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 30,
-  "completedWindows": 82,
+  "completedWindows": 83,
   "identityConflicts": 3,
   "alreadyRegistered": 221,
-  "autoApprovedTotal": 5169,
+  "autoApprovedTotal": 5179,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 15,
   "autoApprovedCosmeticThisRun": 0,
@@ -28,18 +28,9 @@
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 1,
-  "skippedLeaderboards": [
-    {
-      "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW",
-      "page": 0,
-      "attempt": 10,
-      "code": "OSIRION_INVALID_LEADERBOARD",
-      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_NAW/S43_MobileZeroBuildTestCupAll_NAW page=0]: totalPages=0",
-      "retryAfter": "2026-12-20T05:37:26.739Z"
-    }
-  ],
-  "reviewOnlyWindows": 130,
+  "malformedFailures": 0,
+  "skippedLeaderboards": [],
+  "reviewOnlyWindows": 131,
   "reviewOnlyCandidates": 13,
   "unmappedEvents": 4,
   "unmappedEventIds": [
@@ -48,24 +39,24 @@
     "S44_ChaniCup_ZB",
     "S44_MobileTestCup"
   ],
-  "message": "公式ラウンド・賞金・進出条件を再確認して掲載。残り確認待ち15件。",
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち15件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 15,
-    "reconciledAt": "2026-12-18T05:38:50.798Z"
+    "reconciledAt": "2026-12-18T08:59:22.067Z"
   },
   "coverage": {
-    "total": 130,
-    "completed": 82,
-    "notStarted": 32,
-    "partial": 10,
+    "total": 131,
+    "completed": 83,
+    "notStarted": 33,
+    "partial": 9,
     "retryWaiting": 6,
     "retryDue": 0,
     "remaining": 48,
     "retryCount": 6,
-    "completionPercent": 63.1,
+    "completionPercent": 63.4,
     "byRegion": {
       "OCE": {
         "total": 19,
@@ -94,19 +85,19 @@
       },
       "NAW": {
         "total": 19,
-        "completed": 15,
-        "pending": 4
+        "completed": 16,
+        "pending": 3
       },
       "NAE": {
-        "total": 20,
+        "total": 21,
         "completed": 11,
-        "pending": 9
+        "pending": 10
       }
     },
     "byYear": {
       "2026": {
-        "total": 130,
-        "completed": 82,
+        "total": 131,
+        "completed": 83,
         "pending": 48
       }
     },
@@ -117,8 +108,8 @@
         "pending": 6
       },
       "S44": {
-        "total": 103,
-        "completed": 61,
+        "total": 104,
+        "completed": 62,
         "pending": 42
       }
     },
@@ -129,14 +120,14 @@
         "pending": 6
       },
       "performance-evaluation": {
-        "total": 25,
+        "total": 26,
         "completed": 20,
-        "pending": 5
+        "pending": 6
       },
       "cash-cup": {
         "total": 38,
-        "completed": 24,
-        "pending": 14
+        "completed": 25,
+        "pending": 13
       },
       "skin-cup": {
         "total": 54,
@@ -218,7 +209,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 34,
+        "nextPage": 43,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -229,7 +220,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 22,
+        "nextPage": 23,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -240,7 +231,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 88,
+        "nextPage": 98,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -251,19 +242,8 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 17,
+        "nextPage": 18,
         "totalPages": 100,
-        "retryAfter": null,
-        "errorCode": null
-      },
-      {
-        "window": "epicgames_S44_TriosCashCup_NAW/S44_TriosCashCup_Event2Round1_NAW",
-        "date": "2026-12-15",
-        "region": "NAW",
-        "series": "cash-cup",
-        "status": "partial",
-        "nextPage": 55,
-        "totalPages": 59,
         "retryAfter": null,
         "errorCode": null
       },
@@ -273,7 +253,18 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 13,
+        "nextPage": 14,
+        "totalPages": 100,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_ReloadDuosCashCup_EU/S44_ReloadDuosCashCup_Event2Round1_EU",
+        "date": "2026-12-16",
+        "region": "EU",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 6,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -307,8 +298,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 38,
-    "waitedMs": 6583,
+    "requests": 37,
+    "waitedMs": 6770,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -318,7 +309,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-18T05:37:25.699Z",
+    "observedAt": "2026-12-18T08:57:52.866Z",
     "totalEvents": 4,
     "entries": [
       {
@@ -704,8 +695,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "887b63b772927bfb92f6e4db",
-      "measuredAt": "2026-12-18T05:38:07.193Z",
+      "runId": "539d953c02d3982031553800",
+      "measuredAt": "2026-12-18T08:58:32.739Z",
       "mode": "provider-scan",
       "pendingAtStart": 15,
       "newCandidates": 0,
@@ -726,36 +717,10 @@
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 30,
-      "providerRequests": 38,
+      "providerRequests": 37,
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "1545e8ebfa397db7e4b56dd2",
-        "measuredAt": "2026-11-25T14:25:30.312Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 3,
-        "observedCandidates": 5,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 3,
-        "newPublished": 3,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 60,
-        "newCandidatePublicationRate": 100,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 30,
-        "providerRequests": 36,
-        "savedRecheck": null
-      },
       {
         "runId": "72aa990dae8221dab4d38f2e",
         "measuredAt": "2026-11-26T00:22:25.248Z",
@@ -3849,21 +3814,47 @@
         "scannedPages": 30,
         "providerRequests": 38,
         "savedRecheck": null
+      },
+      {
+        "runId": "539d953c02d3982031553800",
+        "measuredAt": "2026-12-18T08:58:32.739Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 15,
+        "newCandidates": 0,
+        "observedCandidates": 15,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 15,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 15,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 37,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
         "pendingAtStart": 107,
-        "newCandidates": 21,
-        "observedCandidates": 128,
+        "newCandidates": 20,
+        "observedCandidates": 127,
         "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 107,
         "oldOtherRemoved": 0,
         "published": 0,
         "newPublished": 0,
-        "newPendingAfter": 21,
+        "newPendingAfter": 20,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 0,
         "autoPublicationRate": 0,
@@ -3871,20 +3862,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 377,
-        "newCandidates": 107,
-        "observedCandidates": 484,
+        "pendingAtStart": 390,
+        "newCandidates": 102,
+        "observedCandidates": 492,
         "oldPublished": 2,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 374,
+        "oldPendingAfter": 387,
         "oldOtherRemoved": 1,
-        "published": 22,
-        "newPublished": 20,
+        "published": 17,
+        "newPublished": 15,
         "newPendingAfter": 87,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 0.53,
-        "autoPublicationRate": 4.55,
-        "newCandidatePublicationRate": 18.69
+        "autoResolutionRate": 0.51,
+        "autoPublicationRate": 3.46,
+        "newCandidatePublicationRate": 14.71
       }
     }
   },
