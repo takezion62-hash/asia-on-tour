@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-18T08:58:32.739Z",
+  "checkedAt": "2026-12-18T14:11:47.842Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -9,59 +9,81 @@
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 869,
-  "trackedWindows": 131,
-  "found": 15,
+  "linkedPlayers": 872,
+  "trackedWindows": 135,
+  "found": 9,
   "skipped": 0,
-  "imported": 0,
+  "imported": 8,
   "scannedPages": 30,
-  "completedWindows": 83,
+  "completedWindows": 84,
   "identityConflicts": 3,
   "alreadyRegistered": 221,
-  "autoApprovedTotal": 5179,
+  "autoApprovedTotal": 5207,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 15,
+  "manualReviewCandidates": 9,
   "autoApprovedCosmeticThisRun": 0,
-  "autoApprovedCashThisRun": 0,
+  "autoApprovedCashThisRun": 8,
   "autoApprovedPerformanceThisRun": 0,
   "autoApprovedUnrealThisRun": 0,
   "timeLimitReached": false,
   "retryWindows": 6,
   "transientFailures": 0,
-  "malformedFailures": 0,
-  "skippedLeaderboards": [],
-  "reviewOnlyWindows": 131,
-  "reviewOnlyCandidates": 13,
-  "unmappedEvents": 4,
+  "malformedFailures": 3,
+  "skippedLeaderboards": [
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
+      "page": 0,
+      "attempt": 11,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU page=0]: totalPages=0",
+      "retryAfter": "2026-12-20T14:11:01.160Z"
+    },
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
+      "page": 0,
+      "attempt": 11,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME page=0]: totalPages=0",
+      "retryAfter": "2026-12-20T14:11:02.368Z"
+    },
+    {
+      "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
+      "page": 0,
+      "attempt": 11,
+      "code": "OSIRION_INVALID_LEADERBOARD",
+      "reason": "大会順位表のID/形式が不正 [epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE page=0]: totalPages=0",
+      "retryAfter": "2026-12-20T14:11:03.589Z"
+    }
+  ],
+  "reviewOnlyWindows": 135,
+  "reviewOnlyCandidates": 7,
+  "unmappedEvents": 1,
   "unmappedEventIds": [
-    "S44_ChaniCup",
-    "S44_ChaniCup_Mobile",
-    "S44_ChaniCup_ZB",
     "S44_MobileTestCup"
   ],
-  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち15件。既存の戦績・賞金は保持。",
+  "message": "最新版と安全統合：新規掲載8件、重複スキップ0件、要確認の競合0件、確認待ち9件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
-    "appended": 0,
+    "appended": 8,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 15,
-    "reconciledAt": "2026-12-18T08:59:22.067Z"
+    "keptPending": 9,
+    "reconciledAt": "2026-12-18T14:12:30.911Z"
   },
   "coverage": {
-    "total": 131,
-    "completed": 83,
-    "notStarted": 33,
-    "partial": 9,
+    "total": 135,
+    "completed": 84,
+    "notStarted": 37,
+    "partial": 8,
     "retryWaiting": 6,
     "retryDue": 0,
-    "remaining": 48,
+    "remaining": 51,
     "retryCount": 6,
-    "completionPercent": 63.4,
+    "completionPercent": 62.2,
     "byRegion": {
       "OCE": {
-        "total": 19,
+        "total": 23,
         "completed": 17,
-        "pending": 2
+        "pending": 6
       },
       "ME": {
         "total": 19,
@@ -90,15 +112,15 @@
       },
       "NAE": {
         "total": 21,
-        "completed": 11,
-        "pending": 10
+        "completed": 12,
+        "pending": 9
       }
     },
     "byYear": {
       "2026": {
-        "total": 131,
-        "completed": 83,
-        "pending": 48
+        "total": 135,
+        "completed": 84,
+        "pending": 51
       }
     },
     "bySeason": {
@@ -108,9 +130,9 @@
         "pending": 6
       },
       "S44": {
-        "total": 104,
-        "completed": 62,
-        "pending": 42
+        "total": 108,
+        "completed": 63,
+        "pending": 45
       }
     },
     "bySeries": {
@@ -125,51 +147,18 @@
         "pending": 6
       },
       "cash-cup": {
-        "total": 38,
-        "completed": 25,
+        "total": 39,
+        "completed": 26,
         "pending": 13
       },
       "skin-cup": {
-        "total": 54,
+        "total": 57,
         "completed": 31,
-        "pending": 23
+        "pending": 26
       }
     },
     "outsideScopeCheckpoints": 224,
     "samples": [
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
-        "date": "2026-12-02",
-        "region": "EU",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-18T13:39:07.420Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
-        "date": "2026-12-01",
-        "region": "ME",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-18T13:39:08.623Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
-      {
-        "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
-        "date": "2026-12-01",
-        "region": "OCE",
-        "series": "test-cup",
-        "status": "retryWaiting",
-        "nextPage": 0,
-        "totalPages": null,
-        "retryAfter": "2026-12-18T13:39:09.823Z",
-        "errorCode": "OSIRION_INVALID_LEADERBOARD"
-      },
       {
         "window": "epicgames_S43_MobileZeroBuildTestCupAll_NAC/S43_MobileZeroBuildTestCupAll_NAC",
         "date": "2026-12-02",
@@ -204,12 +193,45 @@
         "errorCode": "OSIRION_INVALID_LEADERBOARD"
       },
       {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_EU/S43_MobileZeroBuildTestCupAll_EU",
+        "date": "2026-12-02",
+        "region": "EU",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-20T14:11:01.160Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_ME/S43_MobileZeroBuildTestCupAll_ME",
+        "date": "2026-12-01",
+        "region": "ME",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-20T14:11:02.368Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
+        "window": "epicgames_S43_MobileZeroBuildTestCupAll_OCE/S43_MobileZeroBuildTestCupAll_OCE",
+        "date": "2026-12-01",
+        "region": "OCE",
+        "series": "test-cup",
+        "status": "retryWaiting",
+        "nextPage": 0,
+        "totalPages": null,
+        "retryAfter": "2026-12-20T14:11:03.589Z",
+        "errorCode": "OSIRION_INVALID_LEADERBOARD"
+      },
+      {
         "window": "epicgames_S44_ReloadZBDuosCashCup_EU/S44_ReloadZBDuosCashCup_Event1Round1_EU",
         "date": "2026-12-13",
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 43,
+        "nextPage": 53,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -220,18 +242,7 @@
         "region": "ME",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 23,
-        "totalPages": 100,
-        "retryAfter": null,
-        "errorCode": null
-      },
-      {
-        "window": "epicgames_S44_ReloadZBDuosCashCup_NAE/S44_ReloadZBDuosCashCup_Event1Round1_NAE",
-        "date": "2026-12-14",
-        "region": "NAE",
-        "series": "cash-cup",
-        "status": "partial",
-        "nextPage": 98,
+        "nextPage": 33,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -242,7 +253,7 @@
         "region": "NAE",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 18,
+        "nextPage": 19,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -253,7 +264,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 14,
+        "nextPage": 15,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -265,6 +276,17 @@
         "series": "cash-cup",
         "status": "partial",
         "nextPage": 6,
+        "totalPages": 100,
+        "retryAfter": null,
+        "errorCode": null
+      },
+      {
+        "window": "epicgames_S44_ReloadDuosCashCup_ME/S44_ReloadDuosCashCup_Event2Round1_ME",
+        "date": "2026-12-16",
+        "region": "ME",
+        "series": "cash-cup",
+        "status": "partial",
+        "nextPage": 2,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -298,8 +320,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 37,
-    "waitedMs": 6770,
+    "requests": 40,
+    "waitedMs": 9350,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -309,261 +331,9 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-18T08:57:52.866Z",
-    "totalEvents": 4,
+    "observedAt": "2026-12-18T14:10:59.975Z",
+    "totalEvents": 1,
     "entries": [
-      {
-        "eventId": "S44_ChaniCup",
-        "seasonId": "S44",
-        "titles": [
-          "Chani Cup"
-        ],
-        "observedRegions": [
-          "ME",
-          "EU",
-          "NAW",
-          "OCE",
-          "BR"
-        ],
-        "firstDateJst": "2026-12-18",
-        "lastDateJst": "2026-12-19",
-        "windowCount": 5,
-        "observationCount": 5,
-        "conflictingWindowTimes": false,
-        "invalidWindowTimes": false,
-        "sampleWindows": [
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ME",
-            "windowId": "S44_ChaniCup_ME",
-            "region": "ME",
-            "startUtc": "2026-12-18T15:00:00.000Z",
-            "endUtc": "2026-12-18T18:00:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_EU",
-            "windowId": "S44_ChaniCup_EU",
-            "region": "EU",
-            "startUtc": "2026-12-18T18:00:00.000Z",
-            "endUtc": "2026-12-18T21:00:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_NAW",
-            "windowId": "S44_ChaniCup_NAW",
-            "region": "NAW",
-            "startUtc": "2026-12-19T02:00:00.000Z",
-            "endUtc": "2026-12-19T05:00:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_OCE",
-            "windowId": "S44_ChaniCup_OCE",
-            "region": "OCE",
-            "startUtc": "2026-12-18T07:00:00.000Z",
-            "endUtc": "2026-12-18T10:00:00.000Z",
-            "dateJst": "2026-12-18"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_BR",
-            "windowId": "S44_ChaniCup_BR",
-            "region": "BR",
-            "startUtc": "2026-12-18T21:00:00.000Z",
-            "endUtc": "2026-12-19T00:00:00.000Z",
-            "dateJst": "2026-12-19"
-          }
-        ],
-        "sampleLimitPerRegion": 3,
-        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChaniCup/",
-        "missingFields": [
-          "catalog.chapter",
-          "catalog.evidence",
-          "catalog.id",
-          "catalog.mode",
-          "catalog.platform",
-          "catalog.season",
-          "catalog.series",
-          "catalog.subtype",
-          "catalog.team",
-          "regions",
-          "rule.evidence",
-          "rule.id",
-          "rule.matchCaps",
-          "rule.series",
-          "rule.source",
-          "rule.team"
-        ],
-        "diagnosisStatus": "blocked",
-        "automaticPublicationAuthorized": false
-      },
-      {
-        "eventId": "S44_ChaniCup_Mobile",
-        "seasonId": "S44",
-        "titles": [
-          "Chani Mobile Cup"
-        ],
-        "observedRegions": [
-          "ME",
-          "EU",
-          "NAW",
-          "OCE",
-          "BR"
-        ],
-        "firstDateJst": "2026-12-18",
-        "lastDateJst": "2026-12-19",
-        "windowCount": 5,
-        "observationCount": 5,
-        "conflictingWindowTimes": false,
-        "invalidWindowTimes": false,
-        "sampleWindows": [
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_Mobile_ME",
-            "windowId": "S44_ChaniCup_Mobile_ME",
-            "region": "ME",
-            "startUtc": "2026-12-18T14:00:00.000Z",
-            "endUtc": "2026-12-18T15:15:00.000Z",
-            "dateJst": "2026-12-18"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_Mobile_EU",
-            "windowId": "S44_ChaniCup_Mobile_EU",
-            "region": "EU",
-            "startUtc": "2026-12-18T17:00:00.000Z",
-            "endUtc": "2026-12-18T18:15:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_Mobile_NAW",
-            "windowId": "S44_ChaniCup_Mobile_NAW",
-            "region": "NAW",
-            "startUtc": "2026-12-19T01:00:00.000Z",
-            "endUtc": "2026-12-19T02:15:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_Mobile_OCE",
-            "windowId": "S44_ChaniCup_Mobile_OCE",
-            "region": "OCE",
-            "startUtc": "2026-12-18T06:00:00.000Z",
-            "endUtc": "2026-12-18T07:15:00.000Z",
-            "dateJst": "2026-12-18"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_Mobile_BR",
-            "windowId": "S44_ChaniCup_Mobile_BR",
-            "region": "BR",
-            "startUtc": "2026-12-18T20:00:00.000Z",
-            "endUtc": "2026-12-18T21:15:00.000Z",
-            "dateJst": "2026-12-19"
-          }
-        ],
-        "sampleLimitPerRegion": 3,
-        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChaniCup_Mobile/",
-        "missingFields": [
-          "catalog.chapter",
-          "catalog.evidence",
-          "catalog.id",
-          "catalog.mode",
-          "catalog.platform",
-          "catalog.season",
-          "catalog.series",
-          "catalog.subtype",
-          "catalog.team",
-          "regions",
-          "rule.evidence",
-          "rule.id",
-          "rule.matchCaps",
-          "rule.series",
-          "rule.source",
-          "rule.team"
-        ],
-        "diagnosisStatus": "blocked",
-        "automaticPublicationAuthorized": false
-      },
-      {
-        "eventId": "S44_ChaniCup_ZB",
-        "seasonId": "S44",
-        "titles": [
-          "Chani Cup"
-        ],
-        "observedRegions": [
-          "ME",
-          "EU",
-          "NAW",
-          "OCE",
-          "BR"
-        ],
-        "firstDateJst": "2026-12-18",
-        "lastDateJst": "2026-12-19",
-        "windowCount": 5,
-        "observationCount": 5,
-        "conflictingWindowTimes": false,
-        "invalidWindowTimes": false,
-        "sampleWindows": [
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ZB_ME",
-            "windowId": "S44_ChaniCup_ZB_ME",
-            "region": "ME",
-            "startUtc": "2026-12-18T15:00:00.000Z",
-            "endUtc": "2026-12-18T18:00:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ZB_EU",
-            "windowId": "S44_ChaniCup_ZB_EU",
-            "region": "EU",
-            "startUtc": "2026-12-18T18:00:00.000Z",
-            "endUtc": "2026-12-18T21:00:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ZB_NAW",
-            "windowId": "S44_ChaniCup_ZB_NAW",
-            "region": "NAW",
-            "startUtc": "2026-12-19T02:00:00.000Z",
-            "endUtc": "2026-12-19T05:00:00.000Z",
-            "dateJst": "2026-12-19"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ZB_OCE",
-            "windowId": "S44_ChaniCup_ZB_OCE",
-            "region": "OCE",
-            "startUtc": "2026-12-18T07:00:00.000Z",
-            "endUtc": "2026-12-18T10:00:00.000Z",
-            "dateJst": "2026-12-18"
-          },
-          {
-            "fullEventId": "epicgames_S44_ChaniCup_ZB_BR",
-            "windowId": "S44_ChaniCup_ZB_BR",
-            "region": "BR",
-            "startUtc": "2026-12-18T21:00:00.000Z",
-            "endUtc": "2026-12-19T00:00:00.000Z",
-            "dateJst": "2026-12-19"
-          }
-        ],
-        "sampleLimitPerRegion": 3,
-        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_ChaniCup_ZB/",
-        "missingFields": [
-          "catalog.chapter",
-          "catalog.evidence",
-          "catalog.id",
-          "catalog.mode",
-          "catalog.platform",
-          "catalog.season",
-          "catalog.series",
-          "catalog.subtype",
-          "catalog.team",
-          "regions",
-          "rule.evidence",
-          "rule.id",
-          "rule.matchCaps",
-          "rule.series",
-          "rule.source",
-          "rule.team"
-        ],
-        "diagnosisStatus": "blocked",
-        "automaticPublicationAuthorized": false
-      },
       {
         "eventId": "S44_MobileTestCup",
         "seasonId": "S44",
@@ -695,58 +465,32 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "539d953c02d3982031553800",
-      "measuredAt": "2026-12-18T08:58:32.739Z",
+      "runId": "94e41c8fc9f7899bdffd13ef",
+      "measuredAt": "2026-12-18T14:11:47.842Z",
       "mode": "provider-scan",
       "pendingAtStart": 15,
-      "newCandidates": 0,
-      "observedCandidates": 15,
-      "oldPublished": 0,
+      "newCandidates": 2,
+      "observedCandidates": 17,
+      "oldPublished": 8,
       "oldDuplicateResolved": 0,
-      "oldPendingAfter": 15,
+      "oldPendingAfter": 7,
       "oldOtherRemoved": 0,
-      "published": 0,
+      "published": 8,
       "newPublished": 0,
-      "newPendingAfter": 0,
+      "newPendingAfter": 2,
       "newOtherNotPublished": 0,
-      "autoResolutionRate": 0,
-      "autoPublicationRate": 0,
-      "newCandidatePublicationRate": null,
-      "pendingAtEnd": 15,
+      "autoResolutionRate": 53.33,
+      "autoPublicationRate": 47.06,
+      "newCandidatePublicationRate": 0,
+      "pendingAtEnd": 9,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
       "scannedPages": 30,
-      "providerRequests": 37,
+      "providerRequests": 40,
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "72aa990dae8221dab4d38f2e",
-        "measuredAt": "2026-11-26T00:22:25.248Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 3,
-        "observedCandidates": 5,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 3,
-        "newPublished": 3,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 60,
-        "newCandidatePublicationRate": 100,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 29,
-        "providerRequests": 37,
-        "savedRecheck": null
-      },
       {
         "runId": "f14038b045d684187745089d",
         "measuredAt": "2026-11-26T05:46:38.656Z",
@@ -3840,46 +3584,132 @@
         "scannedPages": 30,
         "providerRequests": 37,
         "savedRecheck": null
+      },
+      {
+        "runId": "94e41c8fc9f7899bdffd13ef",
+        "measuredAt": "2026-12-18T14:11:47.842Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 15,
+        "newCandidates": 2,
+        "observedCandidates": 17,
+        "oldPublished": 8,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 7,
+        "oldOtherRemoved": 0,
+        "published": 8,
+        "newPublished": 0,
+        "newPendingAfter": 2,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 53.33,
+        "autoPublicationRate": 47.06,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 9,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 30,
+        "providerRequests": 40,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 107,
-        "newCandidates": 20,
+        "pendingAtStart": 109,
+        "newCandidates": 18,
         "observedCandidates": 127,
-        "oldPublished": 0,
+        "oldPublished": 8,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 107,
+        "oldPendingAfter": 101,
         "oldOtherRemoved": 0,
-        "published": 0,
+        "published": 8,
         "newPublished": 0,
-        "newPendingAfter": 20,
+        "newPendingAfter": 18,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
+        "autoResolutionRate": 7.34,
+        "autoPublicationRate": 6.3,
         "newCandidatePublicationRate": 0
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 390,
-        "newCandidates": 102,
-        "observedCandidates": 492,
-        "oldPublished": 2,
+        "pendingAtStart": 403,
+        "newCandidates": 99,
+        "observedCandidates": 502,
+        "oldPublished": 10,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 387,
+        "oldPendingAfter": 392,
         "oldOtherRemoved": 1,
-        "published": 17,
-        "newPublished": 15,
-        "newPendingAfter": 87,
+        "published": 23,
+        "newPublished": 13,
+        "newPendingAfter": 86,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 0.51,
-        "autoPublicationRate": 3.46,
-        "newCandidatePublicationRate": 14.71
+        "autoResolutionRate": 2.48,
+        "autoPublicationRate": 4.58,
+        "newCandidatePublicationRate": 13.13
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "fdf48e8f398702e223563b74",
+      "eventId": "S44_ReloadZBDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_ME",
+      "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Duos ZB Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1797159600000,
+      "end": 1797168600000,
+      "observedAt": 1797603088976,
+      "date": "2026-12-13",
+      "origin": "finished",
+      "rank": 2922,
+      "points": 332,
+      "teamSize": 2,
+      "players": [
+        "EXV Sky 10ǃ"
+      ],
+      "teammates": [
+        {
+          "epicId": "5edda07e200a42a5bdab154a70fd6fbf",
+          "name": "皆さんどうもこんあくあー"
+        }
+      ],
+      "matches": 11,
+      "kills": 55,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ME&round=S44_ReloadZBDuosCashCup_Event1Round1_ME"
+    },
+    {
+      "id": "f191cc80cdd44442a27ce5d5",
+      "eventId": "S44_ReloadZBDuosCashCup",
+      "fullEventId": "epicgames_S44_ReloadZBDuosCashCup_ME",
+      "windowId": "S44_ReloadZBDuosCashCup_Event1Round1_ME",
+      "region": "ME",
+      "name": "Duos ZB Reload Cash Cup",
+      "round": "Event 1 · Round 1 / 参加確認",
+      "start": 1797159600000,
+      "end": 1797168600000,
+      "observedAt": 1797603086430,
+      "date": "2026-12-13",
+      "origin": "finished",
+      "rank": 2724,
+      "points": 340,
+      "teamSize": 2,
+      "players": [
+        "s2._.にゃんおぇǃ"
+      ],
+      "teammates": [
+        {
+          "epicId": "4c3128c3358e4b61bdd8c3ac7f22bc5e",
+          "name": "hargen_nattsu"
+        }
+      ],
+      "matches": 12,
+      "kills": 57,
+      "vrs": 1,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadZBDuosCashCup/?region=ME&round=S44_ReloadZBDuosCashCup_Event1Round1_ME"
+    },
     {
       "id": "6c5e978f91e473841362a2e6",
       "eventId": "S44_ReloadZBDuosCashCup",
@@ -9994,66 +9824,6 @@
       "kills": 42,
       "vrs": 1,
       "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event1Round1_NAW"
-    },
-    {
-      "id": "f0474027f56580563fff3ea4",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
-      "region": "OCE",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796713200000,
-      "end": 1796722200000,
-      "observedAt": 1796853100423,
-      "date": "2026-12-08",
-      "origin": "finished",
-      "rank": 4001,
-      "points": 2,
-      "teamSize": 2,
-      "players": [
-        "のこのこ"
-      ],
-      "teammates": [
-        {
-          "epicId": "d19dbacd59cc40289908002ac28b82e8",
-          "name": "IGNUM-S YUYA"
-        }
-      ],
-      "matches": 1,
-      "kills": 1,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
-    },
-    {
-      "id": "7c5364111ab6b0be8ac3b800",
-      "eventId": "S44_ReloadDuosCashCup",
-      "fullEventId": "epicgames_S44_ReloadDuosCashCup_OCE",
-      "windowId": "S44_ReloadDuosCashCup_Event1Round1_OCE",
-      "region": "OCE",
-      "name": "Duos Reload Cash Cup",
-      "round": "Event 1 · Round 1 / 参加確認",
-      "start": 1796713200000,
-      "end": 1796722200000,
-      "observedAt": 1796853098060,
-      "date": "2026-12-08",
-      "origin": "finished",
-      "rank": 3884,
-      "points": 13,
-      "teamSize": 2,
-      "players": [
-        "知らない人それはまっちゃん"
-      ],
-      "teammates": [
-        {
-          "epicId": "88aacac9e8fd43a4a70468b980e19975",
-          "name": "TeenyDragon2615"
-        }
-      ],
-      "matches": 1,
-      "kills": 2,
-      "vrs": 0,
-      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event1Round1_OCE"
     }
   ]
 }
