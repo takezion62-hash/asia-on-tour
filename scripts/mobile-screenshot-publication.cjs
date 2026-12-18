@@ -7,6 +7,7 @@ const {audit}=require('./validate-approvals.cjs');
 const {verifyHistoricalRow}=require('./confirmed-player-renames-20261126.cjs');
 const {validateUpdateLog}=require('./validate-updates.cjs');
 const {upsertPublicationLog,createPublicationFiles}=require('./reviewed-publication-core.cjs');
+const {overlapsMobileOwnerResult}=require('./verified-mobile-window-overlap.cjs');
 const ROOT=path.resolve(__dirname,'..');
 const BATCHES=Object.freeze({
  'mobile-series-nine-20261121':Object.freeze({proof:'verified-mobile-series-nine-20261121.cjs',prefix:'PUBLISH_MOBILE_NINE',uuidIndex:4,count:9,cents:175000,includeNew:false,label:'MOBILE_SERIES_NINE',log:Object.freeze({id:'owner-s39-s41-s42-mobile-nine-20261121',
@@ -78,13 +79,7 @@ function applyBatch(batch,{dryRun=false}={},files=createPublicationFiles(ROOT)){
   must(uid===x.epicUUID&&(!owners.has(uid)||owners.get(uid)===canonical),
    'Epic UUID belongs to a different verified account: '+x.id);
   owners.set(uid,canonical);
-  const collisions=rows.filter(r=>r.id===x.id||
-   (r.date===x.date&&r.region===x.region&&
-    (r.tournamentId===x.tournamentId||r.source===x.source)&&
-    (r.rank===x.rank||
-      (r.players||[r.player]).some(y=>(aliases.get(y)||y)===canonical)||
-      (r.profiles||[]).some(p=>V.epicId(p.url)===uid)||
-      V.epicId(r.profileUrl)===uid)));
+  const collisions=rows.filter(r=>overlapsMobileOwnerResult(r,x,aliases,V.epicId,canonical));
   must(collisions.length<=1,'multiple original records overlap '+x.id);
   if(collisions.length){
    const prior=collisions[0],a=ledger.entries.filter(z=>z.recordId===prior.id);

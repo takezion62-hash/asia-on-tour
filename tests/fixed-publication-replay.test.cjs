@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const {SPECS,allowed,blobHash,noOp,replay,snapshot}=require('../scripts/fixed-publication-replay.cjs');
+const {SPECS,allowed,blobHash,noOp,replay,snapshot,sourcePinsMatch}=require('../scripts/fixed-publication-replay.cjs');
 const {parseWorkflow}=require('../scripts/premerge-rebuild-preflight.cjs');
 const {FIXED,inventory}=require('../scripts/publication-inventory.cjs');
 const root=path.resolve(__dirname,'..');
@@ -46,6 +46,7 @@ test('all reviewed scripts have exact source pins and preserve original prefligh
  assert.deepEqual(Object.keys(SPECS).sort(),FIXED.map(x=>x.script).sort());
  for(const [p,s] of Object.entries(SPECS)){
   assert.equal(blobHash(fs.readFileSync(path.join(root,p))),s.blob,p);
+  assert.equal(sourcePinsMatch(p,f=>fs.readFileSync(path.join(root,f))),true,'all reviewed dependency pins '+p);
   assert.equal(steps.filter(x=>x[0]==='scripts/fixed-publication-replay.cjs'&&x[1]===p).length,1);
   assert.equal(steps.filter(x=>x[0]===p).length,0);
   assert.ok(steps.findIndex(x=>x[1]===p)<steps.findIndex(x=>x[0]==='scripts/validate-approvals.cjs'));
@@ -69,4 +70,16 @@ test('snapshot detects changed bytes, additions and removals',()=>{
   fs.unlinkSync(path.join(tmp,'b.json'));
   assert.equal(snapshot(tmp),before);
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
+
+test('modified shared window matcher or mobile engine cannot use the no-op shortcut',()=>{
+ const read=p=>fs.readFileSync(path.join(root,p));
+ const helper='scripts/verified-mobile-window-overlap.cjs';
+ const engine='scripts/mobile-screenshot-publication.cjs';
+ const targets=['mobile-series-nine','mobile-series-ten','mobile-oce-naw-ten','mobile-extra-ten','s21-s25-s41-s42-ten'].map(x=>'scripts/apply-'+x+'-20261121.cjs');
+ for(const p of targets){
+  assert.equal(sourcePinsMatch(p,read),true,p);
+  assert.equal(sourcePinsMatch(p,f=>f===helper?Buffer.from('changed'):read(f)),false,p);
+  if(p.includes('mobile-'))assert.equal(sourcePinsMatch(p,f=>f===engine?Buffer.from('changed'):read(f)),false,p);
+ }
 });

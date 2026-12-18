@@ -12,6 +12,10 @@ const ROOT=path.resolve(__dirname,'..');
 const read=p=>JSON.parse(fs.readFileSync(path.join(ROOT,p),'utf8'));
 const write=(p,o)=>fs.writeFileSync(path.join(ROOT,p),JSON.stringify(o,null,2)+'\n');
 const must=(v,msg)=>{if(!v)throw Error('PUBLISH_1970_1979 '+msg)};
+
+const {distinctVerifiedMobileQualifier:distinctVerifiedQualifier,overlapsMobileOwnerResult}=require('./verified-mobile-window-overlap.cjs');
+const overlapsPublished=(r,x,aliases)=>overlapsMobileOwnerResult(r,x,aliases,V.epicId,x.name);
+
 function apply({dryRun=false}={}){
  must(V.validateProof()===true,'screen/rule proof absent');
  const rows=readResults(ROOT).rows,players=read('players.json'),catalog=read('tournaments.json'),
@@ -68,11 +72,7 @@ function apply({dryRun=false}={}){
    known.add(x.name);aliases.set(x.name,x.name);newPlayers.push(x.name);
   }
   owners.set(id,x.name);
-  const collisions=rows.filter(r=>r.id===x.id||
-   (r.date===x.date&&r.region===x.region&&
-    (r.tournamentId===x.tournamentId||r.source===x.source)&&
-    (r.rank===x.rank||(r.players||[r.player]).some(y=>(aliases.get(y)||y)===x.name)||
-     (r.profiles||[]).some(y=>V.epicId(y.url)===id)||V.epicId(r.profileUrl)===id)));
+  const collisions=rows.filter(r=>overlapsPublished(r,x,aliases));
   must(collisions.length<=1,'overlap of multiple existing records '+x.id);
   if(collisions.length){
    const prior=collisions[0],a=ledger.entries.filter(v=>v.recordId===prior.id);
@@ -124,4 +124,4 @@ if(require.main===module)try{
  must(a.length===0||(a.length===1&&a[0]==='--dry-run'),'Usage: [--dry-run]');
  apply({dryRun:a.includes('--dry-run')});
 }catch(e){console.error(e.stack);process.exitCode=1}
-module.exports={apply};
+module.exports={apply,overlapsPublished,distinctVerifiedQualifier};

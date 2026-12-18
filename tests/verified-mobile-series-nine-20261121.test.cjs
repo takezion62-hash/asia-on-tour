@@ -108,3 +108,56 @@ test('publisher is dry-run, atomic, replay-safe and does not write authoritative
  assert.ok([0,9].includes(rows.filter(x=>ids.has(x.id)).length));
  assert.equal(rows.length,new Set(rows.map(x=>x.id)).size);
 });
+
+test('shared mobile replay distinguishes exact qualifier windows from all three NAC finals',()=>{
+ const {distinctVerifiedMobileQualifier,overlapsMobileOwnerResult}=require('../scripts/verified-mobile-window-overlap.cjs');
+ const players=read('players.json'),rows=readResults(ROOT).rows;
+ const aliases=new Map(players.candidates.map(p=>[p.name,p.name]));
+ for(const [name,alts] of Object.entries(players.confirmedAliases||{}))for(const alt of alts)aliases.set(alt,name);
+ const pairs=[
+  [8,'auto-s42-1857ff7c82db',10,'あくりあ'],
+  [26,'auto-s42-915a74fa8d90',28,'モバイル勢のまかろん'],
+  [34,'auto-s42-43bacff930f1',25,'gurabon']
+ ];
+ for(const [rank,id,qRank,player] of pairs){
+  const x=V.DOC.batch.entries.find(e=>e.stage==='mini'&&e.rank===rank);
+  const canonical=aliases.get(x.name)||x.name;
+  // Historical production collision; fixture remains valid even on a snapshot
+  // that predates these newly added qualifier rows.
+  const fixture={id,date:x.date,region:x.region,player,seasonId:x.seasonId,tournamentId:x.tournamentId,
+   event:x.event,rank:qRank,round:'Event 2 · Round 1 / 予選突破',kind:'予選',prize:0,verified:true,
+   source:'https://www.fortnite.com/competitive/events/'+x.eventId+'/?region=NAC&round=S42_MobileVictoryCup_Event2_Round1_NAC'};
+  const q=rows.find(r=>r.id===id)||fixture;
+  const overlap=r=>overlapsMobileOwnerResult(r,x,aliases,V.epicId,canonical);
+  assert.equal(distinctVerifiedMobileQualifier(q,x),true,id);
+  assert.equal(overlap(q),false,id);
+  assert.equal(overlap({...q,rank:x.rank}),false,'rank reused by a separate round');
+  assert.equal(overlap(V.project(x)),true,'exact original final');
+  assert.equal(overlap({...V.project(x),id:'different-id'}),true,'same final with different ID');
+  assert.equal(overlap({...q,id:x.id}),true,'same record ID always collides');
+  for(const changed of [
+   {...q,source:x.source},
+   {...q,source:'https://example.org/'},
+   {...q,source:q.source.replace('Event2_Round1','Event1_Round1')},
+   {...q,source:q.source.replace('region=NAC','region=EU')},
+   {...q,round:x.round},
+   {...q,verified:false},
+   {...q,kind:'参加確認'},
+   {...q,prize:50},
+   {...q,windowId:x.windowId},
+   {...q,eventId:'different-event'}
+  ])assert.equal(overlap(changed),true,'unknown or contradictory window stays blocked');
+ }
+ // Same proof pattern is valid for another approved S42 session, not for a
+ // placement-paying Mobile Series qualifier or an unrelated tournament.
+ const x=V.DOC.batch.entries.find(e=>e.stage==='mini'&&e.rank===8);
+ const next={...x,region:'NAW',date:'2026-10-18',round:'Event 5 · Round 2 / 賞金決勝',
+  windowId:'S42_MobileVictoryCup_Event5_Round2_NAW',
+  source:'https://fortnitetracker.com/events/epicgames_S42_MobileVictoryCup_ReloadminiV_NAW?window=S42_MobileVictoryCup_Event5_Round2_NAW'};
+ const q={...V.project(x),id:'qualifier',date:next.date,region:next.region,rank:8,kind:'予選',prize:0,
+  round:'Event 5 · Round 1 / 予選',source:'https://www.fortnite.com/competitive/events/S42_MobileVictoryCup_ReloadminiV/?region=NAW&round=S42_MobileVictoryCup_Event5_Round1_NAW'};
+ assert.equal(distinctVerifiedMobileQualifier(q,next),true);
+ assert.equal(distinctVerifiedMobileQualifier(q,{...next,windowId:x.windowId}),false);
+ assert.equal(distinctVerifiedMobileQualifier(q,{...next,eventId:'S42_MobileSeriesCup'}),false);
+ assert.equal(distinctVerifiedMobileQualifier(q,{...next,source:'https://example.org/'}),false);
+});
