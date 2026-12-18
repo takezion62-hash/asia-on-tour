@@ -61,6 +61,14 @@ function validateRegistry(doc,tournaments){
    if(!spec||rule.seasonId!=='S44'||rule.chapter!==8||rule.season!==1||rule.series!=='skin-cup'||rule.team!==spec[2]||t.mode!==spec[1]||t.platform!==spec[3]||JSON.stringify(rule.eventIds)!==JSON.stringify([spec[0]])||JSON.stringify(t.sourceEventIds)!==JSON.stringify([spec[0]])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:11})||rule.sessionMinutes!==(mobile?75:180)||JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify(rewards)||rule.autoApproval!=='verified-team-rank'||rule.source!=="https://www.fortnite.com/competitive/rules-guidelines/rules-library/chani-cup-fortnite-infinite-season-1-official-rules"||['advance','cashPrizes','prizePerVictory','teamPrizePerVictory','cashFinalAutoApproval'].some(k=>rule[k]!==undefined))fail(id,'S44 Chani公式ルール不一致');
    continue;
   }
+  if(id.startsWith('ch8s1-santa-peter-')){
+   const spec={'ch8s1-santa-peter-cup-battle-royale':['S44_SantaPeterCup','battle-royale','trio','cross-platform'],'ch8s1-santa-peter-cup-zero-build':['S44_SantaPeterCup_ZB','zero-build','trio','cross-platform'],'ch8s1-santa-peter-mobile-cup':['S44_SantaPeterCup_Mobile','reload-zero-build','solo','mobile']}[id];
+   const mobile=spec?.[2]==='solo';
+   const ranks=mobile?{OCE:30,ASIA:30,ME:30,EU:200,BR:30,NAE:150,NAW:30}:{OCE:30,ASIA:30,ME:30,EU:350,BR:60,NAE:240,NAW:60};
+   const rewards={rankRewards:['Classic Peter Griffin','Chip Griffin'],emoticon:'Cheerful Chip',minimumPoints:mobile?5:8};
+   if(!spec||rule.seasonId!=='S44'||rule.chapter!==8||rule.season!==1||rule.series!=='skin-cup'||rule.team!==spec[2]||t.mode!==spec[1]||t.platform!==spec[3]||JSON.stringify(rule.eventIds)!==JSON.stringify([spec[0]])||JSON.stringify(t.sourceEventIds)!==JSON.stringify([spec[0]])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:11})||rule.sessionMinutes!==(mobile?75:180)||JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify(rewards)||rule.autoApproval!=='verified-team-rank'||rule.source!=="https://www.fortnite.com/competitive/rules-guidelines/rules-library/santa-peter-cup-fortnite-infinite-season-1-official-rules"||['advance','cashPrizes','prizePerVictory','teamPrizePerVictory','cashFinalAutoApproval'].some(k=>rule[k]!==undefined))fail(id,'S44 Santa Peter公式ルール不一致');
+   continue;
+  }
   // Kung Fu Panda: exact event IDs, region thresholds, touch-only mobile and separate point rewards.
   if(id.startsWith('ch8s1-kung-fu-panda-')){
    const spec={"ch8s1-kung-fu-panda-cup-reload":["S44_KungFuPandaCup","reload","duo","cross-platform"],"ch8s1-kung-fu-panda-cup-zero-build-reload":["S44_KungFuPandaCup_ZB","reload-zero-build","duo","cross-platform"],"ch8s1-kung-fu-panda-mobile-cup":["S44_KungFuPandaCup_Mobile","reload-zero-build","solo","mobile"]}[id];

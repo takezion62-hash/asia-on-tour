@@ -39,8 +39,8 @@ function decide(row,win,checkpoint,data,now=Date.now()){
   return decline('公式試合数上限と一致しません');
  // Scott Pilgrim uses the shared evidence gate introduced in phases 1–5.
  // A cutoff-stopped scan may count only if it actually covers the reward line.
- if(row.tournamentId.startsWith('ch8s1-chani-')&&win.region==='ASIA')return decline('ASIA開催は海外遠征の掲載対象外');
- if(row.tournamentId.startsWith('ch8s1-chani-')||row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')||row.tournamentId.startsWith('ch8s1-kung-fu-panda-')||row.tournamentId.startsWith('ch8s1-post-malone-icon-')){
+ if((row.tournamentId.startsWith('ch8s1-chani-')||row.tournamentId.startsWith('ch8s1-santa-peter-'))&&win.region==='ASIA')return decline('ASIA開催は海外遠征の掲載対象外');
+ if((row.tournamentId.startsWith('ch8s1-chani-')||row.tournamentId.startsWith('ch8s1-santa-peter-'))||row.tournamentId.startsWith('ch7s5-scott-pilgrim-')||row.tournamentId.startsWith('ch8s1-champion-cate-meowdy-fncs-')||row.tournamentId.startsWith('ch8s1-kung-fu-panda-')||row.tournamentId.startsWith('ch8s1-post-malone-icon-')){
   const {leaderboardCoverage,candidateObserved,coversRankBoundary}=require('./verified-partial-page.cjs');
   const coverage=leaderboardCoverage(row,win,checkpoint,now);
   if(!candidateObserved(row,checkpoint,{unique:true})||
