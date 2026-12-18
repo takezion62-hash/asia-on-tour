@@ -265,6 +265,7 @@ test('S44 rules display all registered cards including PR Cups and Arenas Circui
  await expect(arena).toContainText('公式個人賞金（USD・決勝）');
  await expect(cards.filter({has:page.locator('h3',{hasText:'Post Malone Icon'})})).toHaveCount(3);
  await expect(cards.filter({has:page.locator('h3',{hasText:'Kung Fu Panda'})})).toHaveCount(3);
+ await expect(cards.filter({has:page.locator('h3',{hasText:/^Chani (Cup|Mobile Cup)/})})).toHaveCount(3);
  const perf=cards.filter({has:page.locator('h3',{hasText:'Fortnite Performance Evaluation'})});
  await expect(perf).toHaveCount(1);
  await page.locator('#source-rule-region').selectOption('NAE');

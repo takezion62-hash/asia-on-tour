@@ -52,6 +52,15 @@ function validateRegistry(doc,tournaments){
    if(!spec||rule.seasonId!=='S44'||rule.series!=='skin-cup'||rule.team!==spec[2]||t.mode!==spec[1]||t.platform!==spec[3]||JSON.stringify(rule.eventIds)!==JSON.stringify([spec[0]])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:12})||rule.sessionMinutes!==(mobile?75:150)||JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify({rankRewards:['Post Malone Outfit'],spray:'Post Eagle Spray',minimumPoints:mobile?5:8})||rule.autoApproval!=='verified-team-rank'||!rule.source.includes('post-malone-icon-cup-fortnite-infinite-season-1-official-rules')||['advance','cashPrizes','prizePerVictory','teamPrizePerVictory'].some(k=>rule[k]!==undefined))fail(id,'Post Malone公式ルール不一致');
    continue;
   }
+  // Chani: 3 independent cosmetic departments, exact NAE thresholds and no cash.
+  if(id.startsWith('ch8s1-chani-')){
+   const spec={'ch8s1-chani-cup-battle-royale':['S44_ChaniCup','battle-royale','duo','cross-platform'],'ch8s1-chani-cup-zero-build':['S44_ChaniCup_ZB','zero-build','duo','cross-platform'],'ch8s1-chani-mobile-cup':['S44_ChaniCup_Mobile','reload-zero-build','solo','mobile']}[id];
+   const mobile=spec?.[2]==='solo';
+   const ranks={OCE:mobile?30:50,ASIA:mobile?30:50,ME:mobile?30:50,EU:mobile?200:500,BR:mobile?30:100,NAE:mobile?150:350,NAW:mobile?30:100};
+   const rewards={rankRewards:['Chani (Dune 3)','Chani’s Crysknife'],spray:'Determined Chani',minimumPoints:mobile?5:8};
+   if(!spec||rule.seasonId!=='S44'||rule.chapter!==8||rule.season!==1||rule.series!=='skin-cup'||rule.team!==spec[2]||t.mode!==spec[1]||t.platform!==spec[3]||JSON.stringify(rule.eventIds)!==JSON.stringify([spec[0]])||JSON.stringify(t.sourceEventIds)!==JSON.stringify([spec[0]])||JSON.stringify(rule.matchCaps)!==JSON.stringify({'スキン大会':mobile?8:11})||rule.sessionMinutes!==(mobile?75:180)||JSON.stringify(rule.cosmeticRanks)!==JSON.stringify(ranks)||JSON.stringify(rule.cosmeticPrizes)!==JSON.stringify(rewards)||rule.autoApproval!=='verified-team-rank'||rule.source!=="https://www.fortnite.com/competitive/rules-guidelines/rules-library/chani-cup-fortnite-infinite-season-1-official-rules"||['advance','cashPrizes','prizePerVictory','teamPrizePerVictory','cashFinalAutoApproval'].some(k=>rule[k]!==undefined))fail(id,'S44 Chani公式ルール不一致');
+   continue;
+  }
   // Kung Fu Panda: exact event IDs, region thresholds, touch-only mobile and separate point rewards.
   if(id.startsWith('ch8s1-kung-fu-panda-')){
    const spec={"ch8s1-kung-fu-panda-cup-reload":["S44_KungFuPandaCup","reload","duo","cross-platform"],"ch8s1-kung-fu-panda-cup-zero-build-reload":["S44_KungFuPandaCup_ZB","reload-zero-build","duo","cross-platform"],"ch8s1-kung-fu-panda-mobile-cup":["S44_KungFuPandaCup_Mobile","reload-zero-build","solo","mobile"]}[id];
