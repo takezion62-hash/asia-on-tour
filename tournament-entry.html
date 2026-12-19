@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大会登録 | ASIA ON TOUR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121f;color:#edf6ff;font:15px/1.6 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1050px;margin:auto;padding:22px clamp(14px,4vw,40px) 80px}
+nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding-bottom:18px;border-bottom:1px solid #2a3a50}strong{font:italic 900 21px Arial}a,b,output{color:#6fe2dc}h1{font-size:30px;margin:28px 0 4px}h2{font-size:19px;margin:0 0 12px}p{margin:5px 0 15px;color:#aec3da}
+section{background:#101e30;border:1px solid #283c55;padding:clamp(14px,3vw,24px);border-radius:16px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+label{display:block;color:#c9d9ed;font-size:14px;min-width:0}input,select,textarea,button{font:inherit;font-size:16px;padding:10px;border-radius:8px;background:#091526;border:1px solid #39526c;color:white}
+input,select,textarea{width:100%;margin-top:5px;min-width:0}textarea{resize:vertical}button{cursor:pointer;font-weight:650;font-size:14px;background:#1b3047}button:hover{border-color:#72ddd4}button:disabled{opacity:.45;cursor:wait}
+.primary{background:#6fe2dc;color:#071c24;padding:12px 20px}fieldset{border:none;margin:0;padding:0;min-width:0}
+.slot{padding:16px 0;border-top:1px solid #304059}.slot .bar{margin-bottom:10px}.slot .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,152px),1fr))}
+.wide{grid-column:1/-1}pre{background:#07121f;padding:12px;overflow:auto;max-height:420px;font-size:13px}#status{color:#ffd08c;overflow-wrap:anywhere}button,select{touch-action:manipulation}
+</style>
+<main><nav><strong>ASIA <b>ON TOUR</b></strong><a href="./verification.html">← データ検証センター</a></nav>
+<h1>大会登録 <small>／ 下書き</small></h1><p id="info">既存データを照合中…</p>
+<form id="editor"><fieldset disabled id="fields">
+<section><h2>大会情報</h2>
+<div class="grid">
+<label class="wide">大会名<input name="name" required placeholder="Chani Cup Battle Royale"></label>
+<label>チャプター<input name="chapter" type="number" min="1" required></label>
+<label>シーズン<input name="season" type="number" min="1" required></label>
+<label>シーズンID<input name="seasonId" pattern="S[0-9]+" required></label>
+<label>公式イベントID<input name="eventId" required pattern="[A-Za-z0-9_]+" placeholder="S44_ChaniCup"></label>
+<label>シリーズ<select name="series"></select></label><label>ゲーム形式<select name="mode"></select></label>
+<label>チーム<select name="team"></select></label><label>機種<select name="platform"></select></label>
+<label class="wide">大会細分類ID（既存候補または新規）<input name="subtype" list="types" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" required placeholder="chani-cup-battle-royale"><datalist id="types"></datalist></label>
+<output class="wide" id="identifier"></output>
+<label class="wide">公式規則URL<input name="source" type="url" required placeholder="https://www.fortnite.com/competitive/…"></label>
+<label class="wide">補足・未確認事項<textarea name="note" rows="2" placeholder="参加条件や未確認の項目を記入"></textarea></label>
+</div></section>
+<section><h2>報酬</h2><label>種類<select name="reward"><option value="skin">順位コスメ</option><option value="cash">個人順位賞金（USD）</option><option value="none">報酬設定なし</option></select></label>
+<div class="grid" id="cosmetics"><label>順位報酬（カンマ区切り）<input name="items"></label><label>追加スプレー（任意）<input name="spray"></label><label>必要ポイント<input name="points" type="number" min="1"></label></div>
+</section>
+<section><h2>開催枠</h2><p>日本時間で入力。地域ごとの順位条件は同じ地域の全ラウンドで共通です。賞金は上限順位と個人額を「1:300, 5:100」の形式で入力。</p>
+<div id="slots"></div><div class="bar"><button type="button" id="add">＋ 開催枠</button><button type="button" id="seven">海外6地域＋ASIAを補完</button></div></section>
+<section><h2>登録内容の確認</h2><p>入力内容はこのタブ内のみ。ページを閉じる前に保存してください。自動承認は無効です。公開には管理者による差分の適用とテストが必要です。</p>
+<div class="bar"><button class="primary">入力チェックとプレビュー</button><button type="button" id="clone">別部門に複製</button></div></section>
+</fieldset></form>
+<p id="status" role="status"></p>
+<section id="result" hidden><h2 id="summary"></h2><div class="bar"><select aria-label="表示するデータ" id="view"><option>追加分まとめ</option><option>tournaments.json 追加後</option><option>schedule.json 追加後</option><option>tournament-rules.json 追加後</option><option>既存CLI用の下書き</option></select><button id="copy">コピー</button><button id="save">JSON保存</button></div>
+<p style="color:#ffd08c">未公開です。S44の新規大会は大会IDごとの公式ルール検証を追加するまで本番テストを通りません。管理者に「追加分まとめ」を渡し、自動調査の対象設定も確認してください。</p><p>追加後の表示は読込時点の比較用。全体の上書きには使用しないでください。CLIで新しい細分類を検証するには先に分類の追加が必要です。</p><pre id="json"></pre></section>
+</main>
+<template id="slot"><div class="slot"><div class="bar"><b></b><div><button type="button" class="repeat">複製</button> <button type="button" class="remove">削除</button></div></div><div class="grid">
+<label>地域<select name="region"></select></label>
+<label>ステージ<select name="stage"><option>単一ラウンド</option><option>予選</option><option>賞金決勝</option><option>Performance決勝</option></select></label>
+<label>ラウンド名<input name="round" value="Session 1" required></label>
+<label>試合上限<input name="cap" type="number" min="1" max="40" required></label>
+<label>開始（JST）<input type="datetime-local" name="start" required></label>
+<label>終了（JST）<input type="datetime-local" name="end" required></label>
+<label class="prize"><span></span><input name="prize"></label>
+<label>予選通過順位（任意）<input name="advance" type="number" min="1"></label>
+<label class="wide">開催時刻の出典URL<input name="evidence" type="url" required></label>
+</div></div></template>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), form=$('editor'), f=form.elements, slots=$('slots'), regions=['OCE','ASIA','ME','EU','BR','NAE','NAW','NAC'];
+let db,outputs;
+const rows=()=>Array.from(slots.children);
+function resetPreview(){
+ $('result').hidden=true;outputs=null;$('status').textContent='';
+ $('identifier').textContent='大会ID　'+identifier();
+ $('cosmetics').hidden=f.reward.value!=='skin';
+ $('cosmetics').style.display=f.reward.value==='skin'?'grid':'none';
+ rows().forEach((r,i)=>{
+ r.querySelector('b').textContent='開催枠 '+(i+1);
+ r.querySelector('.prize').hidden=f.reward.value==='none';
+ r.querySelector('span').textContent=f.reward.value==='skin'?'獲得順位（上位）':'個人賞金（USD）';
+ r.querySelector('.remove').disabled=rows().length===1;
+ });
+}
+function identifier(){return 'ch'+f.chapter.value+'s'+f.season.value+'-'+f.subtype.value.trim()}
+function rowData(r){return Object.fromEntries([...r.querySelectorAll('input,select')].map(e=>[e.name,e.value.trim()]))}
+function add(data={}){
+ const r=$('slot').content.firstElementChild.cloneNode(true);
+ for(const k of regions)r.querySelector('select').add(new Option(k,k));
+ for(const e of r.querySelectorAll('input,select'))if(data[e.name]!=null)e.value=data[e.name];
+ r.querySelector('.remove').onclick=()=>{r.remove();resetPreview()};
+ r.querySelector('.repeat').onclick=()=>add({...rowData(r),start:'',end:'',evidence:''});
+ slots.append(r);resetPreview()
+}
+$('add').onclick=()=>add();
+$('seven').onclick=()=>{
+ const a=rows().map(rowData);
+ for(const region of regions.slice(0,7))if(!a.some(x=>x.region===region))add({region,round:a[0].round,stage:a[0].stage,cap:a[0].cap})
+};
+$('clone').onclick=()=>{
+ if(!confirm('現在の出力は閉じます。基本分類と地域を残し、大会名・ID・報酬・時刻・出典などをクリアしますか？'))return;
+ for(const key of ['name','eventId','subtype','items','spray','points','note','source'])f.namedItem(key).value='';
+ for(const r of rows())for(const e of r.querySelectorAll('input'))if(e.name!=='round')e.value='';
+ resetPreview();f.namedItem('name').focus()
+};
+form.oninput=resetPreview;
+f.reward.onchange=()=>{for(const r of rows())r.querySelector('[name=prize]').value='';resetPreview()};
+function check(ok,msg){if(!ok)throw Error(msg)}
+function link(s,official=false){
+ let u;try{u=new URL(s)}catch{}
+ check(u?.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&(!official||['www.fortnite.com','fortnite.com'].includes(u.hostname)),official?'Fortnite公式のHTTPS URLを入力してください':'開催枠の出典にはHTTPS URLを入力してください');return s
+}
+const iso=d=>d.toISOString().replace('.000Z','Z');
+function build(){
+ const [t,s,reg]=db;
+ const value=k=>f.namedItem(k).value.trim();
+ const id=identifier(),eventId=value('eventId'),name=value('name'),subtype=value('subtype'),seasonId=value('seasonId'),series=value('series'),team=value('team'),mode=value('mode'),reward=value('reward');
+ check(name&&eventId.startsWith(seasonId+'_')&&eventId.length>seasonId.length+1,'大会名と公式イベントIDのシーズンを確認してください');
+ check(!t.catalog.some(c=>c.id===id||c.sourceEventIds?.includes(eventId))&&!reg.rules.some(r=>r.id===id||r.eventIds?.includes(eventId))&&!s.sessions.some(x=>x.eventId===eventId||x.tournamentId===id),'登録済みの大会IDまたは公式イベントIDです');
+ const source=link(value('source'),true),evidence=[{text:'公式大会規則',url:source}];
+ const common={id,seasonId,chapter:+value('chapter'),season:+value('season'),series,team,evidence};
+ const catalog={...common,name,sourceEventIds:[eventId],mode,subtype,platform:value('platform'),unknownFields:[]};
+ const rule={...common,eventIds:[eventId],matchCaps:{},source,note:value('note'),autoApproval:'review-only'};
+ const skin=reward==='skin',cash=reward==='cash';
+ check(series!=='skin-cup'||skin,'スキン大会は順位コスメを指定してください');
+ if(skin){
+ const rankRewards=value('items').split(/[,、]/).map(x=>x.trim()).filter(Boolean);
+ check(rankRewards.length,'順位報酬を入力してください');
+ rule.cosmeticRanks={};rule.cosmeticPrizes={rankRewards};
+ if(value('spray')||value('points')){
+ check(value('spray')&&value('points'),'スプレーと必要ポイントを両方入力してください');
+ Object.assign(rule.cosmeticPrizes,{spray:value('spray'),minimumPoints:+value('points')})
+ }}
+ if(cash)rule.cashPrizes={basis:'per-player',currency:'USD',tiers:{}};
+ const ids=new Set(s.sessions.map(x=>x.id)),sessions=[],seen=new Set();
+ function same(obj,k,v){check(obj[k]===undefined||JSON.stringify(obj[k])===JSON.stringify(v),k+' の設定が開催枠間で一致しません');obj[k]=v}
+ for(const [i,row] of rows().entries()){
+ const {region,stage,round,start,end,cap,prize,advance,evidence:proof}=rowData(row);
+ const a=new Date(start+'+09:00'),b=new Date(end+'+09:00'),minutes=(b-a)/60000;
+ const label='開催枠 '+(i+1)+'　';
+ check(minutes>0&&minutes<=1440&&round,label+'日時とラウンドを確認してください');
+ check(!sessions.some(x=>x.region===region&&x.startUtc<iso(b)&&x.endUtc>iso(a)),label+'同じ地域の開催時間が重複しています');
+ check(!skin||stage==='単一ラウンド',label+'順位コスメは単一ラウンド対応です');
+ same(rule.matchCaps,skin?'スキン大会':stage,+cap);
+ same(rule,stage.endsWith('決勝')?'finalSessionMinutes':'sessionMinutes',minutes);
+ if(advance){check(stage==='予選',label+'通過順位は予選に入力してください');same(rule.advance??={},region,+advance)}
+ if(skin){check(/^[1-9]\d{0,6}$/.test(prize),label+'獲得順位を入力してください');same(rule.cosmeticRanks,region,+prize)}
+ if(cash){
+ let last=0;
+ const tiers=prize.split(',').map(pair=>{
+ const match=pair.trim().match(/^([1-9]\d{0,6}):([1-9]\d{0,8})$/);
+ check(match&&+match[1]>last,label+'賞金を順位の昇順で入力してください');last=+match[1];return {through:last,perPlayer:+match[2]}
+ });same(rule.cashPrizes.tiers,region,tiers)
+ }
+ const startUtc=iso(a),suffix=round.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ check(suffix,label+'ラウンド名に英数字を含めてください');
+ const sid=[eventId.toLowerCase(),region.toLowerCase(),startUtc.slice(0,10),startUtc.slice(11,16).replace(':',''),suffix].join('-');
+ check(!ids.has(sid),label+'開催枠IDが重複しています');ids.add(sid);
+ const url='https://www.fortnite.com/competitive/events/'+eventId+'/?region='+region;
+ sessions.push({id:sid,seasonId,name,eventId,tournamentId:id,region,series,mode,round,stage,startUtc,endUtc:iso(b),dateJst:start.slice(0,10),timeJst:start.slice(11,16),url,evidence:link(proof),...(skin?{rewardType:'cosmetic'}:{})});
+ if(!seen.has(region))evidence.push({text:'公式大会ID・'+region,url});
+ seen.add(region)
+ }
+ check(!sessions.some(x=>x.stage.endsWith('決勝')&&!sessions.some(y=>y.region===x.region&&y.stage==='予選'&&y.endUtc<=x.startUtc)),'決勝前の予選枠を同じ地域に追加してください');
+ const axis=t.axes.find(x=>x.key==='subtype'),options=axis.options.some(x=>x.id===subtype)?[]:[{id:subtype,label:name}];
+ const draft={catalog,rule,regions:[...seen],windows:[]};
+ return [{catalog:[catalog],subtypeOptions:options,sessions,rules:[rule]},
+ {...t,axes:t.axes.map(x=>x===axis?{...x,options:[...x.options,...options]}:x),catalog:[...t.catalog,catalog]},
+ {...s,sessions:[...s.sessions,...sessions]},
+ {...reg,rules:[...reg.rules,rule]},draft]
+}
+function show(){$('json').textContent=JSON.stringify(outputs[$('view').selectedIndex],null,2)}
+$('view').onchange=show;
+form.onsubmit=e=>{
+ e.preventDefault();resetPreview();
+ try{outputs=build();$('view').selectedIndex=0;show();$('summary').textContent=outputs[4].regions.length+'地域・'+outputs[0].sessions.length+'開催枠 ｜ 要審査';
+ $('result').hidden=false;$('result').scrollIntoView()}
+ catch(err){$('status').textContent=err.message}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').textContent);$('status').textContent='コピーしました'}catch{$('status').textContent='コピーできません。JSON保存をご利用ください'}};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('json').textContent],{type:'application/json'}));
+ a.download=identifier()+'-'+['additions','tournaments-preview','schedule-preview','rules-preview','draft'][$('view').selectedIndex]+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+(async()=>{
+ try{
+ db=await Promise.all(['tournaments','schedule','tournament-rules'].map(async n=>{const r=await fetch('./'+n+'.json',{cache:'no-store'});if(!r.ok)throw Error(n);return r.json()}));
+ const [t,s,reg]=db;
+ for(const axis of t.axes)for(const o of axis.options){
+ if(axis.key==='subtype')$('types').append(new Option(o.label,o.id));
+ else if(axis.key==='series'&&!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup','ranked-cup','pr-cup','arenas-circuit'].includes(o.id))continue;
+ else if(['series','mode','team','platform'].includes(axis.key)&&o.id!=='unknown')f.namedItem(axis.key).add(new Option(o.label,o.id))
+ }
+ const latest=t.catalog.find(c=>c.seasonId===s.seasonId&&c.chapter&&c.season);
+ f.seasonId.value=s.seasonId;f.chapter.value=latest?.chapter||'';f.season.value=latest?.season||'';
+ f.series.value='skin-cup';f.team.value='duo';add();$('fields').disabled=false;
+ $('info').textContent=t.catalog.length+'大会・'+s.sessions.length+'開催枠・'+reg.rules.length+'ルールを読み込み済み'
+ }catch{$('fields').disabled=true;$('info').textContent='既存データの読込に失敗しました。再読み込みしてください。'}
+})();
+</script></html>
