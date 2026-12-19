@@ -15,7 +15,7 @@ input,select,textarea{width:100%;margin-top:5px;min-width:0}textarea{resize:vert
 .wide{grid-column:1/-1}pre{background:#07121f;padding:12px;overflow:auto;max-height:420px;font-size:13px}#status{color:#ffd08c;overflow-wrap:anywhere}button,select{touch-action:manipulation}
 </style>
 <main><nav><strong>ASIA <b>ON TOUR</b></strong><a href="./verification.html">← データ検証センター</a></nav>
-<h1>大会登録</h1><p id="info">既存データを照合中…</p>
+<h1>大会登録 <small>／ 下書き</small></h1><p id="info">既存データを照合中…</p>
 <form id="editor"><fieldset disabled id="fields">
 <section><h2>大会情報</h2>
 <div class="grid">
@@ -37,11 +37,11 @@ input,select,textarea{width:100%;margin-top:5px;min-width:0}textarea{resize:vert
 <section><h2>開催枠</h2><p>日本時間で入力。地域ごとの順位条件は同じ地域の全ラウンドで共通です。賞金は上限順位と個人額を「1:300, 5:100」の形式で入力。</p>
 <div id="slots"></div><div class="bar"><button type="button" id="add">＋ 開催枠</button><button type="button" id="seven">海外6地域＋ASIAを補完</button></div></section>
 <section><h2>登録内容の確認</h2><p>入力内容はこのタブ内のみ。ページを閉じる前に保存してください。自動承認は無効です。公開には管理者による差分の適用とテストが必要です。</p>
-<div class="bar"><button class="primary">検証してプレビュー</button><button type="button" id="clone">別部門に複製</button></div></section>
+<div class="bar"><button class="primary">入力チェックとプレビュー</button><button type="button" id="clone">別部門に複製</button></div></section>
 </fieldset></form>
 <p id="status" role="status"></p>
 <section id="result" hidden><h2 id="summary"></h2><div class="bar"><select aria-label="表示するデータ" id="view"><option>追加分まとめ</option><option>tournaments.json 追加後</option><option>schedule.json 追加後</option><option>tournament-rules.json 追加後</option><option>既存CLI用の下書き</option></select><button id="copy">コピー</button><button id="save">JSON保存</button></div>
-<p>追加後の表示は読込時点の比較用。全体の上書きには使用しないでください。CLIで新しい細分類を検証するには先に分類の追加が必要です。</p><pre id="json"></pre></section>
+<p style="color:#ffd08c">未公開です。S44の新規大会は大会IDごとの公式ルール検証を追加するまで本番テストを通りません。管理者に「追加分まとめ」を渡し、自動調査の対象設定も確認してください。</p><p>追加後の表示は読込時点の比較用。全体の上書きには使用しないでください。CLIで新しい細分類を検証するには先に分類の追加が必要です。</p><pre id="json"></pre></section>
 </main>
 <template id="slot"><div class="slot"><div class="bar"><b></b><div><button type="button" class="repeat">複製</button> <button type="button" class="remove">削除</button></div></div><div class="grid">
 <label>地域<select name="region"></select></label>
@@ -177,7 +177,8 @@ $('save').onclick=()=>{
  const [t,s,reg]=db;
  for(const axis of t.axes)for(const o of axis.options){
  if(axis.key==='subtype')$('types').append(new Option(o.label,o.id));
- else if(['series','mode','team','platform'].includes(axis.key))f.namedItem(axis.key).add(new Option(o.label,o.id))
+ else if(axis.key==='series'&&!['victory-cup','skin-cup','cash-cup','playstation-cup','performance-evaluation','unreal-cup','nvidia-cup','test-cup','ranked-cup','pr-cup','arenas-circuit'].includes(o.id))continue;
+ else if(['series','mode','team','platform'].includes(axis.key)&&o.id!=='unknown')f.namedItem(axis.key).add(new Option(o.label,o.id))
  }
  const latest=t.catalog.find(c=>c.seasonId===s.seasonId&&c.chapter&&c.season);
  f.seasonId.value=s.seasonId;f.chapter.value=latest?.chapter||'';f.season.value=latest?.season||'';
