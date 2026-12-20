@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
+ 'tournament-entry.yml','tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
@@ -306,4 +306,13 @@ test('independent operations monitor is hourly and isolates PR tests from issue-
  assert.match(monitor,/timeout-minutes: 4/);
  assert.match(monitor,/run: node scripts\/independent-operations-monitor\.cjs/);
  assert.doesNotMatch(w,/contents: write|actions: write|pull-requests: write|git push|gh pr merge|gh workflow run/);
+});
+
+test('tournament registration is owner-only and requires confirmation and successful CI',()=>{
+ const workflow=read('tournament-entry.yml');
+ for(const guard of ["github.ref == 'refs/heads/main'",'github.actor == github.repository_owner','github.triggering_actor == github.repository_owner','default: false','if: inputs.reviewed','gh pr create','gh workflow run tests.yml','test "$state" = success','--match-head-commit "$head"']){
+  assert.ok(workflow.includes(guard),guard);
+ }
+ assert.ok(workflow.indexOf('test "$state" = success')<workflow.indexOf('gh pr merge'));
+ assert.doesNotMatch(workflow,/git push .*:main|--admin|--force/);
 });

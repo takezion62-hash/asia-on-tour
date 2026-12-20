@@ -129,6 +129,11 @@ function validateRegistry(doc,tournaments){
     'ch8s1-duos-reload-ranked-cup-zb':{caps:{'単一ラウンド':12},cosmetic:true}
    };
    const spec=specs[id],regions=['ASIA','BR','EU','ME','NAE','NAW','OCE'];
+   if(!spec&&rule.registration==='form-v1'){
+    try{require('./register-tournament.cjs').checkRule(t,rule)}
+    catch{fail(id,'S44 登録フォームの確認専用ルールが不正')}
+    continue;
+   }
    const approval=spec?.vr?'verified-performance-vr':spec?.cash&&id!=='ch8s1-arenas-fight-night'?'verified-team-rank':'review-only';
    if(!spec||rule.autoApproval!==approval||rule.cashFinalAutoApproval!==undefined||
       JSON.stringify(rule.eventIds)!==JSON.stringify(t.sourceEventIds)||
