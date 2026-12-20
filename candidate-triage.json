@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-12-20T07:19:18.351Z",
-  "total": 57,
+  "sourceCheckedAt": "2026-12-20T13:04:48.865Z",
+  "total": 58,
   "alreadyResolved": 0,
   "byYear": [
     {
@@ -14,7 +14,7 @@
     },
     {
       "name": "2026",
-      "count": 40
+      "count": 41
     }
   ],
   "byRegion": [
@@ -36,7 +36,7 @@
     },
     {
       "name": "NAW",
-      "count": 6
+      "count": 7
     },
     {
       "name": "OCE",
@@ -74,6 +74,10 @@
     },
     {
       "name": "Duos Reload Cash Cup / NAE / 2026",
+      "count": 1
+    },
+    {
+      "name": "Duos Reload Cash Cup / NAW / 2026",
       "count": 1
     },
     {
@@ -128,7 +132,7 @@
     },
     {
       "name": "partial-scan",
-      "count": 23
+      "count": 24
     },
     {
       "name": "rules-review",
@@ -2016,6 +2020,39 @@
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s44-9ae3bc691b4c",
+      "origin": "recent",
+      "date": "2026-12-16",
+      "year": "2026",
+      "region": "NAW",
+      "tournamentId": "ch8s1-reload-duos-cash-cup",
+      "event": "Duos Reload Cash Cup",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "player": "ぷりなの / kuro",
+      "kind": "参加確認",
+      "rank": 3032,
+      "points": 332,
+      "kills": 60,
+      "vrs": 3,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=NAW&round=S44_ReloadDuosCashCup_Event2Round1_NAW",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "終了4時間後の完全順位表または通過境界が未確認",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 32,
+        "totalPages": 100,
+        "sourceKey": "epicgames_S44_ReloadDuosCashCup_NAW/S44_ReloadDuosCashCup_Event2Round1_NAW",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
     }
   ],
   "policy": "read-only queue; awards require existing official rule-backed validators and identity/collision proof"
