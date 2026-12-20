@@ -1,0 +1,64 @@
+name: Tournament registration
+on:
+  workflow_dispatch:
+    inputs:
+      additions:
+        description: '大会登録の「追加分まとめ」を貼り付け'
+        required: true
+        type: string
+      reviewed:
+        description: '公式規則・地域・報酬・時刻を確認済み。CI合格時に公開する'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  register:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate and preview
+        env:
+          ADDITIONS: ${{ inputs.additions }}
+        run: |
+          printf '%s' "$ADDITIONS" | node scripts/register-tournament.cjs
+          node scripts/validate-tournament-rules.cjs
+          node scripts/validate-data.cjs
+          git diff --stat >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish only the checked revision
+        if: inputs.reviewed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="tournament-entry/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git add tournaments.json schedule.json tournament-rules.json
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Register reviewed tournament $GITHUB_RUN_ID"
+          head=$(git rev-parse HEAD)
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Compare: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
+          pr=$(gh pr create --base main --head "$branch" --title "Tournament registration $GITHUB_RUN_ID" --body 'Owner reviewed. Registration only, no automatic results approval.')
+          echo "$pr" >> "$GITHUB_STEP_SUMMARY"
+          gh workflow run tests.yml --ref "$branch"
+          for i in {1..170}; do
+            sleep 30
+            state=$(gh run list --workflow tests.yml --branch "$branch" --commit "$head" --event workflow_dispatch --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+            case "$state" in
+              success) break ;;
+              "") continue ;;
+              *) exit 1 ;;
+            esac
+          done
+          test "$state" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh pr merge "$pr" --squash --match-head-commit "$head"
