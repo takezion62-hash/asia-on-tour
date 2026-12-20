@@ -1,0 +1,67 @@
+name: Player name management
+on:
+  schedule:
+    - cron: '27 18 * * *'
+  workflow_dispatch:
+    inputs:
+      additions:
+        description: '名義管理の申請JSONを貼り付け'
+        required: true
+        type: string
+      reviewed:
+        description: '本人ID・名義・出典を確認済み。CI合格時に公開する'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  register:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
+    runs-on: ubuntu-latest
+    timeout-minutes: 145
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate and preview
+        env:
+          ADDITIONS: ${{ inputs.additions }}
+        run: |
+          printf '%s' "$ADDITIONS" | node scripts/manage-names.cjs
+          node --test tests/name-desk.test.cjs
+          node scripts/validate-data.cjs
+          git diff --stat >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish only the checked revision
+        if: inputs.reviewed || github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- players.json; then exit 0; fi
+          branch="player-names/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git add players.json
+          git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Update display names $GITHUB_RUN_ID"
+          head=$(git rev-parse HEAD)
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          echo "Compare: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
+          pr=$(gh pr create --base main --head "$branch" --title "Player display names $GITHUB_RUN_ID" --body 'Stable identity, presentation and history only.')
+          echo "$pr" >> "$GITHUB_STEP_SUMMARY"
+          gh workflow run tests.yml --ref "$branch"
+          for i in {1..250}; do
+            sleep 30
+            state=$(gh run list --workflow tests.yml --branch "$branch" --commit "$head" --event workflow_dispatch --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+            case "$state" in
+              success) break ;;
+              "") continue ;;
+              *) exit 1 ;;
+            esac
+          done
+          test "$state" = success
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh pr merge "$pr" --squash --match-head-commit "$head"

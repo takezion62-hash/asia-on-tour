@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'tournament-entry.yml','tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
+ 'player-names.yml','tournament-entry.yml','tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
@@ -315,4 +315,10 @@ test('tournament registration is owner-only and requires confirmation and succes
  }
  assert.ok(workflow.indexOf('test "$state" = success')<workflow.indexOf('gh pr merge'));
  assert.doesNotMatch(workflow,/git push .*:main|--admin|--force/);
+});
+
+test('name management has independent opt-in, review and CI gates',()=>{
+ const y=read('player-names.yml');
+ for(const item of ['github.actor == github.repository_owner','github.triggering_actor == github.repository_owner','default: false','node scripts/manage-names.cjs','git add players.json','test "$state" = success','--match-head-commit "$head"'])assert.ok(y.includes(item),item);
+ assert.doesNotMatch(y,/--force|--admin|:main\s/);
 });

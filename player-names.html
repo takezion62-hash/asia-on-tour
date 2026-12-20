@@ -1,0 +1,86 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選手名義管理 | ASIA ON TOUR</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091321;color:#ecf4ff;font:15px/1.65 system-ui;color-scheme:dark}main{max-width:1020px;margin:auto;padding:22px 16px 80px}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{padding-bottom:20px;border-bottom:1px solid #294158}strong{font:italic 900 22px Arial}b,a{color:#74eadc}h1{margin:24px 0 0}h2{font-size:19px;margin:0 0 10px}p,small,label{color:#b7cadf;overflow-wrap:anywhere}p{margin:5px 0 14px}section{padding:20px;background:#122237;border:1px solid #293f58;border-radius:16px;min-width:0}article{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin-bottom:14px}input,button,select,textarea{padding:10px;background:#091728;border:1px solid #415771;border-radius:9px;font:inherit;font-size:16px;color:inherit;max-width:100%}label{display:block;margin:10px 0}input:not([type=checkbox]),select,textarea{width:100%;display:block;margin-top:4px}button{cursor:pointer}button:hover,button.active{border-color:#76e9df;color:#76e9df}.cta{background:#78e5d8;color:#081724!important;font-weight:bold}#list{max-height:470px;overflow:auto}#list button{text-align:left;width:100%;margin:3px 0;overflow-wrap:anywhere}#list small{display:block}#preview,#error{white-space:pre-wrap;color:#ffcf91;overflow-wrap:anywhere}#history{white-space:pre-wrap}#queue div{padding:8px 0;border-bottom:1px solid #33445a;overflow-wrap:anywhere}button:disabled{opacity:.55} @media(max-width:690px){article{grid-template-columns:1fr}#list{max-height:195px}section{padding:15px}}
+</style>
+<main><header><strong>ASIA <b>ON TOUR</b></strong><a href="verification.html">検証センターへ</a></header>
+<h1>選手名義管理</h1><p id="state" role="status">選手と大会記録を照合中…</p>
+<article><section><h2>選手を探す</h2>
+<input id="query" aria-label="選手検索" placeholder="現在名・旧名・Epic ID">
+<select id="filter" aria-label="表示対象"><option>全選手</option><option>変更候補</option><option>変更履歴あり</option><option>自動承認中</option><option>本人確認が必要</option></select>
+<p id="count"></p><div id="list"></div></section>
+<section><h2 id="current">選手を選択</h2><p id="identity"></p>
+<form id="edit" hidden>
+<p id="hint"></p><button type="button" id="use">候補を入力</button>
+<label>新しい表示名<input id="to" maxlength="64" required></label>
+<label>変更理由<select id="reason"><option>通常変更</option><option>チーム加入</option><option>チーム脱退</option><option>誤表記訂正</option><option>自動設定</option><option>差し戻し</option></select></label>
+<label>変更日（不明なら空欄）<input id="date" type="date"></label>
+<label>出典URL（Tracker・Epic・X・Twitch・YouTube）<input id="source" type="url" required placeholder="https://…"></label>
+<label><input id="auto" type="checkbox"> この選手の自動承認を有効にする</label>
+<p>有効化後、別日のソロ2大会枠以上で同じ新名義を確認し、本人ID・重複・鮮度の条件を満たした場合のみ対象。差し戻すと無効になります。</p>
+<p id="preview"></p><button class="cta">確認リストに追加</button>
+<p id="error" role="alert"></p><h2>変更履歴</h2><p id="history"></p></form></section></article>
+<section><h2 id="total">一括申請</h2><p>選手キーと大会出場時の記録は維持します。候補は大会で観測した名前です。本人の現在名を出典で確認してください。</p>
+<div id="queue"></div><textarea id="json" aria-label="申請JSON" rows="3" readonly></textarea>
+<div class="bar"><button id="copy" class="cta" disabled>申請JSONをコピー</button><a href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/player-names.yml" target="_blank" rel="noopener">管理者用 Actions ↗</a></div>
+<p id="message" role="status"></p><small>Run workflow で main を選び、JSONを貼り付けて実行。初期設定は検証のみ。確認済みにするとPRを作成し、CI合格後に反映します。未送信の内容はこのタブ内のみです。</small></section></main>
+<script src="./name-desk.js"></script><script>
+'use strict';
+const $=id=>document.getElementById(id),queue=new Map();
+let data,results,people,selected;
+function list(){
+ const q=NameDesk.norm($('query').value),n=$('filter').selectedIndex;
+ const all=[...people.values()].filter(p=>[true,p.suggestion,p.revision,p.auto,!p.epic][n]&&[p.current,p.key,...p.aliases,p.epic||''].some(x=>NameDesk.norm(x).includes(q)));
+ $('count').textContent=all.length+'人';$('list').replaceChildren();
+ for(const p of all){
+ const btn=document.createElement('button'),sub=document.createElement('small');
+ btn.textContent=p.current;sub.textContent=(p.epic?'':'本人確認待ち　')+(p.suggestion?'候補 → '+p.suggestion.name:p.records+'件')+(queue.has(p.key)?'　追加済み':'');
+ btn.append(sub);btn.onclick=()=>select(p);if(selected===p)btn.className='active';$('list').append(btn)
+ }
+}
+function select(p){
+ selected=p;$('edit').reset();$('edit').hidden=false;$('current').textContent=p.current;
+ $('identity').textContent='固定キー　'+p.key+' ／ '+p.records+'件　Epic ID　'+(p.epic||'未確定・競合のため申請不可');
+ $('hint').textContent=p.suggestion?'大会での名義　'+p.suggestion.name+'（'+p.suggestion.date+'）'+(p.eligible?' 自動審査候補':' 要確認'):'直近30日間の変更候補なし';
+ $('use').hidden=!p.suggestion;$('auto').checked=p.auto;
+ $('history').textContent=p.history.slice().reverse().map(x=>(x.date||'変更日不明')+'　'+x.from+' → '+x.to+'　'+x.reason+'（記録 '+x.recorded+'）').join('\n')||'変更履歴なし';
+ $('error').textContent='';preview();list()
+}
+function preview(){
+ const p=selected,r=$('reason').value,undo=r==='差し戻し',config=r==='自動設定';
+ $('to').readOnly=undo||config;
+ if(undo||config)$('to').value=config?p.current:p.history.findLast(x=>x.from!==x.to)?.from||'';
+ $('auto').disabled=undo;if(undo)$('auto').checked=false;
+ $('preview').textContent=p.current+' → '+($('to').value||'未入力')+'　／　戦績・賞金・PRの元データは変更なし'
+}
+$('edit').oninput=preview;
+$('use').onclick=()=>{$('reason').selectedIndex=0;$('to').value=selected.suggestion.name;$('source').value=selected.suggestion.source;preview()};
+function render(){
+ $('queue').replaceChildren();$('total').textContent='一括申請　'+queue.size+' / 50人';
+ for(const [key,x] of queue){
+ const d=document.createElement('div'),b=document.createElement('button');d.className='bar';
+ d.textContent=x.from+' → '+x.to+' ／ '+x.reason+' ／ 自動 '+(x.auto?'ON':'OFF');
+ b.textContent='外す';b.onclick=()=>{queue.delete(key);render()};d.append(b);$('queue').append(d)
+ }
+ $('json').value=queue.size?JSON.stringify([...queue.values()]):'';$('copy').disabled=!queue.size;$('message').textContent='';list()
+}
+$('edit').onsubmit=e=>{
+ e.preventDefault();const p=selected;
+ try{
+ const request={key:p.key,from:p.current,revision:p.revision,epic:p.epic,to:$('to').value.trim(),reason:$('reason').value,source:$('source').value.trim(),date:$('date').value,auto:$('auto').checked};
+ const batch=new Map(queue);batch.set(p.key,request);NameDesk.apply(data,results,[...batch.values()]);
+ queue.set(p.key,request);render();$('error').textContent='追加済み。下の一括申請からコピーできます。'
+ }catch(err){$('error').textContent=err.message}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('json').value);$('message').textContent='コピーしました'}catch{$('json').select();$('message').textContent='選択したJSONを手動でコピーしてください'}};
+async function get(path){const r=await fetch('./'+path,{cache:'no-cache'});if(!r.ok)throw Error(path);return r.json()}
+(async()=>{
+ const manifest=await get('source-results/manifest.json');data=await get('players.json');
+ results=(await Promise.all(manifest.shards.map(x=>get(x.file)))).flat();
+ if(results.length!==manifest.count)throw Error('名簿更新中');
+ people=NameDesk.model(data,results).people;
+ $('query').oninput=list;$('filter').onchange=list;
+ $('state').textContent=people.size+'人 ／ '+[...people.values()].filter(p=>p.suggestion).length+'人の名義変更候補';
+ list()
+})().catch(()=>{$('state').textContent='データを読み込めませんでした。更新完了後に再読み込みしてください。'});
+</script></html>
