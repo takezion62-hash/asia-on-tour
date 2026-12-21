@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       reviewed:
-        description: '本人ID・名義・出典を確認済み。CI合格時に公開する'
+        description: '本人ID・名義・出典を確認済み。公開手続きへ進む（自動PR不可時はSummaryから作成）'
         type: boolean
         default: false
 permissions:
@@ -35,13 +35,19 @@ jobs:
           node --test tests/name-desk.test.cjs
           node scripts/validate-data.cjs
           git diff --stat >> "$GITHUB_STEP_SUMMARY"
+      - name: Preview only
+        if: github.event_name == 'workflow_dispatch' && !inputs.reviewed
+        run: echo '検証のみ完了。公開する場合は確認済みにチェックして再実行してください。' >> "$GITHUB_STEP_SUMMARY"
       - name: Publish only the checked revision
         if: inputs.reviewed || github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- players.json; then exit 0; fi
+          if git diff --quiet -- players.json; then
+            echo '変更なし。公開対象はありません。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           branch="player-names/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git switch -c "$branch"
           git add players.json
@@ -49,9 +55,26 @@ jobs:
           head=$(git rev-parse HEAD)
           gh auth setup-git
           git push origin "HEAD:refs/heads/$branch"
-          echo "Compare: https://github.com/$GITHUB_REPOSITORY/compare/main...$branch" >> "$GITHUB_STEP_SUMMARY"
-          pr=$(gh pr create --base main --head "$branch" --title "Player display names $GITHUB_RUN_ID" --body 'Stable identity, presentation and history only.')
-          echo "$pr" >> "$GITHUB_STEP_SUMMARY"
+          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1&title=Player%20display%20names%20$GITHUB_RUN_ID"
+          echo "[保存した変更を確認する]($compare)" >> "$GITHUB_STEP_SUMMARY"
+          err=$(mktemp)
+          trap 'rm -f "$err"' EXIT
+          if ! pr=$(gh pr create --base main --head "$branch" --title "Player display names $GITHUB_RUN_ID" --body 'Stable identity, presentation and history only.' 2>"$err"); then
+            if ! grep -Fq 'GitHub Actions is not permitted to create or approve pull requests' "$err"; then
+              cat "$err" >&2
+              exit 1
+            fi
+            echo "::warning::名義変更は未公開です。Summary から PR を作成してください。"
+            {
+              echo "## 名義変更は未公開です"
+              echo "申請は保存済みです。再申請は不要です。"
+              echo "1. [名義変更の PR を作成]($compare) を開き、players.json の変更を確認して Create pull request を押します。"
+              echo "2. テストがすべて合格したら Squash and merge を選び、確定します。失敗や競合がある場合はマージしないでください。"
+              echo "3. [Pages の配信状況]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions) を確認し、公開後に名義管理画面を再読み込みします。"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "[公開用 PR を確認]($pr) · テスト合格まで未公開です。" >> "$GITHUB_STEP_SUMMARY"
           gh workflow run tests.yml --ref "$branch"
           for i in {1..250}; do
             sleep 30
@@ -63,5 +86,9 @@ jobs:
             esac
           done
           test "$state" = success
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if ! test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"; then
+            echo "main が更新されました。上の PR で最新の差分とテストを確認し、競合がなければ手動でマージしてください。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh pr merge "$pr" --squash --match-head-commit "$head"
+          echo "マージ完了。公開サイトへの配信状況は Actions で確認してください。" >> "$GITHUB_STEP_SUMMARY"
