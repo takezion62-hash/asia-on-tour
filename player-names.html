@@ -22,8 +22,13 @@
 <p id="error" role="alert"></p><h2>変更履歴</h2><p id="history"></p></form></section></article>
 <section><h2 id="total">一括申請</h2><p>選手キーと大会出場時の記録は維持します。候補は大会で観測した名前です。本人の現在名を出典で確認してください。</p>
 <div id="queue"></div><textarea id="json" aria-label="申請JSON" rows="3" readonly></textarea>
-<div class="bar"><button id="copy" class="cta" disabled>申請JSONをコピー</button><a href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/player-names.yml" target="_blank" rel="noopener">管理者用 Actions ↗</a></div>
-<p id="message" role="status"></p><small>Run workflow で main を選び、JSONを貼り付けて実行。初期設定は検証のみ。確認済みにするとPRを作成し、CI合格後に反映します。未送信の内容はこのタブ内のみです。</small></section></main>
+<div class="bar"><button id="copy" class="cta" disabled>申請JSONをコピー</button><a href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/player-names.yml" target="_blank" rel="noopener">GitHubで申請する ↗</a></div>
+<p id="message" role="status"></p><ol>
+<li>申請JSONをコピーし、「GitHubで申請する」を開きます。</li>
+<li>Run workflow で main を選び、JSONを貼り付けます。公開する場合は「確認済み」にチェックして実行します。チェックなしなら検証のみです。</li>
+<li>実行結果の Summary を開きます。「未公開」と出たら、そこにあるリンクで変更内容を確認し、Create pull request を押します。申請のやり直しは不要です。</li>
+<li>手動で作ったPRはテストがすべて合格してから Squash and merge で確定します。配信後、この画面を再読み込みして変更履歴を確認してください。</li>
+</ol><small>送信前のリストはこのタブ内のみです。実行結果が緑でも、検証のみ・PR作成待ちの場合があります。</small></section></main>
 <script src="./name-desk.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),queue=new Map();
