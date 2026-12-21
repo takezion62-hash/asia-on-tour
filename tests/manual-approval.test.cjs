@@ -14,7 +14,7 @@ const fixture=(rows=[makeRow()])=>{
   const scan={windows:{}},sessions=[];
   for(const r of rows){
     const u=new URL(r.source),win=u.searchParams.get('round');
-    const key='epicgames_S42_DemoEvaluation_ME/'+win;
+    const key='epicgames_S42_DemoEvaluation_'+r.region+'/'+win;
     if(!scan.windows[key])scan.windows[key]={nextPage:3,complete:true,proposals:[]};
     scan.windows[key].proposals.push({...r});
     if(!sessions.some(x=>x.sourceWindowId===win))sessions.push({sourceWindowId:win,eventId:'S42_DemoEvaluation',
@@ -143,4 +143,13 @@ test('conflicting recent/history candidate stays held without blocking an unrela
  const ids=fixture([makeRow(),{...held,teamAccountIds:['a'.repeat(32)]}]);
  ids.reviews.auto.proposals=[{...held,teamAccountIds:['b'.repeat(32)]}];
  assert.throws(()=>candidatesFor(ids).get(otherId),/内容が衝突/);
+});
+
+test('NAEの開催枠は承認可能、地域不一致と未知の地域は引き続き拒否',()=>{
+ const row=makeRow({region:'NAE',source:makeRow().source.replaceAll('ME','NAE')});
+ const result=apply(fixture([row]),input()).next.results[0];
+ assert.equal(result.region,'NAE');
+ assert.equal(result.prize,null);
+ assert.throws(()=>apply(fixture([{...row,region:'NAC'}]),input()),/不一致/);
+ assert.throws(()=>apply(fixture([{...row,region:'XXX'}]),input()),/地域が不正/);
 });
