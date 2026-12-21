@@ -7,7 +7,7 @@
 const {decide:verifiedRuleDecide}=require('./verified-history-approval.cjs');
 const {evaluate:cosmeticEvaluate}=require('./cosmetic-rank-rules.cjs');
 const {checkpointIndex,checkpointFor:lookupCheckpoint,collisionIndex}=require('./review-batch-index.cjs');
-const allowedRegions=new Set(['ME','EU','NAC','NAW','OCE','BR']);
+const allowedRegions=new Set(['ME','EU','NAC','NAE','NAW','OCE','BR']);
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const roster=r=>Array.isArray(r?.players)&&r.players.length?r.players:[r?.player];
 const exactArray=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
