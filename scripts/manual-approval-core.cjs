@@ -4,7 +4,20 @@
  * Pure planner: never writes. A manual GitHub Action opens a PR; merging is the
  * final authorization. Unknown prizes, qualifications and identity stay unknown.
  */
-const {decide:verifiedRuleDecide}=require('./verified-history-approval.cjs');
+const {decide:decideRule}=require('./verified-history-approval.cjs');
+// Only for reviewed archival solo rows lacking account IDs. Preserve every
+// other owner's link, so conflicting ownership still fails identityProof.
+function verifiedRuleDecide(row,win,checkpoint,data){
+ const accounts=data.verifiedAccounts||[];
+ if(row.teamAccountIds===undefined&&row.verified===true&&win.series==='victory-cup'&&
+    ['ch5s3-zb-solo-victory','ch7s2-solo-victory','ch7s3-console-zb-solo-victory'].includes(row.tournamentId)&&
+    (row.kind==='予選'&&row.prize===0||row.kind==='賞金決勝'&&row.vrs===0&&row.prize===null)&&
+    data.tournaments.catalog.some(t=>t.id===row.tournamentId&&t.team==='solo')){
+  const id=require('./saved-candidate-recheck.cjs').legacySoloAccount(row,win,accounts,row.player);
+  if(id)data={...data,verifiedAccounts:accounts.filter(a=>a.player!==row.player||a.epicAccountId===id)};
+ }
+ return decideRule(row,win,checkpoint,data);
+}
 const {evaluate:cosmeticEvaluate}=require('./cosmetic-rank-rules.cjs');
 const {checkpointIndex,checkpointFor:lookupCheckpoint,collisionIndex}=require('./review-batch-index.cjs');
 const allowedRegions=new Set(['ME','EU','NAC','NAE','NAW','OCE','BR']);
@@ -211,4 +224,4 @@ function apply(db,input){
   next.updates.entries.unshift(entry);
   return {next,changes,skipped};
 }
-module.exports={parseIds,equalCandidate,collision,collisionKey,validateOriginal,candidatesFor,apply};
+module.exports={verifiedRuleDecide,parseIds,equalCandidate,collision,collisionKey,validateOriginal,candidatesFor,apply};
