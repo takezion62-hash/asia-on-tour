@@ -170,10 +170,10 @@ function apply(db,input){
           '位をEpic IDと保存済み順位表で照合。現金賞金$0。現物賞品や配布完了は未確認。規則: '+cosmetic.rule};
       rule=cosmetic.rule;
     }else{
-      const win={key:cp.key,eventId:session.eventId,windowId:session.sourceWindowId,dateJst:session.dateJst,
+      const win={series:session.series,key:cp.key,eventId:session.eventId,windowId:session.sourceWindowId,dateJst:session.dateJst,
         tournamentId:row.tournamentId,seasonId:row.seasonId,region:row.region,round:row.round,kind:row.kind,
         end:Date.parse(session.endUtc),allowPartialQualifier:input.allowPartialQualifier===true};
-      const decision=verifiedRuleDecide(row,win,cp.checkpoint,{players:db.players,tournaments:db.tournaments,results:next.results,reviewSession:session});
+      const decision=verifiedRuleDecide(row,win,cp.checkpoint,{verifiedAccounts:db.verifiedAccounts,players:db.players,tournaments:db.tournaments,results:next.results,reviewSession:session});
       if(!decision.approved)throw Error('公式規則による承認条件を満たさない: '+id+' / '+decision.reason);
       record=decision.record;rule=decision.rule;
     }
