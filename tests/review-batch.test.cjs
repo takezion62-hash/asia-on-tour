@@ -151,3 +151,30 @@ test('explicit batch includes cross-feed conflict as held, not missing or publis
  assert.ok(auto.held.some(x=>x.id===id));
  assert.equal(auto.published.some(x=>x.id===id),false);
 });
+
+test('S30 NAC archived qualifier requires linked identity, exact date and coverage beyond the cutoff',()=>{
+ const db=fixture(),eventId='S30_SoloZBVictoryCashCup',region='NAC',seasonId='S30';
+ const sourceWindowId=eventId+'_Event4Round1_NAC',epicAccountId='a'.repeat(32);
+ const id='auto-s30-'+require('node:crypto').createHash('sha256')
+  .update(JSON.stringify([eventId+'/'+sourceWindowId,[epicAccountId]])).digest('hex').slice(0,12);
+ const tournamentId='ch5s3-zb-solo-victory',date='2024-06-25';
+ const row={...qualifier,id,seasonId,region,date,tournamentId,chapter:5,season:3,
+  event:'ZB Solo Victory Cup',matches:7,round:'Event 4 · Round 1 / 予選',
+  source:'https://www.fortnite.com/competitive/events/'+eventId+'/?region=NAC&round='+sourceWindowId};
+ db.tournaments.catalog.push({id:tournamentId,name:row.event,seasonId,team:'solo',series:'victory-cup',sourceEventIds:[eventId]});
+ db.calendar['2024-06']=[{dateJst:date,seasonId,region,eventId,sourceWindowId,tournamentId,series:'victory-cup',endUtc:date+'T02:00:00Z'}];
+ const cp={complete:false,rankingOrderValid:true,nextPage:51,pages:51,totalPages:100,lastSeenRank:5100,lastSuccessAt:at,emptyAttempts:0,proposals:[{...row}]};
+ db.scans.history.windows['epicgames_'+eventId+'_NAC/'+sourceWindowId]=cp;
+ db.reviews.history.proposals.push(row);
+ const check=()=>reviewBatch(db,{ids:[id],timestamp:at});
+ assert.equal(check().published.length,0);
+ Object.assign(db.players.candidates[0],{epicAccountVerified:true,epicAccountId});
+ const ok=check();
+ assert.equal(ok.published.length,1,JSON.stringify(ok.held));
+ assert.equal(ok.published[0].prize,0);
+ cp.lastSeenRank=3200;cp.pages=cp.nextPage=32;
+ assert.equal(check().published.length,0);
+ cp.lastSeenRank=5100;cp.pages=cp.nextPage=51;
+ db.calendar['2024-06'][0].dateJst='2024-06-26';
+ assert.equal(check().published.length,0);
+});

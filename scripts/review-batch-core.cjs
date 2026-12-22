@@ -32,6 +32,9 @@ function strictDuplicate(old,row){
 function reviewBatch(db,{limit=100,ids=null,runId='local-1',timestamp=new Date().toISOString(),
  actor='GitHub Actions / verified batch reviewer'}={}){
  const begin=performance.now(),stats={};
+ // Derive identity evidence from the same snapshot used for the entire batch.
+ const {accounts}=require('./osirion-sync.cjs').linkedAccounts(db);
+ db={...db,verifiedAccounts:accounts};
  if(!Number.isSafeInteger(limit)||limit<1||limit>100)
   throw Error('BATCH_REVIEW limit must be 1..100');
  if(!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$/.test(runId))
@@ -119,8 +122,8 @@ function reviewBatch(db,{limit=100,ids=null,runId='local-1',timestamp=new Date()
      const decision=verifiedRuleDecide(row,{
       eventId:win.event,windowId:win.round,key:win.key,seasonId:row.seasonId,
       tournamentId:row.tournamentId,dateJst:row.date,region:row.region,
-      round:row.round,kind:row.kind,end,allowPartialQualifier:true
-     },checkpoint,{results:db.results,players:db.players,tournaments:db.tournaments,reviewSession:session});
+      round:row.round,kind:row.kind,series:session.series,end,allowPartialQualifier:true
+     },checkpoint,{verifiedAccounts:db.verifiedAccounts,results:db.results,players:db.players,tournaments:db.tournaments,reviewSession:session});
      if(!decision.approved)throw Error('公式規則では掲載不可: '+decision.reason);
      if(decision.record.prize!==0)
       throw Error('未確認賞金の自動確定は許可しない');
