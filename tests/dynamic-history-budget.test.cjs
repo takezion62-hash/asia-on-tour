@@ -151,3 +151,11 @@ test('real planner forward redistribution consumes at most budget for simulated 
   assert.ok(summary(p,observed).reallocatedPages>=0);
  }
 });
+
+test('large pending board gets bounded pages after every selected window has one',()=>{
+ const {active,state}=fixture();
+ const p=planBudget(active,state,[{windowKey:'w9',candidateCount:27,cashCandidates:0}],{budget:41,perWindowCap:14,now});
+ assert.equal(p.items[9].pages,14);
+ assert.ok(p.items.every(x=>x.pages>=1));
+ assert.ok(p.planned<=41);
+});
