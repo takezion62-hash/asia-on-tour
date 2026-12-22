@@ -189,3 +189,12 @@ test('S30 NAC archived qualifier requires linked identity, exact date and covera
  db.calendar['2024-06'][0].dateJst='2024-06-26';
  assert.equal(check().published.length,0);
 });
+
+test('the S30 Event 9 shared qualifier stays with its pinned publisher',()=>{
+ const {verifiedRuleDecide}=require('../scripts/manual-approval-core.cjs');
+ const {ITEMS}=require('../scripts/verified-pending-20261128.cjs');
+ const {row}=ITEMS.find(x=>x.row.id==='auto-s30-2f5f953cb570');
+ const decision=verifiedRuleDecide(row,{series:'victory-cup'},null,{});
+ assert.equal(decision.approved,false);
+ assert.match(decision.reason,/専用/);
+});
