@@ -172,6 +172,17 @@ test('S30 NAC archived qualifier requires linked identity, exact date and covera
  const ok=check();
  assert.equal(ok.published.length,1,JSON.stringify(ok.held));
  assert.equal(ok.published[0].prize,0);
+ const profile=id=>'https://fortnitetracker.com/profile/all/A?id='+id;
+ db.results.push({id:'alternate',player:'A',profileUrl:profile('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')});
+ assert.equal(check().published.length,1);
+ db.players.candidates[0].epicAccountId='c'.repeat(32);
+ assert.equal(check().published.length,0);
+ db.players.candidates[0].epicAccountId=epicAccountId;
+ db.players.candidates[1].epicAccountId=epicAccountId;
+ db.players.candidates[1].epicAccountVerified=true;
+ assert.equal(check().published.length,0);
+ delete db.players.candidates[1].epicAccountVerified;
+ assert.equal(check().published.length,1);
  cp.lastSeenRank=3200;cp.pages=cp.nextPage=32;
  assert.equal(check().published.length,0);
  cp.lastSeenRank=5100;cp.pages=cp.nextPage=51;
