@@ -241,7 +241,8 @@ jobs:
   rebuild:
     name: 閲覧用・更新元のシーズン分割を検証・再生成
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Match the full pre-merge replay budget for the same publication steps.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
