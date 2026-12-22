@@ -8,6 +8,10 @@ const {decide:decideRule}=require('./verified-history-approval.cjs');
 // Only for reviewed archival solo rows lacking account IDs. Preserve every
 // other owner's link, so conflicting ownership still fails identityProof.
 function verifiedRuleDecide(row,win,checkpoint,data){
+ // The rebuild verifies this record against the pinned Nov 28 / Dec 7
+ // approvals. A generic ledger entry would make the replay non-idempotent.
+ if(row.id==='auto-s30-2f5f953cb570')
+  return {approved:false,reason:'S30 NAC Event 9 は専用の保存証拠と承認履歴で検証'};
  const accounts=data.verifiedAccounts||[];
  if(row.teamAccountIds===undefined&&row.verified===true&&win.series==='victory-cup'&&
     ['ch5s3-zb-solo-victory','ch7s2-solo-victory','ch7s3-console-zb-solo-victory'].includes(row.tournamentId)&&
