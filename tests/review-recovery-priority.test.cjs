@@ -138,3 +138,18 @@ test('NAE official exact window is recognized without broadening source validati
  assert.equal(sourceWindow({...row,source:row.source+'&round='+window.windowId}),null);
  assert.equal(sourceWindow({...row,source:row.source.replace('www.fortnite.com','example.com')}),null);
 });
+
+test('S30 archived NAC uses only its verified window and pending boundary',()=>{
+ const {window:w,row}=fixture('auto-s30-b1af5e49fad7',{date:'2024-06-25',kind:'予選',round:'Event4Round1'});
+ Object.assign(w,{eventId:EVENT,tournamentId:'ch5s3-zb-solo-victory',round:'Event 4 · Round 1 / 予選'});
+ Object.assign(row,{tournamentId:w.tournamentId,round:w.round,prize:0});
+ const cp=checkpoint([row],{nextPage:38,totalPages:100});
+ cp.epicIdsRetained=true;
+ const run=()=>recoveryShortlist([w],{windows:{[w.key]:cp}},[row],[],{config:{autoApproveVerified:true},now});
+ assert.equal(run().length,1);
+ cp.lastSeenRank=5100;
+ assert.equal(run().length,0);
+ cp.lastSeenRank=3800;
+ w.dateJst=row.date=cp.proposals[0].date='2024-06-26';
+ assert.equal(run().length,0);
+});
