@@ -8,7 +8,7 @@ const {loadReviewDb,writeReviewDb,upsertPublicationLog}=require('./reviewed-publ
 const {sameScannedCandidate,matureFullLeaderboard,candidateObserved}=require('./verified-partial-page.cjs');
 const {validateOriginal,collision}=require('./manual-approval-core.cjs');
 const {validateData,personalCents,roster}=require('./data-checks.cjs');
-const {identityProof}=require('./saved-candidate-recheck.cjs');
+const {identityProof,legacySoloAccount}=require('./saved-candidate-recheck.cjs');
 const {linkedAccounts}=require('./osirion-sync.cjs');
 const POLICY='verified-s30-nac-eight-20261207';
 const RULE='https://www.fortnite.com/news/fortnite-victory-cash-cups-chapter-5-season-3-official-rules';
@@ -310,9 +310,14 @@ function apply(dry){
   must(slots.length===1&&slots[0].stage==='予選'&&slots[0].url===s.source,'calendar mismatch '+s.id);
   const slot=slots[0],win={...slot,windowId:w,end:Date.parse(slot.endUtc),kind:'予選',round:s.round};
   const cp=db.scans.history.windows[p.key];
+  // For the shared qualifier the pinned proof names the exact account.
+  // Require a unique event/account match and retain all competing owners.
+  const selected=s.id==='auto-s30-2f5f953cb570'&&s.teamAccountIds===undefined&&
+   legacySoloAccount(s,win,accounts,s.player)===p.account
+   ?accounts.filter(a=>a.player!==s.player||a.epicAccountId===p.account):accounts;
   if(!cp||cp.pages!==100||cp.totalPages!==100||cp.lastSeenRank!==10000||
    !matureFullLeaderboard(s,win,cp)||!candidateObserved(s,cp,{unique:true})||
-   !identityProof(s,win,accounts,'solo')||
+   !identityProof(s,win,selected,'solo')||
    accounts.filter(a=>a.player===s.player&&a.confirmed===true&&a.epicAccountId===p.account).length!==1){
    held.push({id:s.id,reason:'full mature source or exact Epic ID no longer verified'});continue;
   }
