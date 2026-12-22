@@ -172,9 +172,29 @@ test('S30 NAC archived qualifier requires linked identity, exact date and covera
  const ok=check();
  assert.equal(ok.published.length,1,JSON.stringify(ok.held));
  assert.equal(ok.published[0].prize,0);
+ const profile=id=>'https://fortnitetracker.com/profile/all/A?id='+id;
+ db.results.push({id:'alternate',player:'A',profileUrl:profile('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')});
+ assert.equal(check().published.length,1);
+ db.players.candidates[0].epicAccountId='c'.repeat(32);
+ assert.equal(check().published.length,0);
+ db.players.candidates[0].epicAccountId=epicAccountId;
+ db.players.candidates[1].epicAccountId=epicAccountId;
+ db.players.candidates[1].epicAccountVerified=true;
+ assert.equal(check().published.length,0);
+ delete db.players.candidates[1].epicAccountVerified;
+ assert.equal(check().published.length,1);
  cp.lastSeenRank=3200;cp.pages=cp.nextPage=32;
  assert.equal(check().published.length,0);
  cp.lastSeenRank=5100;cp.pages=cp.nextPage=51;
  db.calendar['2024-06'][0].dateJst='2024-06-26';
  assert.equal(check().published.length,0);
+});
+
+test('the S30 Event 9 shared qualifier stays with its pinned publisher',()=>{
+ const {verifiedRuleDecide}=require('../scripts/manual-approval-core.cjs');
+ const {ITEMS}=require('../scripts/verified-pending-20261128.cjs');
+ const {row}=ITEMS.find(x=>x.row.id==='auto-s30-2f5f953cb570');
+ const decision=verifiedRuleDecide(row,{series:'victory-cup'},null,{});
+ assert.equal(decision.approved,false);
+ assert.match(decision.reason,/専用/);
 });

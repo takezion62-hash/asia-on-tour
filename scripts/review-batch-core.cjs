@@ -7,7 +7,7 @@
  */
 const {apply,candidatesFor,validateOriginal,equalCandidate,collision,collisionKey}=
  require('./manual-approval-core.cjs');
-const {decide:verifiedRuleDecide}=require('./verified-history-approval.cjs');
+const {verifiedRuleDecide}=require('./manual-approval-core.cjs');
 const {verifiedPartialPage}=require('./verified-partial-page.cjs');
 const {checkpointIndex,checkpointFor,collisionIndex,eventWindow,groupCandidates}=
  require('./review-batch-index.cjs');
