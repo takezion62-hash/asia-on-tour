@@ -26,7 +26,14 @@ function evidenceReason(row,win,cp,config){
   (requiresCheckpointEpicIds(win.series)&&cp.epicIdsRetained!==true))return false;
  const routes=policyIds(rule).filter(id=>POLICIES.some(p=>p.id===id&&config[p.flag]===true));
  // More pages cannot create a missing regional cutoff or a new approval rule.
- if(row.kind==='予選'&&!Number.isSafeInteger(rule.advance?.[row.region]))return false;
+ if(row.kind==='予選'&&!Number.isSafeInteger(rule.advance?.[row.region])){
+  // Recovery only. Do not map a generic NA rule to another region.
+  const slot=row.region==='NAC'&&win.region==='NAC'&&rule.id==='ch5s3-zb-solo-victory'&&
+   rule.verifiedLegacyNacExtraWindows?.find(x=>x.dateJst===row.date&&x.windowId===win.windowId);
+  if(!slot||!Number.isSafeInteger(slot.cutoff)||row.rank>slot.cutoff||
+     cp.lastSeenRank>slot.cutoff||!routes.includes('verified'))return false;
+  return row.reviewReason===REVIEW_REASON||row.reviewReason==='S30 ZB NAC予選の本人ID・成熟済み順位表を再確認';
+ }
  if(row.reviewReason===REVIEW_REASON)return routes.includes('verified')&&row.kind!=='参加確認';
  if(routes.includes('verified')&&require('./verified-s40-s41-solo.cjs').specs[row.tournamentId]&&row.reviewReason==='確定順位表または通過境界未確認')return row.kind==='予選'||row.kind==='賞金決勝';
  if(rule.autoApproval==='verified-s38-team-vr'&&routes.includes('verified')&&row.reviewReason==='成熟した連続順位表の取得が完了していません')return true;

@@ -34,12 +34,16 @@ function planBudget(active,state,recovery,{budget,perWindowCap=12,minUnstarted=6
  const fresh=items.filter(x=>x.category==='unstarted'&&x.cap>0).slice(0,minUnstarted);
  const baseline=[...items.filter(x=>x.category==='retry'&&x.cap>0).slice(0,1),...fresh,...items];
  for(const item of baseline)grant(item,1);
- // Preserve up to two pages in the protected unstarted slice.
- for(const item of fresh)grant(item,2);
+
  const target=Math.floor(budget*maxRecoveryPercent/100);
  let recoveryPages=items.filter(x=>x.category==='recovery').reduce((n,x)=>n+x.pages,0);
  const byKey=new Map(items.map(x=>[x.key,x]));
  const ordered=recovery.map(x=>byKey.get(x.windowKey)).filter(Boolean);
+ // After every selected board has a protected page, allow one large
+ // backlog its bounded share before granting second discovery pages.
+ const dense=ordered.find(item=>item.candidateCount>=20&&item.cap>0);
+ if(dense)recoveryPages+=grant(dense,Math.min(dense.cap,dense.pages+Math.max(0,target-recoveryPages)));
+ for(const item of fresh)grant(item,2);
  // Complete affordable candidate boards before investing in long scans.
  for(const item of ordered){
   if(item.remaining===null||item.remaining>item.cap||item.remaining<=item.pages)continue;
