@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-12-22T20:15:44.521Z",
-  "total": 58,
+  "sourceCheckedAt": "2026-12-23T00:29:13.771Z",
+  "total": 60,
   "alreadyResolved": 0,
   "byYear": [
     {
@@ -14,13 +14,13 @@
     },
     {
       "name": "2026",
-      "count": 26
+      "count": 28
     }
   ],
   "byRegion": [
     {
       "name": "ME",
-      "count": 3
+      "count": 4
     },
     {
       "name": "NAC",
@@ -36,7 +36,7 @@
     },
     {
       "name": "OCE",
-      "count": 4
+      "count": 5
     }
   ],
   "byTournament": [
@@ -50,6 +50,10 @@
     },
     {
       "name": "Duos Reload Cash Cup / NAE / 2026",
+      "count": 1
+    },
+    {
+      "name": "Duos Reload Cash Cup / OCE / 2026",
       "count": 1
     },
     {
@@ -81,6 +85,10 @@
       "count": 1
     },
     {
+      "name": "Trios Cash Cup Battle Royale / ME / 2026",
+      "count": 1
+    },
+    {
       "name": "ZB Solo Victory Cup / NAC / 2024",
       "count": 31
     }
@@ -96,7 +104,7 @@
     },
     {
       "name": "partial-scan",
-      "count": 42
+      "count": 44
     },
     {
       "name": "rules-review",
@@ -2017,6 +2025,72 @@
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s44-c20fe865e386",
+      "origin": "recent",
+      "date": "2026-12-15",
+      "year": "2026",
+      "region": "ME",
+      "tournamentId": "ch8s1-trios-cash-cup",
+      "event": "Trios Cash Cup Battle Royale",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "player": "GаLaPa / Shirochan on PS4 / モバイル勢のまかろん",
+      "kind": "参加確認",
+      "rank": 402,
+      "points": 275,
+      "kills": 11,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event2Round1_ME",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "終了4時間後の完全順位表または通過境界が未確認",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 5,
+        "totalPages": 56,
+        "sourceKey": "epicgames_S44_TriosCashCup_ME/S44_TriosCashCup_Event2Round1_ME",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s44-3228d4e6ac22",
+      "origin": "recent",
+      "date": "2026-12-15",
+      "year": "2026",
+      "region": "OCE",
+      "tournamentId": "ch8s1-reload-duos-cash-cup",
+      "event": "Duos Reload Cash Cup",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "player": "こがね / まろやかれおちゃあいと",
+      "kind": "参加確認",
+      "rank": 1004,
+      "points": 353,
+      "kills": 60,
+      "vrs": 1,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S44_ReloadDuosCashCup/?region=OCE&round=S44_ReloadDuosCashCup_Event2Round1_OCE",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "終了4時間後の完全順位表または通過境界が未確認",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 16,
+        "totalPages": 46,
+        "sourceKey": "epicgames_S44_ReloadDuosCashCup_OCE/S44_ReloadDuosCashCup_Event2Round1_OCE",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
     }
   ],
   "policy": "read-only queue; awards require existing official rule-backed validators and identity/collision proof"
