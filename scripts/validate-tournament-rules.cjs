@@ -197,11 +197,13 @@ function validateRegistry(doc,tournaments){
       cutoff:5000,source:'https://fortnitetracker.com/events/epicgames_S30_SoloVictoryCashCup_NAC?window=S30_SoloVictoryCashCup_Event4Round1_NAC'}
     ],
     'ch5s3-zb-solo-victory':[
-  // Epic §2.2.2 (NA) and the two NAC sessions in calendar-history/2024-06.json.
+  // Epic §2.2.3 (ZB Solo, NA) and the three NAC sessions in calendar-history/2024-06.json.
   {dateJst:'2024-06-11',windowId:'S30_SoloZBVictoryCashCup_Event2Round1_NAC',
    cutoff:5000,source:'https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cash-cups-chapter-5-season-3-official-rules?lang=en-US&region=NAC'},
-  {dateJst:'2024-06-25',windowId:'S30_SoloZBVictoryCashCup_Event4Round1_NAC',
+  {dateJst:'2024-06-18',windowId:'S30_SoloZBVictoryCashCup_Event3Round1_NAC',
    cutoff:5000,source:'https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cash-cups-chapter-5-season-3-official-rules?lang=en-US&region=NAC'},
+  {dateJst:'2024-06-25',windowId:'S30_SoloZBVictoryCashCup_Event4Round1_NAC',
+   cutoff:5000,source:'https://www.fortnite.com/competitive/rules-guidelines/rules-library/fortnite-victory-cash-cups-chapter-5-season-3-official-rules?lang=en-US&region=NAC',allowOutOfCutoffAttendance:true},
   {
     "dateJst": "2024-06-04",
     "windowId": "S30_SoloZBVictoryCashCup_Event1Round1_NAC",
