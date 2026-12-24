@@ -302,6 +302,7 @@
     for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-selected',String(el.dataset.tab===state.tab));
   }
   async function refresh(){
+    window.AotPlayerLookupUI?.reset();
     const button=$('audit-refresh'),loading=$('audit-loading');
     button.disabled=true;cachedAuditRows=null;loading.hidden=false;loading.className='notice';loading.textContent='公開データを照合しています…';
     const results=await Promise.allSettled(files.map(name=>name==='published-results'?readPublishedResults():read(name)));
@@ -313,6 +314,7 @@
     }
     const requiredFailed=required.filter(f=>failed.includes(f));
     if(requiredFailed.length){
+      window.AotPlayerLookupUI?.failed();
       loading.className='notice warn';loading.textContent='検証に必要なファイルを取得できません：'+requiredFailed.join('、')+'。数値は表示しません。';
       state.loaded=false;for(const id of ['queue','duplicate','error','unmapped'])$('metric-'+id).textContent='—';
       $('audit-items').replaceChildren(dom('div','empty','ページを再読み込みするか、後ほど検証してください'));
@@ -338,6 +340,12 @@
         loading.append(note);
       }
       render();
+      window.AotPlayerLookupUI?.setSnapshot({
+        published:data['published-results'],
+        reviewed:data['history-sync-reviewed.json']?.entries,
+        recent:data['auto-sync-review.json'].proposals,
+        history:data['history-sync-review.json'].proposals
+      });
     }
     button.disabled=false;
   }
