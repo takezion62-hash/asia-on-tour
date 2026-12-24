@@ -327,3 +327,31 @@ test('S39 Solo March normal windows: verified identity, mature exact rows, 7/3 c
  const m=fixture(1,'ME',1);const mw={...m.win,windowId:eventId+'_Round1_Day1_Mg_ME',dateJst:'2026-03-14',round:'Day 1 · Round 1 / 予選'};
  const mr={...m.row,date:mw.dateJst,round:mw.round,source:source(mw)};assert.equal(run(m,mr,mw).approved,false);
 });
+
+test('S30 NAC ZB Event 3 requires the boundary and Event 4 only records observed attendance outside it',()=>{
+ const account='1234567890abcdef1234567890abcdef',eventId='S30_SoloZBVictoryCashCup';
+ const db=data();
+ db.tournaments.catalog=[{...catalog,id:'ch5s3-zb-solo-victory',seasonId:'S30',sourceEventIds:[eventId],name:'ZB Solo Victory Cup'}];
+ db.verifiedAccounts=[{player:'A',confirmed:true,epicAccountId:account}];
+ function run(n,rank,change={}){
+  const dateJst=n===3?'2024-06-18':'2024-06-25',windowId=eventId+'_Event'+n+'Round1_NAC';
+  const win={...w,windowId,eventId,seasonId:'S30',dateJst,region:'NAC',series:'victory-cup',
+   round:'Event '+n+' · Round 1 / 予選',tournamentId:db.tournaments.catalog[0].id,
+   key:'epicgames_'+eventId+'_NAC/'+windowId,end:Date.parse(dateJst+'T02:00:00Z')};
+  const hash=require('node:crypto').createHash('sha256').update(JSON.stringify([eventId+'/'+windowId,[account]])).digest('hex').slice(0,12);
+  const x={...row,id:'auto-s30-'+hash,seasonId:'S30',date:dateJst,region:'NAC',round:win.round,
+   tournamentId:win.tournamentId,event:db.tournaments.catalog[0].name,matches:7,points:89,rank,source:source(win)};
+  const cp={complete:false,nextPage:59,pages:59,totalPages:100,lastSeenRank:5900,rankingOrderValid:true,
+   proposals:[x],lastSuccessAt:'2026-12-01T00:00:00Z',...change};
+  return decide(x,win,cp,db,Date.parse('2026-12-02T00:00:00Z'));
+ }
+ assert.equal(run(3,817,{lastSeenRank:5000}).approved,false);
+ assert.equal(run(3,817).record.kind,'予選');
+ assert.equal(run(3,5220).approved,false);
+ const out=run(4,5220).record;
+ assert.equal(out.kind,'参加確認');assert.equal(out.prize,0);assert.match(out.note,/突破圏外/);
+ assert.equal(run(4,5220,{lastSeenRank:5219}).approved,false);
+ assert.equal(run(4,5220,{rankingOrderValid:false}).approved,false);
+ db.verifiedAccounts=[];
+ assert.equal(run(4,5220).approved,false);
+});

@@ -254,6 +254,16 @@ function validRuleVerifiedReloadAttendance(r,entry){
 
 // A legacy NA Central participant in S30 must not be promoted to a finalist.
 function validRuleVerifiedLegacyNacAttendance(r,entry){
+ if(r?.tournamentId==='ch5s3-zb-solo-victory'){
+  const rule=RULES[r.tournamentId];
+  const slot=rule?.verifiedLegacyNacExtraWindows?.find(x=>x.windowId==='S30_SoloZBVictoryCashCup_Event4Round1_NAC');
+  return slot?.allowOutOfCutoffAttendance===true&&slot.cutoff===5000&&r.date===slot.dateJst&&
+   r.seasonId==='S30'&&r.region==='NAC'&&r.event==='ZB Solo Victory Cup'&&
+   r.round==='Event 4 · Round 1 / 参加確認'&&r.kind==='参加確認'&&r.prize===0&&
+   r.verified===true&&r.reviewOnly!==true&&Number.isSafeInteger(r.rank)&&r.rank>slot.cutoff&&
+   entry?.rule===rule.source&&r.note?.includes('突破圏外')&&r.note.includes(slot.source)&&r.note.includes(rule.source)&&
+   r.source==='https://www.fortnite.com/competitive/events/S30_SoloZBVictoryCashCup/?region=NAC&round='+slot.windowId;
+ }
  const rule=RULES['ch5s3-solo-victory-cup'];
  const window=rule?.verifiedLegacyNacExtraWindows?.find(x=>
   x.dateJst==='2024-06-18'&&
@@ -539,6 +549,9 @@ function audit(results,ledger,players,{promotionEvidence}={}){
   // The June 18, 2024 NAC Round 1 cutoff was top 5,000.
   // A player outside the cutoff can never be retroactively relabeled a
   // qualifier or cash finalist, even if the ledger policy is verified-rule.
+  if(entry.policy==='verified-rule'&&r.tournamentId==='ch5s3-zb-solo-victory'&&
+     r.source?.includes('S30_SoloZBVictoryCashCup_Event4Round1_NAC')&&r.rank>5000&&r.kind!=='参加確認')
+   errors.push('S30 ZB Event 4 outside the NAC cutoff: '+entry.id);
   if(entry.policy==='verified-rule'&&r.id==='auto-s30-552fce5922b8'&&
    r.date==='2024-06-18'&&r.region==='NAC'&&
    r.seasonId==='S30'&&r.tournamentId==='ch5s3-solo-victory-cup'&&

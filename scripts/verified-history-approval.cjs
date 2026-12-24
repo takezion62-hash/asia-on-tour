@@ -47,6 +47,20 @@ function qualificationEvidence(row,win,cp,data,now=Date.now()){
  return verifiedQualification(row,win,cp,rule,cutoff,{now})&&
   require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],rule.team);
 }
+// Event 4 only. An observed non-qualifier must never enter the qualifier route.
+function zbAttendance(row,win,cp,data,now){
+ if(row?.tournamentId!=='ch5s3-zb-solo-victory'||win?.series!=='victory-cup'||
+    win.eventId!=='S30_SoloZBVictoryCashCup'||win.windowId!=='S30_SoloZBVictoryCashCup_Event4Round1_NAC'||
+    win.round!=='Event 4 · Round 1 / 予選'||row.round!==win.round||
+    row.event!=='ZB Solo Victory Cup'||row.prize!==0||row.verified!==true)return false;
+ const slot=legacyNacQualifier(row,win,RULES[row.tournamentId]);
+ if(!slot?.allowOutOfCutoffAttendance||row.rank<=slot.cutoff)return false;
+ const {leaderboardCoverage,candidateObserved,coversRankBoundary}=require('./verified-partial-page.cjs');
+ const coverage=leaderboardCoverage(row,win,cp,now);
+ return ['partial','full'].includes(coverage.kind)&&coversRankBoundary(coverage,slot.cutoff)&&
+  candidateObserved(row,cp,{unique:true})&&
+  require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],'solo');
+}
 function decide(row,win,checkpoint,data,now=Date.now()){
  const solo=require('./verified-s40-s41-solo.cjs');
  if(solo.specs[row?.tournamentId])return solo.decide(RULES[row.tournamentId],row,win,checkpoint,data,now);
@@ -62,9 +76,10 @@ function decide(row,win,checkpoint,data,now=Date.now()){
  const observedQualifier=win?.allowPartialQualifier===true&&row?.kind==='予選'&&
    row.prize===0&&verifiedPartialPage(row,win,checkpoint);
  const vrPrefix=vrPrefixEvidence(row,win,checkpoint,data,now);
+ const attendance=zbAttendance(row,win,checkpoint,data,now);
  const qualifierPrefix=qualificationEvidence(row,win,checkpoint,data,now);
  if(!checkpoint?.complete&&!(row.kind==='賞金決勝'&&row.vrs===0&&row.prize===null&&
-      verifiedPartialPage(row,win,checkpoint,now))&&!observedQualifier&&!vrPrefix&&!qualifierPrefix)
+      verifiedPartialPage(row,win,checkpoint,now))&&!observedQualifier&&!vrPrefix&&!qualifierPrefix&&!attendance)
   return decline('順位表の取得が完了していません');
  const rule=RULES[row.tournamentId];
  if(!rule)return decline('未検証のシーズンまたは大会');
@@ -143,14 +158,14 @@ function decide(row,win,checkpoint,data,now=Date.now()){
    return decline('予選通過条件または賞金値不一致');
   if(rule.id==='ch5s3-zb-solo-victory'&&exactLegacyNacQualifier){
    const {matureFullLeaderboard,candidateObserved}=require('./verified-partial-page.cjs');
-   if(row.rank>qualifierCutoff||(!qualifierPrefix&&!(matureFullLeaderboard(row,win,checkpoint,now)&&
+   if(row.rank>qualifierCutoff?!attendance:(!qualifierPrefix&&!(matureFullLeaderboard(row,win,checkpoint,now)&&
     candidateObserved(row,checkpoint,{unique:true})&&
     require('./saved-candidate-recheck.cjs').identityProof(row,win,data.verifiedAccounts||[],'solo'))))
     return decline('S30 ZB NAC予選の本人ID・成熟済み順位表を再確認');
   }
   rec.prize=0;
   if(row.rank>qualifierCutoff){
-   // Only the Epic-verified S42 Solo Reload tournament can count an
+   // Only registered attendance rules or individual verified windows can count an
    // out-of-cutoff Round 1 finish as participation without false qualification.
    // This award-free Round 1 row is never an earned prize or a Round 2 entry.
    if(rule.autoApproval!=='verified-qualifier-participation'&&
