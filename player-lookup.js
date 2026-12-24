@@ -108,19 +108,25 @@
     if (![eventId, windowId].every(s => typeof s === 'string' && s.length <= 200 &&
         /^(?:epicgames_)?S[1-9]\d{0,3}_[A-Za-z0-9_-]+$/.test(s))) return null;
     // Some early seasons used e.g. S21_SoloCashCup_NAW_Event6_Round2.
-    const codes = windowId.split('_').filter(x => [...regions, 'ASIA'].includes(x));
+    // In this specific Mobile Victory Cup, the first BR denotes Battle
+    // Royale. Keep it in the identity; only the final code is a region.
+    const prefix = eventId.replace(/^epicgames_/, '');
+    const mobileBR = /^S41_MobileVictoryCup_BR(?:_[A-Z]+)?$/.test(prefix) &&
+      /^S41_MobileVictoryCup_.+_BR_[A-Z]+$/.test(windowId);
+    const windowRegion = mobileBR ? windowId.replace(/_BR_([A-Z]+)$/, '_$1') : windowId;
+    const codes = windowRegion.split('_').filter(x => [...regions, 'ASIA'].includes(x));
     if (codes.length !== 1 || (expectedRegion != null && typeof expectedRegion !== 'string')) return null;
     const region = codes[0];
     if (expectedRegion != null && region !== expectedRegion) return null;
-    const prefix = eventId.replace(/^epicgames_/, '');
     const suffix = prefix.split('_').at(-1);
-    const regional = [...regions, 'ASIA'].includes(suffix);
+    const regional = [...regions, 'ASIA'].includes(suffix) && !(mobileBR && prefix === 'S41_MobileVictoryCup_BR');
     if ((regional && suffix !== region) || (eventId.startsWith('epicgames_') && !regional)) return null;
     const base = regional ? prefix.slice(0, -region.length - 1) : prefix;
     const seasonId = base.split('_')[0];
-    if (!windowId.endsWith('_' + region) && !windowId.startsWith(base + '_' + region + '_')) return null;
+    const miniV = base === 'S42_MobileVictoryCup_ReloadminiV' && windowId.endsWith('_' + region + '_mg');
+    if (!miniV && !windowId.endsWith('_' + region) && !windowId.startsWith(base + '_' + region + '_')) return null;
     if (!base.includes('_') || !windowId.startsWith(seasonId + '_') ||
-        base.split('_').some(x => [...regions, 'ASIA'].includes(x))) return null;
+        (!mobileBR && base.split('_').some(x => [...regions, 'ASIA'].includes(x)))) return null;
     const full = 'epicgames_' + base + '_' + region;
     return { eventId: full, windowId, region, seasonId, base, key: full + '/' + windowId };
   }
@@ -228,13 +234,22 @@
       if (!who.registered || !names(row).some(n => roster.canonical(n) === who.name))
         issue(item, '登録名とチーム内の本人IDの対応は要確認です');
       if (status === 'published' && (row.partial || row.reported || row.verified !== true || row.reviewOnly)) issue(item, '確定前の記録');
-      if (!s) issue(item, '出典に照合できる開催枠IDがありません');
+      if (!s) issue(item, /[?&](window|round)=/.test(row.source) ?
+        '出典の地域または開催枠IDを照合できません' : '出典に照合できる開催枠IDがありません');
       rows.set(key, item);
     }
     for (const row of published) seen(row, 'published');
     for (const row of attendance) seen(row, 'attendance');
     for (const row of pending) seen(row, 'pending');
 
+    // Some providers use different event/window stems. An exact pair on an
+    // already verified result can establish the window, never participation.
+    const requested = new Set(sessions.map(r => r.windowId));
+    if (requested.size) for (const row of published) {
+      if (row.verified !== true || row.reported || row.partial || row.reviewOnly) continue;
+      const s = recordSlot(row);
+      if (s && requested.has(s.windowId)) add(windowKeys, s.windowId, s.key);
+    }
     function join(raw, provider) {
       const observed = observation(raw);
       if (observed.region === 'ASIA') return;
@@ -244,6 +259,7 @@
       // Checkpoints may be incomplete or superseded. They only corroborate
       // independently identified windows, never revive a retired proposal.
       if (!item && provider === 'Osirion') return;
+      const provenPair = windowKeys.get(windowId)?.has(key);
       add(windowKeys, windowId, key);
       if (!item) {
         const known = t && t.seasonId === seasonId;
@@ -258,7 +274,7 @@
         if (voided.has(key)) issue(item, '無効として掲載を見送った開催枠です');
         if (coveredDays.has(key)) issue(item, '2日間の総合成績に含まれる可能性があります');
         if (known && weak.has(t.id + '/' + region)) issue(item, '開催枠が不明な既存記録と重複する可能性があります');
-        if (!windowId.startsWith(base + '_')) issue(item, '大会IDと開催枠の組み合わせは要確認です');
+        if (!provenPair && !windowId.startsWith(base + '_')) issue(item, '大会IDと開催枠の組み合わせは要確認です');
         rows.set(key, item);
       }
       if (!item.combined && differs(item, observed)) issue(item, '出典間で日付または成績が一致しません');

@@ -189,3 +189,27 @@ test('real data: ID-first lookup works without credentials and never requests th
     assert.ok(summary(report).includes(id));
   }
 });
+test('mobile BR is a mode before EU/OCE/BR, while the mini-V suffix is part of the exact window',()=>{
+  for (const region of ['EU','OCE','BR']) {
+    const eventId='epicgames_S41_MobileVictoryCup_BR_'+region;
+    const windowId='S41_MobileVictoryCup_Day2_Round2_BR_'+region;
+    const item=P.slot(eventId,windowId,region);
+    assert.equal(item.region,region);
+    assert.equal(item.base,'S41_MobileVictoryCup_BR');
+    assert.equal(P.slot(item.base,windowId,region).key,item.key);
+    assert.equal(P.slot(eventId,windowId,'NAW'),null);
+    assert.equal(P.slot('epicgames_S41_Other_BR_'+region,windowId,region),null);
+  }
+  const mini=P.slot('epicgames_S42_MobileVictoryCup_ReloadminiV_OCE','S42_MobileVictoryCup_Event5_Round2_OCE_mg','OCE');
+  assert.equal(mini.region,'OCE');
+  assert.ok(mini.key.endsWith('_OCE_mg'));
+});
+test('different event/window stems need the exact verified pair without inheriting another player’s result',()=>{
+  const s={...session(),windowId:'S44_Short_Round1_NAE'};
+  const external=row('b',{player:'Beta',source:row('a').source.replace('S44_Example_Round1','S44_Short_Round1')});
+  assert.equal(compare({sessions:[s]}).counts.conflict,1);
+  assert.equal(compare({sessions:[s],published:[{...external,verified:false}]}).counts.conflict,1);
+  const r=compare({sessions:[s],published:[external]});
+  assert.equal(r.counts.candidate,1);
+  assert.deepEqual([r.rows[0].recordId,r.rows[0].personalPrize],[null,null]);
+});
