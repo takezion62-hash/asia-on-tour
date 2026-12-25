@@ -1,65 +1,69 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-25T00:16:24.595Z",
+  "checkedAt": "2026-12-25T12:57:20.191Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 8,
+  "selectedWindows": 7,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 896,
-  "trackedWindows": 156,
-  "found": 3,
+  "linkedPlayers": 897,
+  "trackedWindows": 154,
+  "found": 4,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 12,
-  "completedWindows": 149,
+  "scannedPages": 4,
+  "completedWindows": 147,
   "identityConflicts": 3,
   "alreadyRegistered": 315,
-  "autoApprovedTotal": 5554,
+  "autoApprovedTotal": 5557,
   "invalidCachedCandidates": 0,
-  "manualReviewCandidates": 3,
+  "manualReviewCandidates": 4,
   "autoApprovedCosmeticThisRun": 0,
   "autoApprovedCashThisRun": 0,
   "autoApprovedPerformanceThisRun": 0,
   "autoApprovedUnrealThisRun": 0,
   "timeLimitReached": false,
-  "retryWindows": 0,
-  "transientFailures": 0,
+  "retryWindows": 1,
+  "transientFailures": 1,
   "malformedFailures": 0,
-  "skippedLeaderboards": [],
-  "reviewOnlyWindows": 156,
-  "reviewOnlyCandidates": 1,
+  "skippedLeaderboards": [
+    {
+      "window": "epicgames_S44_TriosCashCup_ME/S44_TriosCashCup_Event2Round1_ME",
+      "page": 54,
+      "attempt": 1,
+      "code": "OSIRION_TRANSIENT",
+      "reason": "Osirion API HTTP 429 /v1/tournaments/leaderboard",
+      "retryAfter": "2026-12-25T18:57:20.175Z"
+    }
+  ],
+  "reviewOnlyWindows": 154,
+  "reviewOnlyCandidates": 2,
   "unmappedEvents": 1,
   "unmappedEventIds": [
     "S44_MobileTestCup"
   ],
-  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち3件。既存の戦績・賞金は保持。",
+  "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち4件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
     "appended": 0,
     "alreadyPublished": 0,
     "reviewConflicts": 0,
-    "keptPending": 3,
-    "reconciledAt": "2026-12-25T06:23:36.202Z"
+    "keptPending": 4,
+    "reconciledAt": "2026-12-25T12:58:27.700Z"
   },
   "coverage": {
-    "total": 156,
-    "completed": 149,
+    "total": 154,
+    "completed": 147,
     "notStarted": 0,
-    "partial": 7,
-    "retryWaiting": 0,
+    "partial": 6,
+    "retryWaiting": 1,
     "retryDue": 0,
     "remaining": 7,
-    "retryCount": 0,
+    "retryCount": 1,
     "completionPercent": 95.5,
     "byRegion": {
-      "NAC": {
-        "total": 2,
-        "completed": 2,
-        "pending": 0
-      },
       "EU": {
         "total": 29,
         "completed": 26,
@@ -93,17 +97,12 @@
     },
     "byYear": {
       "2026": {
-        "total": 156,
-        "completed": 149,
+        "total": 154,
+        "completed": 147,
         "pending": 7
       }
     },
     "bySeason": {
-      "S43": {
-        "total": 2,
-        "completed": 2,
-        "pending": 0
-      },
       "S44": {
         "total": 154,
         "completed": 147,
@@ -112,8 +111,8 @@
     },
     "bySeries": {
       "performance-evaluation": {
-        "total": 14,
-        "completed": 14,
+        "total": 12,
+        "completed": 12,
         "pending": 0
       },
       "cash-cup": {
@@ -127,8 +126,19 @@
         "pending": 4
       }
     },
-    "outsideScopeCheckpoints": 249,
+    "outsideScopeCheckpoints": 251,
     "samples": [
+      {
+        "window": "epicgames_S44_TriosCashCup_ME/S44_TriosCashCup_Event2Round1_ME",
+        "date": "2026-12-15",
+        "region": "ME",
+        "series": "cash-cup",
+        "status": "retryWaiting",
+        "nextPage": 54,
+        "totalPages": 56,
+        "retryAfter": "2026-12-25T18:57:20.175Z",
+        "errorCode": "OSIRION_TRANSIENT"
+      },
       {
         "window": "epicgames_S44_HotRanchCup_NAE/S44_HotRanchCup_NAE",
         "date": "2026-12-10",
@@ -194,17 +204,6 @@
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
-      },
-      {
-        "window": "epicgames_S44_TriosCashCup_ME/S44_TriosCashCup_Event2Round1_ME",
-        "date": "2026-12-15",
-        "region": "ME",
-        "series": "cash-cup",
-        "status": "partial",
-        "nextPage": 50,
-        "totalPages": 56,
-        "retryAfter": null,
-        "errorCode": null
       }
     ]
   },
@@ -222,21 +221,21 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 8,
-  "providerRateLimitPaused": false,
-  "providerRateLimitRetryAfter": null,
+  "processedWindows": 1,
+  "providerRateLimitPaused": true,
+  "providerRateLimitRetryAfter": "2026-12-25T18:57:20.175Z",
   "providerTraffic": {
     "skip": false,
     "retryAfter": null,
-    "recovering": true,
+    "recovering": false,
     "historical": false,
     "participation": false,
     "configuredPages": 50,
-    "pageBudget": 12,
+    "pageBudget": 30,
     "minRequestIntervalMs": 1200,
-    "reason": "cautious-recovery",
-    "requests": 19,
-    "waitedMs": 6645,
+    "reason": "steady-state",
+    "requests": 12,
+    "waitedMs": 5361,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -246,7 +245,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-25T00:16:04.709Z",
+    "observedAt": "2026-12-25T12:57:14.435Z",
     "totalEvents": 1,
     "entries": [
       {
@@ -380,58 +379,32 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "500facc803c5c27a662ec219",
-      "measuredAt": "2026-12-25T00:16:24.595Z",
+      "runId": "3a434e51d9c0ea278ec4f17a",
+      "measuredAt": "2026-12-25T12:57:20.191Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
-      "newCandidates": 0,
-      "observedCandidates": 3,
+      "newCandidates": 1,
+      "observedCandidates": 4,
       "oldPublished": 0,
       "oldDuplicateResolved": 0,
       "oldPendingAfter": 3,
       "oldOtherRemoved": 0,
       "published": 0,
       "newPublished": 0,
-      "newPendingAfter": 0,
+      "newPendingAfter": 1,
       "newOtherNotPublished": 0,
       "autoResolutionRate": 0,
       "autoPublicationRate": 0,
-      "newCandidatePublicationRate": null,
-      "pendingAtEnd": 3,
+      "newCandidatePublicationRate": 0,
+      "pendingAtEnd": 4,
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 12,
-      "providerRequests": 19,
+      "scannedPages": 4,
+      "providerRequests": 12,
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "119c85494b5e32eae8c3820d",
-        "measuredAt": "2026-12-03T15:20:36.115Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 9,
-        "savedRecheck": null
-      },
       {
         "runId": "899293f788162c3c9146fa7d",
         "measuredAt": "2026-12-03T21:54:34.576Z",
@@ -3525,6 +3498,32 @@
         "scannedPages": 12,
         "providerRequests": 19,
         "savedRecheck": null
+      },
+      {
+        "runId": "3a434e51d9c0ea278ec4f17a",
+        "measuredAt": "2026-12-25T12:57:20.191Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 1,
+        "observedCandidates": 4,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 1,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": 0,
+        "pendingAtEnd": 4,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 4,
+        "providerRequests": 12,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3547,20 +3546,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 296,
-        "newCandidates": 84,
-        "observedCandidates": 380,
+        "pendingAtStart": 290,
+        "newCandidates": 81,
+        "observedCandidates": 371,
         "oldPublished": 14,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 282,
+        "oldPendingAfter": 276,
         "oldOtherRemoved": 0,
-        "published": 45,
-        "newPublished": 31,
-        "newPendingAfter": 53,
+        "published": 44,
+        "newPublished": 30,
+        "newPendingAfter": 51,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 4.73,
-        "autoPublicationRate": 11.84,
-        "newCandidatePublicationRate": 36.9
+        "autoResolutionRate": 4.83,
+        "autoPublicationRate": 11.86,
+        "newCandidatePublicationRate": 37.04
       }
     }
   },
