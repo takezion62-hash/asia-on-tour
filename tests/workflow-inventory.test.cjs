@@ -15,7 +15,7 @@ const permitted=[
  'reviewed-candidate-publication.yml','published-attendance-recheck.yml','tests.yml','build-season-data.yml','safe-sync-merge-tests.yml',
  'focused-failure-recheck.yml',
  'scan-coverage-tests.yml','calendar.yml','special-achievements.yml',
- 'player-names.yml','tournament-entry.yml','tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
+ 'player-lookup.yml','player-names.yml','tournament-entry.yml','tournament-rules-check.yml','unreal-auto-check.yml','osirion-probe.yml','live-tracker-probe.yml','live-tracker-sync.yml','auto-update-launch-watchdog.yml','independent-operations-monitor.yml'
 ].sort();
 test('Actions are consolidated to approved reusable workflows, with no one-off publisher',()=>{
  assert.deepEqual(names,permitted);
@@ -321,4 +321,20 @@ test('name management has independent opt-in, review and CI gates',()=>{
  const y=read('player-names.yml');
  for(const item of ['github.actor == github.repository_owner','github.triggering_actor == github.repository_owner','default: false','node scripts/manage-names.cjs','git add players.json','test "$state" = success','--match-head-commit "$head"'])assert.ok(y.includes(item),item);
  assert.doesNotMatch(y,/--force|--admin|:main\s/);
+});
+
+test('player lookup is a manual, owner-only, read-only report for one player',()=>{
+ const lookup=read('player-lookup.yml');
+ assert.match(lookup,/^  workflow_dispatch:/m);
+ assert.doesNotMatch(lookup,/^  (schedule|push|pull_request|workflow_run|workflow_call):|: write|git push|gh pr/m);
+ assert.match(lookup,/^permissions:\n  contents: read\n/m);
+ assert.match(lookup,/github\.ref == 'refs\/heads\/main'/);
+ for(const actor of ['actor','triggering_actor'])assert.ok(lookup.includes('github.'+actor+' == github.repository_owner'));
+ assert.match(lookup,/default: local/);
+ assert.match(lookup,/persist-credentials: false/);
+ assert.match(lookup,/if: inputs\.mode == 'clutch'\n        env:\n          CLUTCH_API_KEY:/);
+ assert.equal(lookup.match(/secrets\./g)?.length,1);
+ assert.equal(lookup.match(/run: node scripts\/player-lookup\.cjs$/gm)?.length,2);
+ assert.doesNotMatch(lookup,/run:.*inputs\./);
+ assert.match(lookup,/retention-days: 7/);
 });

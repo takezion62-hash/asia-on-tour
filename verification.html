@@ -8,7 +8,10 @@
 <title>データ検証センター · ASIA ON TOUR</title>
 <link rel="stylesheet" href="./verification.css?v=triage-v2-20261112">
 <script src="./verification-core.js?v=1" defer></script>
-<script src="./verification.js?v=20261213-archive" defer></script>
+<link rel="stylesheet" href="./player-lookup.css?v=1">
+<script src="./player-lookup.js?v=1" defer></script>
+<script src="./player-lookup-ui.js?v=1" defer></script>
+<script src="./verification.js?v=20261224-lookup" defer></script>
 </head>
 <body>
 <div class="layout">
@@ -31,6 +34,50 @@
 <div class="meta"><span id="audit-last-check">最終チェック：読み込み中…</span><span id="audit-data-date">集計対象：全期間</span></div>
 <div class="actions"><a class="btn" href="./player-names.html">選手名義管理</a><a class="btn" href="./tournament-entry.html">＋ 大会登録</a><button type="button" id="audit-refresh" class="btn">↻ 最新データで再検証</button><a class="btn" href="./index.html#updates">更新履歴に戻る</a><a class="btn" href="https://github.com/takezion62-hash/asia-on-tour/actions" target="_blank" rel="noopener noreferrer">管理者：GitHub Actions ↗</a></div>
 </header>
+<details class="panel" id="player-lookup">
+<summary><span>選手IDから海外戦績を探す</span> <small>選手別照合</small></summary>
+<p class="pl-intro">登録名、EpicアカウントID、または「id=」付きのTrackerプロフィールURLで、1人分の海外大会を調べます。</p>
+<form id="pl-form" role="search" aria-label="海外戦績の検索">
+<label for="pl-target">選手を指定</label>
+<div class="pl-query">
+<input id="pl-target" type="search" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="none" list="pl-options" placeholder="登録名・Epic ID・Tracker URL" required>
+<datalist id="pl-options"></datalist>
+<button id="pl-search" type="submit" class="btn" disabled>照合する</button>
+</div>
+<div class="pl-examples">例
+<button type="button" data-player="Aim" disabled>Aim</button>
+<button type="button" data-player="3peace" disabled>3peace</button>
+<button type="button" id="pl-clear">クリア</button>
+</div>
+</form>
+<details class="pl-import">
+<summary>外部の出場履歴も照合する</summary>
+<p>管理者が <a href="https://github.com/takezion62-hash/asia-on-tour/actions/workflows/player-lookup.yml" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a> で選手を指定し、clutch を選んで実行します。ダウンロードしたZIPを展開し、中の player-lookup.json を選んでください。</p>
+<label for="pl-file">レポートを選択（端末内だけで処理）</label>
+<input type="file" id="pl-file" accept=".json,application/json" disabled>
+<p>出典 <a href="https://clutchfn.com/" target="_blank" rel="noopener noreferrer">Clutch ↗</a> の解析済み大会と保存済みの Osirion 順位表。APIキーの入力は不要です。<a href="https://github.com/takezion62-hash/asia-on-tour/blob/main/docs/PLAYER_LOOKUP.md" target="_blank" rel="noopener noreferrer">使い方 ↗</a></p>
+</details>
+<div id="pl-message" role="status" aria-live="polite">検証データの読み込み中です。</div>
+<section id="pl-results" aria-labelledby="pl-player" hidden>
+<div class="pl-id"><h2 id="pl-player"></h2><code id="pl-account"></code><button type="button" id="pl-copy" class="btn">IDをコピー</button></div>
+<div id="pl-counts" aria-label="区分ごとの絞り込み"></div>
+<p id="pl-origin"></p>
+<div class="pl-fields">
+<label>地域<select id="pl-region"></select></label>
+<label>シーズン<select id="pl-season"></select></label>
+<label>大会・開催枠・チームメイト<input type="search" id="pl-text" autocomplete="off" placeholder="例　Reload"></label>
+<button id="pl-reset" type="button" class="btn">絞り込み解除</button>
+</div>
+<p id="pl-heading" role="status" aria-live="polite"></p>
+<div id="pl-rows"></div>
+<div class="pager" id="pl-pager">
+<button type="button" id="pl-back" class="btn">← 前へ</button>
+<small id="pl-page"></small>
+<button type="button" id="pl-next" class="btn">次へ →</button>
+</div>
+<p class="pl-foot">海外大会のみ。記録がない場合も欠場とは限りません。賞金は確認済みの個人分だけを表示します。この画面から掲載や承認は行いません。</p>
+</section>
+</details>
 <details class="panel"><summary>運営・検証 · 管理者の掲載承認</summary>
 <section class="panel approval-guide" aria-labelledby="review-publish-heading">
 <h2 id="review-publish-heading">🛡️ 管理者の掲載承認（REVIEW &amp; PUBLISH）</h2>
