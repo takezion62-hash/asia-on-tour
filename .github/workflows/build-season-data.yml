@@ -75,6 +75,7 @@ on:
       - scripts/apply-ras-rename-20261205.cjs
       - scripts/publish-owner-historical-duos-20261205.cjs
       - scripts/publish-owner-eight-20261206.cjs
+      - scripts/publish-owner-duos-20261226.cjs
       - scripts/publish-owner-ten-20261206.cjs
       - scripts/publish-kung-fu-panda-nae-zb-five-20261212.cjs
       - scripts/publish-s30-nac-eight-20261207.cjs
@@ -414,6 +415,8 @@ jobs:
             node scripts/publish-owner-eight-20261206.cjs --apply
             node scripts/publish-owner-ten-20261206.cjs --dry-run
             node scripts/publish-owner-ten-20261206.cjs --apply
+            node scripts/publish-owner-duos-20261226.cjs --dry-run
+            node scripts/publish-owner-duos-20261226.cjs --apply
             node scripts/publish-kung-fu-panda-nae-zb-five-20261212.cjs --dry-run
             node scripts/publish-kung-fu-panda-nae-zb-five-20261212.cjs --apply
             node scripts/publish-s30-nac-eight-20261207.cjs --dry-run
