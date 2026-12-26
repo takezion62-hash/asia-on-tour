@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-26T14:55:29.976Z",
+  "checkedAt": "2026-12-26T19:11:52.531Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -9,7 +9,7 @@
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 906,
+  "linkedPlayers": 908,
   "trackedWindows": 154,
   "found": 3,
   "skipped": 0,
@@ -43,7 +43,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-26T14:56:18.390Z"
+    "reconciledAt": "2026-12-26T19:12:46.504Z"
   },
   "coverage": {
     "total": 154,
@@ -126,7 +126,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 76,
+        "nextPage": 86,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -161,7 +161,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 17,
-    "waitedMs": 5102,
+    "waitedMs": 6800,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -171,7 +171,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-26T14:55:15.168Z",
+    "observedAt": "2026-12-26T19:11:39.599Z",
     "totalEvents": 2,
     "entries": [
       {
@@ -305,15 +305,32 @@
           "BR Trios Victory Cup"
         ],
         "observedRegions": [
+          "ME",
           "OCE"
         ],
         "firstDateJst": "2027-01-09",
-        "lastDateJst": "2027-01-09",
-        "windowCount": 2,
-        "observationCount": 2,
+        "lastDateJst": "2027-01-10",
+        "windowCount": 4,
+        "observationCount": 4,
         "conflictingWindowTimes": false,
         "invalidWindowTimes": false,
         "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_TriosVictoryCup_ME",
+            "windowId": "S44_TriosVictoryCup_Event1Round2_ME",
+            "region": "ME",
+            "startUtc": "2027-01-09T18:00:00.000Z",
+            "endUtc": "2027-01-09T19:00:00.000Z",
+            "dateJst": "2027-01-10"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosVictoryCup_ME",
+            "windowId": "S44_TriosVictoryCup_Event1Round1_ME",
+            "region": "ME",
+            "startUtc": "2027-01-09T15:00:00.000Z",
+            "endUtc": "2027-01-09T17:00:00.000Z",
+            "dateJst": "2027-01-10"
+          },
           {
             "fullEventId": "epicgames_S44_TriosVictoryCup_OCE",
             "windowId": "S44_TriosVictoryCup_Event1Round2_OCE",
@@ -361,8 +378,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "89696840f8321b750e65f33b",
-      "measuredAt": "2026-12-26T14:55:29.976Z",
+      "runId": "f52fa7fe2833eebea112b071",
+      "measuredAt": "2026-12-26T19:11:52.531Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -387,32 +404,6 @@
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "f6bf4791e1ead03a0fdb6827",
-        "measuredAt": "2026-12-04T23:16:19.158Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 6,
-        "savedRecheck": null
-      },
       {
         "runId": "0dfea178ba2ec720daab0c17",
         "measuredAt": "2026-12-05T07:48:36.663Z",
@@ -3506,42 +3497,68 @@
         "scannedPages": 10,
         "providerRequests": 17,
         "savedRecheck": null
+      },
+      {
+        "runId": "f52fa7fe2833eebea112b071",
+        "measuredAt": "2026-12-26T19:11:52.531Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 10,
+        "providerRequests": 17,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
-        "pendingAtStart": 22,
+        "pendingAtStart": 21,
         "newCandidates": 0,
-        "observedCandidates": 22,
-        "oldPublished": 1,
+        "observedCandidates": 21,
+        "oldPublished": 0,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 21,
         "oldOtherRemoved": 0,
-        "published": 1,
+        "published": 0,
         "newPublished": 0,
         "newPendingAfter": 0,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 4.55,
-        "autoPublicationRate": 4.55,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
         "newCandidatePublicationRate": null
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 223,
-        "newCandidates": 55,
-        "observedCandidates": 278,
+        "pendingAtStart": 212,
+        "newCandidates": 53,
+        "observedCandidates": 265,
         "oldPublished": 13,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 210,
+        "oldPendingAfter": 199,
         "oldOtherRemoved": 0,
-        "published": 26,
-        "newPublished": 13,
+        "published": 24,
+        "newPublished": 11,
         "newPendingAfter": 42,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 5.83,
-        "autoPublicationRate": 9.35,
-        "newCandidatePublicationRate": 23.64
+        "autoResolutionRate": 6.13,
+        "autoPublicationRate": 9.06,
+        "newCandidatePublicationRate": 20.75
       }
     }
   },
