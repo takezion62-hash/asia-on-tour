@@ -1,11 +1,11 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-25T21:20:28.147Z",
+  "checkedAt": "2026-12-26T01:45:28.313Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
-  "selectedWindows": 3,
+  "selectedWindows": 2,
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
@@ -14,7 +14,7 @@
   "found": 3,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 21,
+  "scannedPages": 20,
   "completedWindows": 152,
   "identityConflicts": 3,
   "alreadyRegistered": 316,
@@ -42,7 +42,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-25T21:21:22.505Z"
+    "reconciledAt": "2026-12-26T01:46:27.827Z"
   },
   "coverage": {
     "total": 154,
@@ -125,7 +125,7 @@
         "region": "BR",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 52,
+        "nextPage": 62,
         "totalPages": 72,
         "retryAfter": null,
         "errorCode": null
@@ -136,7 +136,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 26,
+        "nextPage": 36,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -157,7 +157,7 @@
   },
   "manuallyResolvedDuplicates": 47,
   "autoApprovedParticipationThisRun": 0,
-  "processedWindows": 3,
+  "processedWindows": 2,
   "providerRateLimitPaused": false,
   "providerRateLimitRetryAfter": null,
   "providerTraffic": {
@@ -170,8 +170,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 28,
-    "waitedMs": 7239,
+    "requests": 27,
+    "waitedMs": 8383,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -181,7 +181,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-25T21:19:59.387Z",
+    "observedAt": "2026-12-26T01:45:03.035Z",
     "totalEvents": 1,
     "entries": [
       {
@@ -315,8 +315,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "dd50ea161976df59f1e2af36",
-      "measuredAt": "2026-12-25T21:20:28.147Z",
+      "runId": "2332ddf3e3f0095e2a661c5b",
+      "measuredAt": "2026-12-26T01:45:28.313Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -336,37 +336,11 @@
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 21,
-      "providerRequests": 28,
+      "scannedPages": 20,
+      "providerRequests": 27,
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "0da18e083d32e13f18336338",
-        "measuredAt": "2026-12-04T08:47:14.181Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 1,
-        "providerRequests": 8,
-        "savedRecheck": null
-      },
       {
         "runId": "ce13499357123f8988c4565e",
         "measuredAt": "2026-12-04T10:58:24.375Z",
@@ -3460,6 +3434,32 @@
         "scannedPages": 21,
         "providerRequests": 28,
         "savedRecheck": null
+      },
+      {
+        "runId": "2332ddf3e3f0095e2a661c5b",
+        "measuredAt": "2026-12-26T01:45:28.313Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 20,
+        "providerRequests": 27,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3482,24 +3482,55 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 273,
-        "newCandidates": 73,
-        "observedCandidates": 346,
+        "pendingAtStart": 262,
+        "newCandidates": 67,
+        "observedCandidates": 329,
         "oldPublished": 15,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 258,
+        "oldPendingAfter": 247,
         "oldOtherRemoved": 0,
-        "published": 40,
-        "newPublished": 25,
-        "newPendingAfter": 48,
+        "published": 35,
+        "newPublished": 20,
+        "newPendingAfter": 47,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 5.49,
-        "autoPublicationRate": 11.56,
-        "newCandidatePublicationRate": 34.25
+        "autoResolutionRate": 5.73,
+        "autoPublicationRate": 10.64,
+        "newCandidatePublicationRate": 29.85
       }
     }
   },
   "partialTeams": [
+    {
+      "id": "203d9a0c2b775515a622bda6",
+      "eventId": "S44_TriosCashCup",
+      "fullEventId": "epicgames_S44_TriosCashCup_EU",
+      "windowId": "S44_TriosCashCup_Event2Round1_EU",
+      "region": "EU",
+      "name": "Trios Cash Cup Battle Royale",
+      "round": "Event 2 · Round 1 / 参加確認",
+      "start": 1797271200000,
+      "end": 1797282000000,
+      "observedAt": 1798249527200,
+      "date": "2026-12-15",
+      "origin": "finished",
+      "rank": 3467,
+      "points": 284,
+      "teamSize": 3,
+      "players": [
+        "GаLaPa",
+        "モバイル勢のまかろん"
+      ],
+      "teammates": [
+        {
+          "epicId": "27e63f867c474083b35897ac3629e76d",
+          "name": "NS貴様のせいか略して気のせいか"
+        }
+      ],
+      "matches": 10,
+      "kills": 19,
+      "vrs": 2,
+      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=EU&round=S44_TriosCashCup_Event2Round1_EU"
+    },
     {
       "id": "aa6984909d30e83e81ae63d9",
       "eventId": "S44_HotRanchCup_ZB",
@@ -9689,37 +9720,6 @@
       "matches": 11,
       "kills": 36,
       "vrs": 1,
-      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAW&round=S44_TriosCashCup_Event2Round1_NAW"
-    },
-    {
-      "id": "b4239ecfcad48f823f4e142d",
-      "eventId": "S44_TriosCashCup",
-      "fullEventId": "epicgames_S44_TriosCashCup_NAW",
-      "windowId": "S44_TriosCashCup_Event2Round1_NAW",
-      "region": "NAW",
-      "name": "Trios Cash Cup Battle Royale",
-      "round": "Event 2 · Round 1 / 参加確認",
-      "start": 1797300000000,
-      "end": 1797310800000,
-      "observedAt": 1797534048973,
-      "date": "2026-12-15",
-      "origin": "finished",
-      "rank": 1563,
-      "points": 204,
-      "teamSize": 3,
-      "players": [
-        "31歳 タツヒコ",
-        "ぴぃたこ"
-      ],
-      "teammates": [
-        {
-          "epicId": "7080d8bd33e64f7ab55f10602fcc1d97",
-          "name": "士道龍聖."
-        }
-      ],
-      "matches": 10,
-      "kills": 34,
-      "vrs": 0,
       "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=NAW&round=S44_TriosCashCup_Event2Round1_NAW"
     }
   ]
