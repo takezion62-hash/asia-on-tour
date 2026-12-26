@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-26T09:47:14.355Z",
+  "checkedAt": "2026-12-26T14:55:29.976Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -18,7 +18,7 @@
   "completedWindows": 153,
   "identityConflicts": 3,
   "alreadyRegistered": 316,
-  "autoApprovedTotal": 5563,
+  "autoApprovedTotal": 5564,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 3,
   "autoApprovedCosmeticThisRun": 0,
@@ -43,7 +43,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-26T09:48:09.431Z"
+    "reconciledAt": "2026-12-26T14:56:18.390Z"
   },
   "coverage": {
     "total": 154,
@@ -126,7 +126,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 66,
+        "nextPage": 76,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -161,7 +161,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 17,
-    "waitedMs": 6904,
+    "waitedMs": 5102,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -171,7 +171,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-26T09:47:00.392Z",
+    "observedAt": "2026-12-26T14:55:15.168Z",
     "totalEvents": 2,
     "entries": [
       {
@@ -309,11 +309,19 @@
         ],
         "firstDateJst": "2027-01-09",
         "lastDateJst": "2027-01-09",
-        "windowCount": 1,
-        "observationCount": 1,
+        "windowCount": 2,
+        "observationCount": 2,
         "conflictingWindowTimes": false,
         "invalidWindowTimes": false,
         "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_TriosVictoryCup_OCE",
+            "windowId": "S44_TriosVictoryCup_Event1Round2_OCE",
+            "region": "OCE",
+            "startUtc": "2027-01-09T10:00:00.000Z",
+            "endUtc": "2027-01-09T11:00:00.000Z",
+            "dateJst": "2027-01-09"
+          },
           {
             "fullEventId": "epicgames_S44_TriosVictoryCup_OCE",
             "windowId": "S44_TriosVictoryCup_Event1Round1_OCE",
@@ -353,8 +361,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "162d26d161f1aa27b8d8bb8f",
-      "measuredAt": "2026-12-26T09:47:14.355Z",
+      "runId": "89696840f8321b750e65f33b",
+      "measuredAt": "2026-12-26T14:55:29.976Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -379,32 +387,6 @@
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "da80fdabff7ccc87f9c5ff80",
-        "measuredAt": "2026-12-04T21:58:54.128Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 6,
-        "savedRecheck": null
-      },
       {
         "runId": "f6bf4791e1ead03a0fdb6827",
         "measuredAt": "2026-12-04T23:16:19.158Z",
@@ -3498,42 +3480,68 @@
         "scannedPages": 10,
         "providerRequests": 17,
         "savedRecheck": null
+      },
+      {
+        "runId": "89696840f8321b750e65f33b",
+        "measuredAt": "2026-12-26T14:55:29.976Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 10,
+        "providerRequests": 17,
+        "savedRecheck": null
       }
     ],
     "rolling": {
       "last7Runs": {
         "runs": 7,
         "pendingAtStart": 22,
-        "newCandidates": 1,
-        "observedCandidates": 23,
+        "newCandidates": 0,
+        "observedCandidates": 22,
         "oldPublished": 1,
         "oldDuplicateResolved": 0,
         "oldPendingAfter": 21,
         "oldOtherRemoved": 0,
         "published": 1,
         "newPublished": 0,
-        "newPendingAfter": 1,
+        "newPendingAfter": 0,
         "newOtherNotPublished": 0,
         "autoResolutionRate": 4.55,
-        "autoPublicationRate": 4.35,
-        "newCandidatePublicationRate": 0
+        "autoPublicationRate": 4.55,
+        "newCandidatePublicationRate": null
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 235,
-        "newCandidates": 57,
-        "observedCandidates": 292,
-        "oldPublished": 15,
+        "pendingAtStart": 223,
+        "newCandidates": 55,
+        "observedCandidates": 278,
+        "oldPublished": 13,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 220,
+        "oldPendingAfter": 210,
         "oldOtherRemoved": 0,
-        "published": 29,
-        "newPublished": 14,
-        "newPendingAfter": 43,
+        "published": 26,
+        "newPublished": 13,
+        "newPendingAfter": 42,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 6.38,
-        "autoPublicationRate": 9.93,
-        "newCandidatePublicationRate": 24.56
+        "autoResolutionRate": 5.83,
+        "autoPublicationRate": 9.35,
+        "newCandidatePublicationRate": 23.64
       }
     }
   },
