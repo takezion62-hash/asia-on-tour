@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-26T20:08:51.965Z",
+  "checkedAt": "2026-12-26T23:41:17.851Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -14,8 +14,8 @@
   "found": 3,
   "skipped": 0,
   "imported": 0,
-  "scannedPages": 10,
-  "completedWindows": 153,
+  "scannedPages": 4,
+  "completedWindows": 154,
   "identityConflicts": 3,
   "alreadyRegistered": 316,
   "autoApprovedTotal": 5564,
@@ -43,23 +43,23 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-26T20:09:38.334Z"
+    "reconciledAt": "2026-12-26T23:42:01.132Z"
   },
   "coverage": {
     "total": 154,
-    "completed": 153,
+    "completed": 154,
     "notStarted": 0,
-    "partial": 1,
+    "partial": 0,
     "retryWaiting": 0,
     "retryDue": 0,
-    "remaining": 1,
+    "remaining": 0,
     "retryCount": 0,
-    "completionPercent": 99.4,
+    "completionPercent": 100,
     "byRegion": {
       "EU": {
         "total": 29,
-        "completed": 28,
-        "pending": 1
+        "completed": 29,
+        "pending": 0
       },
       "NAE": {
         "total": 29,
@@ -90,15 +90,15 @@
     "byYear": {
       "2026": {
         "total": 154,
-        "completed": 153,
-        "pending": 1
+        "completed": 154,
+        "pending": 0
       }
     },
     "bySeason": {
       "S44": {
         "total": 154,
-        "completed": 153,
-        "pending": 1
+        "completed": 154,
+        "pending": 0
       }
     },
     "bySeries": {
@@ -109,8 +109,8 @@
       },
       "cash-cup": {
         "total": 52,
-        "completed": 51,
-        "pending": 1
+        "completed": 52,
+        "pending": 0
       },
       "skin-cup": {
         "total": 90,
@@ -119,19 +119,7 @@
       }
     },
     "outsideScopeCheckpoints": 251,
-    "samples": [
-      {
-        "window": "epicgames_S44_TriosCashCup_EU/S44_TriosCashCup_Event2Round1_EU",
-        "date": "2026-12-15",
-        "region": "EU",
-        "series": "cash-cup",
-        "status": "partial",
-        "nextPage": 96,
-        "totalPages": 100,
-        "retryAfter": null,
-        "errorCode": null
-      }
-    ]
+    "samples": []
   },
   "manuallyPublished": 500,
   "lastReviewedBatchAt": "2026-12-24T11:36:48.451Z",
@@ -160,8 +148,8 @@
     "pageBudget": 30,
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
-    "requests": 17,
-    "waitedMs": 8396,
+    "requests": 11,
+    "waitedMs": 6282,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -171,7 +159,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-26T20:08:38.889Z",
+    "observedAt": "2026-12-26T23:41:12.122Z",
     "totalEvents": 2,
     "entries": [
       {
@@ -307,12 +295,13 @@
         "observedRegions": [
           "ME",
           "EU",
-          "OCE"
+          "OCE",
+          "BR"
         ],
         "firstDateJst": "2027-01-09",
         "lastDateJst": "2027-01-10",
-        "windowCount": 5,
-        "observationCount": 5,
+        "windowCount": 7,
+        "observationCount": 7,
         "conflictingWindowTimes": false,
         "invalidWindowTimes": false,
         "sampleWindows": [
@@ -330,6 +319,14 @@
             "region": "ME",
             "startUtc": "2027-01-09T15:00:00.000Z",
             "endUtc": "2027-01-09T17:00:00.000Z",
+            "dateJst": "2027-01-10"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosVictoryCup_EU",
+            "windowId": "S44_TriosVictoryCup_Event1Round2_EU",
+            "region": "EU",
+            "startUtc": "2027-01-09T21:00:00.000Z",
+            "endUtc": "2027-01-09T22:00:00.000Z",
             "dateJst": "2027-01-10"
           },
           {
@@ -355,6 +352,14 @@
             "startUtc": "2027-01-09T07:00:00.000Z",
             "endUtc": "2027-01-09T09:00:00.000Z",
             "dateJst": "2027-01-09"
+          },
+          {
+            "fullEventId": "epicgames_S44_TriosVictoryCup_BR",
+            "windowId": "S44_TriosVictoryCup_Event1Round1_BR",
+            "region": "BR",
+            "startUtc": "2027-01-09T21:00:00.000Z",
+            "endUtc": "2027-01-09T23:00:00.000Z",
+            "dateJst": "2027-01-10"
           }
         ],
         "sampleLimitPerRegion": 3,
@@ -387,8 +392,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "6a72c8ac6de6aaa7fdf0ee98",
-      "measuredAt": "2026-12-26T20:08:51.965Z",
+      "runId": "256a63bd4e27a1ff07c711f6",
+      "measuredAt": "2026-12-26T23:41:17.851Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -408,37 +413,11 @@
       "concurrentPublishedOrReviewed": 0,
       "skippedApprovalDuplicates": 0,
       "conflicts": 0,
-      "scannedPages": 10,
-      "providerRequests": 17,
+      "scannedPages": 4,
+      "providerRequests": 11,
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "2c1cd107a9f4ca139a9186f3",
-        "measuredAt": "2026-12-05T12:15:18.995Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 7,
-        "savedRecheck": null
-      },
       {
         "runId": "cc8513785cd83678ae577a4c",
         "measuredAt": "2026-12-05T17:11:12.842Z",
@@ -3532,6 +3511,32 @@
         "scannedPages": 10,
         "providerRequests": 17,
         "savedRecheck": null
+      },
+      {
+        "runId": "256a63bd4e27a1ff07c711f6",
+        "measuredAt": "2026-12-26T23:41:17.851Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 4,
+        "providerRequests": 11,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3554,20 +3559,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 202,
-        "newCandidates": 50,
-        "observedCandidates": 252,
+        "pendingAtStart": 191,
+        "newCandidates": 47,
+        "observedCandidates": 238,
         "oldPublished": 13,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 189,
+        "oldPendingAfter": 178,
         "oldOtherRemoved": 0,
         "published": 22,
         "newPublished": 9,
-        "newPendingAfter": 41,
+        "newPendingAfter": 38,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 6.44,
-        "autoPublicationRate": 8.73,
-        "newCandidatePublicationRate": 18
+        "autoResolutionRate": 6.81,
+        "autoPublicationRate": 9.24,
+        "newCandidatePublicationRate": 19.15
       }
     }
   },
