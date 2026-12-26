@@ -17,8 +17,11 @@ function field(body,key) {
  return (String(body).match(new RegExp('^\\s*-\\s*'+key+'\\s*[:：]\\s*([^\\r\\n]*)','m'))||[])[1]?.trim()||'';
 }
 function jst(s) {
- const m = String(s).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?\s*JST$/);
- return m ? Date.parse(m[1]+'T'+m[2]+':'+(m[3]||'00')+'+09:00') : NaN;
+ const m = String(s).match(/^(\d{4})([-/])(\d{2})\2(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?\s*JST(?:\s*（(?:保存直前(?:実測)?|保存時刻|開始時刻|実行時刻|実行開始(?:時刻)?|維持)）)?$/);
+ if(!m)return NaN;
+ const stamp=m[1]+'-'+m[3]+'-'+m[4]+'T'+m[5]+':'+m[6]+':'+(m[7]||'00')+'.'+(m[8]||'').padEnd(3,'0');
+ const utc=Date.parse(stamp+'+09:00');
+ return Number.isFinite(utc)&&new Date(utc+9*H).toISOString().slice(0,-1)===stamp ? utc : NaN;
 }
 function expected(first,period,cutoff) {
  return cutoff<first ? null : first+Math.floor((cutoff-first)/period)*period;
