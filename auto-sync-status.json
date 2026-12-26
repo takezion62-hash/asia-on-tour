@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-26T05:54:55.010Z",
+  "checkedAt": "2026-12-26T09:47:14.355Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -9,7 +9,7 @@
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 901,
+  "linkedPlayers": 906,
   "trackedWindows": 154,
   "found": 3,
   "skipped": 0,
@@ -18,7 +18,7 @@
   "completedWindows": 153,
   "identityConflicts": 3,
   "alreadyRegistered": 316,
-  "autoApprovedTotal": 5559,
+  "autoApprovedTotal": 5563,
   "invalidCachedCandidates": 0,
   "manualReviewCandidates": 3,
   "autoApprovedCosmeticThisRun": 0,
@@ -32,9 +32,10 @@
   "skippedLeaderboards": [],
   "reviewOnlyWindows": 154,
   "reviewOnlyCandidates": 1,
-  "unmappedEvents": 1,
+  "unmappedEvents": 2,
   "unmappedEventIds": [
-    "S44_MobileTestCup"
+    "S44_MobileTestCup",
+    "S44_TriosVictoryCup"
   ],
   "message": "最新版と安全統合：新規掲載0件、重複スキップ0件、要確認の競合0件、確認待ち3件。既存の戦績・賞金は保持。",
   "concurrentMerge": {
@@ -42,7 +43,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-26T05:56:01.440Z"
+    "reconciledAt": "2026-12-26T09:48:09.431Z"
   },
   "coverage": {
     "total": 154,
@@ -125,7 +126,7 @@
         "region": "EU",
         "series": "cash-cup",
         "status": "partial",
-        "nextPage": 56,
+        "nextPage": 66,
         "totalPages": 100,
         "retryAfter": null,
         "errorCode": null
@@ -160,7 +161,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 17,
-    "waitedMs": 5364,
+    "waitedMs": 6904,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -170,8 +171,8 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-26T05:54:41.800Z",
-    "totalEvents": 1,
+    "observedAt": "2026-12-26T09:47:00.392Z",
+    "totalEvents": 2,
     "entries": [
       {
         "eventId": "S44_MobileTestCup",
@@ -296,6 +297,54 @@
         ],
         "diagnosisStatus": "blocked",
         "automaticPublicationAuthorized": false
+      },
+      {
+        "eventId": "S44_TriosVictoryCup",
+        "seasonId": "S44",
+        "titles": [
+          "BR Trios Victory Cup"
+        ],
+        "observedRegions": [
+          "OCE"
+        ],
+        "firstDateJst": "2027-01-09",
+        "lastDateJst": "2027-01-09",
+        "windowCount": 1,
+        "observationCount": 1,
+        "conflictingWindowTimes": false,
+        "invalidWindowTimes": false,
+        "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_TriosVictoryCup_OCE",
+            "windowId": "S44_TriosVictoryCup_Event1Round1_OCE",
+            "region": "OCE",
+            "startUtc": "2027-01-09T07:00:00.000Z",
+            "endUtc": "2027-01-09T09:00:00.000Z",
+            "dateJst": "2027-01-09"
+          }
+        ],
+        "sampleLimitPerRegion": 3,
+        "lookupUrl": "https://www.fortnite.com/competitive/events/S44_TriosVictoryCup/",
+        "missingFields": [
+          "catalog.chapter",
+          "catalog.evidence",
+          "catalog.id",
+          "catalog.mode",
+          "catalog.platform",
+          "catalog.season",
+          "catalog.series",
+          "catalog.subtype",
+          "catalog.team",
+          "regions",
+          "rule.evidence",
+          "rule.id",
+          "rule.matchCaps",
+          "rule.series",
+          "rule.source",
+          "rule.team"
+        ],
+        "diagnosisStatus": "blocked",
+        "automaticPublicationAuthorized": false
       }
     ],
     "automaticPublicationAuthorized": false
@@ -304,8 +353,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "d9a7a14f098b112d4fa7a1fa",
-      "measuredAt": "2026-12-26T05:54:55.010Z",
+      "runId": "162d26d161f1aa27b8d8bb8f",
+      "measuredAt": "2026-12-26T09:47:14.355Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -330,32 +379,6 @@
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "61436b96ac7fb124ccf0c379",
-        "measuredAt": "2026-12-04T17:30:46.134Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 8,
-        "savedRecheck": null
-      },
       {
         "runId": "da80fdabff7ccc87f9c5ff80",
         "measuredAt": "2026-12-04T21:58:54.128Z",
@@ -3449,6 +3472,32 @@
         "scannedPages": 10,
         "providerRequests": 17,
         "savedRecheck": null
+      },
+      {
+        "runId": "162d26d161f1aa27b8d8bb8f",
+        "measuredAt": "2026-12-26T09:47:14.355Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 10,
+        "providerRequests": 17,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3471,20 +3520,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 244,
-        "newCandidates": 62,
-        "observedCandidates": 306,
+        "pendingAtStart": 235,
+        "newCandidates": 57,
+        "observedCandidates": 292,
         "oldPublished": 15,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 229,
+        "oldPendingAfter": 220,
         "oldOtherRemoved": 0,
-        "published": 31,
-        "newPublished": 16,
-        "newPendingAfter": 46,
+        "published": 29,
+        "newPublished": 14,
+        "newPendingAfter": 43,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 6.15,
-        "autoPublicationRate": 10.13,
-        "newCandidatePublicationRate": 25.81
+        "autoResolutionRate": 6.38,
+        "autoPublicationRate": 9.93,
+        "newCandidatePublicationRate": 24.56
       }
     }
   },
