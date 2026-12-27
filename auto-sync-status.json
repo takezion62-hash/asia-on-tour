@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-27T09:26:00.489Z",
+  "checkedAt": "2026-12-27T13:07:58.133Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -9,7 +9,7 @@
   "fromDate": null,
   "toDate": null,
   "provider": "osirion",
-  "linkedPlayers": 908,
+  "linkedPlayers": 913,
   "trackedWindows": 154,
   "found": 3,
   "skipped": 0,
@@ -44,7 +44,7 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-27T09:27:06.316Z"
+    "reconciledAt": "2026-12-27T13:09:06.884Z"
   },
   "coverage": {
     "total": 154,
@@ -150,7 +150,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 7,
-    "waitedMs": 5576,
+    "waitedMs": 5281,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -160,7 +160,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-27T09:26:00.422Z",
+    "observedAt": "2026-12-27T13:07:58.068Z",
     "totalEvents": 3,
     "entries": [
       {
@@ -298,11 +298,19 @@
         ],
         "firstDateJst": "2027-01-10",
         "lastDateJst": "2027-01-10",
-        "windowCount": 1,
-        "observationCount": 1,
+        "windowCount": 2,
+        "observationCount": 2,
         "conflictingWindowTimes": false,
         "invalidWindowTimes": false,
         "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_OCE",
+            "windowId": "S44_ReloadDuosVictoryCup_Event1Round2_OCE",
+            "region": "OCE",
+            "startUtc": "2027-01-10T10:00:00.000Z",
+            "endUtc": "2027-01-10T10:45:00.000Z",
+            "dateJst": "2027-01-10"
+          },
           {
             "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_OCE",
             "windowId": "S44_ReloadDuosVictoryCup_Event1Round1_OCE",
@@ -466,8 +474,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "8c42548dfc2bdc8c79620dec",
-      "measuredAt": "2026-12-27T09:26:00.489Z",
+      "runId": "dc1b85e1530201f48ffa5084",
+      "measuredAt": "2026-12-27T13:07:58.133Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -492,32 +500,6 @@
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "127e7ef47f22f3134507abe1",
-        "measuredAt": "2026-12-05T17:14:19.939Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 6,
-        "savedRecheck": null
-      },
       {
         "runId": "d0f3a2e4ef543c8bf8b5f895",
         "measuredAt": "2026-12-05T20:52:46.031Z",
@@ -3611,6 +3593,32 @@
         "scannedPages": 0,
         "providerRequests": 7,
         "savedRecheck": null
+      },
+      {
+        "runId": "dc1b85e1530201f48ffa5084",
+        "measuredAt": "2026-12-27T13:07:58.133Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 7,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3633,20 +3641,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 179,
-        "newCandidates": 47,
-        "observedCandidates": 226,
+        "pendingAtStart": 169,
+        "newCandidates": 42,
+        "observedCandidates": 211,
         "oldPublished": 11,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 168,
+        "oldPendingAfter": 158,
         "oldOtherRemoved": 0,
         "published": 20,
         "newPublished": 9,
-        "newPendingAfter": 38,
+        "newPendingAfter": 33,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 6.15,
-        "autoPublicationRate": 8.85,
-        "newCandidatePublicationRate": 19.15
+        "autoResolutionRate": 6.51,
+        "autoPublicationRate": 9.48,
+        "newCandidatePublicationRate": 21.43
       }
     }
   },
@@ -4897,37 +4905,6 @@
       ],
       "matches": 10,
       "kills": 72,
-      "vrs": 1,
-      "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event2Round1_ME"
-    },
-    {
-      "id": "f92b2731991076cb83d87408",
-      "eventId": "S44_TriosCashCup",
-      "fullEventId": "epicgames_S44_TriosCashCup_ME",
-      "windowId": "S44_TriosCashCup_Event2Round1_ME",
-      "region": "ME",
-      "name": "Trios Cash Cup Battle Royale",
-      "round": "Event 2 · Round 1 / 参加確認",
-      "start": 1797260400000,
-      "end": 1797271200000,
-      "observedAt": 1798015487660,
-      "date": "2026-12-15",
-      "origin": "finished",
-      "rank": 992,
-      "points": 222,
-      "teamSize": 3,
-      "players": [
-        "IPF STANDRY",
-        "version strike"
-      ],
-      "teammates": [
-        {
-          "epicId": "917816c47f6e4d21b9b60e73918ccf08",
-          "name": "LGD Cafe"
-        }
-      ],
-      "matches": 8,
-      "kills": 49,
       "vrs": 1,
       "source": "https://www.fortnite.com/competitive/events/S44_TriosCashCup/?region=ME&round=S44_TriosCashCup_Event2Round1_ME"
     },
