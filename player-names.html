@@ -26,9 +26,12 @@
 <p id="message" role="status"></p><ol>
 <li>申請JSONをコピーし、「GitHubで申請する」を開きます。</li>
 <li>Run workflow で main を選び、JSONを貼り付けます。公開する場合は「確認済み」にチェックして実行します。チェックなしなら検証のみです。</li>
-<li>実行結果の Summary を開きます。「未公開」と出たら、そこにあるリンクで変更内容を確認し、Create pull request を押します。申請のやり直しは不要です。</li>
-<li>手動で作ったPRはテストがすべて合格してから Squash and merge で確定します。配信後、この画面を再読み込みして変更履歴を確認してください。</li>
-</ol><small>送信前のリストはこのタブ内のみです。実行結果が緑でも、検証のみ・PR作成待ちの場合があります。</small></section></main>
+<li>実行画面の <b>Summary</b> を開きます。「PRの作成待ち」と出たら、30分以内に「名義変更のPRを作成する」から差分を確認して <b>Create pull request</b> を押します。自動でPRが作成された場合はこの操作は不要です。</li>
+<li>ここからは自動です。テストに合格し、申請と公開元に変更がなければマージします。公開データに全員の変更履歴が届くと、Summary に <b>✅ 公開確認済み</b> と表示されます。</li>
+</ol><details><summary>未公開・時間切れ・配信未確認の場合</summary>
+<p>申請をやり直す前に Summary を確認してください。作成待ちが時間切れの場合、保存済みのリンクでPRを作成し、元の実行画面から「Re-run failed jobs」で公開確認を再開できます。</p>
+<p>テスト失敗や競合がある場合はマージしないでください。公開元が更新された場合は、PRの最新の差分とテスト合格を確認してから Squash and merge を選びます。マージ後に配信未確認と出たら、GitHub Pages の配信状況を確認してください。</p></details>
+<small>送信前のリストはこのタブ内のみです。検証のみ・申請保存の段階では表示名は変わりません。</small></section></main>
 <script src="./name-desk.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),queue=new Map();

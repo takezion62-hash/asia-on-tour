@@ -1,4 +1,5 @@
 name: Player name management
+run-name: "名義管理 · ${{ github.event_name == 'schedule' && '自動候補' || inputs.reviewed && '公開申請' || '検証のみ（未公開）' }} · ${{ github.run_id }}"
 on:
   schedule:
     - cron: '27 18 * * *'
@@ -9,7 +10,7 @@ on:
         required: true
         type: string
       reviewed:
-        description: '本人ID・名義・出典を確認済み。公開手続きへ進む（自動PR不可時はSummaryから作成）'
+        description: '本人ID・名義・出典を確認済み。公開手続きへ進む（自動PR不可時は30分以内にSummaryからPR作成）'
         type: boolean
         default: false
 permissions:
@@ -18,11 +19,15 @@ jobs:
   register:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
     runs-on: ubuntu-latest
-    timeout-minutes: 145
+    timeout-minutes: 15
+    outputs:
+      head: ${{ steps.prepare.outputs.head }}
+      branch: ${{ steps.prepare.outputs.branch }}
+      pr: ${{ steps.prepare.outputs.pr }}
+      compare: ${{ steps.prepare.outputs.compare }}
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -32,13 +37,14 @@ jobs:
           ADDITIONS: ${{ inputs.additions }}
         run: |
           printf '%s' "$ADDITIONS" | node scripts/manage-names.cjs
-          node --test tests/name-desk.test.cjs
+          node --test tests/name-desk.test.cjs tests/check-name-release.test.cjs
           node scripts/validate-data.cjs
           git diff --stat >> "$GITHUB_STEP_SUMMARY"
       - name: Preview only
         if: github.event_name == 'workflow_dispatch' && !inputs.reviewed
         run: echo '検証のみ完了。公開する場合は確認済みにチェックして再実行してください。' >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish only the checked revision
+      - name: 申請を保存して公開用PRを準備
+        id: prepare
         if: inputs.reviewed || github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,47 +54,107 @@ jobs:
             echo '変更なし。公開対象はありません。' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          node scripts/check-name-release.cjs
           branch="player-names/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git switch -c "$branch"
           git add players.json
           git -c user.name=github-actions -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Update display names $GITHUB_RUN_ID"
           head=$(git rev-parse HEAD)
+          test "$(git diff --name-only "$GITHUB_SHA" "$head")" = players.json
           gh auth setup-git
           git push origin "HEAD:refs/heads/$branch"
           compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1&title=Player%20display%20names%20$GITHUB_RUN_ID"
           echo "[保存した変更を確認する]($compare)" >> "$GITHUB_STEP_SUMMARY"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "compare=$compare" >> "$GITHUB_OUTPUT"
           err=$(mktemp)
           trap 'rm -f "$err"' EXIT
-          if ! pr=$(gh pr create --base main --head "$branch" --title "Player display names $GITHUB_RUN_ID" --body 'Stable identity, presentation and history only.' 2>"$err"); then
-            if ! grep -Fq 'GitHub Actions is not permitted to create or approve pull requests' "$err"; then
-              cat "$err" >&2
-              exit 1
-            fi
-            echo "::warning::名義変更は未公開です。Summary から PR を作成してください。"
+          if pr=$(gh pr create --base main --head "$branch" --title "Player display names $GITHUB_RUN_ID" --body 'Stable identity, presentation and history only.' 2>"$err"); then
+            echo "pr=$pr" >> "$GITHUB_OUTPUT"
+            echo "[公開用PR]($pr) を作成しました。テスト中は未公開です。" >> "$GITHUB_STEP_SUMMARY"
+          elif grep -Fq 'GitHub Actions is not permitted to create or approve pull requests' "$err"; then
+            echo "::warning::未公開 · 30分以内に Summary のリンクから Create pull request を押してください。"
             {
-              echo "## 名義変更は未公開です"
-              echo "申請は保存済みです。再申請は不要です。"
-              echo "1. [名義変更の PR を作成]($compare) を開き、players.json の変更を確認して Create pull request を押します。"
-              echo "2. テストがすべて合格したら Squash and merge を選び、確定します。失敗や競合がある場合はマージしないでください。"
-              echo "3. [Pages の配信状況]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions) を確認し、公開後に名義管理画面を再読み込みします。"
+              echo "## 🟠 手順1 · 未公開の申請を保存しました（PR作成期限30分）"
+              echo "### [名義変更のPRを作成する ↗]($compare)"
+              echo "players.json の変更を確認し、**Create pull request** を押してください。再申請は不要です。"
+              echo "この後のテストと反映は自動です。時間切れの場合も、同じリンクからPRを作成し、元の実行画面で Re-run failed jobs を選んでください。"
             } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          else
+            cat "$err" >&2
+            exit 1
           fi
-          echo "[公開用 PR を確認]($pr) · テスト合格まで未公開です。" >> "$GITHUB_STEP_SUMMARY"
-          gh workflow run tests.yml --ref "$branch"
+  release:
+    needs: register
+    if: needs.register.outputs.head != '' && (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
+    name: ${{ needs.register.outputs.pr && 'テスト・公開確認' || '🟠 SummaryからPRを作成 → テスト・公開確認' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 205
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.register.outputs.head }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Publish only the checked revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          head: ${{ needs.register.outputs.head }}
+          branch: ${{ needs.register.outputs.branch }}
+          pr: ${{ needs.register.outputs.pr }}
+          compare: ${{ needs.register.outputs.compare }}
+        run: |
+          set -euo pipefail
+          stop(){
+            echo "::error::$1"
+            echo "## $1" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          test "$(git rev-parse HEAD)" = "$head"
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          node scripts/check-name-release.cjs
+          if [[ -z "$pr" ]]; then
+            echo "PR作成リンク $compare"
+            for i in {1..120}; do
+              pr=$(gh pr list --base main --head "$branch" --state open --json headRefOid,url,isCrossRepository --jq ".[] | select(.headRefOid == \"$head\" and .isCrossRepository == false) | .url")
+              [[ -z "$pr" ]] || break
+              sleep 15
+            done
+            if [[ -z "$pr" ]]; then
+              echo "[保存済みの変更からPRを作成]($compare) → この実行画面で Re-run failed jobs を選択。再申請は不要です。" >> "$GITHUB_STEP_SUMMARY"
+              stop '未公開 · PR作成の待ち時間が終了しました'
+            fi
+            event=pull_request
+          else
+            gh workflow run tests.yml --ref "$branch"
+            event=workflow_dispatch
+          fi
+          echo "[公開用PR]($pr)" >> "$GITHUB_STEP_SUMMARY"
           for i in {1..250}; do
-            sleep 30
-            state=$(gh run list --workflow tests.yml --branch "$branch" --commit "$head" --event workflow_dispatch --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+            state=$(gh run list --workflow tests.yml --branch "$branch" --commit "$head" --event "$event" --limit 1 --json conclusion --jq '.[0].conclusion // ""')
             case "$state" in
               success) break ;;
-              "") continue ;;
-              *) exit 1 ;;
+              "") sleep 30 ;;
+              *) stop '未公開 · テストに合格していません' ;;
             esac
           done
-          test "$state" = success
+          test "$state" = success || stop '未公開 · テストの時間切れです'
+          test "$(gh pr view "$pr" --json baseRefName,headRefOid,state --jq '.baseRefName + ":" + .headRefOid + ":" + .state')" = "main:$head:OPEN" || stop 'PRが変更または終了しました。公開状況を確認してください'
           if ! test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"; then
-            echo "main が更新されました。上の PR で最新の差分とテストを確認し、競合がなければ手動でマージしてください。" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            stop '未公開 · main が更新されました。上のPRで最新の差分とテストを確認し、競合がなければ Squash and merge してください'
           fi
-          gh pr merge "$pr" --squash --match-head-commit "$head"
-          echo "マージ完了。公開サイトへの配信状況は Actions で確認してください。" >> "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$pr" --squash --match-head-commit "$head" || stop 'マージ未確認 · 上のPRで競合や必要な承認を確認してください'
+          echo 'マージ処理後、公開サイトの名義履歴を照合しています。' >> "$GITHUB_STEP_SUMMARY"
+          for i in {1..30}; do
+            if node scripts/check-name-release.cjs --live; then
+              echo '## ✅ 公開確認済み · [名義管理を開く](https://takezion62-hash.github.io/asia-on-tour/player-names.html)' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          stop '配信未確認 · 再申請せず、PRとGitHub Pagesの配信状況を確認してください'
