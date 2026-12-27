@@ -112,6 +112,17 @@ function validRow(r,e,players){
  JSON.stringify(r.players)===JSON.stringify(people)&&r.player===people.join(' / ')&&r.playerRaw===ms.map(m=>m[1]).join(' / ')&&
  JSON.stringify(r.teamAccountIds)===JSON.stringify(ms.map(m=>norm(m[2])))&&Array.isArray(r.profiles)&&r.profiles.length===ms.length&&ms.every((m,i)=>r.profiles[i].name===people[i]&&r.profiles[i].url===profile(m));
 }
+// Verified session before the calendar reclassified the new catalog entry.
+// https://github.com/takezion62-hash/asia-on-tour/blob/cc442005b8a9885c654cd0b07d37cd7333536666/calendar-history/2025-05.json
+const archivedShowdown={"id":"epicgames_S35_FNSCShowdown_NAW/S35_FNCSShowdown_Event2Round2_NAW","seasonId":"S35","name":"FNCS Showdown","eventId":"S35_FNSCShowdown","region":"NAW","tournamentId":"S35_FNSCShowdown","series":"unknown","mode":"unknown","round":"Event 2 · Round 2","stage":"決勝","sourceWindowId":"S35_FNCSShowdown_Event2Round2_NAW","startUtc":"2025-05-22T01:00:00.000Z","endUtc":"2025-05-22T04:00:00.000Z","dateJst":"2025-05-22","timeJst":"10:00","url":"https://www.fortnite.com/competitive/events/S35_FNSCShowdown/?region=NAW&round=S35_FNCSShowdown_Event2Round2_NAW"};
+function verifySession(sessions,t){
+ const [,season,date,region]=t,eventId=META[season][2],sourceWindowId=window(t);
+ const matches=sessions.filter(x=>x.sourceWindowId===sourceWindowId||x.id==='epicgames_'+eventId+'_'+region+'/'+sourceWindowId);
+ if(!matches.length&&sourceWindowId===archivedShowdown.sourceWindowId)matches.push(archivedShowdown);
+ const x=matches[0];
+ must(matches.length===1&&x.sourceWindowId===sourceWindowId&&x.eventId===eventId&&x.region===region&&x.dateJst===date&&x.stage==='決勝'&&
+      (season!=='S35'||(x.startUtc===archivedShowdown.startUtc&&x.endUtc===archivedShowdown.endUtc)),'calendar mismatch '+id(t));
+}
 function publish(dry){
  const rows=readResults(ROOT).rows,players=read('players.json'),tournaments=read('tournaments.json'),ledger=read('approval-history.json'),updates=read('updates.json');
  players.confirmedAliases ||= {};
@@ -141,8 +152,7 @@ function publish(dry){
   const cat=tournaments.catalog.find(x=>x.id===meta[0]);
   must(cat?.name===meta[1]&&cat.seasonId===s&&cat.team===(ms.length===3?'trio':'duo')&&cat.sourceEventIds.includes(meta[2]),'catalog mismatch '+id(t));
   if(s==='S35'||s==='S37'){
-   const slots=read('calendar-history/'+date.slice(0,7)+'.json').sessions.filter(x=>x.sourceWindowId===window(t)&&x.dateJst===date&&x.region===region&&x.eventId===meta[2]);
-   must(slots.length===1,'calendar mismatch '+id(t));
+   verifySession(read('calendar-history/'+date.slice(0,7)+'.json').sessions,t);
   }
   const r={id:id(t),date,region,event:meta[1],round:label(t),kind:'賞金決勝',player:people.join(' / '),players:people,playerRaw:ms.map(m=>m[1]).join(' / '),profiles:ms.map((m,i)=>({name:people[i],url:profile(m)})),teamAccountIds:ms.map(m=>norm(m[2])),rank,points,matches,kills,vrs,prize:ms.length*each,teamPrize:ms.length*each,prizePerPlayer:each,source:source(t),verified:true,seasonId:s,chapter:meta[4],season:meta[5],tournamentId:meta[0],note:'2026/12/27提供Tracker画像 '+shot+'・本人UUID・'+(s==='S29'||s==='S35'?'順位賞金':'決勝1VR')+' 各$'+each+'。'+(shot===2?'やわらちゃんねるは提供者の確認により既存の選手IDに紐付け。':'')+'入金自体は未確認。出典: '+meta[6]};
   const e={id:r.id,recordId:r.id,decision:'published',policy:POLICY,approvedAt:new Date().toISOString(),approvedBy:'ChatGPT / owner-provided Tracker screenshots',source:r.source,rule:meta[6],evidence:'Tracker screenshot '+shot+'; exact event, rank, team score, original profile UUIDs and USD '+each+' per player.'};
@@ -159,5 +169,5 @@ function publish(dry){
  if(!dry){if(added.length){publishResults(ROOT,rows);write('approval-history.json',ledger);write('updates.json',updates)}if(changes)write('players.json',players)}
  console.log('OWNER_FINALS_20261227 '+JSON.stringify({dry,added:added.length,present:present.length,changes,prize:added.reduce((n,r)=>n+r.prize,0)}));
 }
-module.exports={validRow,publish};
+module.exports={validRow,publish,verifySession};
 if(require.main===module){must(process.argv.length===3&&['--dry-run','--apply'].includes(process.argv[2]),'usage');publish(process.argv[2]==='--dry-run');}
