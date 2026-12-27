@@ -102,3 +102,20 @@ test('S39 Touch-Only exact 4 weekly pairs use qualifier and final labels in cale
  assert.equal(doc.sessions.filter(s=>s.stage==='決勝').length,8);
  assert.deepEqual(stageLabel('S39_OtherTestCup_Round2_EU'),{round:'ラウンド詳細未確認',stage:'単一ラウンド'});
 });
+
+test('S35 Showdown survives catalog discovery and a temporary archive gap does not invalidate the verified final',()=>{
+ const {verifySession}=require('../scripts/publish-owner-finals-20261227.cjs');
+ const id='S35_FNCSShowdown_Event2Round2_NAW';
+ const source=[evt('S35_FNSCShowdown','NAW',[win(id,'2025-05-22T01:00:00Z','2025-05-22T04:00:00Z')])];
+ const r=buildHistory(source,require('../tournaments.json').catalog,{now:Date.parse('2026-12-27T00:00:00Z')});
+ const row=[8,'S35','2025-05-22','NAW',2,24];
+ assert.equal(r.sessions.length,1);
+ assert.equal(r.sessions[0].tournamentId,'ch6s2-fncs-showdown');
+ verifySession(r.sessions,row);
+ verifySession([],row);
+ assert.throws(()=>verifySession([],[7,'S37','2025-08-09','NAC',1,3]));
+ assert.throws(()=>verifySession([...r.sessions,...r.sessions],row));
+ for(const field of ['dateJst','region','eventId','startUtc','stage','sourceWindowId']){
+  assert.throws(()=>verifySession([{...r.sessions[0],[field]:'wrong'}],row));
+ }
+});

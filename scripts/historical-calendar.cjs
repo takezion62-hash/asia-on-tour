@@ -47,7 +47,8 @@ function buildHistory(all,catalog,opts={}){
   const [,base,region]=matched,seasonId=base.split('_')[0],catalogued=catalogIndex.get(base);
   const title=tournament.displayData?.longFormatTitle||tournament.displayData?.shortFormatTitle;
   const hasTitle=typeof title==='string'&&title.trim().length>=3&&title.trim().length<=140;
-  if((catalogued?.series==='fncs'&&!/^FNCS Division 1(?: |$)/i.test(catalogued.name))
+  const showdown=base==='S35_FNSCShowdown'&&catalogued?.id==='ch6s2-fncs-showdown';
+  if((catalogued?.series==='fncs'&&!showdown&&!/^FNCS Division 1(?: |$)/i.test(catalogued.name))
      ||(!catalogued&&/^S\d+_FNCS/i.test(base)&&!/^S\d+_FNCSDivisionalCup_Division1/i.test(base)&&!/FNCSCommunityCup/i.test(base))){
    skip('region-locked FNCS');continue;
   }
@@ -94,7 +95,7 @@ function buildHistory(all,catalog,opts={}){
  }
  const sessions=[...unique.values()].sort((a,b)=>a.startUtc.localeCompare(b.startUtc)||a.region.localeCompare(b.region)||a.eventId.localeCompare(b.eventId));
  return {version:1,source:'Osirion public beta / Epic tournament IDs',checkedAt:new Date(now).toISOString(),fromDate,timezone:'Asia/Tokyo',
-  note:'These entries confirm historical tournament windows only, not AOT player participation, prizes or eligibility. FNCS outside Division 1 is excluded.',
+  note:'These entries confirm historical tournament windows only, not AOT player participation, prizes or eligibility. FNCS exceptions include Division 1 and S35 FNCS Showdown.',
   sessions,unmappedCount:missing.size,unmappedSample:[...missing].slice(0,30),unmappedDetails:missingDetails,ignored};
 }
 async function main(){
