@@ -8,6 +8,8 @@ const POLICY='owner-finals-20261227';
 const MEMBERS=[
  ["ぱやぱやの和田もひ","VRS ダークネスもひ次郎","35ac3b8d-870d-40d5-b25d-aec767721188"],
  ["Jaemon","Jaemon","dcc5f4df-088a-4bca-b405-8b9b0fb2f97c"],
+ ["やわらちゃんねる","やわらちゃんねる","2d51da0c-1048-4b0b-b988-a5d7eeb15707"],
+ ["ティルトしない","ティルトしない","49079bfd-d3d1-47f4-8c0e-41426e305106"],
  ["Lnano","Lnano","ad807754-b8fa-405e-8e3b-3f71c9a5b47e"],
  ["Rickdayo","Rickdayo","ecf7e7ad-f137-4a39-a9ad-c6739168f9c7"],
  ["Cafe","Cafe","917816c4-7f6e-4d21-b9b6-0e73918ccf08"],
@@ -24,13 +26,14 @@ const MEMBERS=[
 // Image, season, JST date, region, event, rank, team kills, members, points, matches, individual USD, VR
 const TARGETS=[
  [1,"S26","2023-09-17","OCE",2,8,17,[0,1],100,2,100,1],
- [3,"S26","2023-09-17","OCE",2,25,10,[2,3],100,3,100,1],
- [4,"S25","2023-07-23","OCE",4,18,12,[4,1],100,3,100,1],
- [5,"S25","2023-07-23","OCE",4,24,7,[5,6],100,3,100,1],
- [6,"S24","2023-04-09","OCE",2,8,23,[7,4,1],100,3,100,1],
- [7,"S37","2025-08-09","NAC",1,3,14,[8,9,10],100,4,400,1],
- [8,"S35","2025-05-22","NAW",2,24,7,[11,9,12],78,6,100,0],
- [9,"S29","2024-05-24","ME",4,3,27,[13,9],311,6,150,1]
+ [2,"S26","2023-09-17","OCE",2,23,12,[2,3],100,3,100,1],
+ [3,"S26","2023-09-17","OCE",2,25,10,[4,5],100,3,100,1],
+ [4,"S25","2023-07-23","OCE",4,18,12,[6,1],100,3,100,1],
+ [5,"S25","2023-07-23","OCE",4,24,7,[7,8],100,3,100,1],
+ [6,"S24","2023-04-09","OCE",2,8,23,[9,6,1],100,3,100,1],
+ [7,"S37","2025-08-09","NAC",1,3,14,[10,11,12],100,4,400,1],
+ [8,"S35","2025-05-22","NAW",2,24,7,[13,11,14],78,6,100,0],
+ [9,"S29","2024-05-24","ME",4,3,27,[15,11],311,6,150,1]
 ];
 // Tracker event and window prefixes differ for FNCS Showdown.
 const META={
@@ -132,7 +135,7 @@ function publish(dry){
  }
  const before=rows.length,allocated=arr=>arr.reduce((n,r)=>n+personalCents(r)*roster(r).length,0),cash=allocated(rows);
  const added=[],present=[];
- must(TARGETS.length===8&&TARGETS.reduce((n,t)=>n+t[7].length*t[10],0)===2900,'batch award total');
+ must(TARGETS.length===9&&TARGETS.reduce((n,t)=>n+t[7].length*t[10],0)===3100,'batch award total');
  for(const t of TARGETS){
   const [shot,s,date,region,event,rank,kills,indices,points,matches,each,vrs]=t,meta=META[s],ms=indices.map(i=>MEMBERS[i]),people=ms.map(m=>aliases.get(m[0]));
   const cat=tournaments.catalog.find(x=>x.id===meta[0]);
@@ -141,7 +144,7 @@ function publish(dry){
    const slots=read('calendar-history/'+date.slice(0,7)+'.json').sessions.filter(x=>x.sourceWindowId===window(t)&&x.dateJst===date&&x.region===region&&x.eventId===meta[2]);
    must(slots.length===1,'calendar mismatch '+id(t));
   }
-  const r={id:id(t),date,region,event:meta[1],round:label(t),kind:'賞金決勝',player:people.join(' / '),players:people,playerRaw:ms.map(m=>m[1]).join(' / '),profiles:ms.map((m,i)=>({name:people[i],url:profile(m)})),teamAccountIds:ms.map(m=>norm(m[2])),rank,points,matches,kills,vrs,prize:ms.length*each,teamPrize:ms.length*each,prizePerPlayer:each,source:source(t),verified:true,seasonId:s,chapter:meta[4],season:meta[5],tournamentId:meta[0],note:'2026/12/27提供Tracker画像 '+shot+'・本人UUID・'+(s==='S29'||s==='S35'?'順位賞金':'決勝1VR')+' 各$'+each+'。入金自体は未確認。出典: '+meta[6]};
+  const r={id:id(t),date,region,event:meta[1],round:label(t),kind:'賞金決勝',player:people.join(' / '),players:people,playerRaw:ms.map(m=>m[1]).join(' / '),profiles:ms.map((m,i)=>({name:people[i],url:profile(m)})),teamAccountIds:ms.map(m=>norm(m[2])),rank,points,matches,kills,vrs,prize:ms.length*each,teamPrize:ms.length*each,prizePerPlayer:each,source:source(t),verified:true,seasonId:s,chapter:meta[4],season:meta[5],tournamentId:meta[0],note:'2026/12/27提供Tracker画像 '+shot+'・本人UUID・'+(s==='S29'||s==='S35'?'順位賞金':'決勝1VR')+' 各$'+each+'。'+(shot===2?'やわらちゃんねるは提供者の確認により既存の選手IDに紐付け。':'')+'入金自体は未確認。出典: '+meta[6]};
   const e={id:r.id,recordId:r.id,decision:'published',policy:POLICY,approvedAt:new Date().toISOString(),approvedBy:'ChatGPT / owner-provided Tracker screenshots',source:r.source,rule:meta[6],evidence:'Tracker screenshot '+shot+'; exact event, rank, team score, original profile UUIDs and USD '+each+' per player.'};
   must(validRow(r,e,players),'proof mismatch '+r.id);
   const overlaps=rows.filter(x=>x.id===r.id||(x.date===date&&x.region===region&&x.tournamentId===meta[0]&&(/Round\s*2|賞金決勝/.test(x.round||'')||x.kind==='賞金決勝')&&(x.rank===rank||roster(x).some(n=>people.includes(aliases.get(n)||n))||(x.profiles||[]).some(p=>ms.some(m=>uid(p.url)===norm(m[2]))))));
@@ -150,7 +153,7 @@ function publish(dry){
   rows.push(r);ledger.entries.push(e);added.push(r);
  }
  must(rows.length===before+added.length&&allocated(rows)-cash===added.reduce((n,r)=>n+r.prize*100,0),'unexpected count/cash delta');
- if(added.length)require('./reviewed-publication-core.cjs').upsertPublicationLog(updates,{id:POLICY,date:'2026-12-27',title:'OCE・NAC・NAW・MEのデュオ／トリオ決勝8戦績',description:'OCEのゼロビルド5組、NAC Performance Evaluation、NAW FNCS Showdown、ME Duos Console ZB Cash Cup。賞金合計$2,900。',recordIds:added.map(x=>x.id)});
+ if(added.length)require('./reviewed-publication-core.cjs').upsertPublicationLog(updates,{id:POLICY,date:'2026-12-27',title:'OCE・NAC・NAW・MEのデュオ／トリオ決勝9戦績',description:'OCEのゼロビルド6組、NAC Performance Evaluation、NAW FNCS Showdown、ME Duos Console ZB Cash Cup。賞金合計$3,100。',recordIds:added.map(x=>x.id)});
  const errors=[...validateData({results:rows,players,tournaments}).errors,...require('./validate-approvals.cjs').audit(rows,ledger,players),...require('./validate-updates.cjs').validateUpdateLog(rows,updates)];
  must(!errors.length,JSON.stringify(errors.slice(0,10)));
  if(!dry){if(added.length){publishResults(ROOT,rows);write('approval-history.json',ledger);write('updates.json',updates)}if(changes)write('players.json',players)}
