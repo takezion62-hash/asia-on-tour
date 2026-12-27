@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "sourceCheckedAt": "2026-12-26T23:41:17.851Z",
-  "total": 9,
+  "sourceCheckedAt": "2026-12-27T08:03:13.058Z",
+  "total": 11,
   "alreadyResolved": 0,
   "byYear": [
     {
@@ -10,11 +10,11 @@
     },
     {
       "name": "2025",
-      "count": 1
+      "count": 2
     },
     {
       "name": "2026",
-      "count": 3
+      "count": 4
     }
   ],
   "byRegion": [
@@ -32,10 +32,14 @@
     },
     {
       "name": "NAW",
-      "count": 2
+      "count": 4
     }
   ],
   "byTournament": [
+    {
+      "name": "Days of Play PlayStation Cup (Zero Build) / NAW / 2026",
+      "count": 1
+    },
     {
       "name": "Duos Reload Cash Cup / NAE / 2026",
       "count": 1
@@ -53,6 +57,10 @@
       "count": 1
     },
     {
+      "name": "Squid Grounds Cash Cup / NAW / 2025",
+      "count": 1
+    },
+    {
       "name": "ZB Solo Victory Cup / NAC / 2024",
       "count": 5
     }
@@ -64,7 +72,7 @@
     },
     {
       "name": "partial-scan",
-      "count": 2
+      "count": 4
     },
     {
       "name": "rules-review",
@@ -368,6 +376,72 @@
         "possibleExistingId": null
       },
       "rewardState": "source-amount-present-not-verified-by-triage"
+    },
+    {
+      "id": "auto-s36-e47de0b35f4d",
+      "origin": "history",
+      "date": "2025-08-02",
+      "year": "2025",
+      "region": "NAW",
+      "tournamentId": "ch6s3-squid-grounds-cash-cup",
+      "event": "Squid Grounds Cash Cup",
+      "round": "Event 6 · Round 1 / 参加確認",
+      "player": "seljuny / ちゃる",
+      "kind": "参加確認",
+      "rank": 5108,
+      "points": 38,
+      "kills": 5,
+      "vrs": 0,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S36_SquidGroundVictoryDuosCup/?region=NAW&round=S36_VictoryDuosCup_Event6Round1_NAW",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 52,
+        "totalPages": 76,
+        "sourceKey": "epicgames_S36_SquidGroundVictoryDuosCup_NAW/S36_VictoryDuosCup_Event6Round1_NAW",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
+    },
+    {
+      "id": "auto-s41-0572fbf5ca56",
+      "origin": "history",
+      "date": "2026-06-08",
+      "year": "2026",
+      "region": "NAW",
+      "tournamentId": "ch7s3-days-of-play-playstation-cup-zb",
+      "event": "Days of Play PlayStation Cup (Zero Build)",
+      "round": "Qualifier / 参加確認",
+      "player": "まっちゃやけん",
+      "kind": "参加確認",
+      "rank": 1186,
+      "points": 134,
+      "kills": 5,
+      "vrs": 0,
+      "prize": null,
+      "source": "https://www.fortnite.com/competitive/events/S41_PSCupDaysOfPlay_ZB/?region=NAW&round=S41_PSCupDaysOfPlay_ZB_Qualifier_NAW",
+      "status": "partial-scan",
+      "action": "残り順位表を調査。未完了のまま賞金を確定しない",
+      "reason": "対象大会・ラウンドの自動承認方式が未登録",
+      "evidence": {
+        "officialSource": true,
+        "exactCheckpoint": true,
+        "rankingOrderValid": true,
+        "scanComplete": false,
+        "observedPartial": true,
+        "seenPages": 12,
+        "totalPages": 59,
+        "sourceKey": "epicgames_S41_PSCupDaysOfPlay_ZB_NAW/S41_PSCupDaysOfPlay_ZB_Qualifier_NAW",
+        "possibleExistingId": null
+      },
+      "rewardState": "cash-unconfirmed"
     }
   ],
   "policy": "read-only queue; awards require existing official rule-backed validators and identity/collision proof"
