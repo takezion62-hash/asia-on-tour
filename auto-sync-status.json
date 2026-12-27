@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-27T15:21:58.123Z",
+  "checkedAt": "2026-12-27T19:17:31.767Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,12 +10,12 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 913,
-  "trackedWindows": 154,
+  "trackedWindows": 153,
   "found": 3,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 0,
-  "completedWindows": 154,
+  "completedWindows": 153,
   "identityConflicts": 3,
   "alreadyRegistered": 316,
   "autoApprovedTotal": 5564,
@@ -30,7 +30,7 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 154,
+  "reviewOnlyWindows": 153,
   "reviewOnlyCandidates": 1,
   "unmappedEvents": 3,
   "unmappedEventIds": [
@@ -44,11 +44,11 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-27T15:23:04.916Z"
+    "reconciledAt": "2026-12-27T19:18:24.793Z"
   },
   "coverage": {
-    "total": 154,
-    "completed": 154,
+    "total": 153,
+    "completed": 153,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 0,
@@ -58,8 +58,8 @@
     "completionPercent": 100,
     "byRegion": {
       "EU": {
-        "total": 29,
-        "completed": 29,
+        "total": 28,
+        "completed": 28,
         "pending": 0
       },
       "NAE": {
@@ -90,22 +90,22 @@
     },
     "byYear": {
       "2026": {
-        "total": 154,
-        "completed": 154,
+        "total": 153,
+        "completed": 153,
         "pending": 0
       }
     },
     "bySeason": {
       "S44": {
-        "total": 154,
-        "completed": 154,
+        "total": 153,
+        "completed": 153,
         "pending": 0
       }
     },
     "bySeries": {
       "performance-evaluation": {
-        "total": 12,
-        "completed": 12,
+        "total": 11,
+        "completed": 11,
         "pending": 0
       },
       "cash-cup": {
@@ -119,7 +119,7 @@
         "pending": 0
       }
     },
-    "outsideScopeCheckpoints": 251,
+    "outsideScopeCheckpoints": 252,
     "samples": []
   },
   "manuallyPublished": 500,
@@ -150,7 +150,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 7,
-    "waitedMs": 4636,
+    "waitedMs": 4538,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -160,7 +160,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-27T15:21:58.056Z",
+    "observedAt": "2026-12-27T19:17:31.698Z",
     "totalEvents": 3,
     "entries": [
       {
@@ -294,15 +294,32 @@
           "Reload Duos Victory Cup"
         ],
         "observedRegions": [
+          "ME",
           "OCE"
         ],
         "firstDateJst": "2027-01-10",
-        "lastDateJst": "2027-01-10",
-        "windowCount": 2,
-        "observationCount": 2,
+        "lastDateJst": "2027-01-11",
+        "windowCount": 4,
+        "observationCount": 4,
         "conflictingWindowTimes": false,
         "invalidWindowTimes": false,
         "sampleWindows": [
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_ME",
+            "windowId": "S44_ReloadDuosVictoryCup_Event1Round2_ME",
+            "region": "ME",
+            "startUtc": "2027-01-10T18:00:00.000Z",
+            "endUtc": "2027-01-10T18:45:00.000Z",
+            "dateJst": "2027-01-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_ME",
+            "windowId": "S44_ReloadDuosVictoryCup_Event1Round1_ME",
+            "region": "ME",
+            "startUtc": "2027-01-10T15:00:00.000Z",
+            "endUtc": "2027-01-10T17:00:00.000Z",
+            "dateJst": "2027-01-11"
+          },
           {
             "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_OCE",
             "windowId": "S44_ReloadDuosVictoryCup_Event1Round2_OCE",
@@ -474,8 +491,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "2259ed7d4cad50c674404323",
-      "measuredAt": "2026-12-27T15:21:58.123Z",
+      "runId": "7a1d55491b36d2463b5397be",
+      "measuredAt": "2026-12-27T19:17:31.767Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -500,32 +517,6 @@
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "03b8474232df972a72288685",
-        "measuredAt": "2026-12-06T01:18:59.787Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 9,
-        "savedRecheck": null
-      },
       {
         "runId": "b499d3f776c4465f3618591f",
         "measuredAt": "2026-12-06T01:42:04.308Z",
@@ -3619,6 +3610,32 @@
         "scannedPages": 0,
         "providerRequests": 7,
         "savedRecheck": null
+      },
+      {
+        "runId": "7a1d55491b36d2463b5397be",
+        "measuredAt": "2026-12-27T19:17:31.767Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 7,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3641,20 +3658,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 155,
-        "newCandidates": 37,
-        "observedCandidates": 192,
+        "pendingAtStart": 144,
+        "newCandidates": 34,
+        "observedCandidates": 178,
         "oldPublished": 11,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 144,
+        "oldPendingAfter": 133,
         "oldOtherRemoved": 0,
         "published": 20,
         "newPublished": 9,
-        "newPendingAfter": 28,
+        "newPendingAfter": 25,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 7.1,
-        "autoPublicationRate": 10.42,
-        "newCandidatePublicationRate": 24.32
+        "autoResolutionRate": 7.64,
+        "autoPublicationRate": 11.24,
+        "newCandidatePublicationRate": 26.47
       }
     }
   },
