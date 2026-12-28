@@ -1,7 +1,7 @@
 {
   "version": 1,
   "state": "checked",
-  "checkedAt": "2026-12-28T00:59:47.136Z",
+  "checkedAt": "2026-12-28T06:37:36.041Z",
   "mode": "review",
   "scope": "recent",
   "dateMode": null,
@@ -10,12 +10,12 @@
   "toDate": null,
   "provider": "osirion",
   "linkedPlayers": 913,
-  "trackedWindows": 152,
+  "trackedWindows": 150,
   "found": 3,
   "skipped": 0,
   "imported": 0,
   "scannedPages": 0,
-  "completedWindows": 152,
+  "completedWindows": 150,
   "identityConflicts": 3,
   "alreadyRegistered": 316,
   "autoApprovedTotal": 5564,
@@ -30,7 +30,7 @@
   "transientFailures": 0,
   "malformedFailures": 0,
   "skippedLeaderboards": [],
-  "reviewOnlyWindows": 152,
+  "reviewOnlyWindows": 150,
   "reviewOnlyCandidates": 1,
   "unmappedEvents": 3,
   "unmappedEventIds": [
@@ -44,11 +44,11 @@
     "alreadyPublished": 0,
     "reviewConflicts": 0,
     "keptPending": 3,
-    "reconciledAt": "2026-12-28T01:00:54.676Z"
+    "reconciledAt": "2026-12-28T06:38:38.546Z"
   },
   "coverage": {
-    "total": 152,
-    "completed": 152,
+    "total": 150,
+    "completed": 150,
     "notStarted": 0,
     "partial": 0,
     "retryWaiting": 0,
@@ -57,11 +57,6 @@
     "retryCount": 0,
     "completionPercent": 100,
     "byRegion": {
-      "NAE": {
-        "total": 29,
-        "completed": 29,
-        "pending": 0
-      },
       "OCE": {
         "total": 23,
         "completed": 23,
@@ -82,6 +77,11 @@
         "completed": 27,
         "pending": 0
       },
+      "NAE": {
+        "total": 27,
+        "completed": 27,
+        "pending": 0
+      },
       "NAW": {
         "total": 23,
         "completed": 23,
@@ -90,24 +90,19 @@
     },
     "byYear": {
       "2026": {
-        "total": 152,
-        "completed": 152,
+        "total": 150,
+        "completed": 150,
         "pending": 0
       }
     },
     "bySeason": {
       "S44": {
-        "total": 152,
-        "completed": 152,
+        "total": 150,
+        "completed": 150,
         "pending": 0
       }
     },
     "bySeries": {
-      "performance-evaluation": {
-        "total": 10,
-        "completed": 10,
-        "pending": 0
-      },
       "cash-cup": {
         "total": 52,
         "completed": 52,
@@ -117,9 +112,14 @@
         "total": 90,
         "completed": 90,
         "pending": 0
+      },
+      "performance-evaluation": {
+        "total": 8,
+        "completed": 8,
+        "pending": 0
       }
     },
-    "outsideScopeCheckpoints": 253,
+    "outsideScopeCheckpoints": 255,
     "samples": []
   },
   "manuallyPublished": 500,
@@ -150,7 +150,7 @@
     "minRequestIntervalMs": 1200,
     "reason": "steady-state",
     "requests": 7,
-    "waitedMs": 4552,
+    "waitedMs": 5519,
     "intervalMs": 1200
   },
   "autoApprovedPlayStationThisRun": 0,
@@ -160,7 +160,7 @@
     "version": 1,
     "provider": "osirion",
     "scope": "recent",
-    "observedAt": "2026-12-28T00:59:46.970Z",
+    "observedAt": "2026-12-28T06:37:35.973Z",
     "totalEvents": 3,
     "entries": [
       {
@@ -296,13 +296,14 @@
         "observedRegions": [
           "ME",
           "EU",
+          "NAW",
           "OCE",
           "BR"
         ],
         "firstDateJst": "2027-01-10",
         "lastDateJst": "2027-01-11",
-        "windowCount": 8,
-        "observationCount": 8,
+        "windowCount": 10,
+        "observationCount": 10,
         "conflictingWindowTimes": false,
         "invalidWindowTimes": false,
         "sampleWindows": [
@@ -336,6 +337,22 @@
             "region": "EU",
             "startUtc": "2027-01-10T18:00:00.000Z",
             "endUtc": "2027-01-10T20:00:00.000Z",
+            "dateJst": "2027-01-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_NAW",
+            "windowId": "S44_ReloadDuosVictoryCup_Event1Round2_NAW",
+            "region": "NAW",
+            "startUtc": "2027-01-11T05:00:00.000Z",
+            "endUtc": "2027-01-11T05:45:00.000Z",
+            "dateJst": "2027-01-11"
+          },
+          {
+            "fullEventId": "epicgames_S44_ReloadDuosVictoryCup_NAW",
+            "windowId": "S44_ReloadDuosVictoryCup_Event1Round1_NAW",
+            "region": "NAW",
+            "startUtc": "2027-01-11T02:00:00.000Z",
+            "endUtc": "2027-01-11T04:00:00.000Z",
             "dateJst": "2027-01-11"
           },
           {
@@ -525,8 +542,8 @@
     "version": 1,
     "scope": "auto",
     "latest": {
-      "runId": "f177c6ad9a0a04fa5f58ecea",
-      "measuredAt": "2026-12-28T00:59:47.136Z",
+      "runId": "e1934345742b2b4685f06b35",
+      "measuredAt": "2026-12-28T06:37:36.041Z",
       "mode": "provider-scan",
       "pendingAtStart": 3,
       "newCandidates": 0,
@@ -551,32 +568,6 @@
       "savedRecheck": null
     },
     "runs": [
-      {
-        "runId": "eb85008be2e22fca6442e066",
-        "measuredAt": "2026-12-06T03:44:44.091Z",
-        "mode": "provider-scan",
-        "pendingAtStart": 2,
-        "newCandidates": 0,
-        "observedCandidates": 2,
-        "oldPublished": 0,
-        "oldDuplicateResolved": 0,
-        "oldPendingAfter": 2,
-        "oldOtherRemoved": 0,
-        "published": 0,
-        "newPublished": 0,
-        "newPendingAfter": 0,
-        "newOtherNotPublished": 0,
-        "autoResolutionRate": 0,
-        "autoPublicationRate": 0,
-        "newCandidatePublicationRate": null,
-        "pendingAtEnd": 2,
-        "concurrentPublishedOrReviewed": 0,
-        "skippedApprovalDuplicates": 0,
-        "conflicts": 0,
-        "scannedPages": 0,
-        "providerRequests": 7,
-        "savedRecheck": null
-      },
       {
         "runId": "cd12d285a1fa9700b21011b4",
         "measuredAt": "2026-12-06T04:02:28.408Z",
@@ -3670,6 +3661,32 @@
         "scannedPages": 0,
         "providerRequests": 7,
         "savedRecheck": null
+      },
+      {
+        "runId": "e1934345742b2b4685f06b35",
+        "measuredAt": "2026-12-28T06:37:36.041Z",
+        "mode": "provider-scan",
+        "pendingAtStart": 3,
+        "newCandidates": 0,
+        "observedCandidates": 3,
+        "oldPublished": 0,
+        "oldDuplicateResolved": 0,
+        "oldPendingAfter": 3,
+        "oldOtherRemoved": 0,
+        "published": 0,
+        "newPublished": 0,
+        "newPendingAfter": 0,
+        "newOtherNotPublished": 0,
+        "autoResolutionRate": 0,
+        "autoPublicationRate": 0,
+        "newCandidatePublicationRate": null,
+        "pendingAtEnd": 3,
+        "concurrentPublishedOrReviewed": 0,
+        "skippedApprovalDuplicates": 0,
+        "conflicts": 0,
+        "scannedPages": 0,
+        "providerRequests": 7,
+        "savedRecheck": null
       }
     ],
     "rolling": {
@@ -3692,20 +3709,20 @@
       },
       "last30Runs": {
         "runs": 30,
-        "pendingAtStart": 122,
-        "newCandidates": 23,
-        "observedCandidates": 145,
+        "pendingAtStart": 117,
+        "newCandidates": 19,
+        "observedCandidates": 136,
         "oldPublished": 2,
         "oldDuplicateResolved": 0,
-        "oldPendingAfter": 120,
+        "oldPendingAfter": 115,
         "oldOtherRemoved": 0,
         "published": 5,
         "newPublished": 3,
-        "newPendingAfter": 20,
+        "newPendingAfter": 16,
         "newOtherNotPublished": 0,
-        "autoResolutionRate": 1.64,
-        "autoPublicationRate": 3.45,
-        "newCandidatePublicationRate": 13.04
+        "autoResolutionRate": 1.71,
+        "autoPublicationRate": 3.68,
+        "newCandidatePublicationRate": 15.79
       }
     }
   },
