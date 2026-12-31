@@ -42,7 +42,7 @@ const SOURCE_FILES=[
   'scripts/verified-partial-page.cjs',
   'scripts/automatic-squads-approval.cjs',
   'scripts/automatic-console-duos-approval.cjs','scripts/automatic-s38-team-victory-approval.cjs','scripts/automatic-mobile-test-approval.cjs',
-  'calendar-history/2025-11.json','calendar-history/2025-05.json',
+  'calendar-history/2024-06.json','calendar-history/2025-11.json','calendar-history/2025-05.json',
   'calendar-history/2025-08.json',
   'calendar-history/2025-09.json',
   'calendar-history/2025-10.json',
@@ -171,6 +171,20 @@ function verifiedHistoryAttendance(candidate,scanned,base,approvalData){
   const win={key,eventId,windowId,region:original.region,
     dateJst:original.date,seasonId:original.seasonId,tournamentId:original.tournamentId,
     kind:original.kind,round:original.round,series:'victory-cup'};
+  // The S30 NAC attendance rule needs the same four-hour maturity check
+  // as the scanner. Recover end time from the source-hashed archive only.
+  if(windowId==='S30_SoloZBVictoryCashCup_Event4Round1_NAC'){
+   const sessions=read(path.resolve(__dirname,'..'),'calendar-history/2024-06.json')
+    .sessions.filter(x=>x.id===key);
+   if(sessions.length!==1)return false;
+   const slot=sessions[0];
+   if(slot.sourceWindowId!==windowId||slot.eventId!==eventId||slot.dateJst!==win.dateJst||
+      slot.tournamentId!==win.tournamentId||slot.seasonId!==win.seasonId||
+      slot.region!==win.region||slot.stage!==win.kind||slot.round+' / '+slot.stage!==win.round||
+      slot.series!==win.series||slot.url!==original.source)return false;
+   win.end=Date.parse(slot.endUtc);
+   if(!Number.isFinite(win.end)||!(Date.parse(slot.startUtc)<win.end))return false;
+  }
   const verdict=verifyHistoricalVictory(original,win,checkpoint,{
    ...approvalData,results:base.docs['results.json']});
   return verdict.approved===true&&stringify(verdict.record)===stringify(candidate);
@@ -394,7 +408,7 @@ if(require.main===module){
    const approvalData={players:read(path.resolve(__dirname,'..'),'players.json'),
     tournaments:read(path.resolve(__dirname,'..'),'tournaments.json'),schedule:read(path.resolve(__dirname,'..'),'schedule.json'),
     mobileTestEnabled:read(path.resolve(__dirname,'..'),prefix(scope)+'-config.json').autoApproveMobileTest===true};
-   if(approvalData.mobileTestEnabled){
+   if(scope==='history'||approvalData.mobileTestEnabled){
     const {linkedAccounts}=require('./osirion-sync.cjs');
     const baseResults=base.docs['results.json'];
     approvalData.verifiedAccounts=linkedAccounts({...approvalData,results:baseResults}).accounts;
