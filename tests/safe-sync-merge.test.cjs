@@ -353,3 +353,37 @@ test('invalid optional history yield does not discard verified scan additions or
  const recovered=mergeSnapshots('history',x.base,next,latest);
  assert.equal(recovered.docs[s].historyYieldHealth.state,'ok');
 });
+
+test('historical S30 NAC attendance replays the archived end time without trusting scan timestamps',()=>{
+ const {decide}=require('../scripts/verified-history-approval.cjs');
+ const {verifiedHistoryAttendance}=require('../scripts/safe-sync-merge.cjs');
+ const x=scenario('history');
+ const eventId='S30_SoloZBVictoryCashCup',windowId=eventId+'_Event4Round1_NAC';
+ const key='epicgames_'+eventId+'_NAC/'+windowId;
+ const win={key,eventId,windowId,region:'NAC',dateJst:'2024-06-25',seasonId:'S30',
+  tournamentId:'ch5s3-zb-solo-victory',kind:'予選',round:'Event 4 · Round 1 / 予選',
+  series:'victory-cup',end:Date.parse('2024-06-25T02:00:00Z')};
+ const epicAccountId='a'.repeat(32);
+ const id='auto-s30-'+require('node:crypto').createHash('sha256')
+  .update(JSON.stringify([eventId+'/'+windowId,[epicAccountId]])).digest('hex').slice(0,12);
+ const row={id,date:win.dateJst,region:win.region,seasonId:'S30',tournamentId:win.tournamentId,
+  event:'ZB Solo Victory Cup',round:win.round,kind:win.kind,player:'A',rank:5001,points:50,
+  kills:4,vrs:0,matches:7,prize:0,verified:true,teamAccountIds:[epicAccountId],
+  source:'https://www.fortnite.com/competitive/events/'+eventId+'/?region=NAC&round='+windowId};
+ const cp={complete:false,rankingOrderValid:true,pages:51,nextPage:51,totalPages:60,
+  lastSeenRank:5100,lastSuccessAt:'2024-06-25T06:00:00Z',proposals:[row]};
+ x.scanned.docs['history-sync-scan.json'].windows[key]=cp;
+ const data={players:{candidates:[{name:'A'}]},verifiedAccounts:[{player:'A',confirmed:true,epicAccountId}],
+  tournaments:{catalog:[{id:win.tournamentId,seasonId:'S30',team:'solo',series:'victory-cup',
+   name:row.event,sourceEventIds:[eventId]}]},results:x.base.docs['results.json']};
+ const choice=decide(row,win,cp,data);
+ assert.equal(choice.approved,true,choice.reason);
+ assert.equal(choice.record.kind,'参加確認');
+ assert.equal(choice.record.prize,0);
+ const replay=(d=data)=>verifiedHistoryAttendance(choice.record,x.scanned,x.base,d);
+ assert.equal(replay(),true);
+ assert.equal(replay({...data,verifiedAccounts:[]}),false);
+ cp.lastSuccessAt='2024-06-25T05:59:59Z';
+ cp.end=0;
+ assert.equal(replay(),false);
+});
